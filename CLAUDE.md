@@ -92,6 +92,12 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
 - 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
+- `venice_short/scenes/3d/lib/` has: a cut-open "glass tank" medium (water over mud, everything under the water line
+  shaded through one analytic Beer-Lambert pass, `withMedium(mat)`), an instanced forest of posts that are also trees
+  and ghost crowns, a procedural Santa Maria della Salute with a rising "build seam", Venetian palazzi, a gondola with
+  a rowing gondolier, a pile-driving raft, a rotting garden fence post, and a microscope set of wood cells and bacteria.
+  Lesson: 2,600 instanced trees with crowns + 3-sample motion blur render at ~0.15 frames/s per worker: put heavy
+  stretches across several workers' ranges, or fewer instances.
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
@@ -111,12 +117,13 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-11-28)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
+- The Venice Short (`venice_short/`, the forest of posts under the Salute) was delivered on 2026-11-28; see
+  `venice_short/HANDOFF.md`. Ice King (2026-11-27), pyramid, fat and Pisa were delivered before it; the user hasn't
+  said which are uploaded.
+- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and four landmarks), or the user's own hook,
+  used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
@@ -134,3 +141,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Venice stands on a forest (the Salute's million posts) | `venice_short/` | 65.3 s | delivered 2026-11-28 |

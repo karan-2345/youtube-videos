@@ -2,7 +2,13 @@
 
 ## Status
 
-In progress (2026-11-28). Measurements are filled in at delivery.
+**Delivered 2026-11-28.** Final `renders/final/venice_short.mp4` (captions burned in) and `venice_short_clean.mp4`,
+`captions/venice_short.srt`, `cover.png`, `upload.md`. Measured on the final file: 1080x1920, 60 fps, 3918 frames,
+65.30 s; -14.0 LUFS integrated, true peak -2.0 dBFS, LRA 1.9 LU (stems: voice -22.3, sfx -25.7, music -19.8 LUFS
+before the mix); SRT text equals `narration.py` (195 words); loop seam (frame 3917 -> 0) mean difference 2.05 levels
+against 1.12 for an ordinary frame step. Full render 4681 s on 3 workers (0.84 frames/s; the forest and hammering
+stretch runs at ~0.15 frames/s per worker); the last 60 frames were re-rendered with the title fading back in and
+spliced in at crf 12. The user hasn't said yet whether it's uploaded.
 
 The user picked the Venice idea from `IDEAS.md` and gave the hook, used word for word: "Venice is standing on
 millions of tree trunks that were hammered into the mud more than a thousand years ago, and they should have rotted

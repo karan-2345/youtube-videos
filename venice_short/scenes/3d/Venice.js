@@ -744,6 +744,9 @@ export async function setup({ renderer, data, overlay: O, W, H: HH }) {
     if (sn === 'finale') {
       show(L.upside, T, A.upside - 0.1, A.working + 0.4, 540, top);
       show(L.working, T, A.working - 0.1, D - 0.9, 540, top + 160);
+      // the title fades back in over the last frames, so the loop lands on frame 0 with it already up
+      show(L.venice, T, D - 0.45, D + 5, 540, top, { rise: 0, w: 0.6 });
+      show(L.standsOn, T, D - 0.45, D + 5, 540, top + 105, { rise: 0, w: 0.6 });
     }
     if (sn === 'hook' && T < A.millions - 0.1 || sn === 'finale' && T > A.working - 0.2) plate.style.opacity = 0.85;
     O.place(plate, 0, 0, { anchor: 'tl', opacity: Number(plate.style.opacity) });
