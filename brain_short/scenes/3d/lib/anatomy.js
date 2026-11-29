@@ -124,6 +124,44 @@ function boneGroups() {
     add('foot' + L, [[s > 0 ? 0.06 : -0.15, 0.0, -0.07], [s > 0 ? 0.15 : -0.06, 0.1, 0.18]],
       (x, y, z) => { let d = smin(ank(x, y, z), heel(x, y, z), 0.012); for (const f of toes) d = smin(d, f(x, y, z), 0.004); return d; }, 0.0026);
   }
+  // skull: the cranium (a shell), the eye sockets with their rims, cheekbones and their arches, the upper jaw with the
+  // nose opening, the lower jaw, and two rows of teeth
+  {
+    const cran = ellipsoid([0, 1.642, -0.014], [0.069, 0.087, 0.087]);
+    const orbits = [1, -1].map((s) => sphere([0.03 * s, 1.613, 0.072], 0.0175));
+    const rims = [1, -1].map((s) => sphere([0.03 * s, 1.613, 0.07], 0.0172));
+    const cheek = [1, -1].map((s) => ellipsoid([0.044 * s, 1.596, 0.058], [0.012, 0.009, 0.009]));
+    const arch = [1, -1].map((s) => capsule([0.05 * s, 1.597, 0.05], [0.066 * s, 1.6, -0.006], 0.0042));
+    const maxilla = ellipsoid([0, 1.578, 0.064], [0.029, 0.02, 0.018]);
+    const nasal = ellipsoid([0, 1.594, 0.083], [0.0085, 0.013, 0.012]);
+    const nbone = roundCone([0, 1.628, 0.079], [0, 1.607, 0.088], 0.004, 0.0035);
+    const jaw = [];
+    for (const s2 of [1, -1]) {
+      jaw.push(capsule([0.012 * s2, 1.534, 0.072], [0.05 * s2, 1.547, 0.008], 0.0055));
+      jaw.push(capsule([0.05 * s2, 1.547, 0.008], [0.055 * s2, 1.588, -0.008], 0.0055));
+    }
+    jaw.push(ellipsoid([0, 1.534, 0.074], [0.014, 0.009, 0.007]));
+    const teeth = [];
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 13 - 0.5) * 2.5;
+      const x = Math.sin(a) * 0.024, z = 0.081 - (1 - Math.cos(a)) * 0.03;
+      const w = Math.abs(a) < 0.35 ? 0.0028 : 0.0034;
+      teeth.push(capsule([x, 1.5705, z], [x, 1.5625, z + 0.001], w));
+      teeth.push(capsule([x * 0.96, 1.5565, z - 0.002], [x * 0.96, 1.5495, z - 0.002], w * 0.9));
+    }
+    add('head', [[-0.085, 1.52, -0.11], [0.085, 1.735, 0.1]], (x, y, z) => {
+      let d = Math.abs(cran(x, y, z)) - 0.0032;
+      d = Math.max(d, 1.592 - y + 0.25 * Math.max(0, -z));          // open underneath
+      for (const o of orbits) d = smax(d, -o(x, y, z), 0.003);
+      for (const r of rims) d = Math.min(d, Math.max(Math.abs(r(x, y, z)) - 0.0026, 0.074 - z));
+      for (let i = 0; i < 2; i++) d = smin(d, Math.min(cheek[i](x, y, z), arch[i](x, y, z)), 0.006);
+      d = smin(d, smax(maxilla(x, y, z), -nasal(x, y, z), 0.003), 0.006);
+      d = Math.min(d, nbone(x, y, z));
+      for (const j of jaw) d = smin(d, j(x, y, z), 0.004);
+      for (const t of teeth) d = Math.min(d, t(x, y, z));
+      return d;
+    }, 0.0017);
+  }
   // pelvis: two wings (shells), the sacrum, the sockets and the pubic arch
   const bowl = ellipsoid([0, 0.985, -0.018], [0.122, 0.07, 0.066]);
   const sac = roundCone([0, 1.0, -0.06], [0, 0.9, -0.05], 0.03, 0.012);
@@ -233,8 +271,7 @@ function nerveSystem(rnd) {
       T.push({ pts: arc(1.405 - u * 0.255, a * 0.98, b * 0.98, s, 9), r0: 0.0018, r1: 0.0011, s0: 0.15 + u * 0.3, bone: 'chest' });
     }
     // the face
-    T.push({ pts: [[0, 1.6, -0.03], [0.02 * s, 1.6, 0.02], [0.034 * s, 1.612, 0.07]], r0: 0.002, r1: 0.0012, s0: 0, bone: 'head' });
-    T.push({ pts: [[0, 1.6, -0.03], [0.03 * s, 1.575, 0.03], [0.04 * s, 1.56, 0.07]], r0: 0.0018, r1: 0.001, s0: 0, bone: 'head' });
+
   }
   return T;
 }
@@ -286,7 +323,7 @@ export function buildAnatomy(P, B, rnd) {
       put(cur, n.g);
       // small branches off this piece
       // branches leave at a shallow angle and curve along the trunk, so they stay inside the limb
-      for (let k = 0; k < Math.round(n.L * (t.r0 > 0.003 ? 60 : 14)); k++) {
+      for (let k = 0; k < Math.round(n.L * (t.r0 > 0.006 ? 8 : t.r0 > 0.003 ? 60 : 14)); k++) {
         const u = 0.1 + 0.8 * rnd();
         const p = n.curve.getPointAt(u), tan = n.curve.getTangentAt(u);
         const side = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(tan).normalize();

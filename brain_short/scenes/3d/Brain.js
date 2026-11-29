@@ -98,9 +98,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   B.mats.u.uDetail.value = 1; B.mats.u.uSpec.value = 0.55;
   const anat = buildAnatomy(P, B, rng(17));
   const brainB = brainKit.make();
-  brainB.mesh.scale.setScalar(0.104);
-  brainB.mesh.position.set(0, 1.676 - 1.56, -0.02);
+  brainB.mesh.scale.setScalar(0.122);
+  brainB.mesh.position.set(0, 1.664 - 1.56, -0.016);
   B.bones.head.add(brainB.mesh);
+  if (Q.has('faceonly')) { for (const m of [...anat.bones, ...anat.nerves, brainB.mesh]) m.visible = false; }
   // energy: specks that rise from the whole body into the head
   const NS = 520, sp = new Float32Array(NS * 3), sseed = new Float32Array(NS);
   {
@@ -279,10 +280,11 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     }
     if (name === 'body') {
       const t0 = startOf('body');
-      const u = ramp(t, t0 + 0.05, A.p2 + 0.5, ease.inOut), w = ramp(t, A.p2, endOf('body'), ease.inOut);
-      const tgt = V3(0, 1.6, 0.01).lerp(V3(0, 1.08, 0), u);
-      const R = Math.exp(lerp(Math.log(0.62), Math.log(3.9), u)) - 0.2 * w;
-      const az = lerp(0.62, 0.3, u) - 0.55 * w, el = lerp(0.1, 0.07, u);
+      const u = ramp(t, t0 + 1.0, A.p2 + 0.55, ease.inOut), w = ramp(t, A.p2, endOf('body'), ease.inOut);
+      const face = ramp(t, t0, t0 + 1.1, ease.out);
+      const tgt = V3(0, 1.6, 0.03).lerp(V3(0, 1.08, 0), u);
+      const R = Math.exp(lerp(Math.log(0.8 - 0.1 * face), Math.log(3.9), u)) - 0.2 * w;
+      const az = lerp(0.62 - 0.2 * face, 0.3, u) - 0.55 * w, el = lerp(0.05, 0.07, u);
       return { pos: V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(R).add(tgt), tgt };
     }
     if (name === 'hall') {
@@ -400,9 +402,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       anat.nerveU.uWarmAmt.value = ramp(t, A.fifth - 0.3, A.fifth + 0.4);
       anat.nerveU.uFlow.value = lerp(0.6, 1.2, ramp(t, A.fifth - 0.3, A.fifth + 0.4)) * lerp(1, 0.6, night);
       anat.nerveU.uAlpha.value = lerp(1, 0.75, night);
-      anat.boneU.uAlpha.value = lerp(0.55, 0.35, night);
+      const closeUp = 1 - ramp(t, startOf('body') + 0.9, A.p2, ease.inOut);
+      anat.boneU.uAlpha.value = lerp(0.55, 0.35, night) * lerp(1, 0.45, closeUp);
       B.mats.u.uAlpha.value = lerp(1, 0.55, night); B.mats.ub.uAlpha.value = lerp(0.22, 0.12, night);
-      brainB.U.uTime.value = t; brainB.U.uWarm.value = 0.72 * (1 + 0.15 * ramp(t, A.fifth - 0.2, A.fifth + 0.3)); brainB.U.uSpark.value = 0.9;
+      brainB.U.uTime.value = t; brainB.U.uWarm.value = 0.72 * (1 - 0.5 * (1 - ramp(t, startOf('body') + 0.9, A.p2, ease.inOut))) * (1 + 0.15 * ramp(t, A.fifth - 0.2, A.fifth + 0.3)); brainB.U.uSpark.value = 0.9;
       SU.uTime.value = t; SU.uAmt.value = fadeIn(t, A.fifth - 0.25, A.fifth + 0.5) * lerp(1, 0.7, night);
       sky.uTop.value.lerp(new THREE.Color('#03060F'), night); sky.uGlow.value.lerp(new THREE.Color('#0C1530'), night);
       studio.FU.uPool.value = lerp(1, 0.45, night);
@@ -425,6 +428,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
 
     // ---- camera
     const cam = camFor(name, t);
+    if (Q.has('cam')) { const v = Q.get('cam').split(',').map(Number); cam.pos = V3(v[0], v[1], v[2]); cam.tgt = V3(v[3], v[4], v[5]); cam.fov = 30; }
     camera.position.copy(cam.pos);
     camera.up.set(0, 1, 0);
     camera.fov = cam.fov ?? 30;

@@ -40,6 +40,12 @@ hook is written in the house style from that idea. Voice: Kokoro `af_heart`, spe
   the skeleton and the nervous system inside it, each part hung on its bone.
 - **Revision (2026-11-29, user feedback):** the first body shot was a plain smooth mannequin ("no texture and
   detailing"). It was rebuilt as above and only its frames (2163-2625) re-rendered and spliced into `renders/scene.mp4`.
+- **Revision 2 (face):** the head is now sculpted (eye sockets, eyeballs with corneas, almond-shaped lids, brow ridge,
+  nose bridge/tip/wings/nostrils, lips with a cupid's bow and mouth line, chin, jawline, cheekbones, ears with their
+  bowls and lobes, neck muscles, Adam's apple; `headDetail()` in `body.js`) and meshed separately at 1.5 mm (the body is
+  4.6 mm; the seam sits on a glass contour line). A frosted skull (cranium, eye sockets, cheekbones, upper jaw with the
+  nose opening, lower jaw, 28 teeth) sits inside it. The close-up opens on a front three-quarter view of the face.
+  `?faceonly&cam=x,y,z,tx,ty,tz` in the player hides the anatomy and sets the camera, for checking the sculpt.
 - **Loop:** the bulb's swing (12 cycles), the camera's orbit and the brain's turn are periodic over the film; the
   last shot pulls back out of the brain along the hook's own camera into frame 0. The bulb hum runs to the last
   sample and restarts in phase at 0; the music is exactly 28 bars and its tails wrap onto the start.

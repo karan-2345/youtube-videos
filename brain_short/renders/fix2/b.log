@@ -1,0 +1,5 @@
+    [page warning] [.WebGL-0x2084003bbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [page warning] [.WebGL-0x2084003bbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [page warning] [.WebGL-0x2084003bbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [page warning] [.WebGL-0x2084003bbe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+    worker 2318-2472: 100/154 (0.88 fps)

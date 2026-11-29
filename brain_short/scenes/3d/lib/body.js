@@ -29,18 +29,26 @@ export const BONES = ['pelvis', ...Object.keys(PARENT)];
 function parts() {
   const P = [];
   const add = (bone, f, k = 0.03) => P.push({ bone, f, k });
-  // head
-  add('head', ellipsoid([0, 1.638, -0.008], [0.077, 0.096, 0.094]), 0.0);
-  add('head', ellipsoid([0, 1.586, 0.026], [0.061, 0.074, 0.07]), 0.03);
-  add('head', ellipsoid([0, 1.548, 0.042], [0.043, 0.034, 0.042]), 0.025);         // jaw and chin
-  add('head', ellipsoid([0, 1.634, 0.066], [0.058, 0.02, 0.03]), 0.02);           // brow
-  add('head', roundCone([0, 1.622, 0.086], [0, 1.588, 0.104], 0.011, 0.016), 0.012); // nose
-  add('head', ellipsoid([0, 1.562, 0.083], [0.021, 0.008, 0.012]), 0.008);        // upper lip
-  add('head', ellipsoid([0, 1.549, 0.081], [0.019, 0.008, 0.012]), 0.008);        // lower lip
+  // head: cranium, face mass, jaw and chin, cheekbones, brow ridge, nose (bridge, tip, wings), lips (with the bow),
+  // ears with lobes; eyes, lids, nostrils, the mouth line and the ear bowls are carved in headDetail()
+  add('head', ellipsoid([0, 1.64, -0.012], [0.075, 0.094, 0.094]), 0.0);
+  add('head', ellipsoid([0, 1.59, 0.03], [0.057, 0.07, 0.064]), 0.03);
+  add('head', ellipsoid([0, 1.532, 0.073], [0.019, 0.015, 0.015]), 0.012);          // chin
+  add('head', roundCone([0, 1.628, 0.083], [0, 1.594, 0.105], 0.0055, 0.0085), 0.008); // nose bridge
+  add('head', sphere([0, 1.589, 0.104], 0.0105), 0.006);                             // nose tip
+  add('head', ellipsoid([0, 1.5664, 0.0875], [0.019, 0.0053, 0.0093]), 0.008);      // upper lip
+  add('head', ellipsoid([0, 1.5542, 0.0858], [0.0172, 0.0063, 0.0097]), 0.008);      // lower lip
   for (const s of [1, -1]) {
-    add('head', ellipsoid([0.077 * s, 1.598, -0.006], [0.011, 0.03, 0.02]), 0.012); // ears
-    add('head', ellipsoid([0.045 * s, 1.586, 0.058], [0.022, 0.016, 0.02]), 0.02);  // cheeks
+    add('head', capsule([0.022 * s, 1.533, 0.07], [0.056 * s, 1.553, 0.002], 0.013), 0.02);   // jawline
+    add('head', ellipsoid([0.046 * s, 1.598, 0.06], [0.017, 0.011, 0.015]), 0.015);           // cheekbone
+    add('head', capsule([0.008 * s, 1.633, 0.083], [0.05 * s, 1.632, 0.066], 0.009), 0.012);  // brow ridge
+    add('head', ellipsoid([0.011 * s, 1.5845, 0.0925], [0.0072, 0.0064, 0.0082]), 0.006);      // nose wing
+    add('head', ellipsoid([0.0062 * s, 1.5672, 0.0885], [0.0068, 0.0034, 0.0055]), 0.004);    // cupid's bow
+    add('head', ellipsoid([0.077 * s, 1.598, -0.008], [0.009, 0.03, 0.019]), 0.008);          // ear
+    add('head', sphere([0.079 * s, 1.572, -0.004], 0.007), 0.005);                            // ear lobe
+    add('neck', capsule([0.05 * s, 1.575, -0.025], [0.012 * s, 1.45, 0.045], 0.012), 0.02);   // neck muscle
   }
+  add('neck', sphere([0, 1.505, 0.047], 0.008), 0.012);                              // Adam's apple
   // neck and torso
   add('neck', capsule([0, 1.44, -0.012], [0, 1.555, -0.004], 0.049), 0.03);
   add('chest', ellipsoid([0, 1.29, -0.004], [0.163, 0.165, 0.105]), 0.04);
@@ -82,11 +90,38 @@ function parts() {
 }
 
 const PARTS = parts();
+const EYES = [1, -1].map((s) => ({
+  socket: ellipsoid([0.031 * s, 1.6135, 0.091], [0.017, 0.0125, 0.014]), ball: sphere([0.031 * s, 1.612, 0.071], 0.0125), cornea: sphere([0.031 * s, 1.612, 0.0798], 0.0058),
+  lid: sphere([0.031 * s, 1.612, 0.071], 0.0137), cx: 0.031 * s, nostril: ellipsoid([0.0068 * s, 1.5805, 0.1], [0.0042, 0.0026, 0.0055]),
+  concha: ellipsoid([0.083 * s, 1.596, -0.004], [0.005, 0.014, 0.009]), temple: ellipsoid([0.07 * s, 1.625, 0.035], [0.012, 0.02, 0.02]),
+}));
+const MOUTH = ellipsoid([0, 1.5598, 0.092], [0.02, 0.0011, 0.012]);
+const PHILTRUM = ellipsoid([0, 1.5755, 0.097], [0.003, 0.006, 0.003]);
+function headDetail(d, x, y, z) {
+  for (const e of EYES) {
+    d = smax(d, -e.socket(x, y, z), 0.014);                     // eye socket
+    d = smax(d, -e.temple(x, y, z), 0.01);                      // a soft hollow at the temple
+    // eyelids: a shell over the eyeball, open in an almond-shaped slit (widest in the middle, closed at the corners)
+    let lid = Math.abs(e.lid(x, y, z)) - 0.0024;
+    lid = Math.max(lid, 0.066 - z);
+    const dx = (x - e.cx) / 0.0135, half = 0.0046 * Math.max(0, 1 - dx * dx);
+    lid = Math.max(lid, half - Math.abs(y - 1.6118 - 0.0012 * dx));
+    d = Math.min(smin(d, lid, 0.004), smin(e.ball(x, y, z), e.cornea(x, y, z), 0.0015));   // the eyeball and its cornea
+    d = smax(d, -e.nostril(x, y, z), 0.002);
+    d = smax(d, -e.concha(x, y, z), 0.004);
+  }
+  d = smax(d, -MOUTH(x, y, z), 0.0015);
+  d = smax(d, -PHILTRUM(x, y, z), 0.003);
+  return d;
+}
 function bodySDF(x, y, z) {
   let d = 1e9;
   for (const p of PARTS) d = smin(d, p.f(x, y, z), p.k);
+  if (y > 1.52 && y < 1.66 && z > -0.03 && Math.abs(x) < 0.1) d = headDetail(d, x, y, z);
   return Math.max(d, -y + 0.004);           // flat soles
 }
+// the head is meshed separately, finer; the seam sits on one of the glass's contour lines (every 1/72 m)
+const NECK_CUT = 107.5 / 72;
 
 // ---------------------------------------------------------------- glass material
 // Additive glass: a fresnel rim, two soft studio highlights, a whisper of fill; drawn after the organs, so they show
@@ -313,9 +348,10 @@ function mergeGeos(geos) {
 }
 
 // ---------------------------------------------------------------- build
-export function buildBody(P, rnd, { h = 0.0062 } = {}) {
-  const box = [[-0.36, -0.01, -0.17], [0.36, 1.76, 0.2]];
-  const geo = meshSDF(bodySDF, box, h);
+export function buildBody(P, rnd, { h = 0.0062, headH = 0.0015 } = {}) {
+  const gBody = meshSDF(bodySDF, [[-0.36, -0.01, -0.17], [0.36, NECK_CUT + h, 0.2]], h);
+  const gHead = meshSDF(bodySDF, [[-0.1, NECK_CUT - 0.002, -0.12], [0.1, 1.745, 0.125]], headH);
+  const geo = mergeGeos([gBody, gHead]);
   skinWeights(geo);
   const { bones, skeleton } = makeSkeleton();
   const mats = glassMaterials(P);
