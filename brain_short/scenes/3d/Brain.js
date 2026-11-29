@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { ease, ramp, track, rng, clamp01, lerp, toScreen } from '/scenes/web/runtime.js';
 import { buildStudio } from './lib/studio.js';
 import { buildBody, pose } from './lib/body.js';
+import { buildAnatomy } from './lib/anatomy.js';
 import { buildBrain } from './lib/brain.js';
 import { buildBulb } from './lib/bulb.js';
 import { buildNeurons } from './lib/neurons.js';
@@ -91,12 +92,14 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   SETS.mem.add(mem.group);
 
   // ---------------------------------------------------------------- body
-  const B = buildBody({ ...P, lung: '#FF7B6E', fat: P.tungsten }, rng(3));
+  const B = buildBody({ ...P, lung: '#FF7B6E', fat: P.tungsten }, rng(3), { h: 0.0046 });
   B.lungs.visible = false; B.airMesh.visible = false;
   SETS.body.add(B.root);
+  B.mats.u.uDetail.value = 1; B.mats.u.uSpec.value = 0.55;
+  const anat = buildAnatomy(P, B, rng(17));
   const brainB = brainKit.make();
-  brainB.mesh.scale.setScalar(0.112);
-  brainB.mesh.position.set(0, 1.672 - 1.56, -0.034);
+  brainB.mesh.scale.setScalar(0.104);
+  brainB.mesh.position.set(0, 1.676 - 1.56, -0.02);
   B.bones.head.add(brainB.mesh);
   // energy: specks that rise from the whole body into the head
   const NS = 520, sp = new Float32Array(NS * 3), sseed = new Float32Array(NS);
@@ -276,10 +279,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     }
     if (name === 'body') {
       const t0 = startOf('body');
-      const u = ramp(t, t0 + 0.05, A.p2 + 0.1, ease.inOut), w = ramp(t, A.p2, endOf('body'), ease.inOut);
-      const tgt = V3(0, 1.64, 0).lerp(V3(0, 1.18, 0), u);
-      const R = Math.exp(lerp(Math.log(0.8), Math.log(4.9), u));
-      const az = lerp(0.5, 0.18, u) - 0.35 * w, el = lerp(0.12, 0.06, u);
+      const u = ramp(t, t0 + 0.05, A.p2 + 0.5, ease.inOut), w = ramp(t, A.p2, endOf('body'), ease.inOut);
+      const tgt = V3(0, 1.6, 0.01).lerp(V3(0, 1.08, 0), u);
+      const R = Math.exp(lerp(Math.log(0.62), Math.log(3.9), u)) - 0.2 * w;
+      const az = lerp(0.62, 0.3, u) - 0.55 * w, el = lerp(0.1, 0.07, u);
       return { pos: V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(R).add(tgt), tgt };
     }
     if (name === 'hall') {
@@ -387,10 +390,19 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     }
     // ---- body
     if (setName === 'body') {
-      pose(B, TAU * 3 * t / D * 2, { breath: 0.5 + 0.5 * Math.sin(TAU * 18 * t / D), idle: 1 });
+      pose(B, TAU * 3 * t / D * 2, { breath: 0.5 + 0.5 * Math.sin(TAU * 18 * t / D), idle: 0.6 });
       const night = ramp(t, A.sleep - 0.1, A.sleep + 0.7);
+      // a scan line sweeps up the figure as the shot opens, then the nerves light up and carry energy to the brain
+      const sc = ramp(t, startOf('body') + 0.15, A.p2 + 0.5, ease.inOut);
+      B.mats.u.uScanY.value = anat.boneU.uScanY.value = lerp(-0.05, 1.85, sc);
+      B.mats.u.uScanAmt.value = anat.boneU.uScanAmt.value = sc > 0 && sc < 1 ? 1 : 0;
+      anat.nerveU.uTime.value = t;
+      anat.nerveU.uWarmAmt.value = ramp(t, A.fifth - 0.3, A.fifth + 0.4);
+      anat.nerveU.uFlow.value = lerp(0.6, 1.2, ramp(t, A.fifth - 0.3, A.fifth + 0.4)) * lerp(1, 0.6, night);
+      anat.nerveU.uAlpha.value = lerp(1, 0.75, night);
+      anat.boneU.uAlpha.value = lerp(0.55, 0.35, night);
       B.mats.u.uAlpha.value = lerp(1, 0.55, night); B.mats.ub.uAlpha.value = lerp(0.22, 0.12, night);
-      brainB.U.uTime.value = t; brainB.U.uWarm.value = 1.25 * (1 + 0.12 * ramp(t, A.fifth - 0.2, A.fifth + 0.3)); brainB.U.uSpark.value = 0.9;
+      brainB.U.uTime.value = t; brainB.U.uWarm.value = 0.72 * (1 + 0.15 * ramp(t, A.fifth - 0.2, A.fifth + 0.3)); brainB.U.uSpark.value = 0.9;
       SU.uTime.value = t; SU.uAmt.value = fadeIn(t, A.fifth - 0.25, A.fifth + 0.5) * lerp(1, 0.7, night);
       sky.uTop.value.lerp(new THREE.Color('#03060F'), night); sky.uGlow.value.lerp(new THREE.Color('#0C1530'), night);
       studio.FU.uPool.value = lerp(1, 0.45, night);
@@ -510,6 +522,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   }
 
   window.shaderErrors = () => { const out = []; scene.traverse((o) => { if (!o.material) return; for (const m of [].concat(o.material)) { const p = renderer.properties.get(m).currentProgram; if (p && p.diagnostics && !p.diagnostics.runnable) out.push((o.name || o.type) + ': ' + (p.diagnostics.vertexShader.log + ' ' + p.diagnostics.fragmentShader.log).trim().slice(0, 400)); } }); return out; };
+  window.__anat = anat; window.__B = B;
   window.dbg = {
     cam: (t) => { const s = shotAt(t)[0]; const c = camFor(s, t); return { shot: s, pos: c.pos.toArray().map((v) => +v.toFixed(2)), tgt: c.tgt.toArray().map((v) => +v.toFixed(2)) }; },
     cuts: () => CUTS, heroL: () => hero.L,

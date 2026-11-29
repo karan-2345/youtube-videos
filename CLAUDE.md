@@ -99,7 +99,10 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   `IPA_FIXES` change re-synthesizes. Older Shorts need their `audio/cache` cleared after an IPA fix.
 - `brain_short/scenes/3d/lib/` has: a brain as a distance field with real-looking folds (`brain.js`), an old hanging
   bulb with a glass shader (`bulb.js`), a neuron forest with deterministic pulses along axons (`neurons.js`), a cell
-  membrane cross-section with ion pumps (`membrane.js`), a supercomputer hall and a field of a million bulbs (`hall.js`).
+  membrane cross-section with ion pumps (`membrane.js`), a supercomputer hall and a field of a million bulbs (`hall.js`),
+  and an anatomical glass figure: a skeleton and the whole nervous system hung on `body.js`'s bones (`anatomy.js`).
+- The user found the plain smooth glass mannequin "so bad" (no texture, no detail). A human figure needs visible detail:
+  fingers, inner anatomy, surface texture. Never ship the bare `fat_short` body again.
 - The user may send a topic as a screenshot (e.g. Meta's Page assistant ideas). Take the topic, check its claims
   (the screenshot's "more calculations than a supercomputer" needed softening to "a rough estimate"), write the hook.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older

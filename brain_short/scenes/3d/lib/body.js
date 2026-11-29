@@ -60,8 +60,18 @@ function parts() {
     add('upperArm' + L, ellipsoid([0.215 * s, 1.27, -0.004], [0.04, 0.075, 0.042]), 0.03);   // biceps
     add('foreArm' + L, roundCone(J('foreArm'), J('hand'), 0.037, 0.026), 0.025);
     add('foreArm' + L, ellipsoid([0.262 * s, 1.03, -0.01], [0.036, 0.07, 0.036]), 0.03);
-    add('hand' + L, ellipsoid([0.293 * s, 0.79, 0.026], [0.02, 0.06, 0.038]), 0.025);
-    add('hand' + L, capsule([0.288 * s, 0.84, 0.05], [0.289 * s, 0.79, 0.068], 0.011), 0.012);  // thumb
+    add('hand' + L, ellipsoid([0.292 * s, 0.808, 0.024], [0.018, 0.046, 0.036]), 0.022);       // palm
+    add('hand' + L, capsule([0.288 * s, 0.84, 0.05], [0.29 * s, 0.795, 0.07], 0.0095), 0.012);  // thumb
+    add('hand' + L, roundCone([0.29 * s, 0.795, 0.07], [0.292 * s, 0.768, 0.078], 0.0088, 0.0072), 0.006);
+    // four fingers, slightly curled toward the palm
+    for (const [z, len] of [[0.049, 0.07], [0.031, 0.079], [0.013, 0.074], [-0.004, 0.06]]) {
+      const x0 = 0.293 * s, y0 = 0.772;
+      const mid = [x0 + 0.002 * s, y0 - len * 0.55, z + 0.004];
+      add('hand' + L, roundCone([x0, y0 + 0.006, z], mid, 0.0088, 0.0078), 0.007);
+      add('hand' + L, roundCone(mid, [x0 - 0.002 * s, y0 - len, z + 0.012], 0.0078, 0.0064), 0.004);
+    }
+    add('shin' + L, ellipsoid([0.1 * s, 0.505, 0.055], [0.03, 0.034, 0.016]), 0.02);          // kneecap
+    add('chest', capsule([0.02 * s, 1.43, 0.062], [0.16 * s, 1.44, 0.008], 0.009), 0.02);      // collarbone
     add('thigh' + L, roundCone(J('thigh'), J('shin'), 0.078, 0.052), 0.05);
     add('thigh' + L, ellipsoid([0.1 * s, 0.75, 0.02], [0.068, 0.15, 0.07]), 0.04);           // quads
     add('shin' + L, roundCone(J('shin'), J('foot'), 0.05, 0.034), 0.03);
@@ -115,9 +125,14 @@ const GLASS_VS = /* glsl */`
   }`;
 const GLASS_FS = /* glsl */`
   uniform vec3 uColor; uniform float uAlpha, uRim, uFill, uSpec, uBack; uniform vec3 uKey, uKey2;
-  uniform vec3 uWarm; uniform float uWarmAmt, uLegs;
+  uniform vec3 uWarm; uniform float uWarmAmt, uLegs, uDetail, uScanY, uScanAmt;
   varying vec3 vN; varying vec3 vV; varying vec3 vRest; varying vec3 vWorld;
   varying vec3 vTint;
+  float hh(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+  float vn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+    float a = mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y);
+    float b = mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y);
+    return mix(a, b, f.z); }
   void main(){
     vec3 N = normalize(vN), V = normalize(vV);
     if (uBack > 0.5) N = -N;
@@ -132,6 +147,18 @@ const GLASS_FS = /* glsl */`
     float legs = uLegs * (1. - smoothstep(0.78, 0.95, vRest.y)) * smoothstep(0.05, 0.2, vRest.y);
     vec3 c = col * (uFill + f * uRim) + uSpec * (s1 + s2) * vec3(1., .97, .93) + uWarm * warm * (0.3 + f)
            + vec3(1., 0.45, 0.15) * legs * (0.12 + 0.9 * f);
+    if (uDetail > 0.) {
+      // skin: a fine grain in the sheen, and a slower mottling
+      float grain = vn3(vRest * 420.) * 0.6 + vn3(vRest * 90.) * 0.4;
+      c *= mix(1., 0.72 + 0.56 * grain, uDetail);
+      // anatomy-chart contour lines every 1.4 cm, strongest on the grazing edges
+      float iso = 1. - abs(fract(vRest.y * 72.) - .5) * 2.;
+      iso = smoothstep(0.86, 1., iso);
+      c += col * iso * (0.025 + 0.22 * f) * uDetail;
+      // the scan band sweeping up the body
+      float sd = (vRest.y - uScanY) / 0.012;
+      c += vec3(0.55, 0.9, 1.) * exp(-sd * sd) * uScanAmt * (0.25 + 1.2 * f);
+    }
     gl_FragColor = vec4(c * uAlpha, 1.);
   }`;
 
@@ -140,6 +167,7 @@ export function glassMaterials(P) {
     uColor: { value: new THREE.Color(P.glass) }, uAlpha: { value: 1 }, uRim: { value: 1.5 }, uFill: { value: 0.008 },
     uSpec: { value: 1 }, uKey: { value: new THREE.Vector3(-0.5, 0.8, 0.6) }, uKey2: { value: new THREE.Vector3(0.9, 0.2, -0.3) },
     uBreath: { value: 0 }, uBack: { value: 0 }, uWarm: { value: new THREE.Color(P.fat) }, uWarmAmt: { value: 0 }, uLegs: { value: 0 },
+    uDetail: { value: 0 }, uScanY: { value: -1 }, uScanAmt: { value: 0 },
   };
   const front = new THREE.ShaderMaterial({
     uniforms: u, vertexShader: GLASS_VS, fragmentShader: GLASS_FS,
