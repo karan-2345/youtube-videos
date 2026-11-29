@@ -95,6 +95,13 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `tools/tts.py` caches each sentence by its text; in `brain_short` the key also holds the phonemes, so an
+  `IPA_FIXES` change re-synthesizes. Older Shorts need their `audio/cache` cleared after an IPA fix.
+- `brain_short/scenes/3d/lib/` has: a brain as a distance field with real-looking folds (`brain.js`), an old hanging
+  bulb with a glass shader (`bulb.js`), a neuron forest with deterministic pulses along axons (`neurons.js`), a cell
+  membrane cross-section with ion pumps (`membrane.js`), a supercomputer hall and a field of a million bulbs (`hall.js`).
+- The user may send a topic as a screenshot (e.g. Meta's Page assistant ideas). Take the topic, check its claims
+  (the screenshot's "more calculations than a supercomputer" needed softening to "a rough estimate"), write the hook.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +118,11 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-11-29)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The lightbulb brain Short (`brain_short/`, "your brain runs on 20 watts") was delivered on 2026-11-29; see
+  `brain_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were
+  delivered before it; the user hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +142,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Your brain runs on lightbulb power (20 watts) | `brain_short/` | 70.4 s | delivered 2026-11-29 |

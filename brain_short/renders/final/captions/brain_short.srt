@@ -1,0 +1,89 @@
+1
+00:00:00,300 --> 00:00:03,574
+Your brain is running on about 20 watts
+right now,
+
+2
+00:00:03,574 --> 00:00:06,242
+which is as much power as one dim
+lightbulb,
+
+3
+00:00:06,242 --> 00:00:11,941
+and with that trickle it does work the
+fastest supercomputers need millions of
+watts to match.
+
+4
+00:00:12,391 --> 00:00:16,261
+Because inside your head are about 86
+billion neurons,
+
+5
+00:00:16,261 --> 00:00:21,067
+roughly ten for every person alive, and
+each is wired to thousands of others,
+
+6
+00:00:21,067 --> 00:00:23,876
+making around 100 trillion connections.
+
+7
+00:00:24,326 --> 00:00:25,923
+When you hear these words,
+
+8
+00:00:25,923 --> 00:00:30,836
+electric pulses race along those wires at
+up to 400 kilometres an hour,
+
+9
+00:00:30,836 --> 00:00:35,749
+and every pulse costs energy, because the
+cell must pump salt back out to reset.
+
+10
+00:00:36,199 --> 00:00:39,147
+So your brain is only about 2% of your
+weight,
+
+11
+00:00:39,147 --> 00:00:43,434
+but it burns about a fifth of your energy,
+and it keeps burning while you sleep.
+
+12
+00:00:43,884 --> 00:00:49,438
+Meanwhile the fastest supercomputers fill
+whole halls and draw over 20 million
+watts,
+
+13
+00:00:49,438 --> 00:00:53,868
+a million times more, to match a rough
+estimate of what one brain does.
+
+14
+00:00:54,318 --> 00:00:56,965
+And the trick is that your brain is
+thrifty,
+
+15
+00:00:56,965 --> 00:01:00,575
+because only a tiny share of its neurons
+fire at any moment,
+
+16
+00:01:00,575 --> 00:01:03,162
+while the rest wait quietly for their
+turn.
+
+17
+00:01:03,612 --> 00:01:06,153
+So next time you see a dim lightbulb
+glowing,
+
+18
+00:01:06,153 --> 00:01:09,427
+remember what that same trickle is doing
+behind your eyes.
