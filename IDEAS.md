@@ -48,3 +48,7 @@ as `pyramid_short/`). Facts not checked yet:
 > giant pendulum makes the clock gain almost half a second a day."
 
 Add new ideas here, with the hook line, the surprise and the 3D picture.
+
+**Cut-away ideas** (proposed 2026-11-30 with Liberty, which was made as `liberty_short/`). Facts not checked yet:
+- Titanic's compartments: built to float with four of sixteen flooded, the iceberg opened six, and the walls didn't reach the top (the hull cut lengthwise, water spilling room to room).
+- The toilet's hidden pipe: no pump, a bent siphon empties the bowl once water spills over its top (a toilet sliced in half).

@@ -402,15 +402,17 @@ export function buildStatue(P, { h = 0.11, rnd = Math.random } = {}) {
   }
   // arm truss: four chords from the pylon top up the arm to the torch
   {
-    const a = V(-1.4, 25.2, 0.15), b = V(-4.65, 41.2, 1.02);
-    const ax = b.clone().sub(a).normalize(), s1 = V(0, 0, 1).cross(ax).normalize(), s2 = ax.clone().cross(s1).normalize();
-    const NS = 12;
-    const chord = (k, i) => { const u = k / NS, w = 0.62 - 0.3 * u; const [p, q] = CS[i]; return a.clone().lerp(b, u).addScaledVector(s1, p * w).addScaledVector(s2, q * w); };
+    // the truss follows the arm's axis (shoulder, elbow, wrist, torch) so it stays inside the skin
+    const curve = new THREE.CatmullRomCurve3([V(-1.4, 25.2, 0.15), V(-3.05, 26.9, 0.12), V(S.rElbow[0], S.rElbow[1], S.rElbow[2]),
+      V(S.rWrist[0], S.rWrist[1], S.rWrist[2]), V(-4.64, 39.6, 1.0)], false, 'centripetal');
+    const NS = 18;
+    const frameAt = (u) => { const ax = curve.getTangent(u).normalize(); const s1 = V(0, 0, 1).cross(ax).normalize(); return { o: curve.getPoint(u), ax, s1, s2: ax.clone().cross(s1).normalize() }; };
+    const chord = (k, i) => { const u = k / NS, w = 0.5 - 0.3 * u; const f = frameAt(u); const [p, q] = CS[i]; return f.o.clone().addScaledVector(f.s1, p * w).addScaledVector(f.s2, q * w); };
     for (let k = 0; k < NS; k++) for (let i = 0; i < 4; i++) {
-      const g = gN(lerp(a.y, b.y, k / NS));
-      pyl.beam(chord(k, i), chord(k + 1, i), 0.2, 0.2, s1, g);
-      pyl.beam(chord(k + 1, i), chord(k + 1, (i + 1) % 4), 0.1, 0.1, ax, g);
-      pyl.beam(chord(k, i), chord(k + 1, (i + 1) % 4), 0.08, 0.08, ax, g);
+      const f = frameAt(k / NS), g = gN(f.o.y);
+      pyl.beam(chord(k, i), chord(k + 1, i), 0.18, 0.18, f.s1, g);
+      pyl.beam(chord(k + 1, i), chord(k + 1, (i + 1) % 4), 0.09, 0.09, f.ax, g);
+      pyl.beam(chord(k, i), chord(k + 1, (i + 1) % 4), 0.07, 0.07, f.ax, g);
     }
     // braces from the pylon to the arm
     for (const [sx, sz] of CS) pyl.beam(post(sx, sz, 22.8), chord(2, sx < 0 ? 0 : 1), 0.16, 0.16, V(0, 1, 0), gN(23));
