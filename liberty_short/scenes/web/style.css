@@ -1,0 +1,16 @@
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-VariableFont_opsz,wght.ttf'); font-weight: 100 900; font-style: normal; }
+:root {
+  --bg: #06090C;
+  --patina: #6FC2A4;
+  --copper: #D9844A;
+  --iron: #3B3A3F;
+  --rust: #B4532A;
+  --steel: #BFD4E6;
+  --gold: #FFC54A;
+  --ink: #F7F3EC;
+  --ink-dim: #D9D2C4;
+  --ink-faint: #8E8578;
+  --accent: #E5482C;
+  --cool: #9FE3CF;
+  --good: #8FD0FF;
+}
