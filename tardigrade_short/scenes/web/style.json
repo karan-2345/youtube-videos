@@ -1,0 +1,15 @@
+{
+ "palette": {
+  "bg": "#04060A",
+  "ink": "#F7F3EC",
+  "ink_dim": "#D9D2C4",
+  "ink_faint": "#8E8578",
+  "accent": "#FFB347",
+  "cool": "#7FE0FF",
+  "hot": "#FF5A36",
+  "good": "#7CF29A",
+  "space": "#020409",
+  "moss": "#5FA33A",
+  "bear": "#E9C9A0"
+ }
+}
