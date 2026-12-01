@@ -25,7 +25,7 @@ export function buildSlide() {
         float f = fbm(p * 2.5) * 0.6 + fbm(p * 9. + 2.) * 0.4;
         float frost = smoothstep(0.3, 0.6, f + uFrost - 0.5) * uFrost;
         float spark = smoothstep(0.9, 0.99, vnoise(p * 160. + 7.));
-        c = mix(c, vec3(0.32, 0.45, 0.6) * (0.5 + 0.6 * f) + vec3(0.8, 0.9, 1.0) * spark * 0.8, clamp(frost, 0., 1.) * 0.75);
+        c = mix(c, vec3(0.12, 0.2, 0.3) * (0.5 + 0.8 * f) + vec3(0.8, 0.9, 1.0) * spark * 0.8, clamp(frost, 0., 1.) * 0.8);
         // the wet ring where a drop has spread
         float wr = length(p - uWetC);
         c += vec3(0.5, 0.75, 1.0) * uWet * (smoothstep(0.04, 0.0, abs(wr - 1.08)) * 0.22 + exp(-wr * wr * 3.) * 0.06);

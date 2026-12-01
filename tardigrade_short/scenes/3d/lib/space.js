@@ -70,7 +70,7 @@ export function buildEarth({ R = 600, tex } = {}) {
         float sh = smoothstep(band - 0.03, band + 0.11, fbmk((Pc + L * 0.004) * 3.4 + w * 1.7 + vec3(0., 3., 0.), 5) * 0.75 + (cu - 0.5) * 0.55);
         vec3 col = alb * max(ndl, 0.) * 1.6 * uSunCol * (1. - 0.55 * sh * (1. - cov));
         vec3 H = normalize(L + V);
-        float glint = pow(max(dot(N, H), 0.), 400.) * 7. + pow(max(dot(N, H), 0.), 60.) * 0.06;
+        float glint = pow(max(dot(N, H), 0.), 500.) * 2.2 + pow(max(dot(N, H), 0.), 80.) * 0.025;
         col += uSunCol * glint * (1. - land) * (1. - cov) * step(0., ndl);
         float lump = 0.82 + 0.3 * (cu - 0.5) * 2. + 0.12 * fine;
         vec3 cl = vec3(1.0, 0.99, 0.97) * (max(ndl, 0.) * 1.12 * lump + 0.02) * mix(vec3(1.0, 0.7, 0.45), vec3(1.), smoothstep(0.0, 0.3, ndl));

@@ -62,7 +62,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const landTex = await new THREE.TextureLoader().loadAsync('/assets/land.png');
   landTex.colorSpace = THREE.NoColorSpace; landTex.wrapS = THREE.RepeatWrapping; landTex.anisotropy = 8;
   const earth = buildEarth({ R: 600, tex: landTex }); SETS.space.add(earth.group);
-  const SUN = V3(-0.62, 0.6, -0.5).normalize();
+  const SUN = V3(-0.5, 0.95, -0.45).normalize();
   const sunL = new THREE.DirectionalLight(col('#FFF3E2'), 5.2); sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048);
   sunL.shadow.camera.left = -1.5; sunL.shadow.camera.right = 1.5; sunL.shadow.camera.top = 1.5; sunL.shadow.camera.bottom = -1.5;
   sunL.shadow.bias = -0.0004; sunL.shadow.normalBias = 0.01;
@@ -82,7 +82,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // the bear drifting in orbit: a slow tumble, the legs paddling, continuous across the loop
   function floatPose(t) {
     const u = tau(t);
-    return { rot: V3(0.12 + 0.05 * Math.sin(u * 0.4), -0.05 + u * 0.035, 0.16 + 0.04 * Math.sin(u * 0.3 + 1)), walk: u * 0.42, amp: 0.75, pos: V3(0, 0.02 * Math.sin(u * 0.7), 0) };
+    return { rot: V3(0.12 + 0.06 * Math.sin(u * 0.5), -0.05 + u * 0.05, 0.16 + 0.05 * Math.sin(u * 0.4 + 1)), walk: u * 0.42, amp: 0.75, pos: V3(0, 0.02 * Math.sin(u * 0.7), 0) };
   }
   // ---------------------------------------------------------------- the slide (darkfield)
   const slide = buildSlide(); SETS.slide.add(slide.group);
@@ -95,7 +95,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const slideEnv = (() => { const s = new THREE.Scene(); s.background = col('#000000');
     const ring = new THREE.Mesh(new THREE.TorusGeometry(3, 0.5, 16, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.8, 3.2) })); ring.rotation.x = Math.PI / 2; ring.position.y = -0.8; s.add(ring);
     return pmrem.fromScene(s, 0.04).texture; })();
-  const ice = iceBlocks(1, { glow: 0.35 }); ice.mesh.material.transparent = true; ice.mesh.material.opacity = 0.62; ice.mesh.material.depthWrite = false; ice.mesh.renderOrder = 6;
+  const ice = iceBlocks(1, { glow: 0.35 }); ice.mesh.material.transparent = true; ice.mesh.material.opacity = 0.42; ice.mesh.material.color.set('#D8ECF5'); ice.mesh.material.depthWrite = false; ice.mesh.renderOrder = 6;
   SETS.slide.add(ice.mesh);
   const EGG_AT = [V3(-0.68, GROUND + 0.1, 0.16), V3(-0.62, GROUND + 0.1, -0.2), V3(-0.85, GROUND + 0.1, -0.02)];
   const pop = (t, t0, d = 0.35) => { const k = clamp01((t - t0) / d); return k <= 0 ? 0 : 1 + 0.25 * Math.sin(k * Math.PI) * (1 - k) * 2 - 0 * k; };
@@ -147,7 +147,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const L = (a, b, k) => a.clone().lerp(b, k);
   function floatCam(t) {
     const u = tau(t);
-    const a = 0.62 + u * 0.012, d = 3.25 - 0.08 * Math.sin(u * 0.25);
+    const a = 0.62 + u * 0.035, d = 3.2 - u * 0.06;
     const pos = V3(Math.sin(a) * d, 0.42 + 0.03 * u, Math.cos(a) * d);
     return { pos, tgt: V3(0.06, -0.22, 0), fov: 36 };
   }
@@ -156,7 +156,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     switch (name) {
       case 'float': return floatCam(t);
       case 'finale': {
-        const f = floatCam(t), kk = ease.inOut(ramp(t, s, D - 0.35));
+        const f = floatCam(t), uu = clamp01((t - s) / (D - 0.2 - s)), kk = 1 - Math.pow(1 - uu, 2.6);
         const far = f.pos.clone().multiplyScalar(2.6).add(V3(1.2, -0.9, 0.8));
         return { pos: far.lerp(f.pos, kk), tgt: f.tgt.clone().add(V3(0, 0.25 * (1 - kk), 0)), fov: lerp(30, 36, kk) };
       }
@@ -189,7 +189,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         const tc = door.hero.position;
         const d = Math.exp(lerp(Math.log(20), Math.log(330), kk));
         const dir = V3(lerp(0.3, 0.3, kk), lerp(0.35, 0.42, kk), 1).normalize();
-        const tg = L(V3(tc.x + 1, tc.y + 4.2, tc.z + 2), V3(-8, 70, 20), ease.inOut(ramp(t, s + 0.6, e)));
+        const tg = L(V3(tc.x + 1, tc.y + 4.2, tc.z + 2), V3(-26, 64, 26), ease.inOut(ramp(t, s + 0.6, e)));
         return { pos: tg.clone().addScaledVector(dir, d).add(G), tgt: tg.clone().add(G), fov: 36 };
       }
       case 'name': {
@@ -205,20 +205,21 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       }
       case 'rain': {
         const b = bearOnLeaf(1.0).pos;
-        return { pos: b.clone().add(V3(lerp(1.7, 1.5, k), lerp(0.55, 0.4, k), lerp(3.2, 2.7, k))).add(G), tgt: b.clone().add(V3(0, lerp(0.55, 0.0, ease.inOut(k)), 0)).add(G), fov: 36 };
+        const tI = A.drop2 + 0.35, fall = clamp01((tI - t) / 0.9);
+        return { pos: b.clone().add(V3(lerp(1.7, 1.5, k), lerp(0.55, 0.4, k), lerp(3.2, 2.7, k))).add(G), tgt: b.clone().add(V3(-0.2, 0.15 + 1.6 * fall * fall, 0.15)).add(G), fov: 38 };
       }
       case 'drip': {
         const a = lerp(0.45, 0.95, ease.inOut(k)), d = lerp(1.7, 3.1, ease.inOut(k));
         return { pos: V3(Math.sin(a) * d, lerp(0.1, 0.75, ease.inOut(k)), Math.cos(a) * d).add(G), tgt: V3(lerp(0.0, -0.05, k), lerp(-0.1, -0.16, k), 0).add(G), fov: 34 };
       }
       case 'frozen': {
-        const a = lerp(0.35, 0.6, k), d = lerp(3.0, 2.7, ease.inOut(k));
-        return { pos: V3(Math.sin(a) * d - 0.2, lerp(1.35, 1.0, ease.inOut(k)), Math.cos(a) * d).add(G), tgt: V3(-0.22, -0.2, 0).add(G), fov: 34 };
+        const a = lerp(0.3, 0.45, k), d = lerp(3.5, 3.2, ease.inOut(k));
+        return { pos: V3(Math.sin(a) * d - 0.35, lerp(1.25, 0.95, ease.inOut(k)), Math.cos(a) * d).add(G), tgt: V3(-0.38, -0.2, 0.15).add(G), fov: 34 };
       }
       case 'poke': {
         const a = lerp(1.05, 0.62, ease.inOut(k)), d = lerp(3.0, 2.6, ease.inOut(k));
         const bx = -0.3 + (Math.min(t, A.soft - 0.05) - s) * 0.09;
-        return { pos: V3(Math.sin(a) * d + bx, lerp(0.6, 0.9, k), Math.cos(a) * d).add(G), tgt: V3(bx + 0.02, -0.1, 0).add(G), fov: 34 };
+        return { pos: V3(Math.sin(a) * d + bx + 0.12, lerp(0.6, 0.9, k), Math.cos(a) * d).add(G), tgt: V3(bx + 0.14, -0.1, 0).add(G), fov: 34 };
       }
     }
     return { pos: V3(0, 0, 5).add(G), tgt: V3(0, 0, 0).add(G), fov: 40 };
@@ -310,9 +311,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
           const k = clamp01((t - hatch) / 0.4);
           slide.eggs.set(i, { pos, s: 1 - ease.in(k), rot: i * 1.7 });
           const b = babies[i]; b.group.visible = true;
-          b.group.position.copy(pos).add(V3(-(t - hatch) * 0.12, -GROUND * 0.58 + GROUND * 0.42 - 0.0, (i ? -1 : 1) * (t - hatch) * 0.05));
+          b.group.position.copy(pos).add(V3((i ? -0.04 : 0.03) * (t - hatch), 0, (t - hatch) * 0.16));
           b.group.position.y = GROUND - GROUND * 0.42;
-          b.group.rotation.set(0, Math.PI * 0.85 + i * 0.6, 0);
+          b.group.rotation.set(0, -Math.PI / 2 + (i ? 0.35 : -0.25), 0);
           b.group.scale.setScalar(0.42 * (0.5 + 0.5 * ease.out(k)));
           b.U.uDry.value = 0;
           b.pose({ walk: (t - hatch) * 0.9 + i * 0.3, amp: 1 });
@@ -441,6 +442,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       earth.place(camera, { alt: re ? 3 : 26, downDir: V3(0, -1, 0), fwd: re ? 0.2 : 0.16, side: re ? -0.25 : 0.12, lat: re ? 38 : 27, lon: (re ? 20 : -24) + tau(t) * 0.07, heading: re ? 2.2 : 2.3,
         cloudT: tau(t) * 0.0009, sunDir: sunFor(shot), sunSize: 300 });
       earth.U.uExpo.value = 1;
+      if (Q.has('hideE')) { const h = Q.get('hideE').split(','); earth.air.visible = !h.includes('air'); earth.sun.visible = !h.includes('sun'); earth.earth.visible = !h.includes('earth'); }
     }
     overlays(t, shot);
   }
@@ -482,23 +484,24 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     cant1: ov.el('THE ANIMAL THAT', 't mid2'), cant2: ov.el('<span class="strk">CAN’T DIE</span>', 't big'), notq: ov.el('NOT QUITE', 't mid hot'),
     awake: ov.el('AWAKE', 't lab2'), soft: ov.el('SOFT & FRAGILE', 't mid hot'),
     superp: ov.el('ITS SUPERPOWER', 't lab2'), pause: ov.el('<span class="pause"></span><span class="pause"></span>&nbsp;PAUSE', 't big amb'),
-    astro: ov.el('NATURE’S TOUGHEST<br>ASTRONAUT', 't mid'),
+    astro: ov.el('NATURE’S TOUGHEST<br>ASTRONAUT', 't mid2'),
   };
   const ln = { box: ov.line(P.ink, 4), eggs: ov.line(P.accent, 4), mm: ov.line(P.accent, 6), mmA: ov.line(P.accent, 6), mmB: ov.line(P.accent, 6), here: ov.line(P.accent, 4), bab: ov.line(P.good, 4), bab2: ov.line(P.good, 4) };
   const wp = (set, x, y, z) => toScreen(V3(x, y, z).add(SETS[set].position), camera);
+  if (Q.has('cover')) document.getElementById('overlay').style.display = 'none';
   function overlays(t, name) {
     const Y1 = 360, Y2 = 470, Y3 = 560;
     // the title: frame 0 and the end are the same picture
-    const titleOn = Math.max(1 - ramp(t, A.tendays - 0.35, A.tendays - 0.05), ramp(t, A.astronaut_e + 0.25, D - 0.2));
+    const titleOn = Math.max(1 - ramp(t, A.tendays - 0.35, A.tendays - 0.05), ramp(t, A.astronaut_e + 0.42, D - 0.2));
     const tops = [titleOn, fadeWin(t, A.tendays - 0.1, A.and1 - 0.15), fadeWin(t, A.nosuit - 0.1, A.and1 - 0.15), name === 'capsule' ? 1 : 0,
       fadeWin(t, A.earth - 0.2, startOf('drip')), fadeWin(t, A.drop1, endOf('drip')), fadeWin(t, A.tardi - 0.1, A.but1 - 0.12), fadeWin(t, A.dries - 0.2, startOf('inside')),
       fadeWin(t, A.proteins - 0.2, startOf('chamber')), fadeWin(t, A.boiling - 0.2, endOf('chamber')), fadeWin(t, A.drop2 - 0.1, endOf('rain')),
       fadeWin(t, A.japan - 0.2, endOf('frozen')), fadeWin(t, A.isnt - 0.1, startOf('finale')), fadeWin(t, A.toughest - 0.15, D)];
     const topOn = Math.max(...tops);
     ov.place(el.plate, 0, 0, { anchor: 'tl', opacity: 0.8 * topOn });
-    place(el.title1, 540, 330, titleOn * (1 - fadeWin(t, A.toughest - 0.15, A.astronaut_e + 0.45)));
-    place(el.title2, 540, 445, titleOn * (1 - fadeWin(t, A.toughest - 0.15, A.astronaut_e + 0.45)), t > D * 0.5 ? popScale(t, A.astronaut_e + 0.3) : null);
-    place(el.astro, 540, 390, fadeWin(t, A.toughest - 0.15, A.astronaut_e + 0.55), popScale(t, A.toughest - 0.15));
+    place(el.title1, 540, 330, titleOn);
+    place(el.title2, 540, 445, titleOn, t > D * 0.5 ? popScale(t, A.astronaut_e + 0.42) : null);
+    place(el.astro, 540, 390, fadeWin(t, A.toughest - 0.15, A.astronaut_e + 0.4, 0.2), popScale(t, A.toughest - 0.15));
     // hook
     place(el.days, 540, 380, fadeWin(t, A.tendays - 0.1, A.nosuit - 0.1), popScale(t, A.tendays - 0.1));
     place(el.daysLab, 540, 505, fadeWin(t, A.tendays, A.nosuit - 0.1));
@@ -595,12 +598,19 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   return {
     scene, camera, update,
     post: Q.has('nopost') ? null : { ss: SS, msaa: 0, samples: 1, shutter: 0.5, grain: 0.022, vignette: 0.28, exposure: 1.0, bloom: Number(Q.get('bloom') ?? 0.16), bloomThreshold: 1.0, bg: P.bg },
-    blurSamples(t) { return Math.max(1, Number(Q.get('blur') ?? 1)); },
+    blurSamples(t) {
+      // motion blur where things move fast: the loop seam and the finale's approach, the capsule and re-entry, the
+      // falling drops, the doorstep pull-back, the piston
+      const K = Math.max(1, Number(Q.get('blur') ?? 3));
+      for (const [a, b] of [[-1, 0.6], [startOf('capsule') - 0.1, startOf('drip') + 1.6], [startOf('door') - 0.1, endOf('door') + 0.1],
+        [A.pressure - 0.4, A.pressure + 0.8], [startOf('rain') + 0.1, A.drop2 + 1.0], [startOf('finale') - 0.1, D + 1]]) if (t > a && t < b) return K;
+      return 1;
+    },
     look(t) {
       const shot = shotAt(t)[0], set = setOf[shot];
       if (Q.has('focus')) return { dof: { focus: Number(Q.get('focus')), range: Number(Q.get('range') ?? 1), max: 12 } };
       if (set === 'door') { const c = cameraFor(shot, t); const f = c.pos.distanceTo(c.tgt); return { dof: { focus: f, range: 0.35 * f, max: Q.has('nodof') ? 0 : 12 } }; }
-      if (set === 'slide' || set === 'moss') { const c = cameraFor(shot, t); const f = c.pos.distanceTo(c.tgt); return { dof: { focus: f, range: set === 'moss' ? 0.9 : 1.0, max: Q.has('nodof') ? 0 : 14 } }; }
+      if (set === 'slide' || set === 'moss') { const c = cameraFor(shot, t); const f = c.pos.distanceTo(c.tgt); return { dof: { focus: f, range: set === 'moss' ? 0.9 : 1.0, max: Q.has('nodof') ? 0 : shot === 'rain' ? 7 : 14 } }; }
       return {};
     },
   };

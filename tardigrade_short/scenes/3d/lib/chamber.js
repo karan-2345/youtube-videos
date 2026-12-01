@@ -103,20 +103,23 @@ export function buildChamber() {
     frag: { '#include <emissivemap_fragment>': '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.55, 1.0, 0.3) * uRad * 6.;' },
   }));
   emitter.position.set(-3.2, 1.6, -3.3); emitter.lookAt(0, GROUND + 0.1, 0); emitter.rotateX(Math.PI / 2); g.add(emitter);
-  const NR = 500, rp = new Float32Array(NR * 3), rs = new Float32Array(NR * 2);
-  for (let i = 0; i < NR; i++) { rp.set([(rnd() - 0.5) * 0.9, (rnd() - 0.5) * 0.9, rnd()], i * 3); rs.set([rnd(), rnd()], i * 2); }
-  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('aS', new THREE.BufferAttribute(rs, 2));
+  const NR = 260, rp = new Float32Array(NR * 2 * 3), rs = new Float32Array(NR * 2 * 3);
+  for (let i = 0; i < NR; i++) {
+    const x = (rnd() - 0.5) * 0.9, y = (rnd() - 0.5) * 0.9, z = rnd(), sp = rnd(), c = rnd();
+    for (let e = 0; e < 2; e++) { rp.set([x, y, z], (i * 2 + e) * 3); rs.set([sp, c, e], (i * 2 + e) * 3); }
+  }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('aS', new THREE.BufferAttribute(rs, 3));
   const src = emitter.position.clone(), dst = new THREE.Vector3(0, GROUND + 0.12, 0);
-  const rays = new THREE.Points(rg, new THREE.ShaderMaterial({
+  const rays = new THREE.LineSegments(rg, new THREE.ShaderMaterial({
     uniforms: { ...U, uSrc: { value: src }, uDst: { value: dst } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec2 aS; uniform float uT, uRad; uniform vec3 uSrc, uDst; varying float vA; varying vec3 vC;
-      void main(){ float k = fract(position.z + uT * (1.6 + aS.x * 1.4));
+    vertexShader: `attribute vec3 aS; uniform float uT, uRad; uniform vec3 uSrc, uDst; varying float vA; varying vec3 vC;
+      void main(){ float k = fract(position.z + uT * (1.3 + aS.x * 1.2)) - aS.z * 0.07;
         vec3 dir = uDst - uSrc; vec3 side = normalize(cross(dir, vec3(0., 1., 0.))), up = normalize(cross(side, dir));
-        vec3 p = uSrc + dir * k * 1.15 + (side * position.x + up * position.y) * (0.2 + k * 0.6);
-        vA = uRad * (0.4 + aS.y) * smoothstep(0., 0.1, k) * (1. - smoothstep(0.9, 1.1, k));
-        vC = mix(vec3(0.5, 1.0, 0.35), vec3(0.75, 0.45, 1.0), aS.y);
-        vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = (3. + 6. * aS.y) * (5. / -mv.z); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: 'varying float vA; varying vec3 vC; void main(){ vec2 q = gl_PointCoord - .5; float d = dot(q, q) * 4.; if (d > 1.) discard; gl_FragColor = vec4(vC * vA * (1. - d) * 2.2, 1.); }',
+        vec3 p = uSrc + dir * k * 1.15 + (side * position.x + up * position.y) * (0.15 + k * 0.5);
+        vA = uRad * (0.5 + aS.y) * smoothstep(0., 0.1, k) * (1. - smoothstep(0.9, 1.1, k)) * (1. - aS.z * 0.8);
+        vC = mix(vec3(0.45, 1.0, 0.3), vec3(0.75, 0.45, 1.0), step(0.6, aS.y));
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+    fragmentShader: 'varying float vA; varying vec3 vC; void main(){ gl_FragColor = vec4(vC * vA * 3., 1.); }',
   }));
   rays.frustumCulled = false; g.add(rays);
   g.traverse((o) => { if (o.isMesh && !o.material.transparent) o.receiveShadow = true; });

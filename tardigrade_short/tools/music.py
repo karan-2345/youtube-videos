@@ -1,8 +1,8 @@
 """
-tools/music.py -- a generated music bed (no samples, no licences) with the feel of a sea shanty: 6/8 in D minor,
-Dm - Bb - F - C, a plucked guitar arpeggio (Karplus-Strong), a plucked bass on the dotted beats, a soft concertina
-pad (reeds: square-ish tones with a bellows tremolo), a fiddle tune, and a bodhran in the middle of the film only, so
-the end flows back into the start.
+tools/music.py -- a generated music bed (no samples, no licences) for the tardigrade Short: curious, glowing,
+a little cosmic. D major with a lifted fourth (Dmaj9 - Bm9 - Gmaj7(#11) - A6sus), 4/4: a warm detuned pad, a bell-like
+FM pluck playing arpeggios, a soft sub bass, a felt-piano motif in the hush, and a light beat (kick, rim, shaker) in
+the middle of the film only, so the end flows back into the start.
 
 The tempo is set so a whole number of 4-bar phrases fills the video: the bed loops seamlessly with the picture.
 
@@ -15,7 +15,6 @@ import numpy as np
 from scipy.signal import butter, oaconvolve, sosfilt
 
 SR = 48_000
-
 NOTE = {n: 440 * 2 ** ((i - 9) / 12) for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 
 
@@ -24,134 +23,140 @@ def hz(name: str) -> float:
     return NOTE[n] * 2 ** (o - 4)
 
 
-CHORDS = [["D3", "A3", "D4", "F4", "A4"], ["A#2", "F3", "A#3", "D4", "F4"], ["F2", "C3", "F3", "A3", "C4"], ["C3", "G3", "C4", "E4", "G4"]]
-ARP = [0, 2, 3, 4, 3, 2]                      # eighths: root-ish up and down
-# the fiddle tune: two 4-bar phrases (note, eighths); bar = 6 eighths
-TUNE = [
-    [("A4", 3), ("D5", 2), ("E5", 1)], [("F5", 3), ("D5", 3)], [("C5", 2), ("A4", 1), ("F4", 2), ("A4", 1)], [("G4", 3), ("E4", 3)],
-    [("A4", 2), ("D5", 1), ("F5", 2), ("A5", 1)], [("G5", 2), ("F5", 1), ("D5", 3)], [("C5", 2), ("F5", 1), ("E5", 2), ("C5", 1)], [("D5", 6)],
+# root (bass), pad voicing, arpeggio notes
+CHORDS = [
+    ("D2", ["A3", "C#4", "E4", "F#4"], ["D4", "A4", "C#5", "E5", "F#5", "E5", "C#5", "A4"]),
+    ("B1", ["A3", "C#4", "D4", "F#4"], ["B3", "F#4", "A4", "C#5", "D5", "C#5", "A4", "F#4"]),
+    ("G1", ["G3", "B3", "D4", "F#4"], ["G4", "B4", "D5", "F#5", "C#5", "D5", "B4", "F#4"]),
+    ("A1", ["G3", "A3", "D4", "F#4"], ["A3", "E4", "A4", "D5", "F#5", "E5", "D5", "A4"]),
 ]
+MOTIF = [("F#5", 0, 3), ("E5", 3, 1), ("D5", 4, 2), ("A4", 6, 2)]       # (note, start eighth, length in eighths)
 
 
-def _ks(f: float, dur: float, seed: int, bright: float = 0.6, decay: float = 0.995) -> np.ndarray:
-    r = np.random.default_rng(seed)
-    n = int(dur * SR)
-    p = max(2, int(round(SR / f)))
-    buf = r.uniform(-1, 1, p)
-    for _ in range(3 - int(2 * bright)):
-        buf = np.convolve(buf, np.ones(5) / 5, mode="same")
-    buf -= buf.mean()
-    out = np.empty(n)
-    for i in range(n):
-        j = i % p
-        out[i] = buf[j]
-        buf[j] = decay * (0.5 * buf[j] + 0.5 * buf[(j + 1) % p])
-    t = np.arange(n) / SR
-    body = sosfilt(butter(2, [120, 2600], btype="band", fs=SR, output="sos"), out)
-    x = (0.5 * out + 0.7 * body) * np.minimum(1, (dur - t) / 0.05)
+def _lp(x, f, order=2):
+    return sosfilt(butter(order, f, btype="low", fs=SR, output="sos"), x, axis=0)
+
+
+def _pad(freqs, dur, rng):
+    n = int(dur * SR); t = np.arange(n) / SR
+    L, R = np.zeros(n), np.zeros(n)
+    for f in freqs:
+        for det, pan in ((-0.07, 0.25), (0.0, 0.5), (0.08, 0.75)):
+            ff = f * 2 ** (det / 12)
+            ph = rng.uniform(0, 1)
+            saw = 2 * ((ff * t + ph) % 1) - 1
+            L += saw * (1 - pan); R += saw * pan
+    x = np.stack([L, R], 1)
+    x = _lp(x, 1400, 2)
+    env = np.minimum(1, t / 0.9) * np.minimum(1, (dur - t) / 0.9)
+    return x * env[:, None] / (np.abs(x).max() + 1e-9)
+
+
+def _bell(f, dur, bright=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    mod = np.sin(2 * np.pi * f * 3.5 * t) * 2.2 * bright * np.exp(-t / 0.25)
+    x = np.sin(2 * np.pi * f * t + mod) * np.exp(-t / 0.9) + 0.25 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t / 0.35)
+    x *= np.minimum(1, t / 0.003)
     return x / (np.abs(x).max() + 1e-9)
 
 
-def _fiddle(f: float, dur: float, seed: int) -> np.ndarray:
-    r = np.random.default_rng(seed)
+def _piano(f, dur):
     n = int(dur * SR); t = np.arange(n) / SR
-    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.6 * t) * np.minimum(1, t / 0.25)
-    ph = np.cumsum(f * vib) / SR
-    saw = 2 * (ph % 1) - 1
-    bow = sosfilt(butter(2, [1500, 6000], btype="band", fs=SR, output="sos"), r.normal(0, 1, n)) * 0.04
-    x = sosfilt(butter(2, [250, 3200], btype="band", fs=SR, output="sos"), saw + bow)
-    env = np.minimum(1, t / 0.06) * np.minimum(1, (dur - t) / 0.08) * (0.85 + 0.15 * np.minimum(1, t / 0.4))
-    return x * env / (np.abs(x).max() + 1e-9)
+    x = sum(np.sin(2 * np.pi * f * k * t * (1 + 0.0004 * k * k)) * g * np.exp(-t / (1.4 / k)) for k, g in ((1, 1.0), (2, 0.45), (3, 0.2), (4, 0.1)))
+    x = _lp(x * np.minimum(1, t / 0.004), 2600)
+    return x / (np.abs(x).max() + 1e-9)
 
 
-def _reed(freqs, dur: float) -> np.ndarray:
+def _sub(f, dur):
     n = int(dur * SR); t = np.arange(n) / SR
-    x = np.zeros(n)
-    for f in freqs:
-        for k, g in ((1, 1.0), (3, 0.3), (5, 0.12)):
-            x += np.sin(2 * np.pi * f * k * t) * g * (1 + 0.002 * k)
-    x *= 0.85 + 0.15 * np.sin(2 * np.pi * 4.2 * t)           # bellows tremolo
-    x = sosfilt(butter(2, 1800, btype="low", fs=SR, output="sos"), x)
-    env = np.minimum(1, t / 0.25) * np.minimum(1, (dur - t) / 0.3)
-    return x * env / (np.abs(x).max() + 1e-9)
+    x = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * f * 2 * t)
+    env = np.minimum(1, t / 0.05) * np.exp(-t / 1.6) * np.minimum(1, (dur - t) / 0.1)
+    return x * env
 
 
-def _bodhran(rng, low=True):
+def _kick(rng):
     m = int(0.5 * SR); tt = np.arange(m) / SR
-    if low:
-        f = 70 + 50 * np.exp(-tt / 0.02)
-        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.16) + rng.normal(0, 1, m) * np.exp(-tt / 0.005) * 0.2
-    x = sosfilt(butter(2, [400, 2500], btype="band", fs=SR, output="sos"), rng.normal(0, 1, m)) * np.exp(-tt / 0.03)
-    return x + np.sin(2 * np.pi * 180 * tt) * np.exp(-tt / 0.04) * 0.5
+    return np.sin(2 * np.pi * np.cumsum(48 + 90 * np.exp(-tt / 0.03)) / SR) * np.exp(-tt / 0.22) + rng.normal(0, 1, m) * np.exp(-tt / 0.003) * 0.15
 
 
-def bed(total_s: float, drums_on: list = (), hush: list = (), seed: int = 41, **_) -> np.ndarray:
-    bars = max(4, int(round(total_s / 1.95 / 4)) * 4)        # whole 4-bar phrases (~92 dotted-quarter bpm)
+def _rim(rng):
+    m = int(0.15 * SR); tt = np.arange(m) / SR
+    x = sosfilt(butter(2, [1500, 6000], btype="band", fs=SR, output="sos"), rng.normal(0, 1, m)) * np.exp(-tt / 0.02)
+    return x + np.sin(2 * np.pi * 820 * tt) * np.exp(-tt / 0.015) * 0.4
+
+
+def _shaker(rng):
+    m = int(0.08 * SR); tt = np.arange(m) / SR
+    return sosfilt(butter(2, 7000, btype="high", fs=SR, output="sos"), rng.normal(0, 1, m)) * np.minimum(1, tt / 0.01) * np.exp(-tt / 0.025)
+
+
+def bed(total_s: float, drums_on: list = (), hush: list = (), seed: int = 7, **_) -> np.ndarray:
+    bars = max(4, int(round(total_s / 2.46 / 4)) * 4)            # whole 4-bar phrases (~98 bpm)
     bar = total_s / bars
-    e = bar / 6
-    n = int(total_s * SR) + 3 * SR
-    L, R = np.zeros(n), np.zeros(n)
+    e = bar / 8                                                    # an eighth note
+    n = int(total_s * SR) + 4 * SR
+    out = np.zeros((n, 2))
     rng = np.random.default_rng(seed)
     inside = lambda x, spans: any(a <= x < b for a, b in spans)
 
-    def put(x, i, gl, gr):
-        i = max(0, i); end = min(n, i + len(x))
-        if end > i:
-            L[i:end] += x[: end - i] * gl; R[i:end] += x[: end - i] * gr
+    def put(x, t0, g, pan=0.5):
+        i = max(0, int(t0 * SR)); end = min(n, i + len(x))
+        if end <= i:
+            return
+        seg = x[: end - i]
+        if seg.ndim == 1:
+            out[i:end, 0] += seg * g * (1 - pan) * 2 ** 0.5; out[i:end, 1] += seg * g * pan * 2 ** 0.5
+        else:
+            out[i:end] += seg * g
 
     cache: dict = {}
     for b in range(bars):
         t0 = b * bar
-        ch = CHORDS[b % 4]
+        root, pad, arp = CHORDS[b % 4]
         quiet = inside(t0 + bar / 2, hush)
-        # pad (always; quieter in a hush)
         key = ("pad", b % 4)
         if key not in cache:
-            cache[key] = _reed([hz(x) for x in ch[1:4]], bar + 0.35)
-        put(cache[key] * (0.05 if quiet else 0.08), int(t0 * SR), 0.9, 1.0)
-        # bass on the two dotted beats
-        for k, nm in ((0, ch[0]), (3, ch[1] if b % 2 else ch[0])):
-            key = ("bass", nm)
+            cache[key] = _pad([hz(x) for x in pad], bar + 1.0, np.random.default_rng(b % 4))
+        put(cache[key], t0, 0.12 if quiet else 0.16)
+        key = ("sub", root)
+        if key not in cache:
+            cache[key] = _sub(hz(root), bar * 0.5 + 0.2)
+        for k in (0, 4):
+            put(cache[key], t0 + k * e, 0.1 if quiet else 0.2)
+        # the arpeggio (sparser in the hush)
+        for k in range(8):
+            if quiet and k % 2:
+                continue
+            nm = arp[k]
+            key = ("bell", nm)
             if key not in cache:
-                cache[key] = _ks(hz(nm) / 2, 1.4, 7, bright=0.3, decay=0.997)
-            put(cache[key] * (0.06 if quiet else 0.13), int((t0 + k * e) * SR), 1, 1)
-        if not quiet:
-            # guitar arpeggio
-            for k in range(6):
-                if rng.random() < 0.05:
-                    continue
-                nm = ch[ARP[k]]
-                f = hz(nm) * 2
-                key = ("g", nm)
+                cache[key] = _bell(hz(nm), 1.6)
+            put(cache[key], t0 + k * e, (0.05 if k % 4 else 0.07) * (0.7 if quiet else 1), 0.3 + 0.4 * (k % 3) / 2)
+        # the felt piano motif: in the hush, and on the last phrase before the loop seam it stays out
+        if quiet or (4 <= b < bars - 4 and b % 4 == 2):
+            for nm, st, ln in MOTIF:
+                key = ("pno", nm)
                 if key not in cache:
-                    cache[key] = _ks(f, 0.9, int(f), bright=0.6)
-                pan = 0.5 + 0.2 * np.sin(k * 1.1 + b)
-                put(cache[key] * (0.085 if k in (0, 3) else 0.06), int((t0 + k * e) * SR), 1 - pan, pan)
-            # the fiddle tune, from the second phrase until the last one (so the loop seam is just guitar and pad)
-            if 4 <= b < bars - 4:
-                pos = 0
-                for nm, d in TUNE[b % 8]:
-                    key = ("f", nm, d)
-                    if key not in cache:
-                        cache[key] = _fiddle(hz(nm), d * e + 0.05, d)
-                    put(cache[key] * 0.07, int((t0 + pos * e) * SR), 0.7, 0.45)
-                    pos += d
-        # bodhran: the middle of the film only
+                    cache[key] = _piano(hz(nm), 2.5)
+                put(cache[key], t0 + st * e, 0.07, 0.55)
+        # the beat: the middle of the film only
         if inside(t0 + bar / 2, drums_on) and not quiet:
-            for k in range(6):
-                lo = k in (0, 3)
-                g = 0.12 if lo else (0.035 if k in (2, 5) else 0.02)
-                put(_bodhran(rng, lo) * g, int((t0 + k * e + (0.012 if k % 3 == 2 else 0)) * SR), 1, 0.9)
-    out = np.stack([L, R], 1)
-    out = sosfilt(butter(2, 6000, btype="low", fs=SR, output="sos"), out, axis=0)
-    ir_n = int(1.4 * SR)
-    for c in range(2):                                         # a wooden room
-        ir = rng.normal(0, 1, ir_n) * np.exp(-np.arange(ir_n) / (0.3 * SR))
-        ir = sosfilt(butter(2, 3500, btype="low", fs=SR, output="sos"), ir)
+            for k in range(8):
+                if k in (0, 3, 4) or (k == 7 and b % 2):
+                    put(_kick(rng), t0 + k * e, 0.22 if k in (0, 4) else 0.12)
+                if k in (2, 6):
+                    put(_rim(rng), t0 + k * e, 0.06, 0.6)
+                put(_shaker(rng), t0 + k * e + (0.012 if k % 2 else 0), 0.025 + 0.015 * (k % 2), 0.35)
+    out = _lp(out, 9000, 2)
+    # a big soft hall
+    ir_n = int(2.6 * SR)
+    for c in range(2):
+        ir = rng.normal(0, 1, ir_n) * np.exp(-np.arange(ir_n) / (0.75 * SR))
+        ir = sosfilt(butter(2, 4500, btype="low", fs=SR, output="sos"), ir)
         ir /= np.sqrt((ir ** 2).sum())
-        out[:, c] = 0.82 * out[:, c] + 0.18 * oaconvolve(out[:, c], ir)[:n]
+        out[:, c] = 0.72 * out[:, c] + 0.28 * oaconvolve(out[:, c], ir)[:n]
     m = int(total_s * SR)
-    tail = out[m:m + 2 * SR].copy()
+    tail = out[m:].copy()
     out = out[:m]
-    out[: len(tail)] += tail
+    out[: min(m, len(tail))] += tail[:m]
     return (out / (np.abs(out).max() + 1e-9) * 0.5).astype(np.float32)
