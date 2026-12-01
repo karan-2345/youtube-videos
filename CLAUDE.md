@@ -95,6 +95,22 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- A transparent object with `depthTest: false` (a backdrop shell, a glare sprite) draws over everything, because
+  three.js draws transparent objects after opaque ones: give backdrops `depthTest: true` and push them far away.
+- Shot names are not anchors: `A.<shot>` is `undefined` -> NaN uniforms -> black objects and white bloom. Use
+  `startOf(shot)`. The 5-line anchor check catches it only if the name is missing from `scene.json`, so run it.
+- Point sprites near or behind the camera blow up into screen-filling squares: clamp `gl_PointSize` (0 when
+  `mv.z > -0.3`, and a maximum).
+- `pow(1. - ndv, k)` is NaN when `ndv` rounds a hair above 1: always write `pow(max(1. - ndv, 0.), k)`.
+- A hero shared between sets: reset `.visible` (and pose, materials) whenever it moves set.
+- `tardigrade_short/scenes/web/runtime.js` has a depth-of-field pass: `look(t)` returns `{ dof: { focus, range, max } }`
+  (half-res bokeh gather; `range` is in scene units, so scale it with the set: ~1 for a 1-unit animal, ~0.35*focus for
+  a set in centimetres). Copy it forward for macro work.
+- `tardigrade_short/scenes/3d/lib/` has: a posable SDF water bear (walk, tun, poke) with a translucent cuticle shader,
+  an orbit Earth backdrop with real coastlines and a ray-marched atmosphere (placed by lat/lon under the camera; keep
+  the sun high or the sea glint fills the frame), a FOTON capsule and re-entry plasma, a darkfield microscope slide,
+  a moss forest at micro scale (leaf cells, dew lenses, curling when dry), a real doorstep with moss cushions, a cell
+  interior that turns to glass, and a test chamber (heat coils, frost, piston, radiation streaks).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +127,12 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-01)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The tardigrade Short (`tardigrade_short/`, "the animal that can't die", the user's own topic) was delivered on
+  2026-12-01; see `tardigrade_short/HANDOFF.md`. The user's channel is "Visual Curve" (they asked for "Follow Visual
+  Curve for bite-sized science!" in the caption). Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and
+  Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +152,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
