@@ -210,7 +210,7 @@ def master(pre: Path, out: Path) -> dict:
     A = style.AUDIO
     _, m0 = _loudnorm(pre)
     gain = A["target_lufs"] - float(m0["input_i"])
-    ceiling = A["true_peak_db"] - gain - 2.6     # clicks and splashes have intersample peaks above the sample peak
+    ceiling = A["true_peak_db"] - gain - 4.2     # clicks and splashes: intersample peaks, and AAC adds ~2 dB more
     src = pre
     if float(m0["input_tp"]) > ceiling:
         src = pre.with_name("_lim.wav")

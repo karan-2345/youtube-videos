@@ -2,7 +2,13 @@
 
 ## Status
 
-MEASUREMENTS_PLACEHOLDER
+**Delivered 2026-12-01.** Final `renders/final/tardigrade_short.mp4`: 1080x1920, 60 fps, 4141 frames, 69.02 s,
+62 MB; -13.9 LUFS integrated, true peak -1.8 dBTP after AAC (the master WAV is -3.1 dBTP: AAC added about 1.3 dB on
+the clicks and splashes, so the limiter in `tools/assemble.py` now leaves 4.2 dB of headroom); linear loudnorm;
+SRT text equals `narration.py` (202 words); loop seam (frame 4140 -> 0) mean difference 2.6 levels against 1.5 for an
+ordinary frame step. Full render 3849 s on 3 workers (1.08 frames/s) at ss=1.5 with 3-sample motion blur on the fast
+moments and depth of field in the micro sets. `python3 -m tools.check` re-measures all of this and writes
+`renders/check/sheet.png`. The user hasn't said yet whether it's uploaded.
 
 The user gave the topic ("the animal that can't die... This animal survived outer space with no suit...") and asked
 for a hook that catches attention fast; the hook was written from their line "survived outer space with no suit".
