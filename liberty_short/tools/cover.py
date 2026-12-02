@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 4.5                        # the hook: the statue with her skin cut open on Eiffel's iron pylon
+T_FRAME = 9.6                        # the hook: the storm, her skin cut open on Eiffel's iron skeleton
 LINES = [("EIFFEL", style.PALETTE["gold"]), ("INSIDE", style.PALETTE["ink"])]
 
 

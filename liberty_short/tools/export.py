@@ -60,29 +60,37 @@ def at(tm: dict, beat: str, phrase: str | None = None, end: bool = False, off: f
 
 
 ANCHORS = [
-    ("hidden", "hook", "hidden"), ("irontower", "hook", "iron tower"), ("designed", "hook", "designed"),
-    ("gustave", "hook", "Gustave"), ("because0", "hook", "because"), ("copper0", "hook", "copper skin"),
-    ("thinner", "hook", "thinner"), ("two", "hook", "two pennies"), ("pennies", "hook", "pennies"),
-    ("could", "hook", "could never"), ("stand", "hook", "stand up"), ("ownw", "hook", "own"),
-    ("ft151", "shell", "151"), ("tall", "shell", "tall"), ("but0", "shell", "but"), ("hollow", "shell", "hollow"), ("shellw", "shell", "shell"),
-    ("more300", "shell", "more than"), ("n300", "shell", "300"), ("sheets", "shell", "sheets"),
-    ("hammered", "shell", "hammered"), ("byhand", "shell", "by hand"),
+    # hook
+    ("stormw", "hook", "storm"), ("newyork", "hook", "New York"), ("statue", "hook", "Statue"), ("sways", "hook", "sways"),
+    ("built", "hook", "built"), ("because0", "hook", "because"), ("hidden", "hook", "hidden"), ("copperskin", "hook", "copper skin"),
+    ("ironskel", "hook", "an iron"), ("skeleton0", "hook", "skeleton"), ("designed", "hook", "designed"), ("gustave", "hook", "Gustave"),
+    ("manbehind", "hook", "the man"), ("etower", "hook", "Eiffel Tower"),
+    # problem
+    ("tall", "problem", "tall"), ("fifteen", "problem", "fifteen-story"), ("building", "problem", "building"), ("but1", "problem", "but"),
+    ("hollow", "problem", "hollow"), ("skin1", "problem", "her skin"), ("thinner", "problem", "thinner"), ("two", "problem", "two pennies"),
+    ("pennies", "problem", "pennies"), ("so1", "problem", "so it"), ("cant", "problem", "can't"), ("holdup", "problem", "hold itself up"),
+    # sand
     ("plan1", "sand", "first plan"), ("fill", "sand", "fill"), ("sandw", "sand", "sand"), ("until", "sand", "until"),
     ("engineer", "sand", "engineer"), ("died", "sand", "died"), ("y1879", "sand", "1879"), ("job", "sand", "the job"),
-    ("toeiffel", "sand", "Eiffel"), ("years", "sand", "years"), ("famous", "sand", "famous"), ("towerw", "sand", "tower"),
-    ("gave", "bones", "gave"), ("skeleton", "bones", "skeleton"), ("ironmid", "bones", "an iron"), ("middle", "bones", "middle"),
-    ("thin", "bones", "thin"), ("bars0", "bones", "bars"), ("follow", "bones", "follow"), ("fold", "bones", "fold"), ("robe", "bones", "robe"),
-    ("skin2", "straps", "skin"), ("bolted", "straps", "bolted"), ("tight", "straps", "tight"), ("because2", "straps", "because"),
-    ("hangs", "straps", "hangs"), ("n1500", "straps", "1,500"), ("strapsw", "straps", "straps"), ("so2", "straps", "so in"),
-    ("strong", "straps", "strong"), ("wind", "straps", "wind"), ("sway", "straps", "sway"), ("three", "straps", "three"),
-    ("torch", "straps", "torch"), ("six", "straps", "six"),
-    ("iron3", "rust", "iron touching"), ("touching", "rust", "touching"), ("salty", "rust", "salty"), ("slowly", "rust", "slowly"),
-    ("eats", "rust", "eats"), ("away", "rust", "away"), ("after", "rust", "after"), ("hundred", "rust", "hundred"),
-    ("rusted", "rust", "rusted"), ("third", "rust", "third"), ("thickness", "rust", "thickness"),
-    ("y1980", "fix", "1980s"), ("workers", "fix", "workers"), ("replaced", "fix", "replaced"), ("onebyone", "fix", "one by one"),
-    ("stainless", "fix", "stainless"), ("steel", "fix", "steel"),
-    ("eiffels", "close", "Eiffel's"), ("still", "close", "still stands"), ("today", "close", "today"), ("next", "close", "so next"),
-    ("see", "close", "see her"), ("remember", "close", "remember"), ("hiddenE", "close", "hidden"), ("inside", "close", "inside"),
+    ("toeiffel", "sand", "Eiffel"),
+    # idea
+    ("knew", "idea", "knew"), ("harbor", "idea", "harbor"), ("windw", "idea", "wind"), ("push", "idea", "push"), ("sail", "idea", "sail"),
+    ("instead", "idea", "instead"), ("stiff", "idea", "stiff"), ("gave", "idea", "gave"), ("skeleton1", "idea", "skeleton"),
+    ("bend", "idea", "bend"),
+    # how
+    ("irontower", "how", "iron tower"), ("middle", "how", "middle"), ("thin", "how", "thin bars"), ("follow", "how", "follow"),
+    ("folds", "how", "folds"), ("robe", "how", "robe"), ("skin2", "how", "her skin"), ("hangs", "how", "hangs"), ("n1500", "how", "1,500"),
+    ("straps", "how", "straps"), ("sway2", "how", "sway"), ("three", "how", "three"), ("inches", "how", "inches"),
+    # flaw
+    ("design", "flaw", "design"), ("oneflaw", "flaw", "one flaw"), ("wet", "flaw", "wet"), ("touches", "flaw", "touches"),
+    ("copper3", "flaw", "copper"), ("rusts", "flaw", "rusts"), ("away", "flaw", "away"), ("century", "flaw", "century"),
+    ("later", "flaw", "later"), ("third", "flaw", "third"), ("thickness", "flaw", "thickness"),
+    # rescue
+    ("y1980", "rescue", "1980s"), ("workers", "rescue", "workers"), ("replaced", "rescue", "replaced"), ("onebyone", "rescue", "one by one"),
+    ("stainless", "rescue", "stainless"), ("steel", "rescue", "steel"),
+    # close
+    ("eiffels", "close", "Eiffel's"), ("still", "close", "still stands"), ("inside", "close", "inside"), ("swayagain", "close", "sway again"),
+    ("nexttime", "close", "next time"), ("storm2", "close", "storm"), ("rolls", "close", "rolls in"),
 ]
 
 
@@ -100,11 +108,11 @@ def anchors(tm: dict) -> dict:
 
 def shots(A: dict, D: float) -> dict:
     """The cut list (the scene and the sound both use it): [name, start]."""
-    cut = [["hook", 0.0], ["pennies", A["because0"] - 0.15], ["slump", A["could"] - 0.2], ["height", A["shell"] - 0.15],
-           ["sheets", A["but0"] - 0.1], ["hammer", A["hammered"] - 0.25], ["sand", A["sand"] - 0.2],
-           ["eiffel", A["job"] - 0.3], ["bones", A["bones"] - 0.15], ["strap", A["straps"] - 0.15],
-           ["dots", A["n1500"] - 0.3], ["sway", A["so2"] - 0.2], ["rust", A["rust"] - 0.15], ["fix", A["fix"] - 0.15],
-           ["close", A["close"] - 0.1]]
+    cut = [["hook", 0.0], ["etower", A["manbehind"] - 0.15], ["height", A["problem"] - 0.15], ["hollow", A["but1"] - 0.1],
+           ["pennies", A["skin1"] - 0.2], ["slump", A["so1"] - 0.15], ["sandS", A["sand"] - 0.15], ["toEiffel", A["job"] - 0.25],
+           ["sail", A["idea"] - 0.15], ["bendS", A["instead"] - 0.2], ["pylonS", A["how"] - 0.15], ["bars", A["thin"] - 0.2],
+           ["strap", A["skin2"] - 0.15], ["dots", A["n1500"] - 0.25], ["swayS", A["so1"] * 0 + A["straps_e"] + 0.2],
+           ["flawS", A["flaw"] - 0.15], ["rust", A["wet"] - 0.3], ["fix", A["rescue"] - 0.15], ["close", A["close"] - 0.1]]
     return {"cuts": [[n, round(t, 4)] for n, t in cut]}
 
 

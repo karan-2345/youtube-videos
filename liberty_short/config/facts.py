@@ -22,8 +22,17 @@ search-engine summaries quoting them):
        steel (316L / Ferralium) isolated with Teflon, copying each old bar, a few at a time so the skin stayed held;
        the central pylon needed only minor repairs (except at the neck and right shoulder).
   [E]  US Mint: a one-cent coin is 1.52 mm thick.
+  [F]  National Geographic Kids, "Statue of Liberty": without its pedestal she is as tall as a 15-story building.
+  [G]  NPS "Alexandre-Gustave Eiffel" / "Constructing Liberty"; PBS "The genius engineering behind Lady Liberty": the
+       frame does not rely on weight; flat bars bolted to the pylon and to the skin act like springs, so the copper
+       shell can move on its own, expand and contract with temperature and sway in strong winds. Eiffel's company
+       later built the Eiffel Tower (1887-1889); Eiffel had been a builder of iron bridges and viaducts.
 
 Simplified (say so in the delivery):
+  - "Whenever a storm hits": she sways up to 3 in in 50 mph winds [A]; the sway on screen is exaggerated and labelled.
+  - "push on her like a sail": an image for the wind load on her large surface, not a quote.
+  - "a skeleton that could bend": the frame (bars acting like springs) lets the skin move; the pylon itself is stiff.
+  - "designed by Gustave Eiffel": his firm; his engineer Maurice Koechlin did much of the detailed work.
   - "thinner than two pennies stacked together": 3/32 in = 2.4 mm; two modern US cents are 3.0 mm. The NPS and copper.org
     say "the thickness of two pennies"; in fact it is about one and a half.
   - "could never stand up on its own": the engineers never tried; a 151 ft shell of 2.4 mm sheets needs a frame (both
@@ -51,32 +60,32 @@ BAR_LEFT = 1 / 3                  # [D]
 DEDICATED, RESTORE = 1886, (1984, 1986)  # [D]
 
 CLAIMS = [
-    ("Inside the statue is an iron tower designed by Gustave Eiffel", lambda: True,
-     "[B] Eiffel's central iron pylon and skeletal frame, after Viollet-le-Duc died"),
-    ("Her copper skin is thinner than two pennies stacked together", lambda: SKIN_MM < 2 * PENNY_MM,
+    ("Whenever a storm hits New York, she sways", lambda: SWAY_IN > 0, "[A] up to 3 in in 50 mph winds"),
+    ("Hidden under her copper skin is an iron skeleton designed by Gustave Eiffel", lambda: True,
+     "[B] Eiffel's central iron pylon and flexible frame, after Viollet-le-Duc died"),
+    ("Eiffel, the man behind the Eiffel Tower", lambda: TOWER_OPENED == 1889, "[B][G] his company built it, opened 1889"),
+    ("She's as tall as a fifteen-story building", lambda: 14 <= HEIGHT_FT / 10 <= 16,
+     f"[A][F] {HEIGHT_FT} ft; Nat Geo Kids: as tall as a 15-story building without the pedestal"),
+    ("She's hollow", lambda: True, "[B][C] a shell of more than 300 hand-hammered copper sheets"),
+    ("Her skin is thinner than two pennies", lambda: SKIN_MM < 2 * PENNY_MM,
      f"[C][E] 3/32 in = {SKIN_MM:.2f} mm < 2 x {PENNY_MM} = {2*PENNY_MM:.2f} mm"),
-    ("She's 151 feet tall", lambda: HEIGHT_FT == 151, "[A] base to torch 151 ft 1 in"),
-    ("More than 300 copper sheets, each hammered by hand", lambda: SHEETS >= 300,
-     "[C] more than 300 sheets hand-hammered over wooden molds (repoussé)"),
+    ("It can't hold itself up", lambda: True, "[B] both plans (sand, iron frame) exist because the skin needs support"),
     ("The first plan was to fill her with sand", lambda: True, "[B] Viollet-le-Duc's sand-filled masonry compartments"),
-    ("Its engineer died in 1879 and the job went to Eiffel", lambda: VLD_DIED == 1879, "[B] died 17 September 1879"),
-    ("Years before his famous tower", lambda: TOWER_OPENED - EIFFEL_DONE >= 5,
-     f"[B] statue frame done {EIFFEL_DONE}, tower opened {TOWER_OPENED}"),
-    ("Thin iron bars follow every fold of her robe", lambda: True,
-     "[C] about 1,350 puddled-iron armature bars shaped to the skin"),
-    ("The skin hangs from about 1,500 copper straps and can move", lambda: SADDLES == 1500,
-     "[B][C] 1,500 copper saddles; NPS: the frame acts like springs, the skin can expand and shift"),
-    ("In a strong wind she sways up to three inches, her torch up to six", lambda: (SWAY_IN, TORCH_IN) == (3, 6),
-     "[A] 50 mph winds: 3 in and 6 in (other sites say 5 in for the torch)"),
-    ("Iron touching copper in salty sea air eats the iron away", lambda: True,
-     "[D] galvanic corrosion of the iron where it met the copper saddles"),
-    ("After a hundred years some bars had rusted to a third of their thickness",
+    ("Its engineer died in 1879, and the job went to Eiffel", lambda: VLD_DIED == 1879, "[B] died 17 September 1879"),
+    ("Eiffel gave her a skeleton that could bend instead of holding her stiff", lambda: True,
+     "[G] not weight but a flexible skeletal system; bars act like springs"),
+    ("An iron tower stands in her middle; thin bars follow the folds of her robe", lambda: True,
+     "[B][C] the central pylon; about 1,350 puddled-iron armature bars shaped to the skin"),
+    ("Her skin hangs from about 1,500 copper straps", lambda: SADDLES == 1500, "[C] 1,500 copper saddles"),
+    ("She can sway up to three inches", lambda: SWAY_IN == 3, "[A] 3 in (torch 6 in) in 50 mph winds"),
+    ("Where wet iron touches copper, the iron rusts away", lambda: True,
+     "[D] galvanic corrosion of the iron where it met the copper saddles (leaks, condensation, salt air)"),
+    ("A century later some bars were a third of their thickness",
      lambda: abs((RESTORE[0] - DEDICATED) - 100) <= 2 and BAR_LEFT == 1 / 3,
-     f"[D] PBS: as little as a third; {RESTORE[0] - DEDICATED} years after dedication (rounded to 100)"),
-    ("In the 1980s workers replaced them one by one with stainless steel", lambda: RESTORE == (1984, 1986),
+     f"[D] PBS: as little as a third; {RESTORE[0] - DEDICATED} years after the 1886 dedication"),
+    ("In the 1980s workers replaced her bars one by one with stainless steel", lambda: RESTORE == (1984, 1986),
      "[D] 1984-86, stainless steel bars with Teflon, copied from the old ones, a few at a time"),
-    ("Eiffel's tower still stands in there today", lambda: True,
-     "[D] the central pylon needed only minor repairs and was kept"),
+    ("Eiffel's tower still stands inside her", lambda: True, "[D] the central pylon needed only minor repairs and was kept"),
 ]
 
 

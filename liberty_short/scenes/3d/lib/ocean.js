@@ -37,7 +37,7 @@ export function waveAt(x, z, t, amp = 1) {
 
 const SKY_FN = `
   uniform vec3 uTop, uMid, uLow, uSunCol, uSunDir, uHaze;
-  uniform float uCloud, uTime, uSunSize;
+  uniform float uCloud, uTime, uSunSize, uStorm, uFlash;
   vec3 skyCol(vec3 d){
     float h = d.y;
     vec3 c = mix(uLow, uMid, smoothstep(-0.02, 0.18, h));
@@ -52,6 +52,17 @@ const SKY_FN = `
     float cl = smoothstep(0.52, 0.78, n) * smoothstep(0.015, 0.09, h) * (1. - smoothstep(0.35, 0.7, h)) * uCloud;
     float lit = 0.6 + 0.4 * smoothstep(0.4, 0.95, s) + 0.25 * (n - 0.5);
     c = mix(c, mix(uMid * 1.05, vec3(1.0, 0.97, 0.92), 0.65) * lit + uSunCol * pow(s, 8.) * 0.4, cl * 0.85);
+    // storm: a low ceiling of heavy cloud, torn open near the sun, lit from inside by lightning
+    if (uStorm > 0.001) {
+      vec2 su = d.xz / (max(h, 0.0) + 0.09) * 0.42 + vec2(uTime * 0.035, uTime * 0.01);
+      float sn = fbm(su) * 0.6 + fbm(su * 2.7 + 3.1) * 0.3 + fbm(su * 7.3 - 1.7) * 0.1;
+      vec3 sc = mix(vec3(0.035, 0.042, 0.052), vec3(0.20, 0.215, 0.235), smoothstep(0.32, 0.78, sn));
+      float rift = smoothstep(0.55, 0.85, s) * smoothstep(0.45, 0.7, sn);
+      sc += uSunCol * (rift * 0.9 + pow(s, 12.) * 0.25);
+      sc = mix(sc, vec3(0.16, 0.17, 0.18), exp(-abs(h) * 14.0) * 0.6);          // rain haze at the horizon
+      sc += vec3(0.75, 0.8, 1.0) * uFlash * (0.35 + 0.65 * smoothstep(0.4, 0.8, sn));
+      c = mix(c, sc, uStorm * smoothstep(-0.12, 0.02, h));
+    }
     return c;
   }`;
 
@@ -60,7 +71,7 @@ export function skyUniforms(cfg) {
   return {
     uTop: { value: C(cfg.top) }, uMid: { value: C(cfg.mid) }, uLow: { value: C(cfg.low) }, uHaze: { value: C(cfg.haze ?? cfg.low) },
     uSunCol: { value: C(cfg.sun) }, uSunDir: { value: cfg.sunDir.clone() }, uCloud: { value: cfg.cloud ?? 1 }, uTime: { value: 0 },
-    uSunSize: { value: cfg.sunSize ?? 1 },
+    uSunSize: { value: cfg.sunSize ?? 1 }, uStorm: { value: 0 }, uFlash: { value: 0 },
   };
 }
 

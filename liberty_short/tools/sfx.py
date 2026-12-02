@@ -779,6 +779,26 @@ def groan(seed=1, dur=1.8):
     return _fade(_norm(_lp(body, 900) * env + crink * env, 0.5))
 
 
+def thunder(seed=1, dur=4.5):
+    """A thunderclap: a sharp crack, then a long rolling rumble."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    crack = _hp(r.normal(0, 1, n), 900) * _env(t, 0.002, 0.06) * 1.5
+    rumble = _lp(r.normal(0, 1, n), 140) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 1.3 * t + r.uniform(0, 6)))) * _env(t, 0.08, 1.4) * 9
+    roll = _bp(r.normal(0, 1, n), 60, 400) * _env(t, 0.3, 1.0) * 2.5
+    return _fade(_norm(crack + rumble + roll, 0.6), 0.4)
+
+
+def rainbed(seed=1, dur=10.0):
+    """Rain: a soft wash and the patter of drops."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    wash = _bp(r.normal(0, 1, n), 700, 9000) * 0.5
+    drops = _hp((r.random(n) < 0.02) * r.normal(0, 1, n), 2000) * 1.5
+    env = np.minimum(1, np.minimum(t, dur - t) / 0.6)
+    return _norm((wash + drops) * env, 0.3)
+
+
 SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name not in
           ("butter", "sosfilt", "render_track", "cue_sheet", "Path")}
 
@@ -792,82 +812,99 @@ def cue_sheet() -> list:
     end_of = {n: (d["shots"]["cuts"][i + 1][1] if i + 1 < len(names) else D) for i, n in enumerate(names)}
     C = []
     add = lambda t, name, db=0.0, seed=1, **kw: C.append([t, name, db, seed, kw])
-    bench = ("pennies", "hammer", "strap", "rust")
-    # ---- beds: the harbour (waves, a lap on the sea wall) outside, a quiet room tone on the bench
+    bench = ("pennies", "strap", "rust")
+    storm_end = cuts["height"]                           # the storm: the hook and the Eiffel Tower
+    storm_back = A["swayagain"] - 0.5                    # it rolls back in at the end (and runs on into the hook)
+    # ---- beds: the storm (rain, wind, a rough sea), the calm harbour, the bench's room tone
+    add(0.0, "rainbed", -2, 1, dur=storm_end + 0.6)
+    add(0.0, "wind", -3, 2, dur=storm_end + 0.6)
+    add(0.0, "waves", -4, 3, dur=storm_end + 0.6, big=1.6)
+    add(storm_back, "rainbed", -2, 4, dur=D - storm_back + 0.8)
+    add(storm_back, "wind", -3, 5, dur=D - storm_back + 0.8)
+    add(storm_back, "waves", -4, 6, dur=D - storm_back + 0.8, big=1.6)
     for k, s in enumerate(names):
         a, b = cuts[s], end_of[s]
+        if s in ("hook", "etower"):
+            continue
         if s in bench:
             add(a, "hum", -14, 20 + k, dur=b - a + 0.3)
         else:
-            add(a - 0.05, "waves", -7, 1 + k, dur=b - a + 0.5)
-            add(a, "lap", -13, 30 + k, dur=b - a + 0.3)
-    for t0, sd in [(1.2, 1), (cuts["height"] + 0.6, 2), (cuts["eiffel"] + 0.5, 3), (cuts["sway"] + 0.4, 4), (D - 2.6, 5)]:
-        add(t0, "gull", -14, sd)
-    # cuts in and out of the bench, and the big pull-backs
-    for s in ("pennies", "hammer", "strap", "rust"):
+            e = min(b, storm_back) if s == "close" else b
+            add(a - 0.05, "waves", -8, 40 + k, dur=e - a + 0.5)
+            add(a, "lap", -14, 60 + k, dur=e - a + 0.3)
+    for t0, sd in [(cuts["height"] + 0.6, 2), (cuts["sail"] + 1.2, 3), (cuts["swayS"] + 0.4, 4)]:
+        add(t0, "gull", -15, sd)
+    # cuts in and out of the bench, and the big moves
+    for s in bench:
         add(cuts[s] - 0.25, "whoosh", -10, 3, dur=0.6)
-    for s in ("height", "sand", "bones", "dots", "fix"):
-        add(cuts[s] - 0.3, "whoosh", -12, 4, dur=0.7, lo=150, hi=1600)
-    # ---- the hook: the skin opens, the iron tower, Eiffel's name
-    add(0.0, "slide", -10, 1, dur=2.4)
+    for s in ("height", "sandS", "bendS", "dots", "fix"):
+        add(cuts[s] - 0.3, "whoosh", -13, 4, dur=0.7, lo=150, hi=1600)
+    # ---- the hook: thunder on "storm", creaks as she sways, the skin opening, the skeleton, Eiffel
+    add(A["stormw"] + 0.05, "thunder", 0, 1)
+    for k, t0 in enumerate([A["sways"] - 0.1, A["sways"] + 1.4, A["because0"] + 0.4]):
+        add(t0, "creak", -9, 1 + k)
+    add(A["hidden"] - 0.2, "slide", -8, 1, dur=2.2)
     add(A["hidden"] - 0.1, "whoomp", -8, 1)
-    add(A["irontower"], "clang", -10, 1)
-    add(A["gustave"] + 0.1, "chime", -14, 1)
-    # ---- two pennies
-    add(A["copper0"], "tick", -8, 1)
+    add(A["skeleton0"], "clang", -8, 1)
+    add(A["gustave"] + 0.1, "chime", -13, 1)
+    add(A["etower"] - 0.35, "rise", -7, 1, dur=1.4)
+    add(A["etower"], "shimmer", -11, 1, dur=1.6)
+    # ---- 15 storeys, hollow, two pennies, the slump
+    a, b = A["tall"] - 0.2, A["fifteen_e"] + 0.1
+    for k in range(15):
+        add(a + (b - a) * k / 14, "tick", -14, 10 + k)
+    add(A["fifteen_e"] + 0.1, "pop", -7, 1)
+    add(A["hollow"] - 0.15, "boom", -9, 1)
+    add(A["skin1"], "tick", -8, 1)
     add(A["two"], "clink", -9, 2)
     add(A["pennies"], "clink", -11, 3)
-    # ---- without a frame
-    add(A["stand"] - 0.2, "groan", -2, 1, dur=1.9)
-    add(A["ownw_e"] - 0.1, "thud", -6, 1)
-    # ---- 151 ft, hollow, 300 sheets, hammered
-    add(A["ft151"], "pop", -6, 1)
-    add(A["hollow"] - 0.1, "boom", -10, 1)
-    add(A["more300"], "snaps", -12, 1, dur=1.4, count=24)
-    add(A["n300_e"], "chime", -14, 2)
-    for k, tb in enumerate([A["hammered"], A["hammered"] + 0.42, A["byhand"] + 0.05]):
-        add(tb, "tink", -3, 1 + k)
-    # ---- sand in, the engineer dies, sand out
+    add(A["cant"] - 0.2, "groan", -2, 1, dur=1.7)
+    add(A["holdup_e"] - 0.1, "thud", -6, 1)
+    # ---- sand in, the engineer dies, sand out; the job goes to Eiffel (a blueprint drawn in light)
     add(A["fill"] - 0.3, "pour", -4, 1, dur=A["sandw_e"] + 0.6 - A["fill"] + 0.3)
     add(A["died"] - 0.05, "dim", -6, 1)
     add(A["died"], "pour", -9, 2, dur=1.6)
-    # ---- Eiffel; his tower rises
-    add(A["toeiffel"], "chime", -13, 3)
-    add(A["famous"] - 0.3, "rise", -8, 1, dur=1.6)
-    add(A["towerw"], "shimmer", -12, 1, dur=1.4)
-    # ---- the skeleton: beams clank into place as the pylon rises, then the bars tick in
-    a, b = A["skeleton"] - 0.4, A["middle_e"] + 0.1
-    for k in range(9):
-        add(a + (b - a) * k / 8, "clank", -10 - (k % 2) * 2, 10 + k, f=200 + 14 * k)
+    add(A["job"] - 0.2, "shimmer", -10, 2, dur=1.8)
+    add(A["toeiffel"], "chime", -12, 3)
+    # ---- the wind like a sail; not stiff, a skeleton that bends
+    add(A["harbor"] - 0.3, "wind", -3, 7, dur=end_of["sail"] - A["harbor"] + 0.6)
+    add(A["windw"] - 0.1, "whoosh", -6, 5, dur=1.2, lo=200, hi=2200)
+    add(A["stiff"] + 0.15, "xstamp", -10, 1)
+    for k, t0 in enumerate([A["gave"] + 0.2, A["skeleton1"] + 0.3, A["bend"] + 0.2]):
+        add(t0, "creak", -9, 10 + k)
+    # ---- how it works: the pylon, the bars, the strap, the 1,500 straps, the sway
+    a, b = A["irontower"] - 0.1, A["middle_e"] + 0.2
+    for k in range(7):
+        add(a + (b - a) * k / 6, "clank", -12, 10 + k, f=200 + 16 * k)
     add(A["thin"] - 0.2, "snaps", -12, 2, dur=A["robe_e"] - A["thin"] + 0.3, count=34)
-    # ---- the straps: not bolted (a stamp), the skin sliding, the strap
-    add(A["bolted"], "xstamp", -12, 1)
-    for k in range(3):
-        add(A["tight"] - 0.2 + k * 0.8, "scrape", -14, 3 + k, dur=0.6, jerky=0.4, smooth=1.0)
+    add(cuts["strap"] + 0.1, "scrape", -13, 3, dur=0.6, jerky=0.4, smooth=1.0)
     add(A["hangs"], "clink", -12, 4)
     add(A["n1500"] - 0.2, "snaps", -9, 3, dur=1.6, count=60)
     add(A["n1500"] - 0.2, "shimmer", -14, 2, dur=1.8)
-    # ---- the wind and the sway
-    add(A["strong"] - 0.4, "wind", -2, 1, dur=end_of["sway"] - A["strong"] + 0.6)
-    for k, t0 in enumerate([A["sway"], A["three"] + 0.4, A["torch"] + 0.2]):
-        add(t0, "creak", -12, 5 + k)
-    # ---- salt and rust
-    add(A["iron3"], "clink", -14, 6)
-    add(A["salty"] - 0.2, "hiss", -10, 2, dur=2.6)
-    add(A["eats"] - 0.1, "sizzle", -6, 1, dur=A["away_e"] - A["eats"] + 0.9)
-    add(A["after"], "rewind", -12, 1, dur=A["hundred_e"] - A["after"] + 0.4)
-    add(A["rusted"], "fizz", -6, 3, dur=1.8)
+    add(cuts["swayS"], "wind", -6, 9, dur=end_of["swayS"] - cuts["swayS"] + 0.4)
+    for k, t0 in enumerate([cuts["swayS"] + 0.3, A["three"]]):
+        add(t0, "creak", -10, 20 + k)
+    # ---- the flaw: a low warning, water, rust eating the iron, a century, a third left
+    add(A["oneflaw"] - 0.1, "dim", -5, 2)
+    add(A["oneflaw"], "boom", -12, 2)
+    add(A["wet"] - 0.2, "drip", -8, 1)
+    add(A["wet"] + 0.35, "drip", -10, 2)
+    add(A["touches"], "hiss", -12, 2, dur=2.0)
+    add(A["rusts"] - 0.1, "sizzle", -6, 1, dur=A["away_e"] - A["rusts"] + 0.9)
+    add(A["century"], "rewind", -12, 1, dur=A["later_e"] - A["century"] + 0.4)
+    add(A["third"] - 0.3, "fizz", -6, 3, dur=1.6)
     add(A["third"], "thud", -8, 2)
-    # ---- the fix: bars swapped one by one, the steel rings
+    # ---- the rescue: bars swapped one by one, the steel rings
     a, b = A["replaced"], A["steel_e"]
     for k in range(10):
         add(a + (b - a) * k / 9, "clank", -14, 30 + k, f=520 + 30 * (k % 4))
     add(A["stainless"], "chime", -11, 4)
-    # ---- the close: Eiffel's pylon, the skin closing, and opening again into the hook
-    add(A["still"], "clang", -14, 2)
-    add(A["next"] - 0.1, "whoosh", -9, 6, dur=1.2, lo=150, hi=1400)
-    add(A["next"] + 0.1, "slide", -11, 2, dur=1.0)
-    add(A["hiddenE"], "whoomp", -14, 2)
+    # ---- the close: Eiffel's pylon, the skin closing, the storm rolling back in
+    add(A["still"], "clang", -13, 2)
+    add(A["swayagain"] - 0.1, "slide", -11, 2, dur=1.0)
+    add(A["nexttime"] - 0.2, "whoosh", -8, 6, dur=1.4, lo=150, hi=1400)
+    add(A["storm2"] + 0.1, "thunder", -3, 2)
+    add(A["rolls"] + 0.3, "creak", -10, 30)
     return C
 
 
