@@ -95,6 +95,20 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `sail_short/scenes/3d/lib/` has: a night sky at infinity (baked Milky Way + 14,000 blackbody point stars) with
+  relativistic aberration and Doppler in the shaders and `aim()` per shot (`sky.js`), a CIE wavelength-to-RGB fit
+  (`SPECTRUM`), a camera-facing laser column with moving crests and a glow sprite (`beam.js`), a light sail with hex
+  panels, a rainbow metagrating and a chip (`sail.js`), instanced light streaks with aberration and dust (`photons.js`),
+  glossy force arrows (`arrows.js`), Earth from space with real coastlines, clouds and city lights (`earth.js`), a laser
+  array on a night plateau (`array.js`) and a train at dusk with a tossed ball (`train.js`). `tools/sfx.py` there has a
+  gliding hum, metal groans, a tape-stop freeze, an ignition, a train pass and counter ticks; `tools/music.py` is a
+  synth bed (pad, pluck arpeggio with ping-pong echo, electronic drums).
+- A custom `ShaderMaterial` (or an instanced one) inside a group that is moved must use `modelMatrix` in its vertex
+  shader (`projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * ...`), or it draws at the world origin.
+- A freeze-frame: hold a separate "light clock" (`lightT(t)` in `sail_short`) for everything that moves, keep the
+  camera on `t`, and hide the jump back at the unfreeze in a flash.
+- From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
+  looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +125,11 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-03)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The light-sail Short (`sail_short/`, "This light is secretly braking a spaceship at 75% light speed") was delivered
+  on 2026-12-03; see `sail_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa
+  (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +149,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |

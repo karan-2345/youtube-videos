@@ -1,0 +1,14 @@
+{
+ "palette": {
+  "bg": "#03050A",
+  "space": "#05070F",
+  "laser": "#7C8CFF",
+  "ink": "#F5F7FB",
+  "ink_dim": "#C9D2E0",
+  "ink_faint": "#7E8AA0",
+  "accent": "#FF4B3A",
+  "cool": "#5CE1FF",
+  "good": "#7CF2B0",
+  "gold": "#FFC861"
+ }
+}
