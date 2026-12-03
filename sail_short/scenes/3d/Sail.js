@@ -240,6 +240,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   col('perfect', P.cool); col('mirror', '#C3CBFF'); col('scattered', '#FFD27A'); col('helps', P.cool); col('heading', '#FFD27A');
   col('toss', '#FFFFFF'); col('fwd', '#FFB25A'); col('starshot', '#FFFFFF');
   for (const k of ['colours', 'scale', 'notScale0', 'study']) el[k].style.fontSize = '30px';
+  el.fwd.style.fontSize = '54px';
   const lines = { wave: ov.line('#FFFFFF', 4), toss: ov.line('#FFFFFF', 5), tossHead: ov.line('#FFFFFF', 5) };
   lines.toss.setAttribute('stroke-dasharray', '16 12');
   const acRing = ov.dot('none', 40); acRing.setAttribute('stroke', '#FFD27A'); acRing.setAttribute('stroke-width', 4); acRing.style.opacity = 0;
@@ -478,7 +479,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       const d = { x: b.x - a.x, y: b.y - a.y }; const dl = Math.hypot(d.x, d.y) || 1; d.x /= dl; d.y /= dl;
       setLine(lines.toss, [a, b], 0.9 * on);
       setLine(lines.tossHead, [{ x: b.x - d.x * 26 - d.y * 16, y: b.y - d.y * 26 + d.x * 16 }, b, { x: b.x - d.x * 26 + d.y * 16, y: b.y - d.y * 26 - d.x * 16 }], 0.9 * on);
-      place(el.toss, clampX(b.x, 470), Math.min(1250, b.y + 70), on);
+      place(el.toss, clampX(b.x, el.toss.offsetWidth || 600), Math.min(1250, b.y + 70), on);
       const e = toScreen(TRN.localToWorld(train.ballPos(Math.max(0.6, Math.min(1.6, t - TOSS())), 0)), camera);
       place(el.fwd, 540, 420, win(t, A.train - 0.2, endOf('train') + 0.02, 0.2));
       void e;
@@ -493,10 +494,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     if (shot === 'fight' || shot === 'perfect') {
       const top = sail.heightAt(0);
       const f = shot === 'fight';
-      const pe = toScreen(V3(0, top + 1.7, 0), camera), pu = toScreen(V3(0, -1.0, 0), camera), ne = toScreen(netPos.clone().add(V3(0, 1.25, 0)), camera);
+      const pe = toScreen(V3(0, top + 1.7, 0), camera), pu = toScreen(V3(0, -1.33, 0), camera), ne = toScreen(netPos.clone().add(V3(0, 1.25, 0)), camera);
       const side = (s, dx) => clampX(s.x + dx, 220);
       place(el.pushL, side(pe, 130), pe.y, f ? win(t, A.mirrorpart - 0.1, endOf('fight') + 0.02, 0.2) : 1 - ramp(t, A.supposed2 + 0.2, D - 0.4), pop(t, A.pushing - 0.05));
-      place(el.pullL, side(pu, 130), pu.y, f ? win(t, A.pulling2 - 0.1, endOf('fight') + 0.02, 0.2) : 1 - ramp(t, A.perfect2 - 0.3, A.perfect2 + 0.3), pop(t, A.pulling2 - 0.05));
+      place(el.pullL, side(pu, 130), Math.max(1538, pu.y), f ? win(t, A.pulling2 - 0.1, endOf('fight') + 0.02, 0.2) : 1 - ramp(t, A.perfect2 - 0.3, A.perfect2 + 0.3), pop(t, A.pulling2 - 0.05));
       const nOp = f ? win(t, A.stillsp - 0.1, endOf('fight') + 0.02, 0.2) : 1 - ramp(t, A.perfect2 - 0.3, A.perfect2 + 0.3);
       place(el.netL, clampX(ne.x, 200), ne.y - 92, nOp, pop(t, A.stillsp - 0.1));
       place(el.netLab, clampX(ne.x, 300), ne.y - 34, nOp);
