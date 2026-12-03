@@ -91,6 +91,10 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof -0.05`: that lands about 3
   frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
 - 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
+- Captions are burnt in only by `tools.assemble`, so stills never show them. Before the full render, draw the caption
+  band (y 1330 to 1470) onto the review stills: in the sail Short a 3D-anchored label (PULL) sat in the band and a
+  side label ran off the frame edge, which meant a re-render and splice. Clamp side labels by `el.offsetWidth`.
+- The sail Short rendered in 35 min (3 workers, ss=1.5, 2.0 frames/s in all), so the speed varies a lot by session.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique

@@ -8,7 +8,7 @@ renders/final/_*.wav
 renders/final/cover_34_check.png
 renders/final/sail_short_silent.mp4
 renders/final/stems/
-renders/fix/
+renders/fix*/
 renders/frames/
 renders/preview.log
 renders/preview/

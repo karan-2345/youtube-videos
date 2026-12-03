@@ -2,7 +2,8 @@
 
 ## Status
 
-**In progress (2026-12-03).** See the bottom of this file for the final measurements once delivered.
+**Delivered 2026-12-03.** `renders/final/sail_short.mp4` (captioned), `sail_short_clean.mp4`, `cover.png`, `upload.md`,
+`captions/sail_short.srt`. Measurements are at the bottom of this file.
 
 The user gave the topic and the hook, used word for word: "Lasers are supposed to push this sail to the stars. At 75%
 light speed, they start pulling it back." Voice: Kokoro `af_heart`, speed 0.95.
@@ -47,3 +48,20 @@ light speed, they start pulling it back." Voice: Kokoro `af_heart`, speed 0.95.
   counter ticks on every step of the speed counter; metal groans on "pulling" and "kick"; a tape-stop and glassy ring
   for the freeze; ignition and a boom for the array; a train pass. Music: Am-F-C-G synth pad, pluck arpeggio with a
   ping-pong echo, drums from the plan to the freeze, a hush (pad and a glass drone) during the freeze.
+
+## Final measurements
+
+- Video: 1080 x 1920, 60 fps, 4187 frames, 69.78 s; captioned final 79 MB.
+- Render: 3 workers at ss=1.5, motion blur 2 samples (space) / 3 (array, train): 2086 s wall (35 min, 2.0 frames/s
+  in all). Much faster than the older Shorts' 1.5 to 2 h on this machine.
+- After the render, captions showed two overlaps the stills could not (captions are burnt in only by assemble): the
+  PULL label sat in the caption band during the freeze, and TOSSED SIDEWAYS ran off the left edge in the train shot.
+  Fixed in `Sail.js` (PULL beside the arrowhead below the band, y >= 1538; the toss label clamped by its real width),
+  re-rendered frames 2621-2804 and 3545-3878 with `capture.js range` and spliced them in (frame steps at the joins
+  2.59 and 2.20 against 2.5 and 2.0 for ordinary steps).
+- Loudness: -13.9 LUFS integrated, true peak -2.0 dBTP, LRA 1.8 LU. Stems: voice -22.2 LUFS, effects x0.417, music
+  x0.243.
+- Captions: the SRT has the script's 204 words exactly.
+- Loop seam on the captioned final (last frame vs frame 0, caption band excluded): 1.60 against 1.18 for frame 0 -> 1.
+- Shaders: `window.shaderErrors()` empty in every set.
+- Audio was checked by measurement only (nobody listened).
