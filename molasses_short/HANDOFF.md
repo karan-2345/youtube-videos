@@ -29,3 +29,18 @@ faster than a person could run, so people who were caught in it couldn't escape.
 ## Checks
 
 See the delivery numbers below (filled in after the render).
+
+### Delivery numbers (2026-12-04)
+
+- Render: 4159 frames, 69.32 s, 1080x1920 at 60 fps, ss 1.5, 3 workers, 6254 s wall (0.66 frames/s).
+- Audio: -14.0 LUFS integrated, true peak -2.0 dBTP (voice -22.3, sfx 8 LU under, music 12 LU under, both ducked).
+- Captions: the SRT equals the script word for word (200 words).
+- Loop seam: mean difference last frame -> frame 0 is 2.6 levels; an ordinary step (frame 0 -> 1) is 2.3.
+- Cover: t = 6.6 s (the wave over the first house), "A SYRUP / TSUNAMI".
+- Audio was checked by measurement only, not by ear.
+
+### Known weak spots (if it is ever revisited)
+
+- The people are stylised figurines; the struggling man's face is simple.
+- The night "21 DEAD" shot is dark (lanterns and debris only).
+- The wave's front face is a smooth brown wall at a distance; its detail shows only in the close shots.
