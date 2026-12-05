@@ -77,6 +77,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   Always review stills, then a fast preview video, before the full render (1.5 to 2 h).
 - `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git; finals under 100 MB are committed.
+  A busy, grainy film can pass GitHub's 100 MB limit at CRF 18 (banana: 128 MB): `banana_short/tools/assemble.py`
+  caps the video at 10.5 Mbps (`-maxrate 10.5M -bufsize 21M`, 85 MB, PSNR 42 dB against the render). Copy that cap.
 - An anchor must never share a name with a beat (`mud`, `lab`, `end`...): `anchors()` writes the beats' start times
   into the same dict and silently overwrites it. A `ramp(t, a, b)` with a > b is 1 before a, not 0: check every ramp
   whose ends come from two different anchors.
@@ -95,7 +97,11 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   they follow are posed, and call `scene.updateMatrixWorld(true)` before `localToWorld`.
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof -0.05`: that lands about 3
   frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
-- 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
+- 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts. The workers split
+  the frames evenly, so the one holding a heavy stretch (banana: 1000 instances + blur 3 in the hook) finishes last
+  (banana: 58 min in all, worker 0 at 0.25 frames/s while the others ran at 0.6-0.9).
+- Make the cover from a settled frame with `blur=0` (`tools/cover.py`): a frame of copies in flight looked smeared and
+  pale even without blur. A dark band behind the title keeps a yellow word readable on yellow.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique

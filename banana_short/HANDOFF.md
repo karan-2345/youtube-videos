@@ -2,7 +2,11 @@
 
 ## Status
 
-**Delivered 2026-12-05.** MEASUREMENTS
+**Delivered 2026-12-05.** 1080 x 1920, 60 fps, 4128 frames, 68.8 s; -13.9 LUFS integrated, true peak -2.17 dBTP;
+the SRT equals the script (197 words); loop seam (last frame vs frame 0) 1.04 levels, against 0.34 for the ordinary
+step from frame 0 to 1; the capped encode against the raw render: PSNR 42.4 dB, SSIM 0.967. Render: 3 workers at
+ss=1.5, 58 min. Finals 85 MB (video capped at 10.5 Mbps to stay under GitHub's 100 MB limit). Cover: the 4.5 s frame
+(the full display just after the copies land), no motion blur, "BANANA / CLONES".
 
 The hook is the user's own, used word for word. Voice: Kokoro `af_heart`, speed 0.95. The user asked for 100 % on the
 first two seconds (high skip rate), for the story and animation to follow it, and for the Short to make people

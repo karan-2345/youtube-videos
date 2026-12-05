@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 3.3                        # the hook: hundreds of identical copies landing in the display
+T_FRAME = 4.5                        # the hook just after it lands: a whole display of identical, sharp bananas
 LINES = [("BANANA", style.PALETTE["banana"]), ("CLONES", style.PALETTE["cool"])]
 
 
@@ -25,9 +25,15 @@ def build() -> Path:
     frame.parent.mkdir(parents=True, exist_ok=True)
     import os
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
-                   env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
+                   env={**os.environ, "Q": "cover=1&ss=2&blur=0"}, stdout=subprocess.DEVNULL)
     im = Image.open(frame).convert("RGB")
     font_path = ROOT / "assets" / "fonts" / "Inter-VariableFont_opsz,wght.ttf"
+    # a soft dark band behind the title: the yellow word sits on yellow bananas
+    import numpy as np
+    a = np.asarray(im, float)
+    yy = np.arange(a.shape[0])[:, None, None]
+    band = 0.6 * np.clip(np.minimum((yy - 200) / 110, (680 - yy) / 110), 0, 1)
+    im = Image.fromarray((a * (1 - band)).astype("uint8"))
     y = 290
     for text, color in LINES:
         size = 150
