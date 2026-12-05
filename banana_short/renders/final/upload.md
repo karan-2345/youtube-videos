@@ -25,7 +25,7 @@ What's simplified: "a clone of every other banana in the shop" is true of superm
 America; markets in much of Asia, Africa and Latin America sell other kinds too. "Wiped out" means wiped out as an
 export crop: the Gros Michel is still grown in a few places on uninfected land. "Sweeter" is a matter of taste.
 Taiwan's first TR4 report is given as 1989 or 1990 depending on the source. Modern farms also plant lab-grown
-plantlets, which are clones too. The x2 ... x1019 counter in the opening counts the 3D copies, not real bananas.
+plantlets, which are clones too. The x2 ... x1050 counter in the opening counts the 3D copies, not real bananas.
 
 Sources:
 - FAO, "Bananas: commodity in focus" (Cavendish just under half of world production; TR4 a serious threat)

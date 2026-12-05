@@ -96,7 +96,7 @@ CLAIMS = [
      lambda: CAV_SHARE_EXPORTS_RICH >= 0.99 and ECUADOR_TRADE_SHARE >= 0.25,
      "[B] 99 % of exports to developed countries; [F] no fungicide controls it ('no cure' = no treatment for an "
      "infected field); [I] the largest exporter; [C] 'Big Mike'; [E] Fusarium oxysporum f. sp. cubense; [D] the export "
-     "trade collapsed. The copy counter in the hook (x2 ... x1019) counts the 3D copies on the stand, not real data."),
+     "trade collapsed. The copy counter in the hook (x2 ... x1050) counts the 3D copies on the stand, not real data."),
     ("On screen: the leaf 'skirt' and the red-brown stem of a sick plant",
      lambda: True, "[F] the classic symptoms of Fusarium wilt."),
 ]
