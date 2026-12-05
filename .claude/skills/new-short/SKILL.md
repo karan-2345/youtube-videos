@@ -38,6 +38,10 @@ re-explain anything. Keep the user posted in a line or two as each stage finishe
   a procedural Egyptian wall painting, a lab table-top with a deformable sand tray, and a macro grain pile.
   `ice_short/scenes/3d/lib/` has a Gerstner sea, a sailing ship with a cutaway hold, 1800s people, a harbour town,
   melting ice, an antique globe with real coastlines, and rooms (a ship's hold, a cell, a winter pond, a desk).
+  `tardigrade_short/scenes/3d/lib/` has a posable SDF animal (walk cycle, curl-up, poke) with a translucent skin
+  shader, an orbit Earth with real coastlines and atmosphere, a capsule and re-entry plasma, a darkfield microscope
+  slide, a micro-scale moss forest, a doorstep at real scale, a cell interior and a test chamber; its runtime adds
+  depth of field (`look(t).dof`). Start from `--from tardigrade_short` to get the DOF runtime.
   `sail_short/scenes/3d/lib/` has a relativistic night sky (Milky Way, stars, aberration), laser beams, a light sail,
   light streaks, force arrows, Earth from space with city lights, a laser array at night and a train at dusk.
 - Frame 0 must already move and show the promise; top text sits in y 240 to 700; captions use y 1330 to 1470;
