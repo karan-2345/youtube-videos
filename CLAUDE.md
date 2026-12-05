@@ -15,6 +15,11 @@ You don't need to ask the user to explain any of this again. To make a new Short
   sentence carries the whole promise, and something is already moving in frame 0. The hook is **storytelling**:
   "don't break the line suddenly, use prepositions and conjunctions" (so, and, because, when, until...). No fragments,
   no mic-drop kickers.
+- **Engagement** (2026-12-05: "these are the main reason i have got lower reach"): make people comment, like and
+  share. End the script on a spoken ask that loops into the hook (a question about the viewer's own life for the
+  comments + "send this to someone who..."), show comment / like / share icons with the question on screen, ask the
+  same question in the pinned comment. A top text line from frame 0 that the hook word completes ("YOUR BANANA IS A"
+  -> "CLONE") and a live counter in the hook keep people past the first two seconds.
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
 - **Animation:** "don't compromise with animations... give me the best video possible". Detailed, finished 3D
   (three.js), with motion blur, a glow pass, film grain and careful lighting. Every visual beat lands on its word.
@@ -95,6 +100,17 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `banana_short/scenes/3d/lib/` has: a banana finger with a Cavendish -> Gros Michel morph, sugar spots, a scan band
+  and per-instance glow (`banana.js`, plus a cut face with the seed specks), a supermarket display, instanced banana
+  plants (wilt "skirt", growth, glow) on a plantation with infection fronts, floodwater, boots and a machete
+  (`plant.js`, `field.js`), a table-top studio with a knife (`studio.js`), a soil block cut open under a plant with
+  roots, a corm and spreading fungus threads (`diorama.js`), and a modern night-blue globe with shipping arcs and
+  pulsing markers (`earth.js`). Its `runtime.js` adds a depth-of-field pass (`dof(t)` returns {focus, k}) and an
+  old-photo grade that keeps reds (`look.sepia`, `keepRed`, `scratch`, `tint`).
+- A backdrop sphere's gradient must face where the camera looks (`-d.z` for a camera on +z): one facing the other way
+  leaves a black sky. Additive marker quads need an edge fade or their halo shows as a square.
+- Overlay labels: 't mid' (100 px) fits about 15 capitals in 1080 px, 't mid2' (84 px) about 18, 't small' about 22;
+  split anything longer over two lines.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +127,11 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-05)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The banana clone Short (`banana_short/`, the user's own hook) was delivered on 2026-12-05; see
+  `banana_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were
+  delivered before it; the user hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +151,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Your banana is a clone (Gros Michel, Panama disease, TR4) | `banana_short/` | 68.8 s | delivered 2026-12-05 |

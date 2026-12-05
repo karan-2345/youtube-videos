@@ -23,7 +23,8 @@ re-explain anything. Keep the user posted in a line or two as each stage finishe
   `python3 build.py facts` must say ALL PASS. Note anything that is disputed or simplified.
 - Write `config/narration.py`: about 185 to 210 words for 60 to 70 s. If the user gave a hook, use it word for word.
   Beats of one or two sentences; sentences flow on conjunctions; no maths to follow; end on a line that loops back
-  into the hook.
+  into the hook. The last beat is the engagement ask (see CLAUDE.md): a question for the comments and a "send this
+  to someone who...", with comment / like / share icons on screen.
 - `python3 build.py tts`, then `python3 -m tools.tts --phonemes` to check pronunciation; fix with `SAY`/`IPA_FIXES`.
 
 ## 3. Anchors and the scene
