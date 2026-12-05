@@ -2,7 +2,9 @@
 
 ## Status
 
-STATUS_LINE
+Delivered 2026-12-05. Final: `renders/final/opera_short.mp4`, 1080 x 1920, 60 fps, 4,235 frames, 70.58 s;
+master -13.9 LUFS, true peak -1.9 dBTP, LRA 2.4 LU; the SRT equals the script (197 words); loop seam (last frame
+-> frame 0) 3.69 levels against an ordinary frame step of 2.89.
 
 The user gave the topic and the hook (used word for word), the surprise (every shell cut from one sphere, like
 peeling an orange), the ending (the architect quit and never saw it finished) and the 3D idea (the sails slicing out
@@ -49,7 +51,7 @@ follows the hook as a story, and prompts to like, comment and share. Voice: Koko
   peel, crane motors, tile clicks, applause at the opening); music: a felt piano arpeggio and strings, a choir only
   under the sphere, timpani under the twelve failures and the build, quieter while Utzon leaves.
 - **Render:** `Q="ss=1.25" node tools/capture.js render --workers 3` (supersampling 1.25, 4 motion-blur sub-frames
-  in the fast shots and 3 elsewhere); RENDER_LINE
+  in the fast shots and 3 elsewhere); 4,235 frames in 5,261 s (88 min, 0.80 frames/s over the 3 workers); assemble about 8 min.
 
 ## Files
 
