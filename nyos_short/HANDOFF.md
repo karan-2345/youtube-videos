@@ -60,4 +60,21 @@ something that makes people comment, like and share. Voice: Kokoro `af_heart`, s
 
 ## Checks
 
-(filled in after the render)
+Measured on the captioned final `renders/final/nyos_short.mp4` (83 MB):
+
+- 4,179 frames, 69.65 s, 1080 x 1920, 60 fps.
+- Loudness (ebur128): -14.0 LUFS integrated, LRA 1.8 LU, true peak -2.1 dBTP.
+- Captions: the SRT text equals `config/narration.py` word for word (209 words, 18 cues).
+- Loop: last frame -> frame 0 differs by 9.3 levels, an ordinary step (frame 0 -> 1) by 8.2.
+- Shader errors: none at 0.5, 26, 53, 61 and 64 s (one time in each set).
+- Contact sheets of the whole film and of the hook (every 15th frame of the first 5 s), and a sweep of the caption
+  band (y 1080-1640, every 30th frame). The sweep found two labels in the cut-away that collided ("MAGMA" on "CO₂ FROM
+  THE MAGMA"; "THE DEEP WATER FILLS UP WITH GAS" in the caption band): both moved, frames 1587-1872 re-rendered.
+- Audio is checked by measurement only (nobody listened).
+
+How the render was put together (the hook's first worker ran at 0.12 frames/s, the others at 0.4-0.8): extra `range`
+workers took frames 500-600, 600-800 and 800-1393 as cores came free, the slow worker was stopped at frame 500 (killing
+its node process lets its ffmpeg close the file cleanly), and the parts were joined with ffmpeg trim + concat at
+crf 12, with the label fixes spliced in the same way. Every join was measured: the step across it is within 0.15 levels
+of the steps beside it. The finals are encoded at CRF 19 (`CRF` in `tools/assemble.py`): at 18 the glitter and grain
+made them 105.7 MB, over GitHub's 100 MiB file limit.

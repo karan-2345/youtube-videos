@@ -30,6 +30,7 @@ from tools.export import spoken  # noqa: E402
 
 FINAL = ROOT / "renders" / "final"
 NAME = "nyos_short"
+CRF = "19"     # 18 gave 105 MB (the glitter and grain are costly): over GitHub's 100 MiB file limit
 SR = style.AUDIO["sample_rate"]
 
 
@@ -238,7 +239,7 @@ def assemble() -> dict:
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
     total = timing["frames"] / style.FPS
-    enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+    enc = ["-c:v", "libx264", "-preset", "slow", "-crf", CRF, "-pix_fmt", "yuv420p", "-colorspace", "bt709",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", str(SR),
            "-movflags", "+faststart"]
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"

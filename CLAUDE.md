@@ -108,6 +108,14 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   `T = t < D/2 ? t : t - D` makes its last second run straight into frame 0. Beds that start there wrap onto the start.
 - `capture.js eval` takes 60-90 s per call on a heavy scene (it builds the whole world each time): batch checks.
   A preview of every 5th frame (`preview 5 ... 3`) took about 8 minutes for a 70 s film.
+- When one render worker lags (the Nyos hook ran at 0.12 frames/s, the rest at 0.4-0.8), start `capture.js range`
+  workers on its later frames as cores come free, kill the slow worker's node process at the split frame (its ffmpeg
+  gets EOF and closes the file cleanly with exactly the frames written), and join by hand with ffmpeg trim + concat
+  at crf 12. Measure the step across every join. It saved about an hour (`nyos_short/HANDOFF.md`).
+- After the render, sweep the caption band of the captioned final: crop y 1080-1640 of every 30th frame into tile
+  sheets. In Nyos it caught two label collisions that stills and the preview had missed.
+- Moon glitter plus grain can push a CRF 18 final over GitHub's 100 MiB limit: `tools/assemble.py` has `CRF` (19 in
+  nyos_short gave 83 MB).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 

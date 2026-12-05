@@ -444,8 +444,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       put('scale', 1030, 1640, 0.8, 'r');
       if (shot === 'dio') {
         put3('lco2', V3(-14, -46, 0), fio(t, A.co2 - 0.1, A.years), 0, 0, 'c');
-        put3('lmag', V3(0, -50, 0), fio(t, A.magma - 0.1, A.years + 0.5), 0, -30);
-        put3('ldeep', V3(0, -31, 0), fio(t, A.piled - 0.1, A.held - 0.1));
+        put3('lmag', V3(0, -50, 0), fio(t, A.magma - 0.1, A.years + 0.5), 330, -30);   // right of the CO2 label
+        put3('ldeep', V3(0, -31, 0), fio(t, A.piled - 0.1, A.held - 0.1), 0, -230);    // up, out of the caption band
         const w = fio(t, A.held - 0.1, A.fizz - 0.05); put('lweight', 540, TOP, w); plate = Math.max(plate, w);
         put3('lsealed', V3(BX, DYB + 66, BOTTLE.z), fio(t, A.sealed - 0.1, A.stirred - 0.3));
         put3('lrock', V3(-27, 16, -5), fio(t, A.rockfall - 0.15, A.knows + 0.4));
