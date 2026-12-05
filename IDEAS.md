@@ -18,14 +18,8 @@ house style; check every fact before writing the full script.
 > brand-new jets broke apart in the sky, and the cracks started at a corner."
 - 3D: pressure building on a square window until a crack spreads from the corner; the same test on a round window holds.
 
-**Landmark ideas, "like the Leaning Tower of Pisa"** (proposed 2026-11-23; the user picked the pyramid water one, made
-as `pyramid_short/`). Facts not checked yet:
-
-**Venice stands on a forest**
-> "Venice is standing on millions of tree trunks that were hammered into the mud more than a thousand years ago, and
-> they should have rotted away long ago, but they're still holding the city up."
-- Surprise: no oxygen in the mud, so the fungi that rot wood can't live there (one church, the Salute, ~1.1 million posts).
-- 3D: the closest to Pisa: a Venetian church with the ground cut open (water, mud, a forest of posts).
+**Landmark ideas, "like the Leaning Tower of Pisa"** (proposed 2026-11-23; made so far: the pyramid water one as
+`pyramid_short/`, Venice as `venice_short/`). Facts not checked yet:
 
 **The Eiffel Tower was meant to come down**
 > "The Eiffel Tower was only meant to stand for twenty years, and Paris was ready to take it down, until Gustave
