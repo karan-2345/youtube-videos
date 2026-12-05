@@ -95,6 +95,12 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- Blender works in the cloud as a Python module: `pip install bpy` (5.3, Python 3.13) in a venv; download.blender.org
+  is blocked. Cycles on 4 CPUs is about 2 min per 1080x1920 frame, far too slow for a 60 fps film, so use Blender to
+  bake meshes (`pompeii_short/tools/blender/meshes.py`) and render in three.js. openvdb is inside the wheel's own
+  site-packages (see that script).
+- Switching a material between opaque and transparent at run time needs a recompile (`#define OPAQUE` forces alpha
+  1): make any material that ever fades `transparent: true` from the start and toggle `depthWrite` instead.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,8 +117,10 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-05)
 
+- The Pompeii Short (`pompeii_short/`, the plaster casts) was built on 2026-12-05 from the user's hook and the Blender
+  look tests in the project's Blender folder; see `pompeii_short/HANDOFF.md`.
 - The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
   (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
@@ -134,3 +142,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| The bodies at Pompeii aren't statues (plaster casts, bones, DNA) | `pompeii_short/` | 71.8 s | delivered 2026-12-05 |

@@ -1,0 +1,21 @@
+{
+ "palette": {
+  "bg": "#0E0D0C",
+  "bg_top": "#24221F",
+  "bg_low": "#060505",
+  "ash": "#3B3835",
+  "ash_light": "#8A8580",
+  "plaster": "#D9D1C3",
+  "plaster_deep": "#A89D8A",
+  "bone": "#E8DDC4",
+  "wall": "#8E2A1F",
+  "glass": "#D6E2EA",
+  "gold": "#E0B048",
+  "dna": "#E8DDC4",
+  "ink": "#F4F1EC",
+  "ink_dim": "#C9C1B6",
+  "ink_faint": "#7D766E",
+  "accent": "#E0533A",
+  "good": "#E8C77A"
+ }
+}
