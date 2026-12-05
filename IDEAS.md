@@ -1,6 +1,6 @@
 # IDEAS.md: Shorts not made yet
 
-Proposed to the user on 2026-11-21 (made since: Pisa, the fat one, and the Ice King as `ice_short/`). Each has a flowing storytelling hook in the
+Proposed to the user on 2026-11-21 (made since: Pisa, the fat one, and the Ice King as `ice_short/`; the Sydney Opera House landmark idea was made as `opera_short/`). Each has a flowing storytelling hook in the
 house style; check every fact before writing the full script.
 
 **The box that made everything cheap**
@@ -36,12 +36,6 @@ as `pyramid_short/`). Facts not checked yet:
 > "The Statue of Liberty wasn't always green, because when she arrived in New York she was the shiny brown of a
 > brand-new penny, and the green that covers her now is the very thing that keeps her standing."
 - 3D: the copper statue turning green over a decades-long time-lapse of rain and sea air.
-
-**The Sydney Opera House roof nobody could build**
-> "The Sydney Opera House was meant to take four years and cost seven million dollars, but it took fourteen years and
-> cost over a hundred million, because nobody on Earth knew how to build its roof."
-- Surprise: every shell is cut from the same sphere (like peeling an orange); the architect quit and never saw it.
-- 3D: the sails slicing out of one glowing sphere.
 
 **Big Ben is kept on time with pennies**
 > "The clock in Big Ben's tower is kept on time by a little stack of old pennies, because adding just one coin to its

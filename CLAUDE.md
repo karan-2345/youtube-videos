@@ -95,6 +95,17 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `opera_short/scenes/3d/lib/` has: the Sydney Opera House (10 tiled spherical shells, podium, glass walls), Sydney
+  (CBD towers with night windows, the Harbour Bridge, ferries), tower cranes and precast segments, a glowing sphere
+  that becomes an orange, a drafting table with a sketch drawn in ink, stamps and letters.
+- Motion blur re-renders the scene per sub-frame: render the shadow map (`shadowMap.autoUpdate = false`,
+  `needsUpdate = true` once a frame) and any reflection pass only once per frame. Set the "needs reflection" flag on
+  the final (non-sub) update, or the first frame after warm-up uses a stale reflection (a 2.5x worse loop seam).
+- three r186 lights are physically based: a PointLight needs candela-scale intensity (about 9e4 to light 100 m).
+- A group built in a helper but never `add`ed to its parent renders nowhere, and every `localToWorld` through it is
+  wrong (the opera desk's paper shot was black until `group.add(table)`).
+- The opera scene renders at about 0.6 frames/s on 3 workers at ss=1.25 with 3-4 blur sub-frames (a 70 s film in
+  about 2 h); ss=1.5 would have been about 2.7 h.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,13 +122,16 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-05)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
+- The Sydney Opera House Short (`opera_short/`, the roof nobody could build) was delivered on 2026-12-05; see
+  `opera_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were
+  delivered before it; the user hasn't said which are uploaded.
+- The user now asks for engagement prompts at the end (like, comment, share pills on their words, a YES/NO question)
+  and "100% on the hook": a title card and motion in frame 0, the numbers on screen on their words.
+- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and four landmarks), or the user's own hook,
+  used word for word. If the user's message still has a template placeholder instead of a hook, ask which idea
+  (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
 - The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
@@ -134,3 +148,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| The Sydney Opera House roof nobody could build (one sphere) | `opera_short/` | 70.6 s | delivered 2026-12-05 |
