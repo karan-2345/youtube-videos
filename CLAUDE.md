@@ -77,8 +77,10 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   Always review stills, then a fast preview video, before the full render (1.5 to 2 h).
 - `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git; finals under 100 MB are committed.
-  A busy, grainy film can pass GitHub's 100 MB limit at CRF 18 (banana: 128 MB): `banana_short/tools/assemble.py`
-  caps the video at 10.5 Mbps (`-maxrate 10.5M -bufsize 21M`, 85 MB, PSNR 42 dB against the render). Copy that cap.
+  A busy, grainy film can pass GitHub's 100 MB limit at CRF 18 (banana: 128 MB). The user wants full quality, not a
+  bitrate cap ("you can send me in two parts too"): send the whole file with SendUserFile (128 MB went through in one
+  piece), and `banana_short/tools/assemble.py` also writes `.part1` + `.part2` halves for git (gitignore the whole
+  file; rejoin with `cat x.mp4.part1 x.mp4.part2 > x.mp4`). Copy that step.
 - An anchor must never share a name with a beat (`mud`, `lab`, `end`...): `anchors()` writes the beats' start times
   into the same dict and silently overwrites it. A `ramp(t, a, b)` with a > b is 1 before a, not 0: check every ramp
   whose ends come from two different anchors.

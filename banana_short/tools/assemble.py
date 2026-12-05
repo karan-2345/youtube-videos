@@ -238,9 +238,7 @@ def assemble() -> dict:
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
     total = timing["frames"] / style.FPS
-    # CRF 18 capped at 10.5 Mbps (above YouTube's 12 Mbps-for-1080p60 guide per pixel of a vertical frame): the finals
-    # must stay under GitHub's 100 MB file limit (this film's grain and 1000 bananas came to 128 MB uncapped)
-    enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "10.5M", "-bufsize", "21M", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+    enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", str(SR),
            "-movflags", "+faststart"]
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
@@ -254,6 +252,18 @@ def assemble() -> dict:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(outs["_clean"]), "-map", "0:v", "-c", "copy", "-an",
                     "-movflags", "+faststart", str(silent)], check=True)
     outs["silent"] = silent
+    # full quality always; a final over GitHub's 100 MB file limit is also written as two halves for git
+    # (rejoin: cat x.mp4.part1 x.mp4.part2 > x.mp4); the whole file is gitignored and sent to the user as it is
+    for k in ("captioned", "_clean"):
+        f = outs[k]
+        for old in f.parent.glob(f.name + ".part*"):
+            old.unlink()
+        data = f.read_bytes()
+        if len(data) > 95_000_000:
+            h = len(data) // 2
+            f.with_name(f.name + ".part1").write_bytes(data[:h])
+            f.with_name(f.name + ".part2").write_bytes(data[h:])
+            print(f"    {f.name} is {len(data) / 1e6:.0f} MB: also written as .part1 + .part2 for git")
     for k, v in outs.items():
         print(f"    {k:10s} {v.relative_to(ROOT)}")
     print(f"    srt        {srt.relative_to(ROOT)}")

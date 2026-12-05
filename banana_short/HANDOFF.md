@@ -4,8 +4,10 @@
 
 **Delivered 2026-12-05.** 1080 x 1920, 60 fps, 4128 frames, 68.8 s; -13.9 LUFS integrated, true peak -2.17 dBTP;
 the SRT equals the script (197 words); loop seam (last frame vs frame 0) 1.04 levels, against 0.34 for the ordinary
-step from frame 0 to 1; the capped encode against the raw render: PSNR 42.4 dB, SSIM 0.967. Render: 3 workers at
-ss=1.5, 58 min. Finals 85 MB (video capped at 10.5 Mbps to stay under GitHub's 100 MB limit). Cover: the 4.5 s frame
+step from frame 0 to 1. Render: 3 workers at ss=1.5, 58 min. Finals at full quality (CRF 18), 128 MB: sent to the
+user whole; in git as `banana_short.mp4.part1` + `.part2` (and the same for `_clean`), since GitHub refuses files
+over 100 MB. Rejoin: `cat banana_short.mp4.part1 banana_short.mp4.part2 > banana_short.mp4`. (An 85 MB version capped
+at 10.5 Mbps was sent first; the user preferred full quality in parts.) Cover: the 4.5 s frame
 (the full display just after the copies land), no motion blur, "BANANA / CLONES".
 
 The hook is the user's own, used word for word. Voice: Kokoro `af_heart`, speed 0.95. The user asked for 100 % on the

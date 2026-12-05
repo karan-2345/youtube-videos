@@ -19,3 +19,6 @@ renders/sheet*.png
 renders/stills/
 scenes/web/node_modules
 assets/land.png
+# finals over 100 MB are committed as .part1 + .part2 (cat them back together)
+renders/final/banana_short.mp4
+renders/final/banana_short_clean.mp4
