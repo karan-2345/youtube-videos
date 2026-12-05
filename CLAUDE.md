@@ -95,6 +95,19 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `nyos_short/scenes/3d/lib/` has: a crater lake with a planar mirror, moon glitter, rising bubbles and a "fizz"
+  field of popping bubbles; an eruption column; a heavy gas shown as fog that fills valleys along a Dijkstra path
+  field; an African village (mud-brick houses, lit windows, cattle); a night/dawn/day sky with stars and moon; a
+  museum cut-away diorama (rock strata, magma, cracks, water face with dissolved-gas points, a soda bottle); a night
+  Earth with city lights and an arc; a lake map from a hand-drawn outline SDF with shore lights.
+- A cut-away face is opaque: anything "inside" the water must be drawn in the face's shader or put in front of the
+  cut (z > 0), or it is hidden. A low sun (13 deg) leaves a valley floor in shadow: use about 24 deg for "morning".
+- Labels placed with `toScreen` can land off screen or in the caption band (y 1330-1470): clamp x, and check where
+  each 3D label falls at every camera key.
+- For the loop, end the cut list with a second cut back to the hook shot (same name); the hook's clock
+  `T = t < D/2 ? t : t - D` makes its last second run straight into frame 0. Beds that start there wrap onto the start.
+- `capture.js eval` takes 60-90 s per call on a heavy scene (it builds the whole world each time): batch checks.
+  A preview of every 5th frame (`preview 5 ... 3`) took about 8 minutes for a 70 s film.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +124,16 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-05)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The Lake Nyos Short (`nyos_short/`, the 1986 gas cloud) was delivered on 2026-12-05; see `nyos_short/HANDOFF.md`.
+  Ice King (2026-11-27), Pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the
+  user hasn't said which are uploaded.
+- The user asked (2026-12-05) for "100% on the hook" (the first 2-3 s decide the skip rate) and for content that makes
+  people comment, like and share. From now on every Short gets: the shocking number or promise as a title in frame 0
+  over a scene that already moves, a sound hit on frame 0, the big visual event within about 4 s; one comment prompt
+  mid-film that can be answered with one digit or one word (a numbered card), and a closing question card ("WOULD
+  YOU...? YES OR NO") that loops back into the hook; the pinned comment in `upload.md` repeats both and offers a part 2.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +153,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| The lake that let out a deadly cloud overnight (Lake Nyos) | `nyos_short/` | 69.65 s | delivered 2026-12-05 |

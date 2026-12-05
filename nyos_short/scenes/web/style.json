@@ -1,0 +1,20 @@
+{
+ "palette": {
+  "bg": "#04070C",
+  "night_top": "#050B18",
+  "night_low": "#12233F",
+  "moon": "#E8EEFF",
+  "water": "#060D16",
+  "grass": "#2E4A2A",
+  "rock": "#4A4239",
+  "lamp": "#FFB25C",
+  "gas": "#9FE6FF",
+  "ink": "#F4F6FA",
+  "ink_dim": "#C9D2E0",
+  "ink_faint": "#7F8BA0",
+  "accent": "#FF3B30",
+  "cool": "#7FE0FF",
+  "good": "#52E39A",
+  "warm": "#FFB25C"
+ }
+}

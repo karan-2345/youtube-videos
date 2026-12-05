@@ -38,6 +38,12 @@ re-explain anything. Keep the user posted in a line or two as each stage finishe
   a procedural Egyptian wall painting, a lab table-top with a deformable sand tray, and a macro grain pile.
   `ice_short/scenes/3d/lib/` has a Gerstner sea, a sailing ship with a cutaway hold, 1800s people, a harbour town,
   melting ice, an antique globe with real coastlines, and rooms (a ship's hold, a cell, a winter pond, a desk).
+  `nyos_short/scenes/3d/lib/` has a moonlit crater lake (mirror, glitter, bubbles, fizz), an eruption column, a heavy
+  gas as fog flowing down valleys, an African village with cattle, a night/dawn/day sky, a museum cut-away of a lake
+  with magma and a soda bottle, a night Earth with city lights and an arc, and a lake map with shore lights.
+- Engagement (the user's standing ask, 2026-12-05): the shocking number or promise as a title in frame 0, a sound hit
+  on frame 0, the big visual event within about 4 s; one mid-film comment card answerable with a digit or a word; a
+  closing "WOULD YOU...? YES OR NO" card that loops into the hook (see `nyos_short`).
 - Frame 0 must already move and show the promise; top text sits in y 240 to 700; captions use y 1330 to 1470;
   keep numbers inside the 3:4 crop (y 240 to 1680).
 - Check that every `A.xxx` in the scene exists in `scene.json` (else black frames), that no anchor shares a beat's
