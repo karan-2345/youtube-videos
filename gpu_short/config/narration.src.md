@@ -1,38 +1,39 @@
-# Narration source: GPUs and CUDA (vertical Short, 60-70 s)
+# Narration source: GPUs and CUDA, v2 (vertical Short, about 60 s)
 
 > Edit this file, then `python build.py narration`. One line = one beat (a paragraph; 0.8 s after it).
 > Sentences inside a beat get 0.4 s. `@pause N` adds silence after the previous beat. `@lead N` adds a picture-only
 > moment before the next beat. Every number is a {{fact}} token.
-> v1 (2026-12-06), waiting for approval. About 195 words, 6 beats, about 66 s.
+> v2 (2026-12-06), waiting for approval. The user found v1's hook weak, the story and animation flat, the transitions
+> rough and the voice harsh. v2 tells the story through the cores as little worker robots (the "16,000 workers"),
+> with a stadium-mosaic moment for the pixels. v1 is kept in research/script_v1.src.md.
 > Rules carried over: the hook lands in the first sentence; every sentence starts with a connective or an explicit
 > link to the one before; no fragments, colon reveals or mic-drop kickers.
-> Hook rules for this one (the user's priority): the first sentence is under 3 s, the picture is already moving on
-> frame 1 (no fade-in), and the on-screen text says the hook too (many people watch muted).
-> Spine: more math than everyone on Earth, and built for games -> few big cores vs thousands of tiny ones -> why games
-> need that (pixels) -> CUDA opens it to any math (threads, warps of 32) -> AI is grids of numbers (2012, two gaming
-> GPUs) -> ask which GPU they have, send it to a friend (loops back to the card).
+> Spine: 16,000 workers inside your card -> the CPU has 16 geniuses, the GPU 16,000 simple workers who all move at
+> once -> for games, each worker colors about 500 pixels, 60 times a second -> CUDA (2006) lets anyone give them any
+> math -> AI is that math (2012, two gaming cards) -> now tens of thousands of these chips train one AI -> which GPU do
+> you have?
 
-## S00 · More math than everyone on Earth
+## S00 · Sixteen thousand workers
 @scene S00_Hook
-This chip does more math than every person on Earth combined, and it was built for video games.
+There are {{gpu_cores|sigwords:2}} tiny workers inside your graphics card.
 
-## S01 · A few big cores, or thousands of tiny ones
+## S01 · Geniuses or a crowd
 @scene S01_Cores
-That's because a CPU has a few big, clever cores that race through jobs one at a time, while a GPU has thousands of tiny cores that all work at once.
+Your computer's main chip, the CPU, has only about {{cpu_cores}}, but they're geniuses that can do any job, one after another. Meanwhile, the graphics card's workers can only do simple math, but they all do it at the same time.
 
-## S02 · Millions of pixels
+## S02 · The stadium
 @scene S02_Pixels
-And games need exactly that, because every frame is millions of pixels, and each pixel needs the same little bit of math, {{fps}} times a second.
+And that's perfect for games, because every frame is millions of pixels, and each worker colors about {{px_per_core}} of them, {{fps}} times a second.
 
 ## S03 · CUDA
 @scene S03_CUDA
-Then in {{cuda_year}}, Nvidia launched CUDA, which let programmers use those cores for any math, not just graphics. So you write one tiny function, and the GPU runs it on thousands of threads at once, in teams of {{warp}} that move in lockstep.
+Then in {{cuda_year}}, Nvidia released CUDA, so programmers could hand those workers any math at all.
 
-## S04 · AI is grids of numbers
+## S04 · AI
 @scene S04_AI
-And it turns out AI is mostly one kind of math, multiplying giant grids of numbers. So in {{alexnet_year}}, a neural network trained on {{alexnet_gpus|word}} gaming GPUs crushed a famous image-recognition contest, and the AI boom took off. Today, GPUs even have special cores just for that.
+And AI turned out to be exactly that kind of math, multiplying huge grids of numbers. So in {{alexnet_year}}, researchers trained a neural network on {{alexnet_gpus|word}} gaming cards and crushed a famous image contest. Now the biggest AIs train on tens of thousands of these chips at once.
 
 ## S05 · Which GPU do you have?
 @scene S05_Ask
-So which graphics card are you using right now? Tell me in the comments, and send this to a friend who still thinks GPUs are just for gaming.
-@pause 0.8
+So which graphics card is in your computer? Tell me in the comments, and send this to the friend who thinks GPUs are just for gaming.
+@pause 0.6

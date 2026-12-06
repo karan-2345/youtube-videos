@@ -86,7 +86,7 @@ ANCHORS = {
 
 def _common(scene_id: str) -> dict:
     timings = json.loads(TIMINGS.read_text())
-    tm = timings[scene_id]
+    tm = timings.get(scene_id) or {"duration": 4.6, "beats": {}, "captions": []}   # look tests have no narration
     return {"scene": scene_id, "fps": style.FPS, "palette": style.PALETTE, "caption_y": style.CAPTION_Y,
             "safe34": style.SAFE_34_Y, "timing": tm, "facts": dict(facts.F), "a": events.resolve(tm, ANCHORS.get(scene_id, {}))}
 

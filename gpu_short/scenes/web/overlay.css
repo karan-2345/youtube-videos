@@ -54,3 +54,10 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 .ebars .ebar { width: 150px; border-radius: 14px 14px 6px 6px; }
 .year { font-weight: 800; font-size: 190px; color: var(--ink-text); line-height: 1; letter-spacing: -2px;
         text-shadow: 0 0 40px rgba(143, 211, 255, 0.35), 0 6px 14px rgba(0, 0, 0, 0.7); }
+
+/* v2: kinetic hook text */
+.kin { font-weight: 800; text-transform: uppercase; text-align: center; color: var(--ink-text); font-size: 86px; line-height: 1.02;
+       width: 960px; white-space: normal; letter-spacing: -0.5px;
+       text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
+.kin .acc { color: var(--accent); }
+.kin .core { color: var(--core); }

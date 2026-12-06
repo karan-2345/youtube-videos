@@ -34,6 +34,8 @@ F = _Facts({
     "warp": Fact(32, "threads", "d", "CUDA Programming Guide: warps of 32 threads"),
     "alexnet_year": Fact(2012, "", "d", "Krizhevsky, Sutskever & Hinton 2012 (ILSVRC-2012)"),
     "alexnet_gpus": Fact(2, "GPUs", "d", "two GTX 580 3GB GPUs, 5-6 days of training"),
+    "px_per_core": Fact(500, "pixels", "d", "8,294,400 pixels (4K) / 16,384 cores = 506, said as 'about five hundred'"),
+    "cluster": Fact(24576, "GPUs", ",.0f", "Meta, Building Meta's GenAI Infrastructure (2024): two clusters of 24,576 H100s"),
     # on screen only
     "tflops": Fact(82.6, "TFLOPS", ",.1f", "RTX 4090 FP32, Tom's Hardware review (Nvidia: 83 TFLOPS)"),
     "gpu_cores": Fact(16384, "CUDA cores", ",.0f", "RTX 4090, Nvidia product page"),

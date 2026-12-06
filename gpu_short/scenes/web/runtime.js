@@ -126,6 +126,7 @@ function makePost(renderer, cfg) {
   const w = Math.round(W * ss), h = Math.round(H * ss);
   const opts = { type: THREE.HalfFloatType, depthBuffer: true, samples: cfg.msaa ?? 4 };
   const sub = new THREE.WebGLRenderTarget(w, h, opts);
+  if (cfg.dof) { sub.depthTexture = new THREE.DepthTexture(w, h); sub.depthTexture.type = THREE.UnsignedIntType; }
   const acc = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const quad = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)); return s; };
@@ -142,11 +143,15 @@ function makePost(renderer, cfg) {
       grain: { value: cfg.grain ?? 0.035 }, vignette: { value: cfg.vignette ?? 0.22 }, exposure: { value: cfg.exposure ?? 1.0 },
       fade: { value: 0 }, fadeColor: { value: new THREE.Color(cfg.bg ?? 0x0b110f) }, mono: { value: 0 },
       bloomNear: { value: null }, bloomFar: { value: null }, bloomK: { value: 0 },
+      sat: { value: cfg.grade?.sat ?? 1.0 }, contrast: { value: cfg.grade?.contrast ?? 1.0 }, ca: { value: cfg.grade?.ca ?? 0.0 },
+      toneLo: { value: new THREE.Color(cfg.grade?.shadows ?? '#000000') }, toneHi: { value: new THREE.Color(cfg.grade?.highlights ?? '#000000') },
+      toneK: { value: cfg.grade?.split ?? 0.0 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
       uniform sampler2D src; uniform vec2 texel; uniform float seed, grain, vignette, exposure, fade, mono; uniform vec3 fadeColor;
       uniform sampler2D bloomNear, bloomFar; uniform float bloomK;
+      uniform float sat, contrast, ca, toneK; uniform vec3 toneLo, toneHi;
       varying vec2 vUv;
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0., 1.); }
       vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1./2.4))-0.055, step(0.0031308, c)); }
@@ -155,8 +160,18 @@ function makePost(renderer, cfg) {
         // 4-tap box downsample from the supersampled buffer (bilinear taps at +-0.5 texel)
         vec3 c = 0.25*(texture2D(src, vUv+texel*vec2(-.5,-.5)).rgb + texture2D(src, vUv+texel*vec2(.5,-.5)).rgb
                      + texture2D(src, vUv+texel*vec2(-.5,.5)).rgb + texture2D(src, vUv+texel*vec2(.5,.5)).rgb);
+        if (ca > 0.0) {                                   // lens fringe, strongest at the edges
+          vec2 dq = (vUv - 0.5) * ca * dot(vUv - 0.5, vUv - 0.5);
+          c.r = mix(c.r, texture2D(src, vUv + dq).r, 0.85);
+          c.b = mix(c.b, texture2D(src, vUv - dq).b, 0.85);
+        }
         if (bloomK > 0.0) c += bloomK * (0.6 * texture2D(bloomNear, vUv).rgb + 0.9 * texture2D(bloomFar, vUv).rgb);
         c = aces(c * exposure);
+        // grade: saturation, an S-curve, and a split tone (cool shadows, warm highlights)
+        float lg = dot(c, vec3(.2126,.7152,.0722));
+        c = mix(vec3(lg), c, sat);
+        c = clamp((c - 0.5) * contrast + 0.5 + 0.06 * (contrast - 1.0) * sin(6.2832 * c), 0.0, 1.0);
+        c += toneK * (toneLo * (1.0 - smoothstep(0.0, 0.45, lg)) + toneHi * smoothstep(0.55, 1.0, lg));
         float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(c, vec3(l), mono);
         vec2 q = vUv - .5; c *= 1. - vignette * dot(q, q) * 2.2;
         c = toSRGB(c);
@@ -167,6 +182,48 @@ function makePost(renderer, cfg) {
     depthTest: false, depthWrite: false,
   });
   const accScene = quad(accMat), outScene = quad(outMat);
+  // depth of field (cfg.dof): a 48-tap gather blur sized by each pixel's circle of confusion. A sample may spread onto
+  // this pixel only if its own blur reaches it, and a sample behind this pixel is clamped to this pixel's blur, so a
+  // sharp subject never gets a halo from the blurred background.
+  let dof = null;
+  if (cfg.dof) {
+    const dofRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
+    const dofMat = new THREE.ShaderMaterial({
+      uniforms: { src: { value: acc.texture }, depth: { value: sub.depthTexture }, texel: { value: new THREE.Vector2(1 / w, 1 / h) },
+        near: { value: 0.1 }, far: { value: 100 }, focus: { value: 5 }, aperture: { value: 0 }, maxR: { value: 18 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `uniform sampler2D src, depth; uniform vec2 texel; uniform float near, far, focus, aperture, maxR; varying vec2 vUv;
+        float linZ(vec2 uv){ float d = texture2D(depth, uv).x * 2.0 - 1.0; return 2.0 * near * far / (far + near - d * (far - near)); }
+        float cocOf(float z){ return clamp(aperture * abs(z - focus) / max(z, 1e-3), 0.0, 1.0) * maxR; }
+        void main(){
+          float zc = linZ(vUv), cc = cocOf(zc);
+          vec3 sum = texture2D(src, vUv).rgb; float wsum = 1.0;
+          for (int i = 1; i < 48; i++) {
+            float fi = float(i);
+            float r = sqrt(fi / 48.0) * maxR, a = fi * 2.39996;
+            vec2 uv = vUv + vec2(cos(a), sin(a)) * r * texel;
+            float zs = linZ(uv), cs = cocOf(zs);
+            if (zs > zc) cs = min(cs, cc);                  // background can't bleed over a nearer pixel
+            float wgt = smoothstep(r - 1.5, r + 0.5, cs);
+            sum += texture2D(src, uv).rgb * wgt; wsum += wgt;
+          }
+          gl_FragColor = vec4(sum / wsum, 1.0);
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+    const dofScene = quad(dofMat);
+    dof = {
+      rt: dofRT, mat: dofMat,
+      run(camera, look) {
+        const u = dofMat.uniforms;
+        u.near.value = camera.near; u.far.value = camera.far;
+        u.focus.value = look.focus ?? 5; u.aperture.value = look.aperture ?? 0; u.maxR.value = (look.maxBlur ?? 18) * (w / W);
+        if (u.aperture.value <= 0) return false;
+        renderer.setRenderTarget(dofRT); renderer.clear(); renderer.render(dofScene, quadCam);
+        return true;
+      },
+    };
+  }
   // bloom (cfg.bloom > 0): a soft threshold of the linear HDR image, blurred at 1/4 and 1/8 size, added back before
   // tone mapping. Cheap enough for software WebGL: the blurs run on 270 x 480 and 135 x 240 pixels.
   const bloomK = cfg.bloom ?? 0;
@@ -221,6 +278,7 @@ function makePost(renderer, cfg) {
         blur2(e, [W / 8, H / 8]);
       },
       near: q[0].texture, far: e[0].texture,
+      setSource(tex) { brightMat.uniforms.src.value = tex; },
     };
     outMat.uniforms.bloomNear.value = bloom.near;
     outMat.uniforms.bloomFar.value = bloom.far;
@@ -239,8 +297,11 @@ function makePost(renderer, cfg) {
       accMat.uniforms.wgt.value = 1 / K;
       renderer.render(accScene, quadCam);
     },
-    finish(t, look) {
-      if (bloom) bloom.run();
+    finish(t, look, camera) {
+      const usedDof = dof ? dof.run(camera, look) : false;
+      const srcTex = usedDof ? dof.rt.texture : acc.texture;
+      outMat.uniforms.src.value = srcTex;
+      if (bloom) { bloom.setSource(srcTex); bloom.run(); }
       const u = outMat.uniforms;
       u.seed.value = (Math.round(t * 60) % 997) * 1.37;
       u.fade.value = look.fade ?? 0; u.mono.value = look.mono ?? 0;
@@ -267,6 +328,8 @@ export async function boot() {
   canvas.addEventListener('webglcontextrestored', () => { window.ctxRestored++; });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(new THREE.Color(data.palette.bg), 1);
   const mod = await import(`/scenes/3d/${id}.js`);
   const ctx = { THREE, renderer, data, overlay: new Overlay(), W, H };
@@ -290,7 +353,7 @@ export async function boot() {
       post.accumulate(sc.scene, sc.camera, k, K);
     }
     await sc.update(t, { sub: false, frameT: t });
-    post.finish(t, sc.look ? sc.look(t) : {});
+    post.finish(t, sc.look ? sc.look(t) : {}, sc.camera);
     return true;
   };
   await window.setTime(0);           // warm-up: the first render compiles shaders and builds the environment map,
