@@ -1,0 +1,54 @@
+{
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60
+  },
+  "palette": {
+    "bg": "#0F0C0B",
+    "bg_glow": "#262321",
+    "shroud": "#262A31",
+    "shroud_edge": "#A7B0BA",
+    "pcb": "#0F3B2E",
+    "copper": "#C9814A",
+    "fin": "#B8C0C9",
+    "gold": "#E0B25C",
+    "die": "#1E2337",
+    "die_line": "#5767A8",
+    "core": "#4FE3C6",
+    "cpu_core": "#F5A44A",
+    "thread": "#8FD3FF",
+    "matrix": "#B48CFF",
+    "tensor": "#FFD166",
+    "server": "#1A1D22",
+    "ink_text": "#F2EBDD",
+    "ink_dim": "#A99E8E",
+    "accent": "#E0502F"
+  },
+  "fonts": {
+    "sans": "Inter"
+  },
+  "type_px": {
+    "title": 120,
+    "h1": 84,
+    "h2": 56,
+    "body": 44,
+    "label": 46,
+    "small": 30,
+    "caption": 84,
+    "credit": 36,
+    "tag": 32,
+    "number": 200
+  },
+  "layout": {
+    "safe_margin_px": 64,
+    "safe_34_y": [
+      240,
+      1680
+    ],
+    "caption_y": [
+      1330,
+      1490
+    ]
+  }
+}
