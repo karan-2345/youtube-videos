@@ -130,13 +130,17 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-07)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
+- The buried ant city Short (`ants_short/`, the cement-cast leafcutter nest in Brazil, a "cut-away" Short) was
+  delivered on 2026-12-07; see `ants_short/HANDOFF.md`. Ice King (2026-11-27), Pyramid (2026-11-23), fat (2026-11-22)
+  and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The user likes "cut-away" Shorts (something hidden inside or under a famous thing, opened up in 3D). Seven unpicked
+  cut-away ideas with hooks are in `IDEAS.md` (Titanic, the Statue of Liberty's skeleton and torch, the Hoover Dam's
+  pipes, Taipei 101's damper ball, Beaumont's stomach window, Mount Rushmore's Hall of Records).
+- Next: whichever idea the user picks from `IDEAS.md`, or the user's own hook, used word for word. If the user asks
+  for ideas first, give four with their hooks. If the user's message still has a template placeholder instead of a
+  hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
 - The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
@@ -153,3 +157,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| The buried ant city (the cement-cast leafcutter nest) | `ants_short/` | 69.6 s | delivered 2026-12-07 |
