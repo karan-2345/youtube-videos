@@ -1,91 +1,88 @@
 1
-00:00:00,300 --> 00:00:03,058
-This chip does more math than
-every person on Earth combined,
+00:00:00,300 --> 00:00:03,975
+This is what happens inside your
+graphics card every time you press play.
 
 2
-00:00:03,058 --> 00:00:04,550
-and it was built for video games.
+00:00:04,647 --> 00:00:07,680
+Inside, 16 thousand tiny
+workers wake up at once.
 
 3
-00:00:04,850 --> 00:00:06,766
-That's because a CPU has a few big,
+00:00:08,080 --> 00:00:12,162
+By contrast, your computer's main
+chip, the CPU, has only about 16,
 
 4
-00:00:06,766 --> 00:00:09,502
-clever cores that race
-through jobs one at a time,
+00:00:12,162 --> 00:00:15,817
+but they're geniuses that can
+do any job, one after another.
 
 5
-00:00:09,502 --> 00:00:12,895
-while a GPU has thousands of
-tiny cores that all work at once.
+00:00:16,217 --> 00:00:19,060
+Meanwhile, the graphics card's
+workers can only do simple math,
 
 6
-00:00:13,200 --> 00:00:16,739
-And games need exactly that, because
-every frame is millions of pixels,
+00:00:19,060 --> 00:00:20,684
+but they all do it at the same time.
 
 7
-00:00:16,739 --> 00:00:20,128
-and each pixel needs the same little
-bit of math, 60 times a second.
+00:00:21,360 --> 00:00:25,221
+And that's perfect for games, because
+every frame is millions of pixels,
 
 8
-00:00:20,433 --> 00:00:22,227
-Then in 2006, Nvidia launched CUDA,
+00:00:25,221 --> 00:00:28,439
+and each worker colors about
+500 of them, 60 times a second.
 
 9
-00:00:22,227 --> 00:00:25,815
-which let programmers use those cores
-for any math, not just graphics.
+00:00:29,123 --> 00:00:31,130
+Then in 2006, Nvidia released CUDA,
 
 10
-00:00:26,215 --> 00:00:27,590
-So you write one tiny function,
+00:00:31,130 --> 00:00:34,341
+so programmers could hand
+those workers any math at all.
 
 11
-00:00:27,590 --> 00:00:29,895
-and the GPU runs it on
-thousands of threads at once,
+00:00:35,020 --> 00:00:37,660
+And AI turned out to be
+exactly that kind of math,
 
 12
-00:00:29,895 --> 00:00:31,535
-in teams of 32 that move in lockstep.
+00:00:37,660 --> 00:00:39,455
+multiplying huge grids of numbers.
 
 13
-00:00:31,833 --> 00:00:36,562
-And it turns out AI is mostly one kind of
-math, multiplying giant grids of numbers.
-
-14
-00:00:36,962 --> 00:00:37,557
+00:00:39,855 --> 00:00:40,519
 So in 2012,
 
+14
+00:00:40,519 --> 00:00:45,164
+researchers trained a neural network on
+two gaming cards and crushed a famous
+
 15
-00:00:37,557 --> 00:00:41,774
-a neural network trained on two gaming
-GPUs crushed a famous image-recognition
+00:00:45,164 --> 00:00:46,008
+image contest.
 
 16
-00:00:41,774 --> 00:00:43,612
-contest, and the AI boom took off.
+00:00:46,408 --> 00:00:50,350
+Now the biggest AIs train on tens
+of thousands of these chips at once.
 
 17
-00:00:44,012 --> 00:00:46,330
-Today, GPUs even have
-special cores just for that.
+00:00:51,033 --> 00:00:53,387
+So which graphics card
+is in your computer?
 
 18
-00:00:46,633 --> 00:00:48,721
-So which graphics card
-are you using right now?
-
-19
-00:00:49,121 --> 00:00:50,151
+00:00:53,787 --> 00:00:54,711
 Tell me in the comments,
 
-20
-00:00:50,151 --> 00:00:53,069
-and send this to a friend who still
+19
+00:00:54,711 --> 00:00:57,175
+and send this to the friend who
 thinks GPUs are just for gaming.

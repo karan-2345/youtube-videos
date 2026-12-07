@@ -1,6 +1,56 @@
 # HANDOFF: "How a GPU works" (vertical Short, YouTube Shorts + Instagram Reels)
 
-## Status 2026-12-06: v1 delivered, waiting for the user's review
+## Status 2026-12-07: v2 delivered, waiting for the user's review
+
+The user's v1 feedback: the hook was "not that promising", the voice "harsh to ear", the animation "not clean and high
+quality", the transitions not good, and the story flat. They asked for a relevant three.js/animation skill from GitHub
+and better three.js quality. They then picked the hook "What happens inside", voice sample "B: same narrator, calmer",
+and said "Yes, build it". v1 stays in git history (commit fc45913) and its script in `research/script_v1.src.md`.
+
+| Scene | Narration | What happens |
+|---|---|---|
+| S00_Hook 4.47 s | "This is what happens inside your graphics card every time you press play." | Frame 1 moves: the card (our design) on a mirror floor, WHAT HAPPENS already on screen and the rest of the question popping in word by word. It explodes into its layers, the camera dives onto the die, and rows of sleeping robot workers wake on "play" (a play icon). |
+| S01_Cores 16.83 s | "Inside, 16 thousand tiny workers wake up at once. By contrast, your computer's main chip, the CPU, has only about 16, but they're geniuses that can do any job, one after another. Meanwhile, the graphics card's workers can only do simple math, but they all do it at the same time." | Low over the crowd as they jump up together (GPU · 16,384 WORKERS). A whip across the motherboard to the CPU: 16 big amber robots, each taking a different job, one after another (CPU · 16 GENIUSES). A whip back: the crowd stamps on one beat with a "+1" over every head (SIMPLE MATH, ALL AT ONCE). Crane up. |
+| S02_Pixels 7.88 s | "And that's perfect for games, because every frame is millions of pixels, and each worker colors about 500 of them, 60 times a second." | A stadium card stunt: the robots raise coloured tiles in a wave, the camera cranes up and the tiles are the game picture (8,294,400 PIXELS, in one 4K frame). A dip to one robot (ABOUT 500 PIXELS EACH), then the picture animates (X 60 EVERY SECOND). |
+| S03_CUDA 6.02 s | "Then in 2006, Nvidia released CUDA, so programmers could hand those workers any math at all." | 2006, then CUDA under a real CUDA function that types itself out; a wave runs across the stadium and flips every tile from a colour to a number (ANY MATH). |
+| S04_AI 16.13 s | "And AI turned out to be exactly that kind of math, multiplying huge grids of numbers. So in 2012, researchers trained a neural network on two gaming cards and crushed a famous image contest. Now the biggest AIs train on tens of thousands of these chips at once." | A x B = C (AI = MULTIPLYING GRIDS of numbers), a row and a column sweeping, then all of C at once. A whip to 2012: two gaming cards (2 GAMING CARDS), the contest bars (26.2% vs 15.3%, lower is better). A whip down an aisle of glowing racks, then a crane above the hall (24,576 GPUS, one AI cluster). |
+| S05_Ask 7.55 s | "So which graphics card is in your computer? Tell me in the comments, and send this to the friend who thinks GPUs are just for gaming." | Back to the card. A worker robot climbs onto it and waves (WHICH GPU DO YOU HAVE?). Comment bubbles stream up like a live chat (RTX 3060, GTX 1650, ...). COMMENT, SHARE and LIKE pop on their words. The robot hops back in, the hook text returns and the camera lands on the first frame (loop). |
+
+### Final (v2, 2026-12-07)
+
+`final/` (in git, replacing v1): `gpu_short.mp4` (captions burned in), `gpu_short_clean.mp4`, `gpu_short.srt`,
+`cover.png`, `upload.md`.
+- Measured: **58.28 s**, 1080 x 1920 @ 60, **-14.0 LUFS** integrated (ebur128 on the final file), -2.2 dBTP, LRA 2.0 LU.
+- Mix: music 13 LU and SFX 9 LU under the voice (as v1), music ducked under the voice.
+- Captions: identical to the script (checked word by word). Every take checked with speech recognition
+  (faster-whisper small.en) and for pitch (113-161 Hz); one take swapped by seed (`VOICE_SEEDS`).
+- Loop: last frame vs first frame of `_clean` mean difference 1.8 / 255, less than one ordinary frame step (3.4).
+- Cuts: 0.12 s blends on camera moves (checked 4 frames around each of the 5 cuts).
+- Renders (SwiftShader, 3 workers): S00 535 s, S01 1267 s, S02 455 s, S03 367 s, S04 835 s, S05 504 s (about 66 min,
+  much slower than v1 because of soft shadows, the mirror floor, depth of field and 2-4 motion-blur samples).
+- Fixed after the first render (seen on the contact sheets): S03's CUDA label only flashed (now it stays under the code
+  card); S04's grids touched the frame edges and the 2012 cards were cropped with the bars on top (camera pulled back);
+  S05's comment bubbles piled up at the top (now a steady stream) and the robot on the card was a blur (bigger, less
+  depth of field).
+- Checked by eye: contact sheets of every scene, 24 frames of the captioned final, the cut frames, the loop pair, the
+  cover. Audio checked by measurement and speech recognition, not by listening.
+- Cover: S01 at 1.0 s (the robot crowd) with "WHAT HAPPENS / INSIDE YOUR / GRAPHICS CARD?".
+
+### What changed from v1 to v2
+
+- **Hook:** a curiosity line the picture pays off at once, instead of a number comparison. WHAT HAPPENS is on screen
+  from frame 1, the card explodes by 1.5 s and the workers wake on "play".
+- **Story:** the cores are characters (`makeBots` in `scenes/3d/lib/gpu2.js`): a crowd of small robots vs 16 big
+  "genius" robots; the pixels are a stadium card stunt; CUDA flips their tiles to numbers.
+- **Look:** a product-photo studio (`studio()`: softbox reflections, a spotlight with soft shadows, a mirror floor),
+  depth of field, real motion blur, a colour grade and bloom (all in `scenes/web/runtime.js`). A 4.6 s look test
+  (`scenes/3d/LookTest.js`) was checked before the build.
+- **Transitions:** 0.12 s cuts on camera moves (whips, dives, cranes) instead of 0.5 s crossfades.
+- **Voice:** the same Chatterbox narrator, calmer (exaggeration 0.5, cfg 0.5, was 0.7 / 0.3) and softened
+  (`VOICE_SOFTEN` in `config/style.py`: de-esser, less 3-7 kHz, a little warmth, a gentle compressor).
+- **Skills:** the three.js skills from CloudAI-X/threejs-skills (MIT, r186) are in `.claude/skills/`.
+
+## Status 2026-12-06: v1 delivered (superseded by v2)
 
 The user asked for a GPU/CUDA explainer of 60-70 s ("more or less as per the script") with a male expressive voice,
 a hook that wins the first 2-3 s, and prompts that make people like, comment and share. Mid-build they added: "should
@@ -18,7 +68,7 @@ The narration came out at 54 s with the fast, energetic voice; nothing was padde
 
 ### Final (v1, 2026-12-06)
 
-`final/` (in git): `gpu_short.mp4` (captions burned in), `gpu_short_clean.mp4`, `gpu_short.srt`, `cover.png`,
+v1 was in `final/` until v2 replaced it (it is in commit fc45913): `gpu_short.mp4` (captions burned in), `gpu_short_clean.mp4`, `gpu_short.srt`, `cover.png`,
 `upload.md`.
 - Measured: **54.37 s**, 1080 x 1920 @ 60, **-13.9 LUFS** integrated (ebur128 on the final file), -2.0 dBTP, LRA 2.3 LU.
 - Mix: voice -17.6 LUFS (Chatterbox is louder than Kokoro); music 13 LU and SFX 9 LU under the voice (the series uses
@@ -35,21 +85,21 @@ The narration came out at 54 s with the fast, energetic voice; nothing was padde
 
 ## Decisions
 
-- **The hook is built for the first 2 seconds.** No fade-in, no logo: frame 1 is the card in motion with the claim on
-  screen (for muted viewers), the doors open at 0.8 s and the cores ignite by 1.6 s. The spoken hook is one sentence
-  of 4.2 s, with the shocking half first.
+- **The hook is built for the first 2 seconds.** No fade-in, no logo: frame 1 is the card in motion with WHAT HAPPENS
+  on screen (for muted viewers), the card explodes by 1.5 s and the camera dives onto the die. The spoken hook is one
+  sentence of 3.4 s (v1: a number claim with doors opening at 0.8 s).
 - **Engagement on purpose.** An easy question everyone can answer (their GPU), example answers floating up so people
   copy the pattern, a "send this to a friend who..." line for shares, a like icon, the loop, and a pinned comment
   ("this video about GPUs was rendered without a GPU"), which is true and invites replies.
-- **The voice:** Chatterbox (Resemble AI, MIT licence), its built-in male voice, exaggeration 0.7, cfg 0.3, run on
-  the CPU (about 4x slower than real time). Each sentence's take is chosen by seed (`VOICE_SEEDS` in
-  `config/style.py`): every take was checked with speech recognition and for pitch (all 121-142 Hz), and the hook's
-  first take ("this chipped of") was replaced. Chatterbox adds Resemble's inaudible Perth watermark.
+- **The voice:** Chatterbox (Resemble AI, MIT licence), its built-in male voice, run on the CPU (about 4x slower than
+  real time). v2: exaggeration 0.5, cfg 0.5 and the `VOICE_SOFTEN` filter (v1: 0.7 / 0.3, no filter, which the user
+  found harsh). Each sentence's take is chosen by seed (`VOICE_SEEDS` in `config/style.py`) and checked with speech
+  recognition and for pitch. Chatterbox adds Resemble's inaudible Perth watermark.
 - **Bloom** (`cfg.bloom` in a scene's post settings) makes cores, code and LEDs glow; it runs at 1/4 and 1/8 size,
   so software WebGL stays fast.
 - **Our own card**: no brand's shroud, logo or colours; the series' cinnabar is its light bar.
-- **Numbers on screen are facts** in `config/facts.py` (82.6 TFLOPS, 16,384 cores, 8.2 billion people, 8,294,400
-  pixels, 26.2% and 15.3%), the spoken ones too (60, 2006, 32, 2012, two).
+- **Numbers on screen are facts** in `config/facts.py` (16,384 cores, 16 CPU cores, 8,294,400 pixels, about 500 per
+  core, 26.2% and 15.3%, 24,576 GPUs), the spoken ones too (16 thousand, 16, 500, 60, 2006, 2012, two).
 
 ## Setting up the voice on another machine
 

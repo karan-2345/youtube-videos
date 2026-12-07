@@ -1,23 +1,25 @@
-# How a GPU works: a vertical Short (1080 x 1920, 60 fps, about 54 s)
+# How a GPU works: a vertical Short (1080 x 1920, 60 fps, about 58 s)
 
 The fourth Short in the "Cut-away" series. The user chose the topic (GPUs and CUDA, 60-70 s, a male expressive voice,
-a hook that stops the scroll in 2-3 s, prompts to like, comment and share) on 2026-12-06 and approved script v1, the
-hook "More math than Earth" and voice 1 the same day.
+a hook that stops the scroll in 2-3 s, prompts to like, comment and share) on 2026-12-06. v1 was delivered that day;
+v2 (2026-12-07) is a rebuild after their feedback: a new hook ("What happens inside"), a calmer, softer voice, robot
+characters, a studio look (soft shadows, mirror floor, depth of field, motion blur, grade) and quick cuts on camera
+moves.
 
-What happens on screen:
-1. The hook: a graphics card of our own design, fans spinning, MORE MATH THAN 8.2 BILLION PEOPLE on screen from frame
-   1. The cover opens like two doors, the camera dives onto the die, 16,384 cores ignite and a counter races to
-   82.6 TRILLION a second. On "video games" the cores turn into a game picture.
-2. CPU vs GPU: 16 big cores pulling jobs one by one, 16,384 tiny cores firing together.
-3. A game frame breaks into 8,294,400 pixels that all get the same math, 60 times a second.
-4. 2006 · CUDA: the cores do any math; a real CUDA function types out; thousands of threads march in warps of 32.
-5. AI is multiplying grids of numbers; 2012 (two gaming GPUs, 26.2% vs 15.3% error); the AI boom (server racks);
-   a tensor core.
-6. Which GPU do you have? Comment bubbles, then COMMENT, SHARE and LIKE icons. The ending loops back to the first
-   frame.
+What happens on screen (v2):
+1. The hook: our own graphics card on a mirror floor, WHAT HAPPENS INSIDE YOUR GRAPHICS CARD? popping in from frame 1.
+   It explodes open, the camera dives onto the die and rows of robot workers wake up on "play".
+2. GPU vs CPU: 16,384 small workers jump up together; 16 big "genius" robots take jobs one after another; the crowd
+   stamps a "+1" all at once.
+3. A stadium card stunt: the robots' tiles make the game picture (8,294,400 pixels, about 500 each, 60 times a second).
+4. 2006 · CUDA: a real CUDA function types out and a wave flips every tile from a colour to a number (any math).
+5. AI is multiplying grids of numbers; 2012 (two gaming cards, 26.2% vs 15.3% error); a hall of racks (24,576 GPUs).
+6. Which GPU do you have? A robot waves from the card, comment bubbles stream up, then COMMENT, SHARE and LIKE. The
+   ending loops back to the first frame.
 
-Built with three.js and ffmpeg on the series' pipeline, plus a bloom pass (`scenes/web/runtime.js`) and an expressive
-male voice (Chatterbox, `tools/chatterbox_tts.py`). Status and files: `HANDOFF.md`. Claims and sources:
+Built with three.js and ffmpeg on the series' pipeline, plus bloom, depth of field, soft shadows and a grade
+(`scenes/web/runtime.js`), the v2 kit (`scenes/3d/lib/gpu2.js`) and an expressive male voice (Chatterbox,
+`tools/chatterbox_tts.py`). Status and files: `HANDOFF.md`. Claims and sources:
 `research/notes.md`.
 
     TTS_PYTHON=<venv>/bin/python python build.py tts   # voice + timings (Chatterbox, see HANDOFF)
