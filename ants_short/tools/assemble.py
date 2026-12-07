@@ -215,7 +215,7 @@ def master(pre: Path, out: Path) -> dict:
     if float(m0["input_tp"]) > ceiling:
         src = pre.with_name("_lim.wav")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(pre), "-af",
-                        f"alimiter=limit={10 ** (ceiling / 20):.5f}:attack=5:release=60:level=0", "-c:a", "pcm_f32le", str(src)],
+                        f"alimiter=limit={10 ** (ceiling / 20):.5f}:attack=5:release=60:level=0:latency=1", "-c:a", "pcm_f32le", str(src)],
                        check=True)
     norm, m = _loudnorm(src)
     r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-nostats", "-i", str(src), "-af", f"{norm}:print_format=json,aresample={SR}",

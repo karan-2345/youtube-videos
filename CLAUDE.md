@@ -95,6 +95,20 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `alimiter` in `tools/assemble.py` delays the master by its 5 ms look-ahead unless it has `latency=1`: 5 ms of
+  silence at the start, the last 5 ms cut, a click at the loop seam. Fixed in `ants_short/`; copy that version.
+  (Shorts before the ants one have the delay; it only matters if one is re-assembled.)
+- A material that moves or discards vertices in a patched shader (growth, shrinking) needs the same code in a
+  `customDepthMaterial` (spotlight / directional shadows), or the full, unmoved mesh casts the shadow and the visible
+  surface sits inside its own shadow (`ants_short/scenes/3d/lib/under.js`, the fungus garden).
+- A camera made of two overlapping `lerp` ramps can whip in the overlap: use one ramp along a curve (a quadratic
+  Bezier), and probe the path with `dbg.cam(t)` before rendering. In the fast preview, list the frame-to-frame
+  differences inside shots (`median` about 7 levels; anything over 30 that isn't a cut or a flash is a whip or a pop).
+- Instanced crowds: dense random lanes make ants overlap and look ghosted; use lanes of equal speed and even spacing.
+  `AntCrowd` silently drops instances past its capacity.
+- `ants_short/scenes/3d/lib/` has: rigged instanced ants with a tripod gait, carried leaf fragments, a leaf with veins
+  and a cut, a cement-cast nest in soil with a dig, a spongy fungus garden (SDF mesh) that grows, a queen, a rubbish
+  heap, dinosaurs, an asteroid and an impact flash; `scenes/web/runtime.js` there has a depth-of-field pass (`dof(t)`).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
