@@ -138,7 +138,7 @@ class Voice:
     def _cb_key(self, text: str) -> tuple[str, str, int]:
         spoken = speech_text_cb(text)
         seed = style.VOICE_SEEDS.get(text, int(hashlib.sha1(spoken.encode()).hexdigest()[:6], 16) % 100_000)
-        key = hashlib.sha1(f"{style.VOICE}|{style.VOICE_EXAGGERATION}|{style.VOICE_CFG}|{seed}|{spoken}".encode()).hexdigest()[:16]
+        key = hashlib.sha1(f"{style.VOICE}|{style.VOICE_EXAGGERATION}|{style.VOICE_CFG}|{getattr(style, 'VOICE_SOFTEN', '')}|{seed}|{spoken}".encode()).hexdigest()[:16]
         return spoken, key, seed
 
     def prefetch(self, texts: list[str]) -> None:
@@ -164,7 +164,13 @@ class Voice:
             _, key, _ = self._cb_key(text)
             path, raw = CACHE / f"{key}.wav", CACHE / f"{key}.raw.wav"
             if not path.exists():
-                audio, sr = sf.read(raw, dtype="float32")
+                src = raw
+                if getattr(style, "VOICE_SOFTEN", ""):         # de-ess and take the harsh top off (v2)
+                    import subprocess
+                    src = CACHE / f"{key}.soft.wav"
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", style.VOICE_SOFTEN,
+                                    "-ar", str(SR), str(src)], check=True)
+                audio, sr = sf.read(src, dtype="float32")
                 assert sr == SR, sr
                 sf.write(path, _trim(audio), SR)
             return sf.read(path, dtype="float32")[0]

@@ -1,72 +1,78 @@
-// S00_Hook -- "This chip does more math than every person on Earth combined, and it was built for video games."
-// Frame 1 is already moving: the graphics card, fans spinning, a light sweep, and the hook on screen (MORE MATH THAN
-// 8.2 BILLION PEOPLE). The cover opens like two doors and the camera dives onto the die: 16,384 cores ignite from the
-// centre while a counter races to 82.6 TRILLION a second. On "video games" the lit cores turn into a game picture.
+// S00_Hook (v2) -- "This is what happens inside your graphics card every time you press play."
+// Frame 1 moves: the card on a mirror floor rushes toward us with WHAT HAPPENS on screen. The cover bursts into its
+// layers, the camera dives onto the die, and the cores turn out to be rows of little robots, asleep. On "press play"
+// a play button pops and their visors light up in a wave. The camera starts to fly forward over the rows (S01 goes on).
 // The first frame is also S05's last (the loop).
 import { ramp, ease, lerp, clamp01 } from '/scenes/web/runtime.js';
-import * as C from './lib/cut.js';
 import * as G from './lib/gpu.js';
+import * as V from './lib/gpu2.js';
 
 export async function setup({ renderer, data, overlay }) {
-  const pal = data.palette, a = data.a, end = data.timing.duration, F = data.facts;
-  const st = G.techStage(renderer, pal);
-  const camera = G.makeCam();
-  const card = G.makeCard(pal);
-  const pivot = G.heroCard(card);
-  const die = G.makeDie(pal);
-  card.pkg.add(die.group);
-  die.group.position.z = 0.03;
-  st.scene.add(pivot);
-  const pic = die.picture();
+  const pal = data.palette, a = data.a, end = data.timing.duration;
+  const H = V.heroSet(renderer, pal);
+  const { st, card, die, pic, bots, W, dieC, dieN, dieUp } = H;
+  const camera = G.makeCam(32);
 
-  const tOpen = [0.78, 1.42], tDive = [0.72, 1.75], tIgnite = [1.55, 2.6], tCount = [1.6, 2.75], tPic = [a.built - 0.1, a.games + 0.1];
-  const hook = new C.Label(overlay, '<span class="l1">More math than</span><span class="l2">8.2 billion people</span>', 'hook');
-  const count = new C.Label(overlay, '<span class="big">0</span><span class="unit">calculations every second</span><span class="fine">if every person did 1 sum a second</span>', 'count');
-  const big = count.el.querySelector('.big');
-  const games = new C.Label(overlay, 'Built for games', 'lab big');
+  const tPush = [0, 0.95], tExp = [0.85, 1.7], tDive = [1.65, 2.75], tMacro = [2.75, 3.2], tWake = [a.play - 0.05, a.play + 0.5];
+  const kin = new V.Kinetic(overlay, [['What'], ['happens'], ['inside', 'acc'], ['your'], ['graphics'], ['card?']]);
+  const starts = [-1, -1, a.inside - 0.12, a.inside + 0.22, a.card - 0.12, a.card + 0.15];
+  const play = V.playIcon(overlay);
 
-  const cues = [[0, 'hum', -16, tDive[1]], [tOpen[0] - 0.05, 'whoosh', -8], [tIgnite[0], 'powerup', -9], [tCount[0], 'ticks', -18, tCount[1] - tCount[0]],
-                [tCount[1], 'blip', -12], [tPic[0], 'sweep', -11], [a.games, 'blip', -14]];
+  const cues = [[0.0, 'whoosh', -12], [0.0, 'hum', -18, tDive[1]], [tExp[0], 'burst', -9], [tDive[0], 'whoosh', -10],
+                [a.play - 0.05, 'blip', -9], [a.play, 'powerup', -10], [end - 0.45, 'whoosh', -14]];
 
-  // the die's centre in world space, for the dive
-  pivot.updateMatrixWorld(true);
-  const dieC = die.group.localToWorld(G.vec(0, 0, 0));
-  const dieN = die.group.localToWorld(G.vec(0, 0, 1)).sub(dieC).normalize();
-  const dieUp = die.group.localToWorld(G.vec(0, 1, 0)).sub(dieC).normalize();
-  const close = { p: dieC.clone().addScaledVector(dieN, 1.32).addScaledVector(dieUp, -0.04), t: dieC.clone().addScaledVector(dieUp, -0.04) };
-  const closer = { p: dieC.clone().addScaledVector(dieN, 1.18).addScaledVector(dieUp, -0.03), t: dieC.clone().addScaledVector(dieUp, -0.03) };
-  const push = { p: G.CAM0.p.clone().lerp(dieC, 0.12), t: G.CAM0.t.clone().lerp(dieC, 0.3) };
-
-  const fmtT = (v) => (v >= 1e12 ? `${(v / 1e12).toFixed(1)} trillion` : v >= 1e9 ? `${Math.round(v / 1e9)} billion` : `${Math.round(v / 1e6)} million`);
+  const CAM_B = { p: G.vec(1.9, 0.55, 8.6), t: G.vec(0.05, -0.25, 0.0) };
+  const CAM_C = { p: G.vec(2.1, 0.8, 6.4), t: G.vec(0.0, 0.0, 0.3) };
+  const CAM_D = { p: dieC.clone().addScaledVector(dieN, 0.75).addScaledVector(dieUp, -0.2), t: dieC.clone() };
+  const CAM_E = { p: W(0.02, -0.21, 0.06), t: W(0.0, 0.02, 0.012) };       // macro: low across the rows
+  const CAM_F = { p: W(0.0, -0.16, 0.05), t: W(0.0, 0.06, 0.012) };
+  const CAM_G = { p: W(0.0, -0.11, 0.048), t: W(0.0, 0.11, 0.012) };       // starting to fly forward
 
   return {
     scene: st.scene, camera, cues,
-    post: { ss: 1.0, samples: 1, msaa: 4, bg: pal.bg, grain: 0.025, vignette: 0.32, exposure: 1.0, bloom: 0.55, bloomThreshold: 0.85 },
-    blurSamples: (t) => (t > tDive[0] && t < tDive[1] ? 3 : 1),
+    post: { ss: 1.0, samples: 2, msaa: 4, bg: pal.bg, grain: 0.022, vignette: 0.3, exposure: 1.25, bloom: 0.5, bloomThreshold: 0.9,
+            dof: true, grade: { sat: 1.06, contrast: 1.06, ca: 0.01, shadows: '#06121a', highlights: '#1c140a', split: 0.25 } },
+    blurSamples: (t) => (t < tPush[1] || (t > tExp[0] && t < tDive[1] + 0.2) || t > end - 0.5 ? 4 : 2),
+    look(t) {
+      const fHero = camera.position.distanceTo(G.vec(0, 0, 0.2));
+      const fDie = camera.position.distanceTo(dieC);
+      const fBots = camera.position.distanceTo(W(0, -0.05, 0.012));
+      const u = ramp(t, tDive[0], tDive[1]), m = ramp(t, tMacro[0], tMacro[1]);
+      return { focus: lerp(lerp(fHero, fDie, u), fBots, m), aperture: lerp(lerp(0.35, 0.6, u), 1.5, m), maxBlur: 22 };
+    },
     update(t) {
-      camera.up.copy(t < tDive[0] ? G.vec(0, 1, 0) : G.vec(0, 1, 0).lerp(dieUp, ramp(t, ...tDive)).normalize());
-      const tgt = G.camPath(camera, t, [[0, G.CAM0], [tDive[0], push], [tDive[1], close, ease.inOut], [end, closer]]);
+      camera.up.copy(t < tDive[0] ? G.vec(0, 1, 0) : G.vec(0, 1, 0).lerp(dieUp, ramp(t, tDive[0], tDive[1])).normalize());
+      const tgt = G.camPath(camera, t, [[0, V.CAM_A], [tPush[1], CAM_B, ease.out], [tDive[0], CAM_C], [tDive[1], CAM_D, ease.inOut],
+                                        [tMacro[1], CAM_E, ease.inOut], [end - 0.5, CAM_F], [end, CAM_G, ease.in]]);
       st.frame(camera, tgt);
-      st.sweep(((t * 0.22) % 1 + 1) % 1);
-      card.set({ open: ramp(t, ...tOpen), spin: t * 4.2 });
-
-      // the cores: dark, then a wave of light from the centre, then the game picture
-      const r = ramp(t, ...tIgnite, ease.out) * 1.6;
-      const pu = clamp01((t - tPic[0]) / (tPic[1] - tPic[0]));
-      die.paint((i, x, y, c) => {
-        const d = Math.hypot(x, y);
-        let g = clamp01((r - d) * 6) * (0.85 + 0.35 * Math.sin(t * 9 + i * 0.37));
-        const front = 1 - y * 0.5 - 0.5;                    // 0 at the top, 1 at the bottom
-        const k = clamp01((pu * 1.4 - front) * 5);
-        if (k > 0) { c.lerp(pic[i], k); g = lerp(g, 1.05, k); }
-        return g;
+      st.aim(G.vec(0, -0.2, 0));
+      // the cover bursts into its two halves, which fly apart toward the camera
+      const ex = V.back(1.3)(clamp01((t - tExp[0]) / (tExp[1] - tExp[0])));
+      card.set({ open: 0, spin: t * 6 });
+      for (const [i, h] of card.doors.entries()) {
+        const sd = i ? 1 : -1;
+        h.position.set(sd * (G.CARD.L / 2 + 0.42 * ex), 0, 0.1 + 0.62 * ex);
+        h.rotation.y = sd * 0.32 * ex;
+        h.visible = t < tDive[0] + 0.45;
+      }
+      // the cores glow faintly under the sleeping robots, then brighten when they wake
+      const wake = ramp(t, ...tWake);
+      die.paint((i, x, y, c) => { c.lerp(pic[i], 0.85); return (0.25 + 0.65 * wake) * clamp01((ramp(t, tExp[1] - 0.2, tDive[1], ease.out) * 1.7 - Math.hypot(x, y)) * 5); });
+      // the robots: asleep (heads bowed, visors dark); on "play" they wake from the front row back
+      bots.set((i, s) => {
+        const [row] = H.place(i, s);
+        s.s *= ramp(t, tDive[0] + 0.3, tDive[1] + 0.2, ease.out);
+        const w = clamp01((t - a.play - row * 0.04) / 0.3);
+        s.glow = w;
+        s.nod = 0.55 * (1 - ease.out(w));
+        s.hop = 0.1 * Math.sin(Math.PI * w);
+        s.arm = 0.3 * Math.sin(Math.PI * w);
       });
-
-      hook.show(540, 360, C.env(t, -1, a.games + 0.2, 0.01, 0.35));
-      const cu = ease.inOut(clamp01((t - tCount[0]) / (tCount[1] - tCount[0])));
-      big.textContent = fmtT(Math.max(1e6, F.tflops * 1e12 * cu * cu));
-      count.show(540, 1170, C.env(t, tCount[0] - 0.1, tPic[0] + 0.15, 0.2, 0.25));
-      games.show(540, 1200, C.env(t, a.built + 0.1, end, 0.25, 0.2));
+      kin.show(540, 380, t, starts, tDive[0] + 0.1);
+      const pp = clamp01((t - (a.play - 0.1)) / 0.25);
+      const po = pp * (1 - clamp01((t - a.play - 0.45) / 0.25));
+      overlay.place(play, 540, 820, { anchor: 'c', opacity: po });
+      play.style.transform += ` scale(${0.6 + 0.4 * V.back(2)(pp) + 0.25 * clamp01((t - a.play - 0.3) / 0.4)})`;
     },
   };
 }

@@ -30,28 +30,29 @@ captions use `gpu_short_clean.mp4` + `gpu_short.srt`. Cover: `cover.png` (3:4-sa
 
 ## Title (pick one; the first is recommended)
 
-1. This Chip Does More Math Than All Of Humanity 🤯
-2. Why AI Runs On Gaming Chips 🎮
-3. CPU vs GPU, Explained In 60 Seconds ⚡
+1. What Happens Inside Your Graphics Card 🤯
+2. There Are 16,000 Tiny Workers In Your GPU
+3. Why AI Runs On Gaming Chips 🎮
 
 ## YouTube Shorts description
 
-A top gaming graphics card does about 83 trillion calculations every second, more than all 8 billion people on
-Earth combined (if each did one sum a second). The trick: a CPU has a few big cores that work through jobs one at a
-time, while a GPU has thousands of tiny cores that all work at once. That's perfect for games (millions of pixels,
-the same math for each), and since CUDA in 2006 it works for any math, including the giant grids of numbers that AI
-is made of.
+Every time you press play, about 16,000 tiny cores inside your graphics card wake up. A CPU has a few genius cores
+that do any job one after another; a GPU has thousands of simple ones that all work at the same time. That's perfect
+for games (each core colors about 500 of the 8 million pixels in a 4K frame, 60 times a second), and since CUDA in
+2006 it works for any math, including the giant grids of numbers that AI is made of. In 2012 a neural network
+trained on two gaming cards won ImageNet by a mile; today the biggest AIs train on clusters of tens of thousands of
+GPUs.
 
-Which graphics card are you using? Tell me in the comments 👇
+Which graphics card is in your computer? Tell me in the comments 👇
 
-Sources: Nvidia RTX 4090 specifications; CUDA Programming Guide (warps of 32 threads); Krizhevsky, Sutskever &
-Hinton 2012 (ImageNet); Nvidia Volta whitepaper (tensor cores); UN World Population Prospects 2024.
+Sources: Nvidia RTX 4090 specifications (16,384 CUDA cores); CUDA Programming Guide; Krizhevsky, Sutskever & Hinton
+2012 (ImageNet); Meta, "Building Meta's GenAI Infrastructure" (2024, two 24,576-GPU clusters).
 
 #shorts #gpu #nvidia #cuda #ai #pcgaming #tech #science #didyouknow
 
 ## Instagram Reels caption
 
-Your graphics card is basically 16,000 tiny calculators working at the same time 🤯 Which GPU are you running? 👇
+There are 16,000 tiny workers inside your graphics card 🤯 Which GPU are you running? 👇
 Send this to a friend who thinks GPUs are just for gaming 🎮
 
 #gpu #nvidia #ai #pcgaming #tech #techreels #reels

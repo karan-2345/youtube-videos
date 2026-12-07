@@ -14,7 +14,7 @@ sheets) instead of describing them.
 | `tattoo_short/` | Short 1: why tattoos don't wash off (done) |
 | `wrinkle_short/` | Short 2: why fingers wrinkle in water (done, v2 with the realistic finger) |
 | `shrimp_short/` | Short 3: the pistol shrimp's snap (done) |
-| `gpu_short/` | Short 4: how a GPU works, CUDA and AI (the newest; copy from this one: bloom, male voice, engagement ending) |
+| `gpu_short/` | Short 4: how a GPU works, CUDA and AI (the newest; copy from this one: v2 quality kit, male voice, engagement ending) |
 | repo root (`build.py`, `scenes/`, `config/`, ...) | an older, longer chess Short on a different pipeline: leave it alone |
 
 Each Short folder has `README.md` (what happens, commands), `HANDOFF.md` (status, measurements, decisions, gotchas),
@@ -36,16 +36,19 @@ cover and upload notes, kept in git).
    starts with a connective or an explicit link to the one before; no fragments, colon reveals or mic-drop kickers;
    every spoken number is a `{{fact}}` token from `config/facts.py`. Send the script as a table (scene, narration,
    what you see) with the careful-wording notes, commit it, and wait for "approved".
-4. **Build.** Copy the newest Short folder (see "Starting a new Short" below). `python build.py tts` measures the
+4. **Look test.** Before building every scene, render one 4-5 s look test of the hook at full quality (see
+   `gpu_short/scenes/3d/LookTest.js`) and send it with a v-old/v-new frame comparison; the user judges quality from
+   pictures, not descriptions.
+5. **Build.** Copy the newest Short folder (see "Starting a new Short" below). `python build.py tts` measures the
    voice; put phrase anchors in `scenes/3d/export.py`; write the actors in `scenes/3d/lib/<topic>.js` and one file per
    scene (`scenes/3d/S0x_*.js`, every event on a phrase anchor). Check key moments with
    `python build.py stills <scene> t1 t2 ...` and look at the PNGs before rendering anything.
-5. **Render.** `python build.py scenes --workers 3`, run in the background (about 1-1.5 h on the cloud machine's
+6. **Render.** `python build.py scenes --workers 3`, run in the background (about 1-1.5 h on the cloud machine's
    software WebGL). Then contact sheets of every scene, `build.py final`, and check: loudness about -14 LUFS (ebur128
    on the final file), caption text == script, the loop (first frame vs last frame of the _clean video), a contact
    sheet of the captioned final. Then `build.py cover`, `build.py upload` (fix the .srt path in upload.md to
    `<name>.srt`), copy the deliverables to `final/`, write the Final section of `HANDOFF.md`.
-6. **Deliver, STOP 2.** Commit, push, send the video and the cover with SendUserFile, and summarise in a few lines.
+7. **Deliver, STOP 2.** Commit, push, send the video and the cover with SendUserFile, and summarise in a few lines.
    Changes the user asks for afterwards go in as v2 (keep the HANDOFF honest about what changed).
 
 ## Hook and engagement (the user's priority: reach dies when people skip in the first 2-3 s)
@@ -56,6 +59,18 @@ cover and upload notes, kept in git).
 - End with an easy question everyone can answer (comment), a "send this to a friend who..." line (share), like /
   comment / share icons on screen, and a loop back to the first frame. Put a reply-bait pinned comment in upload.md.
 - Background music and sound effects on every event, always.
+
+## Quality bar (the user rejected flat, "not clean" v1 animation)
+
+- Use `gpu_short/scenes/3d/lib/gpu2.js`: `studio()` (softbox reflections, a spotlight with soft shadows, a mirror
+  floor), `shadows()`, characters (`makeBots`: instanced robots with visors, tiles, poses), `Kinetic` (hook text that
+  pops word by word), `back()` easing (overshoot) for pops.
+- Post settings per scene: `dof: true` with `look(t)` returning `{focus, aperture}`, `bloom`, `grade` (contrast,
+  saturation, split tone, lens fringe), and `blurSamples` 2 normally, 3-4 on fast camera moves (real motion blur).
+- The camera is always moving. Join scenes with camera moves (dive, whip, crane) and quick 0.12 s cuts, not long
+  crossfades. Avoid long whips through empty space (black frames).
+- Tell the story with characters doing things (workers, a crowd, a stadium card stunt), not diagrams alone.
+- The three.js skills in `.claude/skills/` (r186, the version used here) cover lighting, materials, post-processing.
 
 ## The look ("Cut-away")
 

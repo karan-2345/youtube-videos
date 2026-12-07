@@ -17,6 +17,14 @@ topic and asked for 60-70 s, a male expressive voice, a very strong 2-3 s hook a
 | 8 | In 2012 a neural network trained on two gaming GPUs crushed a famous image-recognition contest | Krizhevsky, Sutskever & Hinton 2012 (NeurIPS): trained 5-6 days on two GTX 580 3GB GPUs; ILSVRC-2012 top-5 error 15.3% vs 26.2% for second place | On screen: 15.3% vs 26.2% error. |
 | 9 | Today GPUs have special cores just for that math | Tensor Cores (Volta, 2017): each does a 4x4 matrix multiply-accumulate (D = A x B + C) per clock (Volta whitepaper; Cornell Virtual Workshop) | |
 
+## v2 additions (2026-12-07)
+
+| # | Claim | Source | Notes |
+|---|---|---|---|
+| 10 | "Inside, 16 thousand tiny workers wake up at once" | RTX 4090: 16,384 CUDA cores (Nvidia) | The robots are a picture of the cores; on screen GPU · 16,384 WORKERS. |
+| 11 | "each worker colors about 500 of them" | 3840 x 2160 = 8,294,400 pixels / 16,384 cores = 506 (arithmetic) | A simplification: real shaders split work by tiles and passes, but per-frame load per core is about this. |
+| 12 | "the biggest AIs train on tens of thousands of these chips at once" | Meta 2024: two clusters of 24,576 H100 GPUs, Llama 3 trained on both (engineering.fb.com, March and June 2024) | On screen: 24,576 GPUs, ONE AI CLUSTER. |
+
 ## Sources
 
 1. Nvidia, GeForce RTX 4090 page: https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/
@@ -29,6 +37,7 @@ topic and asked for 60-70 s, a male expressive voice, a very strong 2-3 s hook a
 6. Krizhevsky et al. 2012, ImageNet Classification with Deep Convolutional Neural Networks:
    https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks.pdf
 7. Volta tensor cores: https://cvw.cac.cornell.edu/gpu-architecture/gpu-example-tesla-v100/tensor_cores
+8. Meta, Building Meta's GenAI Infrastructure (2024): https://engineering.fb.com/2024/03/12/data-center-engineering/building-metas-genai-infrastructure/
 
 ## FLAGs
 

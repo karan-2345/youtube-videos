@@ -79,16 +79,12 @@ CAPTION_BOTTOM_PX = 0
 # Timing and pacing
 # --------------------------------------------------------------------------
 VOICE = "chatterbox:default"   # the user's pick (2026-12-06): Chatterbox's own male voice, expressive (tools/chatterbox_tts.py)
-VOICE_EXAGGERATION = 0.7       # Chatterbox emotion: 0.5 neutral, higher is more animated
-VOICE_CFG = 0.3                # lower pace guidance, as in the auditioned sample
+VOICE_EXAGGERATION = 0.5       # Chatterbox emotion: 0.5 neutral (v2: calmer; v1 used 0.7 and sounded harsh)
+VOICE_CFG = 0.5                # pace guidance (v2 sample B)
+VOICE_SOFTEN = ("deesser=i=0.6:m=0.5:f=0.45,equalizer=f=6500:t=q:w=1.3:g=-4,equalizer=f=3200:t=q:w=1.5:g=-1.5,"
+                "equalizer=f=180:t=q:w=1.0:g=2.5,lowpass=f=11500,acompressor=threshold=-20dB:ratio=2:attack=8:release=120")
 VOICE_SEEDS: dict[str, int] = {   # sentence -> seed, to swap a bad take for another (checked with speech recognition)
-    "This chip does more math than every person on Earth combined, and it was built for video games.": 29,
-    "That's because a CPU has a few big, clever cores that race through jobs one at a time, while a GPU has thousands of tiny cores that all work at once.": 42,
-    "And games need exactly that, because every frame is millions of pixels, and each pixel needs the same little bit of math, 60 times a second.": 77,
-    "Then in 2006, Nvidia launched CUDA, which let programmers use those cores for any math, not just graphics.": 123,
-    "Today, GPUs even have special cores just for that.": 77,
-    "So which graphics card are you using right now?": 42,
-    "Tell me in the comments, and send this to a friend who still thinks GPUs are just for gaming.": 77,
+    "So in 2012, researchers trained a neural network on two gaming cards and crushed a famous image contest.": 11,   # 139 Hz, not 176
 }
 VOICE_LANG = "en-us"
 VOICE_SPEED = 0.95
@@ -97,7 +93,7 @@ SENTENCE_GAP_S = 0.4
 BEAT_GAP_S = 0.8
 SCENE_HEAD_S = 0.3
 SCENE_TAIL_S = 0.5
-TRANSITION_S = 0.5
+TRANSITION_S = 0.12             # v2: quick cuts on the camera moves (v1 used 0.5 s crossfades)
 
 VISUAL_ONLY: dict[str, float] = {}
 SCENE_ORDER = ["S00_Hook", "S01_Cores", "S02_Pixels", "S03_CUDA", "S04_AI", "S05_Ask"]

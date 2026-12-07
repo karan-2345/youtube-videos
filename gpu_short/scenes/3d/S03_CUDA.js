@@ -1,21 +1,18 @@
-// S03_CUDA -- "Then in 2006, Nvidia launched CUDA, which let programmers use those cores for any math, not just graphics.
-// So you write one tiny function, and the GPU runs it on thousands of threads at once, in teams of 32 that move in
-// lockstep."
-// 2006 · CUDA over the die; the cores switch from the game picture to other math (ANY MATH, NOT JUST GRAPHICS). A real
-// CUDA function types itself out, then thousands of threads appear in rows and step forward together, 32 to a row
-// (1 WARP = 32 THREADS).
+// S03_CUDA (v2) -- "Then in 2006, Nvidia released CUDA, so programmers could hand those workers any math at all."
+// The stadium from a low three-quarter angle, tiles up (the game picture). 2006 · CUDA. A short real CUDA function
+// prints on a glowing card; a wave of light runs through the crowd and every tile flips from a colour to a number
+// (ANY MATH). The camera rises toward the grids of S04.
 import { ramp, ease, lerp, clamp01 } from '/scenes/web/runtime.js';
 import * as C from './lib/cut.js';
 import * as G from './lib/gpu.js';
+import * as V from './lib/gpu2.js';
+import * as THREE from 'three';
 
 const CODE = [
-  [['__global__', 'kw'], [' void ', 'ty'], ['add', 'fn'], ['(', ''], ['float', 'ty'], [' *a, ', ''], ['float', 'ty'], [' *b, ', ''], ['float', 'ty'], [' *c) {', '']],
-  [['    int', 'ty'], [' i = blockIdx.x * blockDim.x + threadIdx.x;', '']],
-  [['    c[i] = a[i] + b[i];', '']],
+  [['__global__', 'kw'], [' void ', 'ty'], ['work', 'fn'], ['(', ''], ['float', 'ty'], [' *x) {', '']],
+  [['  int', 'ty'], [' i = threadIdx.x + blockIdx.x * blockDim.x;', '']],
+  [['  x[i] = x[i] * ', ''], ['2', 'nb'], [' + ', ''], ['1', 'nb'], [';', ''], ['   // every worker, at once', 'cm']],
   [['}', '']],
-  [['', '']],
-  [['add', 'fn'], ['<<<', 'kw'], ['64', 'nb'], [', ', ''], ['256', 'nb'], ['>>>', 'kw'], ['(a, b, c);', '']],
-  [['// 16,384 threads, one add each', 'cm']],
 ];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function codeHTML(nChars, cursor) {
@@ -36,96 +33,56 @@ const CODE_LEN = CODE.reduce((n, l) => n + l.reduce((m, [t]) => m + t.length, 0)
 
 export async function setup({ renderer, data, overlay }) {
   const pal = data.palette, a = data.a, end = data.timing.duration;
-  const st = G.techStage(renderer, pal);
-  const camera = G.makeCam();
-  const die = G.makeDie(pal);
-  const threads = G.makeThreads(pal, { rows: 28, per: 32 });
-  st.scene.add(die.group, threads.mesh);
-  die.group.position.set(0, 0.0, 0);
-  threads.mesh.position.set(0, -0.55, 0.6);
-  const pic = die.picture();
+  const st = V.studio(renderer, pal, { spot: false });
+  const camera = G.makeCam(32);
+  const S = V.makeStadium(pal);
+  st.scene.add(S.group);
+  const key = new THREE.DirectionalLight(0xfff0e0, 2.0);
+  key.position.set(-0.8, 2.5, 1.2);
+  st.scene.add(key);
+  const R = (() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();
+  const digits = Array.from({ length: S.n * S.m }, () => Math.floor(R() * 10));
 
-  const tYear = [a.year - 0.15, a.write - 0.3], tAny = [a.any - 0.3, a.write], tType = [a.write - 0.1, a.runs + 0.35];
-  const tThreads = [a.runs + 0.2, a.threads + 0.6], tWarp = [a.teams - 0.1, end];
+  const tType = [a.cuda - 0.2, a.hand + 0.1], tWave = [a.hand - 0.05, a.any + 0.45], tRise = [a.vend - 0.15, end];
   const year = new C.Label(overlay, '2006', 'year');
   const cuda = new C.Label(overlay, 'CUDA', 'lab big acc');
-  const any = new C.Label(overlay, 'Any math, not just graphics', 'lab big');
+  const any = new C.Label(overlay, 'Any math', 'lab big acc');
   const code = new C.Label(overlay, '', 'code');
-  const lThreads = new C.Label(overlay, 'Thousands of threads at once', 'lab big');
-  const lWarp = new C.Label(overlay, '1 warp = 32 threads<span class="sub">they move in lockstep</span>', 'lab big acc');
-  const bracket = overlay.line('rgba(224,80,47,0.95)', 5);
+  code.el.style.fontSize = '27px';
 
-  const cues = [[0.0, 'whoosh', -15], [a.year, 'hit', -8], [a.cuda, 'blip', -10], [tAny[0], 'sweep', -12],
-                [tType[0], 'type', -13, tType[1] - tType[0] - 0.25], [tThreads[0], 'launch', -8],
-                [tWarp[0] + 0.15, 'march', -12, end - tWarp[0] - 0.2]];
-  const dieView = { p: G.vec(0, -0.02, 1.25), t: G.vec(0, -0.02, 0) };
-  const codeView = { p: G.vec(0, -0.15, 1.6), t: G.vec(0, -0.3, 0) };
-  const threadView = { p: G.vec(0.0, 0.25, 2.0), t: G.vec(0, -0.55, -0.7) };
-  const warpView = { p: G.vec(0.35, 0.05, 1.45), t: G.vec(0, -0.55, 0.0) };
-  const K = [[0, dieView], [tType[0], dieView], [tThreads[0], codeView], [tThreads[1], threadView], [tWarp[0] + 0.3, warpView], [end, warpView]];
-  const px = (v) => { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * 1080, y: (1 - p.y) / 2 * 1920 }; };
+  const cues = [[0.0, 'whoosh', -15], [a.year, 'hit', -7], [a.cuda, 'blip', -10], [tType[0], 'type', -13, tType[1] - tType[0]],
+                [tWave[0], 'sweep', -9], [tWave[0] + 0.1, 'powerup', -14], [tRise[0], 'whoosh', -11]];
+  const K = [[0, { p: G.vec(0.55, 0.32, 0.75), t: G.vec(0.0, 0.0, -0.05) }],
+             [tRise[0], { p: G.vec(0.38, 0.4, 0.66), t: G.vec(0.0, 0.0, -0.08) }],
+             [end, { p: G.vec(0.1, 1.1, 0.35), t: G.vec(0.0, 0.0, -0.1) }, ease.in]];
 
   return {
     scene: st.scene, camera, cues,
-    post: { ss: 1.0, samples: 1, msaa: 4, bg: pal.bg, grain: 0.025, vignette: 0.34, exposure: 1.0, bloom: 0.55, bloomThreshold: 0.85 },
-    blurSamples: () => 1,
+    post: { ss: 1.0, samples: 2, msaa: 4, bg: pal.bg, grain: 0.02, vignette: 0.3, exposure: 1.2, bloom: 0.5, bloomThreshold: 0.9,
+            dof: true, grade: { sat: 1.08, contrast: 1.06, ca: 0.01, shadows: '#06121a', highlights: '#1c140a', split: 0.25 } },
+    blurSamples: (t) => (t > tRise[0] || t < 0.3 ? 3 : 2),
+    look() { return { focus: camera.position.distanceTo(G.vec(0, 0, 0.05)), aperture: 0.55, maxBlur: 16 }; },
     update(t) {
       const tgt = G.camPath(camera, t, K);
       st.frame(camera, tgt);
-      // the die: the game picture, then "any math" (a moving interference pattern in many colours)
-      const k = ramp(t, ...tAny);
-      const fade = 1 - 0.75 * ramp(t, tType[0], tThreads[0] + 0.3);
-      die.paint((i, x, y, c) => {
-        c.copy(pic[i]);
-        if (k > 0) {
-          const v = 0.5 + 0.5 * Math.sin(9 * x + t * 2.2) * Math.sin(8 * y - t * 1.7) + 0.25 * Math.sin(14 * Math.hypot(x, y) - t * 3);
-          const h = (0.48 + 0.4 * v + 0.1 * x) % 1;
-          const m = c.clone().setHSL(h, 0.85, 0.5);
-          c.lerp(m, k);
-        }
-        return 1.0 * fade;
+      // the wave of CUDA runs from the far side (where the code is) to the near side, flipping colours to numbers
+      const wv = ramp(t, ...tWave, ease.inOut) * (S.m + 10) - 5;
+      const pix = S.frames[0];
+      S.bots.set((i, s) => {
+        const [c, r] = S.place(i, s);
+        s.tile = 1; s.tilt = Math.PI / 2; s.arm = 2.9;
+        const k = clamp01(wv - r);
+        const flip = Math.sin(Math.PI * k);
+        s.hop = 0.25 * flip; s.glow = 0.75 + 0.25 * k + 0.5 * flip;
+        S.bots.setTile(i, pix[r * S.n + c], digits[i], k > 0.5 ? 1 : 0);
       });
-      // the threads: appear row by row, then the warps step forward together (each row on its own beat)
-      const show = (r) => ease.out(clamp01((t - tThreads[0]) * 3.2 - r * 0.09));
-      const stepOf = (r) => {
-        if (t < tWarp[0]) return 0;
-        const u = (t - tWarp[0]) * 1.6 + (r % 4) * 0.25;
-        const n = Math.floor(u), f = u - n;
-        return (n + ease.inOut(clamp01(f / 0.35))) * 0.06;
-      };
-      const hiRow = 1;
-      threads.set({
-        step: stepOf, show: (r) => show(r),
-        glow: (r, kk) => {
-          const base = 0.55 + 0.25 * Math.sin(t * 5 + r);
-          if (t > tWarp[0] && r === hiRow) return 1.4;
-          if (t > tWarp[0]) {
-            const u = (t - tWarp[0]) * 1.6 + (r % 4) * 0.25;
-            return base * 0.6 + 0.9 * Math.exp(-((u % 1) * 6));
-          }
-          return base;
-        },
-      });
-      threads.mesh.visible = t > tThreads[0] - 0.05;
-
-      year.show(540, 560, C.env(t, tYear[0], tYear[1], 0.2, 0.3));
-      cuda.show(540, 730, C.env(t, a.cuda - 0.15, tYear[1], 0.2, 0.3));
-      any.show(540, 1240, C.env(t, a.any - 0.1, tType[0] + 0.2, 0.25, 0.25));
-      const nChars = Math.round(CODE_LEN * clamp01((t - tType[0]) / (tType[1] - tType[0] - 0.3)));
+      S.bots.tilesDirty();
+      year.show(540, 470, C.env(t, a.year - 0.2, tType[0] + 0.35, 0.2, 0.3));
+      cuda.show(540, 640, C.env(t, a.cuda - 0.15, tType[0] + 0.35, 0.2, 0.3));
+      const nChars = Math.round(CODE_LEN * clamp01((t - tType[0]) / (tType[1] - tType[0])));
       code.el.innerHTML = codeHTML(nChars, Math.floor(t * 3) % 2 === 0);
-      code.show(540, 470, C.env(t, tType[0], tWarp[0] + 0.1, 0.2, 0.3));
-      lThreads.show(540, 1240, C.env(t, a.threads - 0.1, tWarp[0], 0.25, 0.25));
-      lWarp.show(540, 360, C.env(t, a.teams - 0.05, end, 0.25, 0.2));
-      // a bracket under the highlighted warp
-      const op = C.env(t, a.teams, end, 0.3, 0.2);
-      if (op > 0.01) {
-        threads.mesh.updateMatrixWorld(true);
-        const z = -hiRow * threads.rowGap + stepOf(hiRow);
-        const l = px(threads.mesh.localToWorld(G.vec(-(threads.per - 1) / 2 * threads.gap, -0.04, z)));
-        const r = px(threads.mesh.localToWorld(G.vec((threads.per - 1) / 2 * threads.gap, -0.04, z)));
-        bracket.setAttribute('points', `${l.x},${l.y - 14} ${l.x},${l.y} ${r.x},${r.y} ${r.x},${r.y - 14}`);
-      }
-      bracket.setAttribute('opacity', op);
+      code.show(540, 420, C.env(t, tType[0], tRise[0] + 0.1, 0.2, 0.3));
+      any.show(540, 1240, C.env(t, a.any - 0.15, end, 0.25, 0.2));
     },
   };
 }

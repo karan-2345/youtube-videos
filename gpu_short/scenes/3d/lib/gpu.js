@@ -72,7 +72,7 @@ export function techStage(renderer, pal) {
 }
 
 // ---------------------------------------------------------------- textures
-function pcbTexture(pal, seed = 3) {
+export function pcbTexture(pal, seed = 3) {
   return canvasTex(1024, 512, (g, w, h) => {
     g.fillStyle = pal.pcb;
     g.fillRect(0, 0, w, h);
@@ -113,7 +113,7 @@ function brushedTexture(base, seed = 9) {
 }
 
 /** Our own game frame: a night road toward a striped sun, a red racer on it (the picture the screen and die show). */
-export function gameFrame(w = 960, h = 540) {
+export function gameFrame(w = 960, h = 540, phase = 0) {
   return (g) => {
     const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
     sky.addColorStop(0, '#120b2e');
@@ -141,8 +141,8 @@ export function gameFrame(w = 960, h = 540) {
     g.fillRect(0, h * 0.62, w, h);
     g.strokeStyle = '#ff3fa4';
     g.lineWidth = 2;
-    for (let k = 0; k < 9; k++) {                     // the grid
-      const y = h * 0.62 + (h * 0.38) * ((k / 8) ** 2);
+    for (let k = 0; k < 9; k++) {                     // the grid (it scrolls toward us with phase)
+      const y = h * 0.62 + (h * 0.38) * ((((k + phase) % 8) / 8) ** 2);
       g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
     }
     for (let k = -10; k <= 10; k++) { g.beginPath(); g.moveTo(sx + k * 14, h * 0.62); g.lineTo(sx + k * 150, h); g.stroke(); }
@@ -150,7 +150,8 @@ export function gameFrame(w = 960, h = 540) {
     g.beginPath(); g.moveTo(sx - 18, h * 0.62); g.lineTo(sx + 18, h * 0.62); g.lineTo(sx + w * 0.34, h); g.lineTo(sx - w * 0.34, h); g.fill();
     g.fillStyle = '#ffd36e';
     for (let k = 0; k < 6; k++) {                     // centre line dashes
-      const y0 = h * 0.62 + (h * 0.38) * ((k / 6) ** 1.6), y1 = h * 0.62 + (h * 0.38) * (((k + 0.5) / 6) ** 1.6);
+      const kk = (k + phase * 0.75) % 6;
+      const y0 = h * 0.62 + (h * 0.38) * ((kk / 6) ** 1.6), y1 = h * 0.62 + (h * 0.38) * ((Math.min(kk + 0.5, 6) / 6) ** 1.6);
       const w0 = 2 + 10 * (y0 - h * 0.62) / (h * 0.38), w1 = 2 + 10 * (y1 - h * 0.62) / (h * 0.38);
       g.beginPath(); g.moveTo(sx - w0, y0); g.lineTo(sx + w0, y0); g.lineTo(sx + w1, y1); g.lineTo(sx - w1, y1); g.fill();
     }
@@ -177,10 +178,10 @@ export function gameFrame(w = 960, h = 540) {
 }
 
 /** Pixel colours of the game frame at n x m (row-major, top row first), as linear THREE.Colors. */
-export function gamePixels(n, m) {
+export function gamePixels(n, m, phase = 0) {
   const c = document.createElement('canvas');
   c.width = 960; c.height = 540;
-  gameFrame(960, 540)(c.getContext('2d'));
+  gameFrame(960, 540, phase)(c.getContext('2d'));
   const s = document.createElement('canvas');
   s.width = n; s.height = m;
   const sg = s.getContext('2d');

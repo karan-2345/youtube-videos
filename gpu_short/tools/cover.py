@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT))
 
 from config import style  # noqa: E402
 
-FRAME = ("S03_CUDA", 0.2)                 # the die lit up as a game picture, cores and all, before any label
-LINES = ["THIS CHIP BEATS", "8 BILLION PEOPLE", "AT MATH"]
+FRAME = ("S01_Cores", 1.0)                # v2: rows of worker robots on the die, visors lit, before any label
+LINES = ["WHAT HAPPENS", "INSIDE YOUR", "GRAPHICS CARD?"]
 ACCENT_LINE = 1
 
 
