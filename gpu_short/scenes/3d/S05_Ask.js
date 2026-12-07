@@ -49,7 +49,7 @@ export async function setup({ renderer, data, overlay }) {
     post: { ss: 1.0, samples: 2, msaa: 4, bg: pal.bg, grain: 0.022, vignette: 0.3, exposure: 1.25, bloom: 0.5, bloomThreshold: 0.9,
             dof: true, grade: { sat: 1.06, contrast: 1.06, ca: 0.01, shadows: '#06121a', highlights: '#1c140a', split: 0.25 } },
     blurSamples: (t) => (t < 0.9 || t > end - 0.9 ? 3 : 2),
-    look() { return { focus: camera.position.distanceTo(G.vec(0, 0, 0.2)), aperture: 0.35, maxBlur: 22 }; },
+    look() { return { focus: camera.position.distanceTo(G.vec(0, 0, 0.2)), aperture: 0.15, maxBlur: 22 }; },
     update(t) {
       const tau = t - end;                                 // 0 on the last frame, as on S00's first
       camera.up.set(0, 1, 0);
@@ -62,19 +62,19 @@ export async function setup({ renderer, data, overlay }) {
       // the buddy: climbs up, waves, hops back down inside
       const up = ease.out(ramp(t, ...tUp)), down = ease.in(ramp(t, ...tDown));
       buddy.set((i, s) => {
-        s.x = top.x; s.z = top.z; s.y = top.y - 0.35 * (1 - up) - 0.5 * down; s.s = 0.3 * (1 - 0.9 * down);
+        s.x = top.x; s.z = top.z; s.y = top.y - 0.45 * (1 - up) - 0.6 * down; s.s = 0.42 * (1 - 0.9 * down);
         s.ry = -0.35;
         s.armR = 2.6 + 0.45 * Math.sin(t * 9);
         s.armL = 0.3;
         s.hop = 0.08 * Math.abs(Math.sin(t * 4.5)) * (1 - down);
-        s.glow = 1;
+        s.glow = 0.6;
       });
       const clear = 1 - ramp(t, ...tClear);
       ask.show(540, 300, C.env(t, a.which - 0.15, tClear[1], 0.25, 0.3));
       for (const [i, el] of bubbles.entries()) {
         const t0 = 0.6 + i * 0.36, u = clamp01((t - t0) / 3.0);
         const op = Math.min(ease.out(clamp01((t - t0) / 0.25)), 1 - ramp(t, t0 + 2.5, t0 + 3.0)) * clear;
-        const x = i % 2 ? 480 : 100, y = lerp(1240, 540, ease.out(u));
+        const x = i % 2 ? 480 : 100, y = lerp(1240, 520, u);   // steady, like a live chat: same-column bubbles stay 170 px apart
         overlay.place(el, x + 30 * Math.sin(t * 1.5 + i), y, { anchor: 'l', opacity: Math.max(0, op) });
         el.style.transform += ` scale(${0.8 + 0.2 * V.back(2.4)(clamp01((t - t0) / 0.3))})`;
       }
