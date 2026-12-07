@@ -228,7 +228,7 @@ export function buildSurface({ seed = 5 } = {}) {
       p.setXYZ(i, x, y, 0.004 * y * y - 0.0012 * (x - LEAF.len * 0.5) * (x - LEAF.len * 0.5) + 2.5);
     }
     g.computeVertexNormals();
-    const m = leafMaterial({ color: '#3F7A24', back: 0.12, scale: 5, axisX: true });
+    const m = leafMaterial({ color: '#2F6119', back: 0.12, scale: 5, axisX: true });
     const base = m.onBeforeCompile;
     m.onBeforeCompile = (sh) => {
       base(sh);
@@ -254,7 +254,7 @@ export function buildSurface({ seed = 5 } = {}) {
     const st2 = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 8, 8), stemMat); st2.rotation.z = Math.PI / 2; st2.position.set(-3, 0, 0);
     leafGroup.add(st2);
     for (const [px, py, pz, ry, rz, s] of [[-45, -25, 30, 2.2, 0.25, 0.8], [-52, 18, -25, -2.4, -0.3, 0.9], [-55, -45, -10, 3.0, 0.4, 0.7]]) {
-      const l2 = new THREE.Mesh(g, leafMaterial({ color: '#3F7A24', back: 0.2, scale: 5, axisX: true }));
+      const l2 = new THREE.Mesh(g, leafMaterial({ color: '#2F6119', back: 0.2, scale: 5, axisX: true }));
       l2.rotation.set(-Math.PI / 2 + rz, ry, 0); l2.position.set(px, py, pz); l2.scale.setScalar(s);
       l2.castShadow = true; l2.receiveShadow = true;
       leafGroup.add(l2);

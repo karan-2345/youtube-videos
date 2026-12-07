@@ -218,7 +218,7 @@ export function fragmentGeometry(seed = 1) {
 }
 
 export function leafMaterial({ color = '#4F8A2E', back = 0.35, scale = 1, axisX = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.42, side: THREE.DoubleSide });
+  const m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(color), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35, side: THREE.DoubleSide });
   return patch(m, {
     vHead: 'varying vec2 vLeaf;',
     vert: { '#include <begin_vertex>': '#include <begin_vertex>\nvLeaf = position.xy;' },
@@ -227,14 +227,21 @@ export function leafMaterial({ color = '#4F8A2E', back = 0.35, scale = 1, axisX 
     frag: {
       '#include <color_fragment>': `#include <color_fragment>
         { vec2 p = vLeaf / ${scale.toFixed(3)}; ${axisX ? 'p = p.yx;' : ''}
-          float mid = 1.0 - smoothstep(0.03, 0.12, abs(p.x));
-          float side = 1.0 - smoothstep(0.02, 0.08, abs(fract((p.y - abs(p.x) * 0.9) * 0.55) - 0.5) * 2.0 - 0.94);
-          float cells = vnoise(p * 6.0), mott = vnoise(p * 0.7 + 3.0);
-          diffuseColor.rgb *= (0.85 + 0.25 * cells) * (0.8 + 0.3 * mott);
-          // the areoles between the veins, a little darker at their edges
-          float are = vnoise(p * 2.4 + 7.0);
-          diffuseColor.rgb *= 0.9 + 0.12 * smoothstep(0.3, 0.7, are);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.05, 0.07, 0.0), max(mid, side * 0.75)); }`,
+          vec3 base = diffuseColor.rgb;
+          // the blade: broad soft mottling, a fine cell grain, darker towards the margin
+          float mott = vnoise(p * 0.7 + 3.0), cells = vnoise(p * 7.0);
+          vec3 c = base * (0.82 + 0.3 * mott) * (0.9 + 0.16 * cells);
+          // the vein network: midrib, paired side veins, and a fine net of small veins between them
+          float mid = 1.0 - smoothstep(0.05, 0.16, abs(p.x));
+          float sv = abs(fract((p.y - abs(p.x) * 0.9) * 0.55) - 0.5) * 2.0;
+          float side = (1.0 - smoothstep(0.04, 0.11, sv)) * smoothstep(0.1, 0.35, abs(p.x));
+          float n1 = abs(vnoise(p * 2.6 + 7.0) - 0.5), n2 = abs(vnoise(p * 5.1 + 2.0) - 0.5);
+          float net = (1.0 - smoothstep(0.012, 0.035, n1)) * 0.7 + (1.0 - smoothstep(0.01, 0.025, n2)) * 0.35;
+          // the areoles between the small veins bulge a little: darker at their rims
+          c *= 0.9 + 0.14 * smoothstep(0.03, 0.2, min(n1, n2 * 1.6));
+          vec3 vein = base * 1.55 + vec3(0.07, 0.08, 0.0);
+          c = mix(c, vein, clamp(max(mid, side * 0.85) + net * 0.26, 0.0, 1.0));
+          diffuseColor.rgb = c; }`,
       '#include <emissivemap_fragment>': `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * uBack;`,
     },

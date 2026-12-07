@@ -247,7 +247,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       case 'outro': {
         const a = { pos: V3(0.2, -1.6, 13.0), tgt: V3(0.0, -2.6, 0) };
         const h = hookCam(tau(t));
-        const k = ramp(t, s0, D - 3.6, ease.inOut);
+        const k = ramp(t, s0, D - 2.2, ease.inOut);
         return { pos: a.pos.clone().lerp(h.pos, k), tgt: a.tgt.clone().lerp(h.tgt, k), fov: 36 };
       }
     }
