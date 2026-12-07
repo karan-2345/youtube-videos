@@ -172,8 +172,8 @@ def mix(timing: dict) -> tuple[Path, dict]:
     fx = sfx.render_track(total)[:n]
     fx = np.pad(fx, (0, n - len(fx)))
     D = json.loads((ROOT / "renders/cache/scene.json").read_text())
-    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays
-    hush = []
+    drums = [(A["hook_end"], A["asteroid"] - 0.6)]          # the surdo and clave: from the end of the hook to the asteroid
+    hush = [(A["asteroid"] - 0.6, A["dinos"] + 0.3)]        # the music drops out for the impact
     mus = music.bed(total, drums_on=drums, hush=hush)[:n]
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     tmp = FINAL / "_lufs.wav"

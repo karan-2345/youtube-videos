@@ -1,18 +1,16 @@
 {
  "palette": {
   "bg": "#06090C",
-  "sea_top": "#3C78B8",
-  "sea_mid": "#9CC4E2",
-  "sea_low": "#F3D6A6",
-  "sun": "#FFD9A8",
-  "deep": "#0E4A60",
-  "shallow": "#2FB7B0",
-  "ice": "#BFEFFF",
+  "earth": "#8A4628",
+  "cement": "#C9C6BE",
+  "fungus": "#F4EEDC",
+  "leaf": "#3F7A24",
   "ink": "#F7F3EC",
   "ink_dim": "#D9D2C4",
   "ink_faint": "#8E8578",
-  "accent": "#E5482C",
+  "accent": "#FFB04A",
   "cool": "#7FE0FF",
-  "good": "#52E39A"
+  "good": "#9CFFB8",
+  "waste": "#F08A4A"
  }
 }

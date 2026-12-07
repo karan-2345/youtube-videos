@@ -131,19 +131,21 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       if (!a.laden || a.out) continue;
       const s0 = surf.antAt(a, startOf('carry')).s, s1 = surf.antAt(a, endOf('carry')).s;
       if (s1 > s0) continue;                                   // wrapped round the trail's end
-      const score = Math.abs(a.lane) * 3 + Math.abs(s0 - 640) * 0.2 + Math.abs(a.size - 1.0) * 40;
+      const score = Math.abs(a.lane - 3) * 3 + Math.abs(s0 - 640) * 0.2 + Math.abs(a.size - 1.0) * 40;
       if (score < bs) { bs = score; best = a; }
     }
-    best.lane = 0; best.wobF = 0.6;
+    best.wobF = 0.6;
     return best;
   })();
   const H1 = { x: -38, z: 66, yaw: 0.35 };                    // the chewer
   const H2 = { x: -72, z: -18, yaw: -0.5 };                   // the eater
   const MOULD = { x: 34, z: -58 };                            // the patch being weeded
-  for (const h of [H1, H2, MOULD]) h.y = und.topH(h.x, h.z);
+  for (const h of [H1, H2]) h.y = und.topH(h.x, h.z);
+  { const sp = und.surfacePoint(MOULD.x, MOULD.z, 5); Object.assign(MOULD, { x: sp.x, y: sp.y, z: sp.z }); }
   const fwd = (yaw) => V3(Math.cos(yaw), 0, -Math.sin(yaw));
   const side = (yaw) => V3(Math.sin(yaw), 0, Math.cos(yaw));
   const QP = V3(und.QUEEN.x, und.topH(und.QUEEN.x, und.QUEEN.z) + 6, und.QUEEN.z);
+  const GARDEN_END = { pos: V3(-10, und.topH(-10, 72) + 24, 72), tgt: V3(-16, und.topH(-16, 8) - 2, 8) };
   // the weeder: bites the mould crumb out, then walks off with it
   const WEED_GRAB = A.weed + 0.35;
   const weedPath = (t) => {
@@ -163,14 +165,16 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     return { x: p.x, z: p.z, d: k * 34 };
   };
 
+  const cutP = (t) => lerp(0.3, 1, ramp(t, startOf('cutleaf'), A.cut_e - 0.05, ease.linear));
+
   // ================================================================== cameras per shot
   function cameraFor(name, t) {
     const s0 = startOf(name), s1 = endOf(name), u = clamp01((t - s0) / (s1 - s0));
     const L = (a, b, k = u) => a.clone().lerp(b, ease.inOut(k));
     switch (name) {
       case 'hook': return hookCam(tau(t));
-      case 'dive': return { pos: L(V3(1.7, 0.5, 3.6), V3(1.5, -7.1, 3.8)), tgt: L(V3(0.0, -0.7, 0), V3(0.0, -7.7, -0.2)), fov: 38 };
-      case 'mound': return { pos: L(V3(170, 250, 300), V3(105, 120, 175)), tgt: L(V3(-60, 0, 10), V3(-30, 4, 4)), fov: 40 };
+      case 'dive': return { pos: L(V3(2.6, 0.4, 11.8), V3(2.0, -6.4, 10.6)), tgt: L(V3(0.0, -1.6, 0), V3(0.0, -7.3, 0)), fov: 38 };
+      case 'mound': return { pos: L(V3(80, 150, 120), V3(46, 56, 68)), tgt: L(V3(-34, 0, 2), V3(-12, 4, 2)), fov: 40 };
       case 'queen': {
         const a = 2.6 + 1.25 + u * 0.35;
         return { pos: QP.clone().add(V3(Math.cos(a) * 74, 30 - 6 * u, -Math.sin(a) * 74)), tgt: QP.clone().add(V3(-2, -2, 0)), fov: 36 };
@@ -182,27 +186,29 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         return { pos: c, tgt: g, fov: 42 };
       }
       case 'cutleaf': {
-        const c = surf.cutState.center.clone();
+        const c = surf.leafPt(surf.cutC.x, surf.cutC.y), h = surf.cutHead(cutP(t));
         const edge = V3(-Math.sin(surf.LEAF.yaw), 0, -Math.cos(surf.LEAF.yaw));
         const along = V3(Math.cos(surf.LEAF.yaw), 0, -Math.sin(surf.LEAF.yaw));
-        const pos = c.clone().addScaledVector(edge, 40 - 6 * u).addScaledVector(along, 22).add(V3(0, 26 - 4 * u, 0));
-        return { pos, tgt: c.clone().add(V3(0, 3, 0)).addScaledVector(edge, 3), fov: 36 };
+        // over the leaf, looking down across the cut (and past the edge to the ground far below), the jaws in the middle
+        const f = c.clone().lerp(h, 0.55);
+        const pos = f.clone().addScaledVector(edge, -22 + 3 * u).addScaledVector(along, 14).add(V3(0, 30 - 4 * u, 0));
+        return { pos, tgt: f.add(V3(0, 1.5, 0)), fov: 36 };
       }
       case 'carry': {
         const a = surf.antAt(carrier, t), y = a.g.y;
         const f = fwd(a.heading), sd = side(a.heading), P0 = V3(a.x, y, a.z);
-        const pos = P0.clone().addScaledVector(sd, 40 - 6 * u).addScaledVector(f, 16 + 8 * u).add(V3(0, 15, 0));
+        const pos = P0.clone().addScaledVector(sd, -(30 - 4 * u)).addScaledVector(f, 14 + 6 * u).add(V3(0, 26, 0));
         return { pos, tgt: P0.clone().addScaledVector(f, 3).add(V3(0, 7, 0)), fov: 36 };
       }
       case 'chew': {
         const b = V3(H1.x, H1.y, H1.z), f = fwd(H1.yaw), sd = side(H1.yaw);
-        const pos = b.clone().addScaledVector(f, 13 + 3 * u).addScaledVector(sd, 19 - 2 * u).add(V3(0, 8, 0));
-        return { pos, tgt: b.clone().addScaledVector(f, 4.6).add(V3(0, 2.6, 0)), fov: 36 };
+        const pos = b.clone().addScaledVector(f, 16 + 2 * u).addScaledVector(sd, 11 - u).add(V3(0, 5.5, 0));
+        return { pos, tgt: b.clone().addScaledVector(f, 4.6).add(V3(0, 2.4, 0)), fov: 36 };
       }
       case 'garden': {
         const k1 = ramp(t, s0, A.sponge - 0.3, ease.inOut), k2 = ramp(t, A.sponge - 0.4, s1, ease.inOut);
-        const pos = V3(20, 34, 168).lerp(V3(10, 46, 150), k1).lerp(V3(-12, 8, 70), k2);
-        const tgt = V3(0, -38, -10).lerp(V3(0, -24, -10), k1).lerp(V3(-18, -14, 4), k2);
+        const pos = V3(15, 40, 140).lerp(V3(10, 52, 126), k1).lerp(GARDEN_END.pos, k2);
+        const tgt = V3(0, -42, -10).lerp(V3(0, -26, -10), k1).lerp(GARDEN_END.tgt, k2);
         return { pos, tgt, fov: 40 };
       }
       case 'eat': {
@@ -212,14 +218,15 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       }
       case 'weed': {
         const w = weedPath(t), m = V3(MOULD.x, MOULD.y, MOULD.z);
-        const c = V3(w.x, und.topH(w.x, w.z) + 3, w.z).lerp(m, 0.5);
-        return { pos: c.clone().add(V3(26 + 8 * u, 32, 46 - 6 * u)), tgt: c, fov: 36 };
+        const c = V3(w.x, und.topH(w.x, w.z) + 2, w.z).lerp(m, 0.45);
+        const a0 = 2.2, pos = c.clone().addScaledVector(side(a0), 40 + 6 * u).addScaledVector(fwd(a0), 18).add(V3(0, 30, 0));
+        return { pos, tgt: c, fov: 36 };
       }
       case 'dump': {
         const w = dumpPath(t), y = und.heapH(w.x, w.z);
         return { pos: V3(w.x + 34, y + 26, w.z + 52).lerp(V3(w.x + 28, y + 22, w.z + 44), u), tgt: V3(w.x, y + 3, w.z), fov: 36 };
       }
-      case 'bars': return { pos: V3(-12, 8, 70).lerp(V3(-8, 12, 82), u), tgt: V3(-18, -14, 4), fov: 40 };
+      case 'bars': return { pos: GARDEN_END.pos.clone().add(V3(4, 6, 14 * u)), tgt: GARDEN_END.tgt, fov: 40 };
       case 'dumpflow': return { pos: L(V3(0.3, -2.2, 16.2), V3(0.2, -2.6, 15.0)), tgt: L(V3(0.1, -4.2, 0), V3(0.1, -4.4, 0)), fov: 36 };
       case 'away': return { pos: L(V3(-0.2, -2.6, 14.6), V3(-0.3, -2.9, 14.0)), tgt: L(V3(0.1, -4.4, 0), V3(0.1, -4.5, 0)), fov: 36 };
       case 'breath': {
@@ -229,9 +236,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         return { pos, tgt, fov: 36 };
       }
       case 'prime': {
-        const yaw = lerp(-0.13, 0.2, ramp(t, s0 + 1.2, A.asteroid + 0.2, ease.inOut));
-        const pitch = lerp(0.03, 0.09, ramp(t, A.asteroid - 1.0, A.asteroid + 0.3, ease.inOut));
-        const pos = V3(0, 0, 30 - 10 * u); pos.y = prime.landH(pos.x, pos.z) + 2.2;
+        const yaw = lerp(-0.2, 0.19, ramp(t, s0 + 1.2, A.asteroid + 0.1, ease.inOut));
+        const pitch = lerp(0.02, 0.1, ramp(t, A.asteroid - 1.0, A.asteroid + 0.3, ease.inOut));
+        const pos = V3(0, 0, 30 - 10 * u); pos.y = prime.landH(pos.x, pos.z) + 4.0;
         const dir = V3(Math.sin(yaw), Math.sin(pitch), -Math.cos(yaw));
         return { pos, tgt: pos.clone().add(dir.multiplyScalar(100)), fov: 50 };
       }
@@ -364,18 +371,18 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     gardens2: ov.el('GARDENS', 't small'), dumps2: ov.el('DUMPS', 't small'),
     wind: ov.el('WIND →', 't small'), stale: ov.el('STALE AIR OUT', 't small'), fresh: ov.el('FRESH AIR IN', 't small'),
     mya: ov.el('66 MILLION YEARS AGO', 't mid2'), farmingL: ov.el('ANTS START FARMING', 't small'),
-    bars: ov.el(`<div class="bars">
+    bars: ov.el(`<div class="bars" style="width:1000px">
         <div class="row"><div class="who">ANTS</div><div class="bar ants"></div><div class="num nA">66,000,000 YEARS</div></div>
         <div class="row"><div class="who">HUMANS</div><div class="bar hum"></div><div class="num nH">12,000 YEARS</div></div>
         <div class="note">farming, to scale (the human bar is drawn far too thick: true to scale it would not show at all)</div></div>`, 't'),
   };
   {
     const st = document.createElement('style');
-    st.textContent = `.bars{width:900px;font-weight:800}.bars .row{display:flex;align-items:center;gap:22px;margin:26px 0}
-      .bars .who{width:200px;font-size:48px;text-align:right;letter-spacing:.02em}.bars .bar{height:58px;border-radius:6px}
+    st.textContent = `.bars{width:900px;font-weight:800;padding:40px 30px 46px;border-radius:28px;background:radial-gradient(ellipse at center,rgba(8,6,4,.78),rgba(8,6,4,.55) 60%,rgba(8,6,4,0) 100%)}.bars .row{display:flex;align-items:center;gap:22px;margin:26px 0}
+      .bars .who{width:270px;font-size:58px;text-align:right;letter-spacing:.02em}.bars .bar{height:70px;border-radius:6px}
       .bars .ants{background:linear-gradient(90deg,#9CFFB8,#52E39A);box-shadow:0 0 30px rgba(82,227,154,.55)}
-      .bars .hum{background:#FFB04A;width:4px;box-shadow:0 0 18px rgba(255,176,74,.8)}
-      .bars .num{font-size:40px;white-space:nowrap}.bars .note{font-size:30px;font-weight:600;color:var(--ink-dim);margin-left:222px;width:640px}`;
+      .bars .hum{background:#FFB04A;width:4px;margin-right:16px;box-shadow:0 0 18px rgba(255,176,74,.8)}
+      .bars .num{font-size:46px;white-space:nowrap}.bars .note{font-size:34px;font-weight:600;color:var(--ink-dim);margin-left:292px;width:600px;line-height:1.25}`;
     document.head.appendChild(st);
   }
   el.hw.style.color = '#FFB04A'; el.air.style.color = '#7FE0FF'; el.dumps.style.color = '#F08A4A'; el.gardens.style.color = '#9CFFB8';
@@ -435,7 +442,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // ================================================================== ant-scale state over time
   function updateSurface(t, shot) {
     const cut = shot === 'cutleaf' ? {
-      p: lerp(0.3, 1, ramp(t, startOf('cutleaf'), A.cut_e - 0.05, ease.linear)), done: t > A.cut_e - 0.05,
+      p: cutP(t), done: t > A.cut_e - 0.05,
       lift: ramp(t, A.cut_e - 0.05, endOf('cutleaf') + 0.2, ease.out),
     } : null;
     surf.update(t, { column: true, cut });
@@ -446,16 +453,16 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   function updateUnder(t, shot) {
     const heroes = [], walkers = [];
     let mode = 'garden', grow = 1, mould = null;
-    const clear = [{ x: H1.x, z: H1.z, r: 16 }, { x: H2.x, z: H2.z, r: 16 }, { x: MOULD.x, z: MOULD.z, r: 22 }];
+    const clear = [{ x: H1.x, z: H1.z, r: 16 }, { x: H2.x, z: H2.z, r: 16 }, { x: MOULD.x, z: MOULD.z, r: 22 }, { x: camera.position.x, z: camera.position.z, r: 15 }];
     if (shot === 'chew') heroes.push({ pos: V3(H1.x, H1.y + 0.2, H1.z), yaw: H1.yaw, pitch: 0.1, scale: 1, phase: 0, amp: 0, ant: t * 8, mand: 0.12 + 0.22 * Math.abs(Math.sin(t * 13)) });
     if (shot === 'eat') heroes.push({ pos: V3(H2.x, H2.y + 0.2, H2.z), yaw: H2.yaw, pitch: -0.12, scale: 1, phase: 0, amp: 0, ant: t * 6, mand: 0.1 + 0.25 * Math.abs(Math.sin(t * 7)) });
     if (shot === 'weed') {
       const k = clamp01((t - WEED_GRAB) * 3);
-      mould = { x: MOULD.x, y: MOULD.y, z: MOULD.z, r: 10 - 4 * k };
+      mould = { x: MOULD.x, y: MOULD.y, z: MOULD.z, r: 13 - 5 * k };
       walkers.push({ path: weedPath, size: 1.0, mand: t < WEED_GRAB ? 0.15 + 0.25 * Math.abs(Math.sin(t * 9)) : 0.12 });
     }
     if (shot === 'dump') { mode = 'dump'; walkers.push({ path: dumpPath, size: 0.95, tint: 0.5, mand: t < DROP_T ? 0.06 : 0.35 }); }
-    if (shot === 'garden') grow = ramp(t, A.feed - 0.1, A.sponge - 0.1, ease.inOut);
+    if (shot === 'garden') grow = lerp(0.25, 1, ramp(t, startOf('garden'), A.sponge - 0.1, ease.inOut));
     const idx = und.update(t, { mode, grow, mould, heroes, walkers, queenOn: shot === 'queen' || shot === 'bars' || shot === 'garden', clear });
     // what the heroes hold
     if (shot === 'chew') {
@@ -467,7 +474,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       const k = ramp(t, A.eatf, endOf('eat'), ease.inOut);
       const p = V3(H2.x, 0, H2.z).addScaledVector(fwd(H2.yaw), 6.3);
       und.mouthful.position.set(p.x, und.topH(p.x, p.z) + 0.2, p.z);
-      und.mouthful.scale.setScalar(2.3 * (1 - 0.7 * k)); und.mouthful.visible = true; und.mouthful.quaternion.identity();
+      und.mouthful.scale.setScalar(1.6 * (1 - 0.7 * k)); und.mouthful.visible = true; und.mouthful.quaternion.identity();
     }
     if (shot === 'weed' && t > WEED_GRAB) und.inJaws(und.crumb, idx[0], V3(5.4, 1.9, 0), 1.5);
     if (shot === 'dump') {
@@ -541,13 +548,14 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       // the ruler down the side of the cast: ground level to 8 m
       const rk = ramp(t, A.eight - 1.1, A.eight + 0.1, ease.inOut) * (1 - ramp(t, e1 - 0.25, e1));
       if (rk > 0) {
-        const x = -3.6, z = 0.6, a = scr(V3(x, 0, z)), b = scr(V3(x, lerp(0, -8, rk), z));
+        const X = 965, at = (m) => ({ x: X, y: scr(V3(0, -m, 0)).y });
+        const a = at(0), b = at(8 * rk);
         setLine(leaders.ruler, [a, b], 1);
         const tk = [];
-        for (let m = 0; m <= 8 * rk + 0.001; m++) { const p = scr(V3(x, -m, z)); tk.push({ x: p.x, y: p.y }, { x: p.x + (m % 4 === 0 ? 34 : 20), y: p.y }, { x: p.x, y: p.y }); }
+        for (let m = 0; m <= 8 * rk + 0.001; m++) { const p = at(m); tk.push(p, { x: p.x - (m % 4 === 0 ? 34 : 20), y: p.y }, p); }
         setLine(leaders.ticks, tk, 1);
-        place(el.eight, b.x + 170, b.y, fadeIn(t, A.eight - 0.1, A.eight + 0.2), popScale(t, A.eight - 0.1));
-        place(el.ground, a.x + 150, a.y, rk * (a.y > 120 ? 1 : 0));
+        ov.place(el.eight, X - 30, b.y + 40, { anchor: 'r', opacity: fadeIn(t, A.eight - 0.1, A.eight + 0.2) });
+        ov.place(el.ground, X - 30, a.y - 34, { anchor: 'r', opacity: rk * (a.y > 120 ? 1 : 0) });
       }
     }
     if (shot === 'mound') {
@@ -609,7 +617,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       const o = fadeIn(t, startOf('bars') + 0.05, startOf('bars') + 0.35);
       place(el.bars, 540, 520, o);
       const ka = ramp(t, A.farmers - 0.05, A.farmers + 0.9, ease.inOut);
-      el.bars.querySelector('.ants').style.width = `${Math.round(560 * ka)}px`;
+      el.bars.querySelector('.ants').style.width = `${Math.round(500 * ka)}px`;
       el.bars.querySelector('.nA').style.opacity = ka;
       const kh = fadeIn(t, A.before - 0.1, A.before + 0.25);
       el.bars.querySelector('.hum').style.opacity = kh; el.bars.querySelector('.nH').style.opacity = kh;
@@ -644,7 +652,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       camera.near = 0.4; camera.far = 1500;
       updateUnder(t, shot);
     } else if (setName === 'prime') {
-      scene.fog = new THREE.Fog(col('#6A3A36'), 250, 2600);
+      scene.fog = new THREE.Fog(col('#9A6458'), 180, 2400);
       camera.near = 0.3; camera.far = 6000;
       updatePrime(t);
     }
@@ -672,7 +680,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     dof(t) {
       const s = shotAt(t)[0], k = DOF[s];
       if (!k || Q.get('dof') === '0') return null;
-      return { focus: camera.position.distanceTo(camTarget), k, maxR: k * 1.25 };
+      return { focus: s === 'bars' ? 10 : camera.position.distanceTo(camTarget), k, maxR: k * 1.25 };
     },
     look(t) {
       const s = shotAt(t)[0];

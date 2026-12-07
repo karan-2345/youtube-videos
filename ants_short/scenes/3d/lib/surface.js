@@ -187,7 +187,7 @@ export function buildSurface({ seed = 5 } = {}) {
       }
     }
     geo.setAttribute('aBlade', new THREE.InstancedBufferAttribute(aB, 4));
-    im.castShadow = true; im.receiveShadow = true;
+    im.castShadow = false; im.receiveShadow = true;
     group.add(im);
   }
 
@@ -228,7 +228,7 @@ export function buildSurface({ seed = 5 } = {}) {
       p.setXYZ(i, x, y, 0.004 * y * y - 0.0012 * (x - LEAF.len * 0.5) * (x - LEAF.len * 0.5) + 2.5);
     }
     g.computeVertexNormals();
-    const m = leafMaterial({ color: '#4C8A2A', back: 0.22, scale: 5, axisX: true });
+    const m = leafMaterial({ color: '#3F7A24', back: 0.12, scale: 5, axisX: true });
     const base = m.onBeforeCompile;
     m.onBeforeCompile = (sh) => {
       base(sh);
@@ -261,6 +261,7 @@ export function buildSurface({ seed = 5 } = {}) {
     }
   }
   leafGroup.position.copy(LEAF.pos); leafGroup.rotation.y = LEAF.yaw;
+  leafGroup.updateMatrixWorld(true);
   group.add(leafGroup);
   /** A point on the leaf (leaf mm, x along, y across) in world space, the leaf's top surface. */
   const leafPt = (x, y) => {
@@ -270,7 +271,7 @@ export function buildSurface({ seed = 5 } = {}) {
 
   // ------------------------------------------------ ants and their leaf pieces
   const antGeo = antGeometry({ h: 0.2, radial: 6 });
-  const crowd = new AntCrowd(antGeo, antMaterial(), 700);
+  const crowd = new AntCrowd(antGeo, antMaterial(), 900);
   group.add(crowd.mesh);
   const FR = 6, fragGeos = [];
   for (let i = 0; i < FR; i++) fragGeos.push(fragmentGeometry(i + 3));
@@ -281,17 +282,28 @@ export function buildSurface({ seed = 5 } = {}) {
   const FRAG_COLS = ['#4E8F2C', '#5C9A34', '#3E7A22', '#78A63A', '#6A9C2E', '#A9B84A', '#E4A1B8', '#E8C64A'];
 
   // the column: each ant has a lane, a speed, a start and a direction (out = empty, in = laden)
-  const NA = 640, ants = [];
-  for (let i = 0; i < NA; i++) {
-    const out = R() < 0.45;
-    const laden = !out && R() < 0.85;
-    const size = laden ? 0.85 + R() * 0.3 : 0.65 + R() * 0.45;
-    ants.push({ out, laden, size, lane: (R() - 0.5) * 30, wob: R() * 6.28, wobF: 0.5 + R(), v: (out ? 30 : laden ? 17 : 26) * (0.85 + R() * 0.3),
-      s0: R() * TRAIL_L, frag: Math.floor(R() * FR), fc: FRAG_COLS[R() < 0.9 ? Math.floor(R() * 6) : 6 + Math.floor(R() * 2)], tilt: (R() - 0.5) * 0.5, ph: R() * 6.28 });
+  // the column: ants keep to lanes (laden ones homeward in the middle, empty ones outward at the edges), evenly spaced
+  // in each lane and all at the lane's pace, so no ant walks through another
+  const LANES = [[-10, false, 17], [-3.5, false, 16], [3, false, 18], [9.5, false, 17], [-16.5, true, 30], [15.5, true, 28]];
+  const ants = [];
+  for (const [lane, out, v] of LANES) {
+    const n = out ? 48 : 68;
+    for (let k = 0; k < n; k++) {
+      const laden = !out && R() < 0.88;
+      const size = laden ? 0.85 + R() * 0.25 : 0.7 + R() * 0.35;
+      ants.push({ out, laden, size, lane, wob: R() * 6.28, wobF: 0.5 + R() * 0.6, v,
+        s0: (k + (R() - 0.5) * 0.3) / n * TRAIL_L, frag: Math.floor(R() * FR), fc: FRAG_COLS[R() < 0.9 ? Math.floor(R() * 6) : 6 + Math.floor(R() * 2)], tilt: (R() - 0.5) * 0.5, ph: R() * 6.28 });
+    }
   }
-  // ants milling on the crater (around the hole) as well
-  const NC = 60, milling = [];
-  for (let i = 0; i < NC; i++) milling.push({ a0: R() * 6.28, r: 24 + R() * 70, w: (R() < 0.5 ? -1 : 1) * (0.15 + R() * 0.3), size: 0.6 + R() * 0.5, ph: R() * 6.28, rw: R() * 6.28 });
+  // round the entrance: ants on radial paths into and out of the hole (spokes clear of the trail)
+  const milling = [];
+  for (let k = 0; k < 20; k++) {
+    const th = (k / 20) * Math.PI * 2 + 0.07;
+    const dd = Math.abs(((th - Math.PI) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+    if (dd < 0.45) continue;                                  // the trail leaves toward -x
+    const out = k % 2 === 0, v = out ? 26 : 18;
+    for (let j = 0; j < 9; j++) milling.push({ th, out, v, r0: j * 25 + R() * 6, size: 0.7 + R() * 0.35, ph: R() * 6.28, laden: !out && R() < 0.7, frag: Math.floor(R() * FR), fc: FRAG_COLS[Math.floor(R() * 6)] });
+  }
 
   /** Where ant a is at time t (on the trail): x, z, yaw (facing its way), heading (the path's), ground pose. */
   function antAt(a, t) {
@@ -299,7 +311,7 @@ export function buildSurface({ seed = 5 } = {}) {
     s = ((s % TRAIL_L) + TRAIL_L) % TRAIL_L;
     const p = trailAt(s), p2 = trailAt(s + 1);
     let tx = p2.x - p.x, tz = p2.z - p.z; const tl = Math.sqrt(tx * tx + tz * tz); tx /= tl; tz /= tl;
-    const lane = a.lane + 3 * Math.sin(t * a.wobF + a.wob);
+    const lane = a.lane * Math.min(1, s / 140 + 0.15) + 1.6 * Math.sin(t * a.wobF + a.wob);
     const x = p.x - tz * lane, z = p.z + tx * lane;
     const heading = Math.atan2(-tz, tx) + (a.out ? Math.PI : 0);
     const yaw = heading + 0.12 * Math.cos(t * a.wobF + a.wob);
@@ -338,11 +350,13 @@ export function buildSurface({ seed = 5 } = {}) {
         if (a.laden) addFrag(crowd.n - 1, a.frag, a.fc, Math.sin(t * 2.3 + a.ph) + a.tilt);
       }
       for (const m of milling) {
-        const ang = m.a0 + m.w * t, r = m.r + 6 * Math.sin(t * 0.7 + m.rw);
-        const x = Math.cos(ang) * r, z = Math.sin(ang) * r;
-        const yaw = -ang - Math.sign(m.w) * Math.PI / 2 + 0.3 * Math.sin(t * 1.3 + m.ph);
+        const span = 225, rr = 8 + ((((m.out ? m.r0 + m.v * t : m.r0 - m.v * t) % span) + span) % span);
+        const th = m.th + 0.0025 * rr + 0.05 * Math.sin(t * 0.9 + m.ph);
+        const x = Math.cos(th) * rr, z = Math.sin(th) * rr;
+        const yaw = -th + (m.out ? 0 : Math.PI) + 0.1 * Math.sin(t * 1.3 + m.ph);
         const g = poseOnGround(x, z, yaw, m.size);
-        crowd.put(V3(x, g.y, z), yaw, { pitch: g.pitch, scale: m.size, phase: Math.abs(m.w) * r * t / (STRIDE * m.size) * 6.28, amp: 0.36, ant: t * 8 + m.ph, mand: 0.2 });
+        crowd.put(V3(x, g.y, z), yaw, { pitch: g.pitch, scale: m.size, phase: (m.r0 + m.v * t) / (STRIDE * m.size) * 6.28, amp: 0.36, ant: t * 8 + m.ph, mand: m.laden ? 0.05 : 0.2 });
+        if (m.laden) addFrag(crowd.n - 1, m.frag, m.fc, Math.sin(t * 2.1 + m.ph));
       }
     }
     if (cut) {
@@ -374,5 +388,7 @@ export function buildSurface({ seed = 5 } = {}) {
   cutU.uCutA0.value = Math.PI * 0.863;
   const cutState = { head: V3(), center: V3() };
 
-  return { group, U, update, ants, antAt, trailAt, groundH, leafPt, leafGroup, LEAF, cutState, crowd, cutC, CUT };
+  /** Where the cutter's jaws are when the cut is fraction p done (world). */
+  const cutHead = (p) => { const a = cutU.uCutA0.value + p * CUT_SPAN; return leafPt(cutC.x + Math.cos(a) * CUT.r, cutC.y + Math.sin(a) * CUT.r); };
+  return { group, U, update, cutHead, ants, antAt, trailAt, groundH, leafPt, leafGroup, LEAF, cutState, crowd, cutC, CUT };
 }

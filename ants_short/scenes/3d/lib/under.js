@@ -115,6 +115,7 @@ export function buildUnder({ seed = 9 } = {}) {
     vBegin: `{ float gr = clamp((uGrowY - position.y) / 26.0 + (vnoise3(position * 0.08) - 0.5) * 0.9, 0.0, 1.0);
         vGrow = gr; transformed -= objectNormal * (1.0 - gr) * 3.2; }`,
     fHead: `uniform float uGrowY, uTime; uniform vec4 uMould; varying float vGrow;
+      float gMould = 0.0;
       float fz(vec3 p){ return vnoise3(p * 2.2) * 0.5 + vnoise3(p * 5.3) * 0.3 + vnoise3(p * 11.0) * 0.2; }`,
     frag: {
       '#include <clipping_planes_fragment>': `#include <clipping_planes_fragment>
@@ -125,20 +126,38 @@ export function buildUnder({ seed = 9 } = {}) {
           vec3 fresh = vec3(0.93, 0.90, 0.80), old = vec3(0.52, 0.40, 0.26);
           vec3 c = mix(fresh, old, age * 0.85);
           float fuzz = fz(p);
-          c *= 0.82 + 0.3 * fuzz;
+          c *= 0.74 + 0.42 * fuzz;
+          // the mycelium's mottling: cream, buff and grey patches, darker in the folds
+          float mot = vnoise3(p * 0.16 + 3.0);
+          c *= mix(vec3(1.0), vec3(0.86, 0.80, 0.70), smoothstep(0.4, 0.8, mot));
+          c *= mix(vec3(1.0), vec3(0.80, 0.82, 0.84), smoothstep(0.55, 0.85, vnoise3(p * 0.07 + 11.0)) * 0.6);
+          // hyphal sparkle: tiny bright threads catching the light
+          c += vec3(0.10, 0.09, 0.07) * smoothstep(0.86, 0.95, vnoise3(p * 9.0));
           // fresh leaf pulp worked in on top: green-grey flecks
           float pulp = smoothstep(0.62, 0.78, vnoise3(p * 0.35 + 9.0)) * smoothstep(-5.0, 30.0, p.y);
           c = mix(c, vec3(0.30, 0.38, 0.18), pulp * 0.7);
           // the mould being weeded: a dark, grey-green fuzzy patch
           float md = length(p - uMould.xyz);
           float mk = (1.0 - smoothstep(uMould.w * 0.6, uMould.w, md + (vnoise3(p * 0.6) - 0.5) * 4.0)) * step(0.01, uMould.w);
-          c = mix(c, vec3(0.16, 0.19, 0.14) * (0.7 + 0.6 * fuzz), mk);
+          c = mix(c, vec3(0.08, 0.10, 0.07) * (0.6 + 0.8 * fuzz), mk); gMould = mk;
           // new growth at the front glows a little whiter
           c = mix(c, vec3(1.0, 0.98, 0.92), (1.0 - smoothstep(0.0, 0.6, vGrow)) * 0.5);
-          if (!gl_FrontFacing) c *= 0.55;
+          if (!gl_FrontFacing) c *= 0.8;
           diffuseColor.rgb = c; }`,
       '#include <emissivemap_fragment>': `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.85, 0.65) * 0.05;`,
+      '#include <lights_physical_fragment>': `#include <lights_physical_fragment>
+        material.sheenColor *= 1.0 - 0.9 * gMould;`,
+      '#include <normal_fragment_maps>': `#include <normal_fragment_maps>
+        { // fuzzy relief: a bump from the same noise, in view space (screen derivatives)
+          vec3 pp = -vViewPosition;
+          float h = fz(vW) * 0.9 + vnoise3(vW * 0.5) * 1.6;
+          vec3 dpx = dFdx(pp), dpy = dFdy(pp);
+          float hx = dFdx(h), hy = dFdy(h);
+          vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
+          float det = dot(dpx, r1);
+          vec3 grad = sign(det) * (hx * r1 + hy * r2);
+          normal = normalize(abs(det) * normal - grad * 0.55); }`,
     },
   });
   const gMesh = new THREE.Mesh(gGeo, gMat);
@@ -205,7 +224,7 @@ export function buildUnder({ seed = 9 } = {}) {
   }
   // fresh leaf pulp: small green-grey dabs on the top
   {
-    const geo = new THREE.SphereGeometry(1, 10, 7); geo.scale(1, 0.45, 1);
+    const geo = new THREE.IcosahedronGeometry(1, 2); geo.scale(1, 0.6, 0.85);
     const im = new THREE.InstancedMesh(geo, patchW(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), { uniforms: U, vHead: 'uniform float uGrowY;', vBegin: `#ifdef USE_INSTANCING
         { float iy = instanceMatrix[3].y; transformed *= clamp((uGrowY - iy) / 26.0 - 0.3, 0.0, 1.0); }
       #endif` }), 420);
@@ -214,10 +233,10 @@ export function buildUnder({ seed = 9 } = {}) {
     while (k < 420) {
       const i = surf[Math.floor(R() * surf.length)];
       if (pos.getY(i) < 0 || nrm.getY(i) < 0.7) continue;
-      const s = 1.2 + R() * 2.2;
+      const s = 0.7 + R() * 1.4;
       q.setFromUnitVectors(V3(0, 1, 0), V3(nrm.getX(i), nrm.getY(i), nrm.getZ(i)));
       M.compose(V3(pos.getX(i), pos.getY(i) - 0.3, pos.getZ(i)), q, V3(s, s, s));
-      im.setMatrixAt(k, M); im.setColorAt(k, c.setRGB(0.24 + R() * 0.12, 0.34 + R() * 0.12, 0.13 + R() * 0.06)); k++;
+      im.setMatrixAt(k, M); im.setColorAt(k, c.setRGB(0.16 + R() * 0.1, 0.24 + R() * 0.1, 0.08 + R() * 0.05)); k++;
     }
     im.receiveShadow = true;
     garden.add(im);
@@ -269,7 +288,7 @@ export function buildUnder({ seed = 9 } = {}) {
   // a held leaf piece (chewing), a gongylidia cluster being eaten, a mould crumb being carried out, a waste pellet
   const pieceLeaf = new THREE.Mesh(fragmentGeometry(7), leafMaterial({ color: '#4C8A2A', back: 0.25 }));
   const pulp = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshPhysicalMaterial({ color: '#4E6A2A', roughness: 0.35, clearcoat: 0.8 }));
-  const mouthful = new THREE.Mesh(clusterGeo, new THREE.MeshPhysicalMaterial({ color: '#F6F2E4', roughness: 0.28, clearcoat: 0.6, emissive: new THREE.Color('#2A2418') });
+  const mouthful = new THREE.Mesh(clusterGeo, new THREE.MeshPhysicalMaterial({ color: '#F6F2E4', roughness: 0.28, clearcoat: 0.6, emissive: new THREE.Color('#2A2418') }));
   const crumb = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), patchW(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), {
     frag: { '#include <color_fragment>': `#include <color_fragment>
       diffuseColor.rgb = vec3(0.16, 0.19, 0.14) * (0.6 + 0.8 * vnoise3(vW * 3.0));` } }));
@@ -390,5 +409,15 @@ export function buildUnder({ seed = 9 } = {}) {
   }
   const lerpN = (a, b, u) => a + (b - a) * u;
 
-  return { group, U, update, topH, heapH, inJaws, pieceLeaf, pulp, mouthful, crumb, pellet, crowd, queen, QUEEN, garden, dump, workers, gon };
+  /** The garden's real top surface near (x, z): the highest upward-facing vertex within r mm. */
+  function surfacePoint(x, z, r = 4) {
+    let best = null;
+    for (const i of surf) {
+      const dx = pos.getX(i) - x, dz = pos.getZ(i) - z;
+      if (dx * dx + dz * dz > r * r || nrm.getY(i) < 0.6) continue;
+      if (!best || pos.getY(i) > best.y) best = V3(pos.getX(i), pos.getY(i), pos.getZ(i));
+    }
+    return best || V3(x, topH(x, z), z);
+  }
+  return { group, U, update, topH, surfacePoint, heapH, inJaws, pieceLeaf, pulp, mouthful, crumb, pellet, crowd, queen, QUEEN, garden, dump, workers, gon };
 }

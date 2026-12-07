@@ -1,11 +1,11 @@
 """
-config/style.py -- the visual, voice and audio contract for the Ice King Short.
+config/style.py -- the visual, voice and audio contract for the ant city Short.
 
-Look: a turquoise Caribbean sea at golden hour (Martinique, 1806), a merchant brig with its hold cut open on a cargo of
-glowing pond ice in sawdust; a lantern-lit hold; a stone debtors' cell; a New England pond in winter; a Boston desk
-with the Gazette and an antique globe; the deep-blue Atlantic (1833) and the hazy golden Hooghly at Calcutta. Ice is
-blue-white with a cyan glow. Inter ExtraBold type, ONE cinnabar accent for losses and laughs, an ice cyan for ice facts,
-a mint green for what works.
+Look: a red-earth clearing in Brazil at golden hour with a cement-cast nest dug out of it (the cast is pale grey, the
+soil a warm terracotta); macro shots on the leafcutters' trail in low sun; warm-lit chambers inside the nest with a
+cream fungus garden, the queen, and a dark rubbish dump; an evening plain 66 million years ago. Inter ExtraBold type,
+an amber accent (highways, the human bar, the spoken word in the captions), leaf green for the gardens, a cool cyan for
+fresh air and a dull orange for rubbish and stale air.
 """
 
 from __future__ import annotations
@@ -21,19 +21,17 @@ SCENE = "Ants"                    # one continuous 3D scene
 
 PALETTE = {
     "bg":          "#06090C",
-    "sea_top":     "#3C78B8",
-    "sea_mid":     "#9CC4E2",
-    "sea_low":     "#F3D6A6",
-    "sun":         "#FFD9A8",
-    "deep":        "#0E4A60",
-    "shallow":     "#2FB7B0",
-    "ice":         "#BFEFFF",
+    "earth":       "#8A4628",    # the red soil
+    "cement":      "#C9C6BE",    # the cast
+    "fungus":      "#F4EEDC",    # the garden
+    "leaf":        "#3F7A24",
     "ink":         "#F7F3EC",    # primary text
     "ink_dim":     "#D9D2C4",    # labels
     "ink_faint":   "#8E8578",
-    "accent":      "#E5482C",    # cinnabar: losses, laughter, prison
-    "cool":        "#7FE0FF",    # ice cyan
-    "good":        "#52E39A",    # mint: what works
+    "accent":      "#FFB04A",    # amber: highways, the human bar, the spoken word in the captions
+    "cool":        "#7FE0FF",    # fresh air
+    "good":        "#9CFFB8",    # leaf green: gardens, the ants' bar
+    "waste":       "#F08A4A",    # rubbish, stale air
 }
 
 FONT_SANS = "Inter"
@@ -50,7 +48,7 @@ VOICE_SPEED = 0.95
 MODELS = Path(os.environ.get("KOKORO_MODELS", "/home/user/models"))
 SENTENCE_GAP_S = 0.35
 BEAT_GAP_S = 0.45
-SCENE_HEAD_S = 0.30              # picture before the first word (the ship is already sailing)
+SCENE_HEAD_S = 0.30              # picture before the first word (the cement is already pouring)
 SCENE_TAIL_S = 1.0               # hold after the last word: the loop back to the first frame
 
 CAPTION = {"max_chars_per_line": 42, "max_lines": 2, "font_px": 84}

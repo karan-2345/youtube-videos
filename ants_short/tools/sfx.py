@@ -2,7 +2,8 @@
 tools/sfx.py -- synthesized sound effects (numpy/scipy only, no samples) and the cue sheet that places them.
 
 Everything is placed on the measured word times (renders/cache/scene.json "anchors") and on the cut list ("shots").
-Beds (the sea, the harbour crowd, the hold's creaks, the winter wind) follow the shots; events land on their words.
+Beds (the field round the site, the hush inside the nest, the wind over the mound, an evening 66 million years ago)
+follow the shots; events (the cement pour, the dig, the leaf cut, chewing, the asteroid) land on their words.
 
     render_track(total_s) -> mono float32 at SR
 """
@@ -746,6 +747,171 @@ def slide(seed=1, dur=0.8):
     return _fade(_norm(x, 0.35))
 
 
+# ---------------------------------------------------------------- the ant city's own effects
+def slurry(seed=1, dur=4.0, fi=0.4, fo=0.6):
+    """Liquid cement poured from a hose: a thick low gurgle, heavy slow bubbles, a wet rush on top."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    body = _lp(r.normal(0, 1, n), 420) * (0.75 + 0.25 * np.sin(2 * np.pi * 1.3 * t + seed) * np.sin(2 * np.pi * 0.37 * t))
+    rush = _bp(r.normal(0, 1, n), 700, 2600) * 0.22
+    out = body + rush
+    m = int(0.09 * SR)
+    tt = np.arange(m) / SR
+    for _ in range(int(dur * 22)):
+        i = int(r.uniform(0, n - m))
+        f0 = r.uniform(110, 340)
+        out[i:i + m] += np.sin(_glide(f0, f0 * 1.7, tt, 0.03)) * np.exp(-tt / 0.035) * r.uniform(0.3, 1.0) * 0.8
+    env = np.minimum(1, t / fi) * np.minimum(1, np.maximum(dur - t, 0) / fo)
+    return _fade(_norm(out * env, 0.45))
+
+
+def dirt(seed=1, dur=2.4, count=22):
+    """Earth dug away and falling: clods thumping, a gritty trickle of soil."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    trickle = _bp(r.normal(0, 1, n), 1200, 6000) * (r.random(n) < 0.25) * 0.5
+    out = trickle * np.sin(np.pi * t / dur) ** 0.7
+    m = int(0.25 * SR)
+    tt = np.arange(m) / SR
+    for _ in range(count):
+        i = int(r.uniform(0, n - m))
+        f0 = r.uniform(110, 180)
+        clod = np.sin(_glide(f0, f0 * 0.45, tt, 0.03)) * _env(tt, 0.002, 0.05)
+        clod += _bp(r.normal(0, 1, m), 300, 2200) * _env(tt, 0.001, 0.025) * 0.7
+        out[i:i + m] += clod * r.uniform(0.3, 1.0)
+    return _fade(_norm(out, 0.45))
+
+
+def shovel(seed=1):
+    """A spade biting into packed soil: a gritty scrape that ends in a soft thump."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.45)
+    sc = _bp(r.normal(0, 1, n), 700, 4500) * (0.5 + 0.5 * (r.random(n) > 0.4)) * np.minimum(1, t / 0.04) * np.exp(-t / 0.18)
+    th = np.sin(_glide(130, 60, t, 0.03)) * _env(np.maximum(t - 0.12, 0), 0.002, 0.07) * (t > 0.12)
+    return _fade(_norm(sc + 0.9 * th, 0.45))
+
+
+def patter(seed=1, dur=3.0, rate=180.0):
+    """Thousands of ant feet: a fine dry ticking, very fast and very light, over a whisper of hiss."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    out = _hp(r.normal(0, 1, n), 5000) * 0.03
+    m = int(0.004 * SR)
+    tt = np.arange(m)
+    for _ in range(int(rate * dur)):
+        i = int(r.uniform(0, n - m))
+        out[i:i + m] += _bp(r.normal(0, 1, m), 3500, 11000) * np.exp(-tt / (0.0006 * SR)) * r.uniform(0.1, 1.0)
+    env = np.minimum(1, t / 0.3) * np.minimum(1, (dur - t) / 0.4)
+    return _fade(_norm(out * env, 0.3))
+
+
+def snip(seed=1, big=1.0):
+    """Mandibles slicing a leaf: a crisp little crunch with a papery tick."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.09)
+    x = _bp(r.normal(0, 1, n), 2200, 9500) * (_env(t, 0.0004, 0.006) + 0.6 * _env(np.maximum(t - 0.012, 0), 0.0004, 0.01) * (t > 0.012))
+    ping = np.sin(2 * np.pi * r.uniform(2600, 3600) * t) * _env(t, 0.0005, 0.008) * 0.4
+    lo = np.sin(_glide(400, 180, t, 0.01)) * _env(t, 0.001, 0.012) * 0.3 * big
+    return _fade(_norm(x + ping + lo, 0.4), 0.005)
+
+
+def tear(seed=1):
+    """The cut piece coming free: a short ripping crackle of leaf."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.32)
+    crk = (r.random(n) < 0.06) * r.normal(0, 1, n)
+    x = _bp(r.normal(0, 1, n), 1800, 7000) * 0.35 + _bp(crk, 2500, 9000) * 2.2
+    env = np.minimum(1, t / 0.01) * np.exp(-t / 0.11)
+    return _fade(_norm(x * env, 0.45))
+
+
+def chew(seed=1, dur=1.2, rate=7.0):
+    """Jaws working a leaf into pulp: small wet crunches in a chewing rhythm."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    out = np.zeros(n)
+    m = int(0.07 * SR)
+    tt = np.arange(m) / SR
+    k = 0
+    tc = 0.02
+    while tc < dur - 0.08:
+        i = int(tc * SR)
+        wet = _lp(r.normal(0, 1, m), 1400) * _env(tt, 0.003, 0.03) * 0.6
+        crunch = _bp(r.normal(0, 1, m), 2000, 8000) * (r.random(m) < 0.3) * _env(tt, 0.001, 0.012)
+        out[i:i + m] += (wet + crunch) * (1.0 if k % 2 == 0 else 0.6) * r.uniform(0.6, 1.0)
+        tc += (1 / rate) * r.uniform(0.85, 1.15)
+        k += 1
+    return _fade(_norm(out, 0.4))
+
+
+def rumble(seed=1, dur=4.0):
+    """The ground shaking after the impact: a deep rolling rumble that dies away."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    x = _lp(r.normal(0, 1, n), 140, 4) * 2 + np.sin(2 * np.pi * 34 * t + 2 * np.sin(2 * np.pi * 0.7 * t)) * 0.5
+    x += _bp((r.random(n) > 0.998) * r.normal(0, 1, n), 200, 1200) * 1.5
+    env = np.minimum(1, t / 0.05) * np.exp(-t / (dur * 0.35))
+    return _fade(_norm(x * env, 0.55), 0.3)
+
+
+def meadow(seed=1, dur=8.0, fi=0.6, fo=1.0):
+    """A warm open field in Brazil: soft wind, a distant insect trill that swells and fades, a few small birds."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    windy = _bp(r.normal(0, 1, n), 160, 1100) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.11 * t + seed) * np.sin(2 * np.pi * 0.07 * t))
+    trill_env = (np.sin(2 * np.pi * 38 * t) > 0.1) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.09 * t + seed) ** 2)
+    trill = _bp(r.normal(0, 1, n), 4200, 5200) * trill_env * 0.35
+    out = windy + trill
+    for _ in range(int(dur / 2.2)):
+        c = r.uniform(0, max(0.1, dur - 0.5))
+        f0 = r.uniform(2600, 4200)
+        for k in range(int(r.integers(2, 5))):
+            i = int((c + k * r.uniform(0.09, 0.14)) * SR)
+            m = int(0.07 * SR)
+            if i + m >= n:
+                break
+            tt = np.arange(m) / SR
+            out[i:i + m] += np.sin(_glide(f0 * 1.25, f0 * 0.9, tt, 0.02)) * _env(tt, 0.004, 0.025) * 0.5
+    env = np.minimum(1, t / fi) * np.minimum(1, np.maximum(dur - t, 0) / fo)
+    return _norm(out * env, 0.3)
+
+
+def cave(seed=1, dur=4.0, fi=0.25, fo=0.4):
+    """Inside the nest: a close, earthy hush with a slow breath in it and far-off feet."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    x = _lp(r.normal(0, 1, n), 260) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.25 * t + seed))
+    far = _bp(r.normal(0, 1, n), 2500, 6000) * (r.random(n) < 0.004) * 0.6
+    env = np.minimum(1, t / fi) * np.minimum(1, np.maximum(dur - t, 0) / fo)
+    return _norm((x + far) * env, 0.3)
+
+
+def dusk(seed=1, dur=8.0, fi=0.5, fo=0.6):
+    """A warm evening 66 million years ago: crickets chirping in pulses over a low breeze."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    out = _bp(r.normal(0, 1, n), 120, 700) * 0.6
+    for k, f in enumerate((4300.0, 5100.0, 3700.0)):
+        rate, ph = r.uniform(2.2, 3.4), r.uniform(0, 1)
+        gate = ((t * rate + ph) % 1 < 0.22) * ((np.sin(2 * np.pi * 60 * t) > 0) * 1.0)
+        out += np.sin(2 * np.pi * f * t) * gate * 0.12 * (1 - 0.3 * k)
+    env = np.minimum(1, t / fi) * np.minimum(1, np.maximum(dur - t, 0) / fo)
+    return _norm(out * env, 0.3)
+
+
+def bellow(seed=1, dur=1.8):
+    """A far-off sauropod call: a low, hollow, gliding hoot (heard across the plain)."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    f = 62 + 26 * np.sin(np.pi * np.minimum(1, t / dur)) - 8 * t / dur
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    src = sum(np.sin(k * ph) / k ** 0.8 for k in range(1, 14))
+    x = _bp(src, 180, 420) + 0.6 * _bp(src, 550, 900) + 0.15 * _bp(r.normal(0, 1, n), 200, 800)
+    env = np.minimum(1, t / 0.25) * np.minimum(1, (dur - t) / 0.5)
+    x = _lp(x * env, 900)
+    return _fade(_norm(x, 0.4))
+
+
 SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name not in
           ("butter", "sosfilt", "render_track", "cue_sheet", "Path")}
 
@@ -757,94 +923,115 @@ def cue_sheet() -> list:
     cuts = {n: t for n, t in d["shots"]["cuts"]}
     names = [n for n, _ in d["shots"]["cuts"]]
     end_of = {n: (d["shots"]["cuts"][i + 1][1] if i + 1 < len(names) else D) for i, n in enumerate(names)}
+    span = lambda s: end_of[s] - cuts[s]
     C = []
     add = lambda t, name, db=0.0, seed=1, **kw: C.append([t, name, db, seed, kw])
-    # ---- beds: the sea (the hook and the glass run straight into each other across the loop)
-    add(0.0, "waves", -3, 1, dur=cuts["laugh"] + 0.4)
-    add(cuts["glass"] + 1.2, "waves", -4, 2, dur=D - cuts["glass"] - 1.2 + 0.6)
-    for k, s in enumerate(("laugh", "tudor", "dockMelt", "race")):
-        add(cuts[s], "lap", -9, 3 + k, dur=end_of[s] - cuts[s] + 0.3)
-    add(cuts["tuscany"], "waves", 0, 7, dur=end_of["tuscany"] - cuts["tuscany"] + 0.3, big=1.6)
-    add(cuts["calcutta"], "lap", -10, 9, dur=end_of["crown"] - cuts["calcutta"] + 0.3)
-    add(cuts["laugh"], "murmur", -12, 1, dur=end_of["laugh"] - cuts["laugh"] + 0.2)
-    add(cuts["tudor"], "murmur", -16, 2, dur=end_of["tudor"] - cuts["tudor"] + 0.2)
-    add(cuts["dockMelt"], "murmur", -18, 3, dur=2.4)
-    add(cuts["calcutta"], "murmur", -13, 4, dur=end_of["house"] - cuts["calcutta"] + 0.3)
-    # the ship: creaks, gulls, sails
-    for t0, s in [(1.0, 1), (3.9, 2), (cuts["holdMelt"] + 0.3, 3), (cuts["holdMelt"] + 1.6, 4), (cuts["pack"] + 0.2, 5),
-                  (cuts["tuscany"] + 1.5, 6), (cuts["tuscany"] + 4.8, 7), (cuts["voyage"] + 0.2, 8), (cuts["arrive"] + 0.4, 9), (D - 2.2, 10)]:
-        add(t0, "creak", -8, s)
-    for t0, s in [(0.9, 1), (5.2, 2), (cuts["laugh"] + 1.0, 3), (cuts["dockMelt"] + 2.5, 4), (cuts["arrive"] + 1.4, 5), (cuts["calcutta"] + 0.6, 6), (D - 1.4, 7)]:
-        add(t0, "gull", -10, s)
-    add(2.2, "flap", -9, 1); add(cuts["tuscany"] + 0.8, "flap", -6, 2); add(cuts["tuscany"] + 3.4, "flap", -7, 3)
-    # ---- the hook
-    add(A["frozen"], "icecrack", -6, 1)
-    add(A["tropical"] - 0.6, "whoosh", -6, 1)
-    add(A["laughed"] - 0.05, "laughs", 0, 1, dur=1.9)
-    add(A["laughed"] + 0.25, "laughs", -6, 2, dur=1.4, voices=5)
-    # ---- the globe: a whoosh in, the pen drawing the route, a pin
-    add(cuts["globe1"] - 0.25, "whoosh", -4, 2)
-    add(A["later"], "scratch", -6, 1, dur=A["india0"] - A["later"] + 0.2)
-    add(A["india0"], "pop", -4, 1)
-    # ---- Tudor, the Gazette
-    add(A["name"] + 0.1, "chime", -14, 1)
-    add(cuts["paper"] - 0.1, "rustle", -2, 1)
-    add(A["slippery"] - 0.05, "scratch", -4, 2, dur=A["plan_e"] - A["slippery"] + 0.3)
-    # ---- melting on the way, nowhere to store it, the loss
-    for k in range(9):
-        add(cuts["holdMelt"] + 0.15 + k * 0.29, "drip", -8 - (k % 3) * 2, k + 1)
-    add(cuts["holdMelt"] + 0.4, "slosh", -8, 1)
-    add(A["martinique"], "sizzle", -14, 1)
-    add(A["nowhere"] - 0.1, "dim", -6, 1)
-    for k in range(6):
-        add(A["martinique"] + 0.6 + k * 0.5, "drip", -12, k + 20)
-    add(A["thousands"] - 0.15, "xstamp", -2, 1)
-    # ---- prison
-    add(cuts["prison"] + 0.05, "clang", -2, 1)
-    add(A["prison"] - 0.05, "boom", -8, 1)
-    add(cuts["prison"] + 1.6, "drip", -12, 31); add(cuts["prison"] + 3.1, "drip", -13, 32)
-    add(A["still"] - 0.3, "rise", -8, 1)
-    # ---- the race: time-lapse ticks, drips, the small pieces gone
-    for k in range(int((A["small_e"] + 0.4 - A["melts"]) / 0.18)):
-        add(A["melts"] - 0.2 + k * 0.18, "tick", -14, k + 1)
-    for k in range(5):
-        add(A["melts"] + k * 0.42, "drip", -12, k + 40)
-    add(A["small_e"] + 0.15, "chime", -6, 2)
-    # ---- the pond, the packing
-    add(cuts["pond"], "wind", -8, 1, dur=end_of["pond"] - cuts["pond"] + 0.4)
-    add(cuts["pond"] + 0.05, "sawstroke", -6, 1, dur=1.5)
-    add(A["square"] - 0.05, "icecrack", -3, 2)
+    pops = lambda t, k, db=-6: add(t - 0.08, "pop", db, 100 + k)
+    # ---- beds: the field round the site (one bed runs from the outro, over the loop, through the hook)
+    add(cuts["outro"] - 0.3, "meadow", -2, 1, dur=D - cuts["outro"] + 0.3 + cuts["dive"] + 0.6, fi=0.6, fo=1.0)
+    add(cuts["dive"] - 0.4, "meadow", -9, 2, dur=span("dive") + 0.7, fi=0.8, fo=0.5)
+    for k, s in enumerate(("mound", "trail", "cutleaf", "carry")):
+        add(cuts[s] - 0.1, "meadow", -3 if s != "cutleaf" else -7, 3 + k, dur=span(s) + 0.25, fi=0.12, fo=0.2)
+    add(cuts["dumpflow"] - 0.1, "meadow", -5, 8, dur=end_of["away"] - cuts["dumpflow"] + 0.25, fi=0.15, fo=0.25)
+    add(cuts["breath"] - 0.1, "meadow", -10, 9, dur=span("breath") + 0.25, fi=0.15, fo=0.3)
+    for k, s in enumerate(("queen", "chew", "garden", "eat", "weed", "dump", "bars")):
+        add(cuts[s] - 0.08, "cave", -4 if s != "dump" else -2, 20 + k, dur=span(s) + 0.2, fi=0.1, fo=0.18)
+    add(cuts["prime"] - 0.1, "dusk", -3, 1, dur=span("prime") + 0.2, fi=0.15, fo=0.25)
+    # ants on the move: the mound, the trail, the carrier
+    add(cuts["mound"], "patter", -4, 1, dur=span("mound") + 0.1)
+    add(cuts["trail"], "patter", -2, 2, dur=span("trail") + 0.1, rate=260)
+    add(cuts["carry"], "patter", -5, 3, dur=span("carry") + 0.1, rate=140)
+    add(cuts["mound"] + 0.6, "rustle", -14, 1, dur=1.2)
+    add(cuts["carry"] + 0.4, "rustle", -14, 2, dur=1.4)
+    add(cuts["carry"] + 2.0, "rustle", -16, 3, dur=1.2)
+    # ---- the hook: the pour (it runs over the loop point), the dig, the labels
+    add(D - 2.2, "slurry", -1, 1, dur=2.2 + 4.3, fi=0.35, fo=0.5)
+    add(A["abandoned"] - 0.1, "pop", -7, 1)
+    add(A["brazil"] - 0.1, "pop", -7, 2)
+    add(A["dug"] - 0.1, "dirt", -2, 1, dur=2.5)
+    for k, dt in enumerate((0.0, 0.55, 1.1, 1.6)):
+        add(A["dug"] - 0.05 + dt, "shovel", -5 - (k % 2) * 2, k + 1)
+    add(A["found"] - 0.25, "shimmer", -12, 1, dur=1.8, density=30)
+    add(A["found"] - 0.05, "glass", -12, 1, f=392.0)
+    add(A["house"] - 0.6, "slide", -12, 1, dur=0.7)
+    pops(A["house"] + 0.05, 1, -8)
+    for k, w in enumerate(("hiways", "shafts", "dumps", "gardens")):
+        add(A[w] - 0.1, "blip", -8, 1, f=(587.3, 659.3, 784.0, 880.0)[k])
+    add(A["grow"] - 0.1, "glass", -13, 2, f=523.25)
+    # ---- the dive: down the side of the cast, the cement running through it, the counter, the ruler
+    add(cuts["dive"] - 0.35, "whoosh", -5, 1, dur=1.1, lo=150, hi=1800)
+    add(A["flowed"] - 0.2, "slurry", -12, 2, dur=2.8, fi=0.4, fo=0.8)
+    pops(A["days"], 2)
+    for k in range(int((A["rooms_e"] - A["filling"]) / 0.075)):
+        add(A["filling"] + k * 0.075, "tick", -13, k + 1)
+    add(A["rooms_e"] - 0.05, "chime", -9, 1, f0=880.0)
     for k in range(10):
-        add(A["packed"] - 0.2 + k * 0.11 + 0.03 * (k % 2), "clunk", -6 - (k % 3) * 2, k + 1)
-    add(A["buried"] - 0.2, "hiss", -6, 1, dur=A["away"] - A["buried"] + 0.8)
-    # ---- 1833: the bell, the voyage, the equator, the arrival
-    add(A["y1833"] - 0.05, "bell", -4, 1)
-    add(cuts["voyage"], "whoosh", -8, 3)
-    for k in range(10):
-        add(A["four"] - 0.1 + k * 0.13, "tick", -12, k + 50)
-    add(cuts["globe2"] - 0.2, "whoosh", -6, 4)
-    add(A["crossing"], "scratch", -8, 3, dur=end_of["globe2"] - A["crossing"])
-    add(A["equator"] + 0.02, "chime", -4, 3)
-    add(A["twice"] + 0.02, "chime", -3, 4, f0=1318.5)
-    add(A["t100"] - 0.1, "chime", -6, 5, f0=880.0)
-    add(A["stillf"] - 0.4, "slide", -6, 1)
-    # ---- Calcutta: the crowd, the ice house, the crown
-    add(A["amazed"] - 0.25, "ooh", -2, 1)
-    add(A["built"], "hammer", -8, 1, dur=A["forice_e"] - A["built"] + 0.2)
-    add(A["forice_e"] + 0.1, "whoomp", -8, 1)
-    add(A["known"] - 0.3, "shimmer", -6, 1, dur=2.0)
-    add(A["iceking"] - 0.05, "chime", -3, 6)
-    # ---- the glass
-    add(A["clink"] - 0.05, "clink", 0, 1)
-    add(A["clink"] + 0.1, "fizz", -10, 1, dur=2.4)
-    add(A["trip"] - 0.5, "whoosh", -10, 5)
+        add(A["eight"] - 1.0 + k * 0.1, "tick", -15, 60 + k)
+    pops(A["eight"], 3, -5)
+    add(A["underground"] - 0.05, "boom", -14, 1)
+    # ---- the colony
+    pops(A["millions"], 4); pops(A["leafcutter"], 5)
+    pops(A["alld"], 6)
+    add(A["queen"] - 0.05, "chime", -12, 2, f0=659.3)
+    pops(A["cleared"], 7)
+    # the cut: snips that come faster as the circle closes, the piece tearing free
+    t0, t1 = cuts["cutleaf"] + 0.05, A["cut_e"] - 0.08
+    tc, k = t0, 0
+    while tc < t1:
+        add(tc, "snip", -4 - 2 * (k % 2), 10 + k)
+        tc += 0.13 - 0.05 * (tc - t0) / max(0.1, t1 - t0)
+        k += 1
+    add(A["cut_e"] - 0.06, "tear", -3, 1)
+    # ---- the farm
+    pops(A["donteat"], 8); pops(A["digest"], 9)
+    add(cuts["chew"] + 0.05, "chew", -3, 1, dur=span("chew"), rate=7.5)
+    add(cuts["garden"] + 0.1, "rise", -14, 1, dur=A["sponge"] - cuts["garden"])
+    add(cuts["garden"] + 0.4, "shimmer", -15, 2, dur=span("garden") - 0.5, density=18, lo=1800, hi=4500)
+    pops(A["fungus"], 10); pops(A["sponge"], 11)
+    add(cuts["eat"] + 0.25, "chew", -8, 2, dur=span("eat") - 0.3, rate=9.0)
+    pops(A["eatf"], 12)
+    # ---- the waste: weeding, the dumps, the oldest ants
+    pops(A["weed"], 13)
+    add(A["weed"] + 0.33, "snip", -4, 40, big=1.4)
+    add(A["weed"] + 0.36, "squelch", -16, 1, dur=0.4)
+    add(A["rotten"] - 0.1, "rise", -13, 2, dur=1.4)
+    pops(A["rubbish"], 14)
+    pops(A["oldest"], 15)
+    add(A["oldest"] + 0.55, "dirt", -10, 2, dur=0.5, count=4)
+    pops(cuts["away"] + 0.05, 16); pops(cuts["away"] + 0.2, 17)
+    # ---- the air: wind over the mound, stale air out of the middle, fresh air in at the sides
+    add(cuts["breath"] - 0.1, "wind", -6, 1, dur=A["wind"] - cuts["breath"] + 0.5)
+    add(A["wind"] - 0.3, "wind", 0, 2, dur=end_of["breath"] - A["wind"] + 0.45)
+    add(A["wind"] - 0.2, "whoosh", -9, 2, dur=1.4, lo=200, hi=1500)
+    pops(A["wind"], 18)
+    add(A["stale"] - 0.25, "exhale", -9, 1, dur=1.6)
+    pops(A["stale"], 19)
+    add(A["fresh"] - 0.35, "inhale", -9, 1, dur=1.5)
+    pops(A["fresh"], 20)
+    add(A["sides"] - 0.2, "swirl", -14, 1, dur=2.0)
+    # ---- 66 million years ago: the plain, the asteroid, the impact
+    add(cuts["prime"] + 0.15, "whoosh", -8, 3, dur=0.9, lo=150, hi=1400)
+    add(cuts["prime"] + 1.1, "bellow", -12, 1, dur=2.0)
+    add(cuts["prime"] + 3.3, "bellow", -16, 2, dur=1.6)
+    pops(A["farming"], 21); pops(A["sixty6"], 22)
+    hit = A["asteroid"] + 0.4
+    add(A["asteroid"] - 0.75, "whoosh", -2, 4, dur=hit - (A["asteroid"] - 0.75) + 0.15, lo=120, hi=3200)
+    add(hit - 0.02, "boom", 0, 2)
+    add(hit, "rumble", -3, 1, dur=end_of["prime"] - hit + 0.3)
+    add(hit + 0.25, "crackle", -10, 1, dur=end_of["prime"] - hit)
+    # ---- the bars, then back to the field and the pour
+    add(cuts["bars"] - 0.2, "whoosh", -9, 5, dur=0.8)
+    add(A["farmers"] - 0.05, "slide", -12, 2, dur=1.0)
+    add(A["farmers"] + 0.85, "chime", -10, 3, f0=784.0)
+    add(A["before"] - 0.1, "blip", -8, 2, f=523.25)
+    add(cuts["outro"] - 0.3, "whoosh", -6, 6, dur=1.2, lo=150, hi=1800)
     return C
 
 
 def render_track(total_s: float) -> np.ndarray:
     """All cues; whatever rings past the end wraps round onto the start (the video loops)."""
     n = int(total_s * SR)
-    out = np.zeros(n + 8 * SR, np.float32)
+    out = np.zeros(n + 30 * SR, np.float32)
     cache: dict = {}
     for t0, name, gain_db, seed, kw in cue_sheet():
         key = (name, seed, tuple(sorted(kw.items())))

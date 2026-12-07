@@ -218,7 +218,7 @@ export function fragmentGeometry(seed = 1) {
 }
 
 export function leafMaterial({ color = '#4F8A2E', back = 0.35, scale = 1, axisX = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.55, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.42, side: THREE.DoubleSide });
   return patch(m, {
     vHead: 'varying vec2 vLeaf;',
     vert: { '#include <begin_vertex>': '#include <begin_vertex>\nvLeaf = position.xy;' },
@@ -229,9 +229,12 @@ export function leafMaterial({ color = '#4F8A2E', back = 0.35, scale = 1, axisX 
         { vec2 p = vLeaf / ${scale.toFixed(3)}; ${axisX ? 'p = p.yx;' : ''}
           float mid = 1.0 - smoothstep(0.03, 0.12, abs(p.x));
           float side = 1.0 - smoothstep(0.02, 0.08, abs(fract((p.y - abs(p.x) * 0.9) * 0.55) - 0.5) * 2.0 - 0.94);
-          float cells = vnoise(p * 6.0);
-          diffuseColor.rgb *= 0.85 + 0.25 * cells;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + vec3(0.04, 0.06, 0.0), max(mid, side * 0.5)); }`,
+          float cells = vnoise(p * 6.0), mott = vnoise(p * 0.7 + 3.0);
+          diffuseColor.rgb *= (0.85 + 0.25 * cells) * (0.8 + 0.3 * mott);
+          // the areoles between the veins, a little darker at their edges
+          float are = vnoise(p * 2.4 + 7.0);
+          diffuseColor.rgb *= 0.9 + 0.12 * smoothstep(0.3, 0.7, are);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.05, 0.07, 0.0), max(mid, side * 0.75)); }`,
       '#include <emissivemap_fragment>': `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * uBack;`,
     },

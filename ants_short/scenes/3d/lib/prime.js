@@ -9,13 +9,13 @@ import { patchW, mulberry, NOISE, fbm as jfbm } from './common.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-export const IMPACT_DIR = V3(0.42, 0, -1).normalize();          // where it lands (beyond the horizon)
+export const IMPACT_DIR = V3(0.19, 0, -0.98).normalize();          // where it lands (beyond the horizon)
 
 function landH(x, z) {
-  const r = Math.sqrt(x * x + z * z);
-  let h = (jfbm(x * 0.004, z * 0.004, 4) - 0.5) * 60 + (jfbm(x * 0.02 + 3, z * 0.02, 3) - 0.5) * 8;
-  h += 26 * Math.exp(-((x - 70) * (x - 70) + (z + 40) * (z + 40)) / (2 * 60 * 60));     // the ridge the theropod stands on
-  return h * Math.min(1, r / 40) + (r < 40 ? 0 : 0);
+  // a flat plain for the first few hundred metres, low hills beyond
+  const r = Math.sqrt(x * x + (z - 25) * (z - 25));
+  const far = Math.min(1, Math.max(0, (r - 260) / 640));
+  return (jfbm(x * 0.004, z * 0.004, 4) - 0.5) * 70 * far * far + (jfbm(x * 0.03 + 3, z * 0.03, 3) - 0.5) * 1.6;
 }
 
 function sauropodGeo() {
@@ -95,7 +95,7 @@ export function buildPrime({ seed = 21 } = {}) {
     const m = patchW(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), {
       frag: { '#include <color_fragment>': `#include <color_fragment>
         { float n = vnoise(vW.xz * 0.05), n2 = vnoise(vW.xz * 0.4);
-          vec3 c = mix(vec3(0.16, 0.20, 0.08), vec3(0.30, 0.26, 0.12), n);
+          vec3 c = mix(vec3(0.26, 0.30, 0.13), vec3(0.44, 0.36, 0.18), n);
           c *= 0.8 + 0.3 * n2;
           diffuseColor.rgb = c; }` },
     });
@@ -121,11 +121,11 @@ export function buildPrime({ seed = 21 } = {}) {
     while (n < 1400) {
       const r = 8 + Math.pow(R(), 1.6) * 600, a = R() * 6.28;
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
-      if (z > 20 && Math.abs(x) < 40) continue;
+      if (Math.sqrt(x * x + (z - 25) * (z - 25)) < 20) continue;
       const s = 0.6 + R() * 1.0;
       e.set(0, R() * 6.28, 0); q.setFromEuler(e);
       M.compose(V3(x, landH(x, z) - 0.1, z), q, V3(s, s, s));
-      im.setMatrixAt(n, M); im.setColorAt(n, c.setRGB(0.16 + R() * 0.08, 0.24 + R() * 0.1, 0.07)); n++;
+      im.setMatrixAt(n, M); im.setColorAt(n, c.setRGB(0.24 + R() * 0.1, 0.34 + R() * 0.12, 0.11)); n++;
     }
     im.castShadow = true; im.receiveShadow = true; group.add(im);
     // conifers: stacked cones on a trunk (araucaria-like), on the ridges and far off
@@ -153,7 +153,7 @@ export function buildPrime({ seed = 21 } = {}) {
   });
   const sp = sauropodGeo();
   const herd = [];
-  const HERD = [[-210, -330, 0.4, 1.0], [-240, -300, 0.7, 0.85], [-180, -380, 0.2, 1.1], [-280, -360, 0.9, 0.7], [-150, -420, 0.5, 0.95], [-320, -420, 0.3, 1.0]];
+  const HERD = [[-12, -39, 2.9, 1.0], [-23, -62, 0.4, 0.85], [-25, -47, 2.6, 1.1], [-15, -79, 0.2, 0.8], [-26, -92, 3.3, 0.95], [-9, -60, 0.5, 0.9]];
   for (const [x, z, yaw, s] of HERD) {
     const g = new THREE.Group();
     const b = new THREE.Mesh(sp.body, dinoMat), nk = new THREE.Mesh(sp.neck, dinoMat);
@@ -167,8 +167,8 @@ export function buildPrime({ seed = 21 } = {}) {
   const rb = new THREE.Mesh(th.body, dinoMat), rh = new THREE.Mesh(th.head, dinoMat);
   rh.position.copy(th.neck); rex.add(rb, rh);
   for (const m of [rb, rh]) { m.castShadow = true; m.receiveShadow = true; }
-  const REX = V3(64, 0, -46); REX.y = landH(REX.x, REX.z) - 0.1;
-  rex.position.copy(REX); rex.rotation.y = 2.75; rex.scale.setScalar(1.15);
+  const REX = V3(9.5, 0, -10); REX.y = landH(REX.x, REX.z) - 0.1;
+  rex.position.copy(REX); rex.rotation.y = 0.15; rex.scale.setScalar(1.15);
   group.add(rex);
 
   // ------------------------------------------------ the asteroid: a white-hot head and its long tail
@@ -204,7 +204,7 @@ export function buildPrime({ seed = 21 } = {}) {
   group.add(fire);
 
   // ------------------------------------------------ light: a low dusk sun, then the flash from the impact
-  const sun = new THREE.DirectionalLight(new THREE.Color('#FF9A5A'), 1.6);
+  const sun = new THREE.DirectionalLight(new THREE.Color('#FF9A5A'), 2.4);
   sun.position.set(-750, 70, -660); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 10, far: 2500 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
@@ -213,7 +213,7 @@ export function buildPrime({ seed = 21 } = {}) {
   const flashL = new THREE.DirectionalLight(new THREE.Color('#FFE2B8'), 0);
   flashL.position.copy(IMPACT_DIR).multiplyScalar(1000).add(V3(0, 60, 0));
   group.add(flashL);
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#5A4A78'), new THREE.Color('#2A1A10'), 0.7); group.add(hemi);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#9A88C0'), new THREE.Color('#4A3020'), 1.5); group.add(hemi);
 
   /** k: the asteroid's run 0..1 (-1 before), flash 0..1, fire 0..1, look: the theropod's head turn 0..1 */
   const _m = new THREE.Matrix4();
@@ -221,25 +221,25 @@ export function buildPrime({ seed = 21 } = {}) {
     U.uTime.value = t; U.uFlash.value = flash; U.uFire.value = fk;
     astro.visible = run >= 0 && run <= 1;
     if (astro.visible) {
-      const a = V3(-0.55, 0.55, -1).normalize().multiplyScalar(2000), b = IMPACT_DIR.clone().multiplyScalar(2050).add(V3(0, -30, 0));
+      const a = V3(-0.118, 0.53, -0.84).normalize().multiplyScalar(2000), b = IMPACT_DIR.clone().multiplyScalar(2050).add(V3(0, -30, 0));
       const p = a.clone().lerp(b, run);
-      head.position.copy(p); head.scale.setScalar(5 + 3 * run);
+      head.position.copy(p); head.scale.setScalar(13 + 6 * run);
       // the tail: a strip from the head back along the path, facing the camera roughly
       const dir = a.clone().sub(b).normalize();
-      const len = 380 + 300 * run;
+      const len = 520 + 300 * run;
       tail.position.copy(p).addScaledVector(dir, len / 2);
       // the strip's +y toward the head, its face turned to the camera
       const yA = dir.clone().negate(), toCam = (cam ? cam.clone() : V3(0, 2, 0)).sub(tail.position).normalize();
       const xA = new THREE.Vector3().crossVectors(yA, toCam).normalize(), zA = new THREE.Vector3().crossVectors(xA, yA);
       _m.makeBasis(xA, yA, zA); tail.quaternion.setFromRotationMatrix(_m);
-      tail.scale.set(16 + 8 * run, len, 1);
+      tail.scale.set(34 + 14 * run, len, 1);
     }
     fire.scale.set(60 + 520 * fk, 40 + 360 * fk, 60 + 520 * fk);
     fire.visible = fk > 0.001;
     flashL.intensity = flash * 6 + fk * 1.6;
-    sun.intensity = 1.6 * (1 - 0.4 * fk);
+    sun.intensity = 2.4 * (1 - 0.4 * fk);
     for (const h of herd) h.nk.rotation.z = -0.35 + 0.25 * Math.sin(t * 0.4 + h.ph) - 0.5 * look * 0.3;
-    rh.rotation.y = 0.25 - 1.1 * look; rh.rotation.z = 0.1 + 0.3 * look * (1 - look * 0.5);
+    rh.rotation.y = -0.35 + 1.25 * look; rh.rotation.z = 0.05 + 0.35 * look;
   }
 
   return { group, U, update, landH, REX, rex, herd, IMPACT_DIR };
