@@ -40,3 +40,48 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 
 .title { font-size: 132px; line-height: 1; letter-spacing: -0.03em; }
 .mid2  { font-size: 84px; line-height: 1.05; letter-spacing: -0.02em; }
+
+/* ---- the GPU Short ---- */
+.glow  { color: var(--accent); text-shadow: 0 0 40px rgba(155, 255, 60, 0.55), 0 4px 18px rgba(0, 0, 0, 0.9); }
+.cool  { color: var(--cool); text-shadow: 0 0 36px rgba(56, 214, 255, 0.5), 0 4px 18px rgba(0, 0, 0, 0.9); }
+.hotc  { color: var(--hot); text-shadow: 0 0 36px rgba(255, 61, 139, 0.55), 0 4px 18px rgba(0, 0, 0, 0.9); }
+.goldc { color: var(--gold); text-shadow: 0 0 36px rgba(255, 201, 74, 0.5), 0 4px 18px rgba(0, 0, 0, 0.9); }
+/* chip badges: a package with its cores */
+.chipb { display: flex; align-items: center; gap: 34px; padding: 22px 34px 22px 22px; border-radius: 28px;
+  background: rgba(6, 9, 15, 0.78); border: 3px solid rgba(255, 255, 255, 0.12); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+.chipb .pkg { position: relative; width: 190px; height: 190px; border-radius: 18px; background: linear-gradient(145deg, #2A303B, #12161D);
+  box-shadow: inset 0 0 0 4px #3A414D, 0 0 0 6px #0B3A1C, 0 0 0 10px #C9A24A33; display: grid; padding: 18px; box-sizing: border-box; }
+.chipb .cpu { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); gap: 10px; }
+.chipb .gpu { grid-template-columns: repeat(24, 1fr); grid-template-rows: repeat(24, 1fr); gap: 2px; padding: 14px; }
+.chipb .c { border-radius: 6px; background: #1E2530; box-shadow: inset 0 0 0 2px #2C3542; }
+.chipb .gpu .c { border-radius: 1px; box-shadow: none; }
+.chipb .cpu.lit .c { background: #FF6FB0; box-shadow: 0 0 18px #FF3D8B, inset 0 0 0 2px #FFC0DD; }
+.chipb .gpu .on.c { background: #B8FF6A; box-shadow: 0 0 6px #9BFF3C; }
+.chipb .lbl { text-align: left; font-size: 92px; line-height: 0.95; letter-spacing: -0.02em; }
+.chipb .lbl span { display: block; font-size: 40px; letter-spacing: 0.02em; color: var(--ink-dim); margin-top: 10px; }
+/* a red "access denied" sign */
+.deny { display: inline-flex; align-items: center; gap: 22px; padding: 16px 34px 16px 20px; border-radius: 60px; font-size: 58px;
+  background: rgba(40, 4, 14, 0.85); border: 5px solid #FF3D8B; color: #FFD3E4; box-shadow: 0 0 50px rgba(255, 61, 139, 0.65); }
+.deny i { display: inline-block; width: 66px; height: 66px; border-radius: 50%; background: #FF3D8B; position: relative; }
+.deny i::after { content: ''; position: absolute; left: 12px; right: 12px; top: 28px; height: 10px; border-radius: 5px; background: #FFF; }
+/* a stamp */
+.stamp { transform-origin: center; rotate: -5deg; display: inline-block; padding: 10px 40px; border: 10px solid var(--accent); border-radius: 22px; color: var(--accent);
+  font-size: 140px; letter-spacing: 0.02em; background: rgba(3, 10, 3, 0.55); box-shadow: 0 0 60px rgba(155, 255, 60, 0.6), inset 0 0 30px rgba(155, 255, 60, 0.35); }
+/* a thought bubble */
+.think { position: relative; padding: 30px 46px; border-radius: 70px; background: #F4F7FB; color: #10141B; font-size: 56px; font-weight: 800;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); display: inline-flex; align-items: center; gap: 22px; font-style: italic; }
+.think::before, .think::after { content: ''; position: absolute; border-radius: 50%; background: #F4F7FB; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+.think::before { width: 46px; height: 46px; left: 90px; bottom: -58px; }
+.think::after { width: 24px; height: 24px; left: 62px; bottom: -96px; }
+/* call to action buttons */
+.cta { display: inline-flex; align-items: center; gap: 30px; padding: 22px 46px 22px 24px; border-radius: 90px; font-size: 64px;
+  background: rgba(8, 11, 18, 0.82); border: 4px solid rgba(255, 255, 255, 0.16); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); }
+.cta .ic { width: 112px; height: 112px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.cta .ic svg { width: 66px; height: 66px; }
+.cta.like .ic { background: #9BFF3C; box-shadow: 0 0 40px rgba(155, 255, 60, 0.7); }
+.cta.cmt .ic  { background: #38D6FF; box-shadow: 0 0 40px rgba(56, 214, 255, 0.7); }
+.cta.shr .ic  { background: #FF3D8B; box-shadow: 0 0 40px rgba(255, 61, 139, 0.7); }
+.ann { font-size: 40px; color: var(--ink-faint); letter-spacing: 0.04em; }
+
+.annb { font-size: 46px; color: var(--ink); letter-spacing: 0.03em; background: rgba(4,6,12,0.72); padding: 14px 30px;
+        border-radius: 40px; border: 2px solid rgba(255,190,80,0.55); }

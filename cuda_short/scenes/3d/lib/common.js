@@ -128,7 +128,7 @@ export function textShapes(text, { font = '800 200px Inter', height = 1, res = 4
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let s = 0, n = 0;
     for (let dy = 0; dy < res; dy++) for (let dx = 0; dx < res; dx++) {
-      const X = x * res + dx - res / 2, Y = y * res + dy - res / 2;
+      const h0 = Math.floor(res / 2), X = x * res + dx - h0, Y = y * res + dy - h0;   // whole pixels (an odd res once wrapped the word round)
       if (X < 0 || Y < 0 || X >= c.width || Y >= c.height) { n++; continue; }
       s += img[(Y * c.width + X) * 4 + 3] / 255; n++;
     }

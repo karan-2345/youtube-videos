@@ -172,7 +172,8 @@ def mix(timing: dict) -> tuple[Path, dict]:
     fx = sfx.render_track(total)[:n]
     fx = np.pad(fx, (0, n - len(fx)))
     D = json.loads((ROOT / "renders/cache/scene.json").read_text())
-    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays
+    # the beat drops after the hook, rests for the 2012 bedroom, comes back on "crushed", stops for the outro (loop)
+    drums = [(A["why"] - 0.3, A["alexnet"]), (A["crushed"] - 0.6, A["outro"] + 1.2)]
     hush = []
     mus = music.bed(total, drums_on=drums, hush=hush)[:n]
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))

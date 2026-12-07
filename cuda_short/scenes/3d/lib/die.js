@@ -110,8 +110,8 @@ export function buildDie() {
         // neuron-like firing: SMs blink at random, in clusters
         float fire = step(1. - uFire * 0.22, h21(vec2(sm * 0.71, floor(uTime * 7. + rnd * 3.))));
         k += fire * 1.3 * uFire;
-        k += 2.0 * step(idx, uCount * 21760.) * step(uCount, 0.999) * step(0.001, uCount);
-        k += 1.4 * step(0.999, uCount);
+        k += 1.05 * step(idx, uCount * 21760.) * step(uCount, 0.999) * step(0.001, uCount);
+        k += 0.85 * step(0.999, uCount);
         k += uFlash * 2.5;
         k += 2.2 * step(abs(sm - uHot), 0.5);
         k += uRain * (0.15 + 1.6 * step(0.72, h21(vec2(sm, floor(uTime * 12. + idx * 0.01)))));

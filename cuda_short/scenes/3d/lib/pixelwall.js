@@ -11,6 +11,8 @@ import { NOISE } from './common.js';
 export const GAME_GLSL = `
   // synthwave racer, composed for any aspect; uv in [0,1]^2, asp = width / height; returns linear HDR colour
   float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+  // cycles of a motion at about perSec Hz, rounded to a whole number over the film (so the film loops)
+  float cyc(float perSec, float T){ return floor(perSec * uDur + 0.5) * T / uDur; }
   vec3 game(vec2 uv, float T, float roadPhase, float asp){
     float hz = 0.42;
     vec2 p = vec2((uv.x - 0.5) * asp, uv.y);
@@ -20,14 +22,14 @@ export const GAME_GLSL = `
       c = mix(vec3(1.0, 0.30, 0.40), vec3(0.45, 0.07, 0.48), smoothstep(0.0, 0.35, k));
       c = mix(c, vec3(0.04, 0.02, 0.12), smoothstep(0.3, 0.95, k));
       vec2 sg = floor(uv * vec2(70., 120.)); float st = h21(sg);
-      c += vec3(0.9, 0.85, 1.0) * step(0.975, st) * smoothstep(0.45, 0.8, k) * (0.7 + 0.5 * sin(T * 3. + st * 40.));
+      c += vec3(0.9, 0.85, 1.0) * step(0.975, st) * smoothstep(0.45, 0.8, k) * (0.7 + 0.5 * sin(6.2832 * cyc(0.48, T) + st * 40.));
       // the sun: a gradient disc with stripes cut into its lower half
       float R = 0.125;
       vec2 sp = p - vec2(0.0, hz + 0.15);
       float sr = length(sp);
       float sy = sp.y / R;
       float stripes = 1.;
-      if (sy < 0.15) { float band = fract((sy - T * 0.06) * 6.); float th = mix(0.06, 0.6, clamp(-sy, 0., 1.)); stripes = step(th, band); }
+      if (sy < 0.15) { float band = fract(sy * 6. - cyc(0.36, T)); float th = mix(0.06, 0.6, clamp(-sy, 0., 1.)); stripes = step(th, band); }
       vec3 sunc = mix(vec3(1.0, 0.16, 0.55), vec3(1.0, 0.88, 0.35), smoothstep(-0.9, 0.9, sy));
       float disc = smoothstep(R, R - 0.004, sr) * stripes;
       c = mix(c, sunc * 2.6, disc);
@@ -57,7 +59,7 @@ export const GAME_GLSL = `
       c += vec3(1.0, 0.3, 0.5) * 0.3 * exp(-dy * 16.);
     }
     // the car, from behind
-    vec2 cp = (p - vec2(0.0, 0.2 + 0.003 * sin(T * 9.))) / 0.62;
+    vec2 cp = (p - vec2(0.0, 0.2 + 0.003 * sin(6.2832 * cyc(1.43, T)))) / 0.62;
     float body = sdBox(cp, vec2(0.15, 0.04)) - 0.014;
     float cab = sdBox(cp - vec2(0.0, 0.064), vec2(0.088 - (cp.y - 0.05) * 0.7, 0.03)) - 0.01;
     float wl = sdBox(cp - vec2(-0.12, -0.058), vec2(0.03, 0.026));
@@ -82,12 +84,13 @@ export function buildWall({ w = 24, h = 13.5, nx = 240, ny = null } = {}) {
   const U = {
     uTime: { value: 0 }, uGame: { value: 1 }, uFlash: { value: 0 }, uSplit: { value: 0 }, uCPU: { value: 0 }, uGPU: { value: 0 },
     uData: { value: 0 }, uRoad: { value: 0 }, uLED: { value: 1 }, uN: { value: new THREE.Vector2(nx, ny) }, uDim: { value: 0.02 },
-    uFlashPos: { value: new THREE.Vector2(0.5, 0.5) }, uFlashR: { value: 0 },
+    uFlashPos: { value: new THREE.Vector2(0.5, 0.5) }, uFlashR: { value: 0 }, uDur: { value: 60 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `
+      uniform float uDur;
       uniform float uTime, uGame, uFlash, uSplit, uCPU, uGPU, uData, uRoad, uLED, uDim, uFlashR; uniform vec2 uN, uFlashPos;
       varying vec2 vUv;
       ${NOISE}
@@ -105,25 +108,30 @@ export function buildWall({ w = 24, h = 13.5, nx = 240, ny = null } = {}) {
         }
         float rnd = h21(cell * 1.37 + 4.1);
         if (uSplit > 0.5) {
-          // left half: a CPU paints pixel after pixel (rows from the top); right half: a GPU paints them all at once
-          float half_ = uN.x * 0.5;
-          if (cell.x < half_) {
-            float idx = (uN.y - 1. - cell.y) * half_ + cell.x;
-            float done = uCPU * half_ * uN.y;
+          // top half: a CPU with 8 cores, each painting its own band pixel by pixel (rows, left to right);
+          // bottom half: a GPU painting every pixel at once
+          float half_ = floor(uN.y * 0.5);
+          if (cell.y >= half_) {
+            float bandH = (uN.y - half_) / 8.;
+            float yy = uN.y - 1. - cell.y;                          // rows from the top
+            float band = floor(yy / bandH);
+            float idx = (yy - band * bandH) * uN.x + cell.x;
+            float done = uCPU * bandH * uN.x;
             float on = step(idx, done);
-            float head = smoothstep(3., 0., abs(idx - done)) * step(0.001, uCPU) * step(uCPU, 0.999);
-            c = c * on + vec3(1.8, 0.7, 1.6) * head * 2.;
+            float head = smoothstep(2.5, 0., abs(idx - done)) * step(0.001, uCPU) * step(uCPU, 0.999);
+            c = c * mix(0.075, 1., on) + vec3(2.2, 0.5, 1.2) * head * 2.5;     // undrawn pixels: a faint ghost of the frame
+            c += vec3(0.5, 0.08, 0.25) * (1. - on) * step(bandH - 0.5, yy - band * bandH) * 0.5;
           } else {
-            float d = length(cuv - vec2(0.75, 0.5));
-            float on = smoothstep(0., 0.04, uGPU * 1.2 - d * 0.2 - rnd * 0.05);
-            c *= on;
-            c += vec3(0.6, 2.0, 0.8) * (1. - smoothstep(0., 0.3, abs(uGPU - 0.5) * 2.)) * 0.25 * on;
+            float d = length((cuv - vec2(0.5, 0.25)) * vec2(1., 0.6));
+            float on = smoothstep(0., 0.04, uGPU * 1.25 - d * 0.25 - rnd * 0.06);
+            c *= mix(0.075, 1., on);
+            c += vec3(0.6, 2.0, 0.8) * (1. - smoothstep(0., 0.3, abs(uGPU - 0.5) * 2.)) * 0.3 * on;
           }
-          if (abs(cell.x - (half_ - 0.5)) < 0.6) c = vec3(0.);
+          if (abs(cell.y - (half_ - 0.5)) < 0.6) c = vec3(0.9, 0.95, 1.0) * 0.6;
         }
         // every pixel recomputes at once: a white flash, from a ring
-        float ring = uFlashR > 0. ? smoothstep(0.06, 0.0, abs(length((cuv - uFlashPos) * vec2(uN.x / uN.y, 1.)) - uFlashR)) : 0.;
-        c += vec3(0.8, 1.5, 1.2) * (uFlash + ring * 0.8) * (0.7 + 0.3 * rnd);
+        float ring = uFlashR > 0. ? smoothstep(0.09, 0.0, abs(length((cuv - uFlashPos) * vec2(uN.x / uN.y, 1.)) - uFlashR)) : 0.;
+        c += vec3(0.8, 1.5, 1.2) * (uFlash + ring * 1.8) * (0.7 + 0.3 * rnd);
         c *= 0.92 + 0.16 * rnd;
         // the LED itself: a rounded square with a soft dome and a dark bezel
         float sq = max(abs(f.x), abs(f.y));

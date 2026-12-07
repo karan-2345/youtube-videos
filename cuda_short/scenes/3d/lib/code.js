@@ -50,7 +50,7 @@ export function buildCodePanel({ w = 3.3, h = 3.6 } = {}) {
     const cwid = g.measureText('M').width;
     if (hl && hl.k > 0) {
       const [a, b] = hl.lines;
-      g.fillStyle = `rgba(155,255,60,${0.16 * hl.k})`; g.strokeStyle = `rgba(155,255,60,${0.9 * hl.k})`; g.lineWidth = 4;
+      g.fillStyle = `rgba(155,255,60,${0.07 * hl.k})`; g.strokeStyle = `rgba(155,255,60,${0.9 * hl.k})`; g.lineWidth = 4;
       g.beginPath(); g.roundRect(x0 - 26, y0 + a * lh - 58, cw - 2 * x0 + 44, (b - a + 1) * lh + 12, 16); g.fill(); g.stroke();
     }
     let n = 0;
