@@ -1,0 +1,13 @@
+{
+ "palette": {
+  "bg": "#03050A",
+  "ink": "#F4F7FB",
+  "ink_dim": "#C9D3E0",
+  "ink_faint": "#7D8899",
+  "accent": "#9BFF3C",
+  "cool": "#38D6FF",
+  "hot": "#FF3D8B",
+  "gold": "#FFC94A",
+  "good": "#9BFF3C"
+ }
+}
