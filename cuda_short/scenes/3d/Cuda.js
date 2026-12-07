@@ -341,10 +341,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.deny, 540, 690, fadeWin(t, A.badly - 0.1, A.disguising - 0.12), pop(t, A.badly));
     place(el.n2, 540, 760, fadeWin(t, A.disguising + 0.08, A.chip2 - 0.2));
     place(el.n3, 540, 870, fadeWin(t, A.pictures - 0.1, A.chip2 - 0.2), pop(t, A.pictures));
-    place(el.solved, 540, 420, fadeWin(t, A.solved - 0.05, A.thinking - 0.12), pop(t, A.solved));
-    place(el.think, 600, 430, fadeWin(t, A.thinking - 0.05, endOf('solve') + 0.05), pop(t, A.thinking));
+    place(el.solved, 540, 420, fadeWin(t, A.solved - 0.05, A.thinking - 0.2), pop(t, A.solved));
+    place(el.think, 600, 430, fadeWin(t, A.thinking + 0.1, endOf('solve') + 0.05), pop(t, A.thinking));
     // CUDA
-    place(el.c1, 540, 420, fadeWin(t, A.y2007 - 0.1, A.nvidia - 0.05), pop(t, A.y2007));
+    place(el.c1, 540, 420, fadeWin(t, A.y2007 - 0.1, A.nvidia - 0.35), pop(t, A.y2007));
     place(el.c2, 540, 330, fadeWin(t, A.nvidia - 0.05, A.programmers + 0.2), pop(t, A.nvidia));
     place(el.c3, 540, 330, fadeWin(t, A.talk - 0.1, endOf('code')), pop(t, A.plain));
     place(el.k1, 540, 330, fadeWin(t, A.kern - 0.1, A.runs2 + 0.6), pop(t, A.kern));
@@ -352,9 +352,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.wp1, 540, 330, fadeWin(t, A.t32 - 0.1, endOf('warps')), pop(t, A.t32));
     place(el.wp2, 540, 420, fadeWin(t, A.march - 0.1, endOf('warps')), pop(t, A.step));
     // 2012
-    place(el.y1, 540, 420, fadeWin(t, A.y2012 - 0.1, A.student - 0.1), pop(t, A.y2012));
-    place(el.y2, 540, 330, fadeWin(t, A.student - 0.1, A.twocards - 0.15));
-    place(el.y3, 540, 330, fadeWin(t, A.twocards - 0.1, A.bedroom - 0.1), pop(t, A.twocards));
+    place(el.y1, 540, 420, fadeWin(t, A.y2012 - 0.1, A.student - 0.4), pop(t, A.y2012));
+    place(el.y2, 540, 330, fadeWin(t, A.student - 0.1, A.twocards - 0.4));
+    place(el.y3, 540, 330, fadeWin(t, A.twocards - 0.1, A.bedroom - 0.4), pop(t, A.twocards));
     place(el.y4, 540, 330, fadeWin(t, A.bedroom - 0.1, endOf('bedroom') - 0.12), pop(t, A.bedroom));
     place(el.s1, 540, 300, fadeWin(t, startOf('scores') + 0.15, endOf('scores')));
     place(el.crush, 540, 1590, fadeWin(t, A.crushed - 0.05, endOf('scores')), pop(t, A.crushed));
@@ -364,11 +364,11 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.g2, 540, 410, fadeWin(t, A.gcard - 0.1, endOf('big')), pop(t, A.gcard));
     const ck = ramp(t, A.n21760 - 0.15, A.n21760_e - 0.3, ease.inOut);
     const s2 = fmt(21760 * ck); if (s2 !== lastCnt) { el.cnt.textContent = s2; lastCnt = s2; }
-    place(el.cnt, 540, 360, fadeWin(t, startOf('count') + 0.1, endOf('count')));
-    place(el.cnt2, 540, 505, fadeWin(t, A.cores3 - 0.1, endOf('count')));
-    const eEnd = endOf('earth');
-    place(el.e1, 540, 300, fadeWin(t, A.everyone - 0.1, A.need - 0.1), pop(t, A.everyone));
-    place(el.e2, 540, 390, fadeWin(t, A.onesum - 0.1, A.need - 0.1), pop(t, A.onesum));
+    place(el.cnt, 540, 360, fadeWin(t, startOf('count') + 0.3, endOf('count')));
+    place(el.cnt2, 540, 505, fadeWin(t, startOf('count') + 0.3, endOf('count')));
+    const eEnd = endOf('earth') - 0.2;   // clear before the outro's first pill fades in
+    place(el.e1, 540, 300, fadeWin(t, A.everyone - 0.1, A.need - 0.35), pop(t, A.everyone));
+    place(el.e2, 540, 390, fadeWin(t, A.onesum - 0.1, A.need - 0.35), pop(t, A.onesum));
     place(el.e3, 540, 290, fadeWin(t, A.need - 0.05, eEnd));
     place(el.e4, 540, 410, fadeWin(t, A.three - 0.1, eEnd), pop(t, A.three));
     place(el.e5, 540, 550, fadeWin(t, A.match - 0.1, eEnd), pop(t, A.match));

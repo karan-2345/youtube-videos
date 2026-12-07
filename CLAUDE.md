@@ -66,12 +66,15 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   back out before the loop point. Before the full render, compare a still at the last frame with one at t = 0
   (mean pixel difference should be a few levels, not 10+).
 - To fix a few seconds of a finished render, re-render only those frames (`node tools/capture.js range f0 f1 out.mp4`,
-  end exclusive) and splice them into `renders/scene.mp4` with ffmpeg trim + concat at crf 12, then re-run assemble.
+  end exclusive; several ranges at once with `xargs -P 3`) and splice them in with `python3 -m tools.splice OUT.mp4
+  f0:f1:seg.mp4 ...` (cuda_short; one input per piece, crf 12), move OUT over `renders/scene.mp4`, re-run assemble.
 - Keep effects under the voice: SFX are normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
 - The render is slow (SwiftShader on 4 CPUs): about 0.8 frames/s per worker at ss=1, roughly half that at ss=1.5.
   Always review stills, then a fast preview video, before the full render (1.5 to 2 h).
 - `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git; finals under 100 MB are committed.
+  crf 18 alone made the grainy 70 s CUDA film 141 MB, so assemble caps it at 10 Mb/s (`-maxrate 10M -bufsize 20M`,
+  about 85 MB; SSIM 0.971 -> 0.960 on the busiest seconds, and YouTube re-encodes lower anyway). The kit adds the cap.
 - An anchor must never share a name with a beat (`mud`, `lab`, `end`...): `anchors()` writes the beats' start times
   into the same dict and silently overwrites it. A `ramp(t, a, b)` with a > b is 1 before a, not 0: check every ramp
   whose ends come from two different anchors.
@@ -90,7 +93,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   they follow are posed, and call `scene.updateMatrixWorld(true)` before `localToWorld`.
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof -0.05`: that lands about 3
   frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
-- 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
+- 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts. The
+  CUDA Short's heavier sets ran 0.68 frames/s (1 h 44 min for 70 s; the bedroom at 0.22 frames/s per worker).
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
@@ -104,6 +108,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   `setup` first, or it is traced in a fallback serif; and sample whole pixels (an odd `res` once wrapped the word
   round into "DA CU"; fixed in cuda_short, older copies use res 4 and are fine).
 - Overlays that share a y position need windows that don't overlap: end one about 0.12 s before the next begins.
+  `python3 -m tools.overlaps` (cuda_short, copied by the kit) lists every pair on screen together near one height and
+  marks the short crossfades; run it before the full render (eight slipped into the CUDA render and had to be patched).
 - Several `const` names in one big builder function collide easily (`back` for a chair and a light): the page then
   fails to load with only a syntax error in the log.
 - `cuda_short/scenes/3d/lib/` has: a three-fan graphics card, a synthwave LED wall (a racing game, a CPU-vs-GPU paint

@@ -20,6 +20,8 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
           "tools/assemble.py", "tools/capture.js", "tools/cover.py", "tools/sheet.py", "tools/music.py", "tools/sfx.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
+# newer tools: from the source Short when it has them, else from cuda_short
+EXTRA = ["tools/overlaps.py", "tools/splice.py"]
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
@@ -93,6 +95,8 @@ def main():
     for rel in SHARED:
         (dst / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src / rel, dst / rel)
+    for rel in EXTRA:
+        shutil.copy2(src / rel if (src / rel).exists() else REPO / "cuda_short" / rel, dst / rel)
     shutil.copytree(src / "assets" / "fonts", dst / "assets" / "fonts")
     (dst / ".gitignore").write_text((src / ".gitignore").read_text().replace(a.src, name))
     for d in ("scenes/3d/lib", "renders/final", "audio"):
@@ -104,6 +108,8 @@ def main():
     sub = lambda rel, pat, rep: (dst / rel).write_text(re.sub(pat, rep, (dst / rel).read_text(), flags=re.S))
     sub("tools/assemble.py", r'NAME = "[a-z_]+"', f'NAME = "{name}"')
     sub("tools/assemble.py", r"fat_short", name)
+    # cap the bitrate so a grainy 70 s film stays under GitHub's 100 MB (crf 18 alone gave 141 MB in cuda_short)
+    sub("tools/assemble.py", r'"-crf", "18", "-pix_fmt"', '"-crf", "18", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt"')
     sub("tools/assemble.py", r"    drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
     sub("config/style.py", r'SCENE = "[A-Za-z]+"', f'SCENE = "{scene}"')
