@@ -78,7 +78,7 @@ export async function setup({ renderer, data, overlay }) {
       });
       S.bots.tilesDirty();
       year.show(540, 470, C.env(t, a.year - 0.2, tType[0] + 0.35, 0.2, 0.3));
-      cuda.show(540, 640, C.env(t, a.cuda - 0.15, tType[0] + 0.35, 0.2, 0.3));
+      cuda.show(540, 640, C.env(t, a.cuda - 0.15, a.any - 0.1, 0.2, 0.3));   // stays under the code card until ANY MATH
       const nChars = Math.round(CODE_LEN * clamp01((t - tType[0]) / (tType[1] - tType[0])));
       code.el.innerHTML = codeHTML(nChars, Math.floor(t * 3) % 2 === 0);
       code.show(540, 420, C.env(t, tType[0], tRise[0] + 0.1, 0.2, 0.3));
