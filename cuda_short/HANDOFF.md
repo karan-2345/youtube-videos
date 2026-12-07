@@ -2,7 +2,11 @@
 
 ## Status
 
-**Delivered 2026-12-07.** MEASUREMENTS
+**Delivered 2026-12-07.** 70.43 s, 4226 frames at 60 fps, 1080 x 1920. Master -13.9 LUFS integrated, true peak
+-1.7 dBTP. Captions equal the script (202 words). Loop seam (last frame to frame 0) 17.5 levels against an ordinary
+frame step of 15.2 (the LED wall and the grain move every frame). The captioned final is 85.7 MB (x264 crf 18 capped
+at 10 Mb/s; uncapped it was 141 MB). The full render took 1 h 44 min on 3 workers at ss=1.5; afterwards eight titles
+that crossfaded on top of each other were separated, and those 210 frames re-rendered and spliced in.
 
 The user asked for a Short on "GPU's CUDA, what it is and what its functions", with a hook that grips in the first
 2-3 seconds, a more expressive voice ("not just talking"), the best possible animation (colour, texture, detail), and
@@ -49,6 +53,8 @@ lines that make people like, comment and share. Voice: Kokoro `af_heart`, base s
   `hack.js` (number rain, hex shield, gold frame, Groucho disguise), `room.js` (the 2012 bedroom with a drawn
   training/score screen), `hall.js` (data-centre aisle with mirror floor), `earth.js` (Earth at night with population
   lights), `common.js` (noise, studio, 3D text traced from the page font).
+- `tools/overlaps.py`: lists title overlays on screen together near one height (run before the full render).
+- `tools/splice.py`: puts re-rendered frame ranges back into `renders/scene.mp4`.
 - Sets: studio at the origin; die (0, -1000, 0); room (300, -1000, 0); hall (-300, -1000, 0); space (0, -1000, -400).
 
 ## Lessons (also in CLAUDE.md)
@@ -60,3 +66,5 @@ lines that make people like, comment and share. Voice: Kokoro `af_heart`, base s
   `cyc(perSec, T) = floor(perSec * D + 0.5) * T / D`.
 - `textShapes` sampled at `res / 2` (1.5 for res = 3): a fractional index wrapped the word round ("DA CU"). Fixed to
   whole pixels; also `await document.fonts.load(...)` before building 3D text, or it is traced in a fallback serif.
+- Two titles crossfading at nearly the same height read as a smudge for a few frames. `python3 -m tools.overlaps`
+  marks every short crossfade; end the outgoing title about 0.12 s before the incoming one starts fading in.
