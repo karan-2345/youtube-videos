@@ -95,6 +95,20 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- Emission is very sensitive: an emissive of about 0.016 already reads as a colour on a dark object (cuda_short's die).
+- Camera paths: use a time-based Hermite spline (non-uniform Catmull-Rom tangents, `makePath` in
+  `cuda_short/scenes/3d/Cuda.js`) so velocity is continuous through every key and through the loop.
+- Every periodic motion inside a shader must make whole cycles over the film: `cyc(perSec, T) = floor(perSec * D +
+  0.5) * T / D` (cuda_short `pixelwall.js`). The same for scroll lengths (make them a multiple of each pattern period).
+- 3D text traced from the page font (`textShapes` in `common.js`): `await document.fonts.load('800 260px Inter')` in
+  `setup` first, or it is traced in a fallback serif; and sample whole pixels (an odd `res` once wrapped the word
+  round into "DA CU"; fixed in cuda_short, older copies use res 4 and are fine).
+- Overlays that share a y position need windows that don't overlap: end one about 0.12 s before the next begins.
+- Several `const` names in one big builder function collide easily (`back` for a chair and a light): the page then
+  fails to load with only a syntax error in the log.
+- `cuda_short/scenes/3d/lib/` has: a three-fan graphics card, a synthwave LED wall (a racing game, a CPU-vs-GPU paint
+  race, a heat map), a GPU die with SMs and cores, a typed code panel, number rain with a hex shield, a 2012 bedroom
+  with a student, a data-centre aisle, the Earth at night with population lights.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +125,13 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-07)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The CUDA Short (`cuda_short/`, "ChatGPT runs on video game chips") was delivered on 2026-12-07; see
+  `cuda_short/HANDOFF.md`. The user asked for a more expressive voice (now `PACE` and `PAUSE_AFTER` per sentence in
+  `config/narration.py`) and an outro that asks for likes, a comment and a share; keep doing both unless told otherwise.
+  Ice King (2026-11-27), Pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the
+  user hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +151,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| ChatGPT runs on video game chips (GPUs and CUDA) | `cuda_short/` | 70.4 s | delivered 2026-12-07 |
