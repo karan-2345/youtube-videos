@@ -52,11 +52,11 @@ export async function setup({ renderer, data, overlay }) {
                 [a.crushed + 0.3, 'ding', -8], [tW2[0], 'whoosh', -8], [tW2[1], 'servers', -15, tOut[0] - tW2[1]], [tUp[0], 'whoosh', -12],
                 [tOut[0], 'whoosh', -10]];
   const K = [
-    [0, { p: G.vec(0.3, 1.05, 3.5), t: G.vec(0, 0.88, 0) }],
-    [tW1[0], { p: G.vec(-0.12, 0.98, 3.2), t: G.vec(0, 0.9, 0) }],
-    [tW1[1], { p: G.vec(CXC + 0.2, 0.7, 3.2), t: G.vec(CXC, 0.5, 0) }, ease.inOut],
-    [tBars[0] + 0.2, { p: G.vec(CXC + 0.05, 0.62, 3.1), t: G.vec(CXC, 0.3, 0) }],
-    [tW2[0], { p: G.vec(CXC - 0.1, 0.6, 3.0), t: G.vec(CXC, 0.32, 0) }],
+    [0, { p: G.vec(0.3, 1.0, 4.8), t: G.vec(0, 0.7, 0) }],                 // the grids whole, above the caption band
+    [tW1[0], { p: G.vec(-0.12, 0.95, 4.5), t: G.vec(0, 0.72, 0) }],
+    [tW1[1], { p: G.vec(CXC + 0.3, 0.55, 5.4), t: G.vec(CXC, 0.04, 0) }, ease.inOut],   // both cards whole, high in frame
+    [tBars[0] + 0.2, { p: G.vec(CXC + 0.1, 0.5, 5.2), t: G.vec(CXC, 0.02, 0) }],
+    [tW2[0], { p: G.vec(CXC - 0.1, 0.5, 5.0), t: G.vec(CXC, 0.02, 0) }],
     [tW2[1], { p: G.vec(HX + 0.85, 1.05, 2.4), t: G.vec(HX + 0.85, 1.0, -4) }, ease.inOut],
     [tUp[0], { p: G.vec(HX + 0.85, 1.05, -2.6), t: G.vec(HX + 0.85, 1.0, -8) }],
     [tUp[1], { p: G.vec(HX + 2.5, 7.0, 4.5), t: G.vec(HX, 0.5, -4.5) }, ease.inOut],
@@ -96,13 +96,13 @@ export async function setup({ renderer, data, overlay }) {
         overlay.place(x, px.x, px.y, { anchor: 'c', opacity: sMul });
         overlay.place(eq, pe.x, pe.y, { anchor: 'c', opacity: sMul });
       } else { x.style.opacity = 0; eq.style.opacity = 0; }
-      lYear.show(540, 380, C.env(t, a.year - 0.15, tBars[0], 0.2, 0.25));
+      lYear.show(540, 300, C.env(t, a.year - 0.15, tBars[0], 0.2, 0.25));
       lTwo.show(540, 1240, C.env(t, a.two - 0.25, tBars[0] + 0.1, 0.25, 0.25));
       const sb = C.env(t, tBars[0], tW2[0] + 0.05, 0.25, 0.2);
-      overlay.place(bars, 540, 1265, { anchor: 'b', opacity: sb });
+      overlay.place(bars, 540, 1290, { anchor: 'b', opacity: sb });
       const rise = ease.out(clamp01((t - tBars[0]) / (tBars[1] - tBars[0])));
-      barEls[0].style.height = `${Math.round(260 * rise)}px`;
-      barEls[1].style.height = `${Math.round(260 * (F.err_alexnet / F.err_second) * rise)}px`;
+      barEls[0].style.height = `${Math.round(200 * rise)}px`;
+      barEls[1].style.height = `${Math.round(200 * (F.err_alexnet / F.err_second) * rise)}px`;
       lErr.show(540, 300, sb);
       lHall.show(540, 330, C.env(t, a.tens - 0.15, end, 0.25, 0.2));
     },
