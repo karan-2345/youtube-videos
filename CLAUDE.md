@@ -104,6 +104,11 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - A camera made of two overlapping `lerp` ramps can whip in the overlap: use one ramp along a curve (a quadratic
   Bezier), and probe the path with `dbg.cam(t)` before rendering. In the fast preview, list the frame-to-frame
   differences inside shots (`median` about 7 levels; anything over 30 that isn't a cut or a flash is a whip or a pop).
+- Shots differ a lot in cost: in the ants Short the chamber shots (a big SDF garden mesh, drawn again for its shadow,
+  motion blur, depth of field) took 12-17 s a frame at ss=1.5 with 3 workers, the open-air sets 2-3 s. The old
+  `capture.js render` gave each worker one equal range, so one worker got every heavy shot (about 5 h alone).
+  `ants_short/tools/capture.js` now renders short chunks from one queue (`CHUNKS=` to override): copy that version.
+  Time a heavy frame first with `node tools/capture.js bench <t>...` (the `raf` figure is the render).
 - Instanced crowds: dense random lanes make ants overlap and look ghosted; use lanes of equal speed and even spacing.
   `AntCrowd` silently drops instances past its capacity.
 - `ants_short/scenes/3d/lib/` has: rigged instanced ants with a tripod gait, carried leaf fragments, a leaf with veins

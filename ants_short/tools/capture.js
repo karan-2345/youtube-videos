@@ -93,20 +93,30 @@ async function range(f0, f1, out) {
 }
 
 async function render(workers, f0 = 0, f1 = FRAMES) {
+  // Many short chunks from one queue, not one long range per worker: heavy shots (an underground set, motion blur,
+  // depth of field) can cost 5x a light one, and an even split by frame count leaves one worker with all of them.
   const segDir = path.join(ROOT, 'renders/frames');
   fs.mkdirSync(segDir, { recursive: true });
   const n = f1 - f0;
-  const bounds = Array.from({ length: workers + 1 }, (_, i) => f0 + Math.round(i * n / workers));
-  const segs = [];
+  const chunks = Math.max(workers, Math.min(Math.ceil(n / 60), Number(process.env.CHUNKS || workers * 8)));
+  const bounds = Array.from({ length: chunks + 1 }, (_, i) => f0 + Math.round(i * n / chunks));
+  const segs = bounds.slice(0, -1).map((_, i) => path.join(segDir, `seg${String(i).padStart(3, '0')}.mp4`));
   const t0 = Date.now();
-  console.log(`  ${n} frames on ${workers} workers`);
-  await Promise.all(Array.from({ length: workers }, (_, i) => new Promise((res, rej) => {
-    const seg = path.join(segDir, `seg${String(i).padStart(2, '0')}.mp4`);
-    segs.push(seg);
-    const p = spawn(process.execPath, [__filename, 'range', String(bounds[i]), String(bounds[i + 1]), seg], { stdio: 'inherit' });
-    p.on('close', (c) => (c ? rej(new Error(`worker ${i} failed`)) : res()));
-  })));
-  segs.sort();
+  console.log(`  ${n} frames in ${chunks} chunks on ${workers} workers`);
+  let next = 0, done = 0;
+  const runChunk = (i) => new Promise((res, rej) => {
+    const p = spawn(process.execPath, [__filename, 'range', String(bounds[i]), String(bounds[i + 1]), segs[i]], { stdio: 'inherit' });
+    p.on('close', (c) => (c ? rej(new Error(`chunk ${bounds[i]}-${bounds[i + 1]} failed`)) : res()));
+  });
+  await Promise.all(Array.from({ length: workers }, async () => {
+    while (next < chunks) {
+      const i = next++;
+      await runChunk(i);
+      done++;
+      const dt = (Date.now() - t0) / 1000;
+      console.log(`  chunk ${bounds[i]}-${bounds[i + 1]} done: ${done}/${chunks} chunks, ${(dt / 60).toFixed(1)} min`);
+    }
+  }));
   const list = path.join(segDir, 'segments.txt');
   fs.writeFileSync(list, segs.map((s) => `file '${s}'\n`).join(''));
   const out = path.join(ROOT, process.env.OUT || 'renders/scene.mp4');
