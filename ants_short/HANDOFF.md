@@ -2,7 +2,10 @@
 
 ## Status
 
-**Delivered 2026-12-07.** Final `renders/final/ants_short.mp4`: 1080x1920, 60 fps, 4178 frames, 69.63 s; STATUS_NUMBERS.
+**Delivered 2026-12-07.** Final `renders/final/ants_short.mp4`: 1080x1920, 60 fps, 4178 frames, 69.63 s; -13.9 LUFS,
+true peak -2.0 dBTP; about 90 MB (crf 18 capped at 10.5 Mbit/s); loop seam on the exact last frame 3.0 levels against an
+ordinary frame step of 6.9. The full render (3 workers, ss=1.5) took about 2 h 20 min: the chamber shots were re-split
+into short chunks after one worker got all of them, and a container restart lost two chunks (re-rendered in 13 min).
 The user hasn't said yet whether it's uploaded.
 
 The user asked for a "cut-away" Short, asked for ideas that keep people watching to the end, and picked "the ants one"

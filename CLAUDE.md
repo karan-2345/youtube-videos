@@ -109,6 +109,13 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   `capture.js render` gave each worker one equal range, so one worker got every heavy shot (about 5 h alone).
   `ants_short/tools/capture.js` now renders short chunks from one queue (`CHUNKS=` to override): copy that version.
   Time a heavy frame first with `node tools/capture.js bench <t>...` (the `raf` figure is the render).
+- A container restart kills every render worker (and background waits) but keeps the files on disk: finished chunk
+  mp4s survive, a chunk caught mid-render is unreadable ("Invalid data"). Count each piece's frames with
+  `ffprobe -count_frames`, re-render only the missing ranges with `capture.js range`, join with the concat demuxer
+  (`-c copy`), and check every join (frame step across it vs the steps beside it).
+- A grainy, detailed film (soil, fungus) came to 160 MB at plain crf 18, over GitHub's 100 MiB file limit.
+  `ants_short/tools/assemble.py` caps the encode at 10.5 Mbit/s (`-maxrate 10.5M -bufsize 21M`, near YouTube's
+  recommended 1080p60 upload rate): copy that version.
 - Instanced crowds: dense random lanes make ants overlap and look ghosted; use lanes of equal speed and even spacing.
   `AntCrowd` silently drops instances past its capacity.
 - `ants_short/scenes/3d/lib/` has: rigged instanced ants with a tripod gait, carried leaf fragments, a leaf with veins

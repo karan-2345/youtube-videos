@@ -238,7 +238,10 @@ def assemble() -> dict:
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
     total = timing["frames"] / style.FPS
-    enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+    # crf 18 capped at 10.5 Mbit/s: this grainy, detailed film came to 160 MB at plain crf 18, over GitHub's 100 MiB
+    # limit; 10.5 Mbit/s is near YouTube's recommended upload rate for 1080p60, and both platforms re-encode lower.
+    enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "10.5M", "-bufsize", "21M",
+           "-pix_fmt", "yuv420p", "-colorspace", "bt709",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", str(SR),
            "-movflags", "+faststart"]
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
