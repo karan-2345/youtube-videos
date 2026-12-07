@@ -6,7 +6,7 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 #leaders { position: absolute; inset: 0; overflow: visible; }
 
 .t { white-space: nowrap; text-align: center; font-weight: 800; font-feature-settings: 'tnum' 1, 'case' 1;
-     text-shadow: 0 0 28px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.7); will-change: transform, opacity; }
+     text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.75), 0 0 28px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.7); will-change: transform, opacity; }
 .huge  { font-size: 250px; line-height: 1; letter-spacing: -0.02em; }
 .big   { font-size: 168px; line-height: 1; letter-spacing: -0.03em; }
 .mid   { font-size: 100px; line-height: 1.05; letter-spacing: -0.02em; }

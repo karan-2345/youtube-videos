@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { meshSDF, ellipsoid, smin, smax } from './sdf.js';
-import { patchW, mulberry, vnoise as jvn, fbm as jfbm } from './common.js';
+import { patch, patchW, NOISE, mulberry, vnoise as jvn, fbm as jfbm } from './common.js';
 import { antGeometry, antMaterial, AntCrowd, fragmentGeometry, leafMaterial } from './ant.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -162,6 +162,17 @@ export function buildUnder({ seed = 9 } = {}) {
   });
   const gMesh = new THREE.Mesh(gGeo, gMat);
   gMesh.castShadow = true; gMesh.receiveShadow = true;
+  // the shadow grows with the garden: without this the not-yet-grown top shades the inside of the sponge
+  gMesh.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), {
+    uniforms: U,
+    vHead: `${NOISE}\nuniform float uGrowY; varying float vGrow;`,
+    fHead: 'varying float vGrow;',
+    vert: { '#include <begin_vertex>': `#include <begin_vertex>
+      vGrow = clamp((uGrowY - position.y) / 26.0 + (vnoise3(position * 0.08) - 0.5) * 0.9, 0.0, 1.0);
+      transformed -= normal * (1.0 - vGrow) * 3.2;` },
+    frag: { '#include <clipping_planes_fragment>': `#include <clipping_planes_fragment>
+      if (vGrow < 0.03) discard;` },
+  });
   garden.add(gMesh);
 
   // the garden's top as a height map (for ants walking on it), holes bridged

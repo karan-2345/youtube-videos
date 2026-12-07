@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 0.4                        # the hook: the brig with her hold full of ice, sailing for Martinique
-LINES = [("ICE", style.PALETTE["ink"]), ("KING", style.PALETTE["cool"])]
+T_FRAME = 8.8                        # the hook: the cement cast dug out, a person beside it for scale (before the labels)
+LINES = [("BURIED", style.PALETTE["ink"]), ("ANT CITY", style.PALETTE["good"])]
 
 
 def build() -> Path:

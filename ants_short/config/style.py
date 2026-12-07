@@ -31,7 +31,7 @@ PALETTE = {
     "accent":      "#FFB04A",    # amber: highways, the human bar, the spoken word in the captions
     "cool":        "#7FE0FF",    # fresh air
     "good":        "#9CFFB8",    # leaf green: gardens, the ants' bar
-    "waste":       "#F08A4A",    # rubbish, stale air
+    "waste":       "#FFC08F",    # rubbish (a light peach: it has to read on the orange soil)
 }
 
 FONT_SANS = "Inter"

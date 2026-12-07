@@ -83,7 +83,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const und = buildUnder({ seed: 9 });
   SETS.under.add(und.group);
   const key = new THREE.SpotLight(col('#FFD2A2'), 9, 0, 0.75, 0.85, 0);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.3;
+  key.castShadow = !Q.has('nokeyshadow'); key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.3;
   key.shadow.camera.near = 20; key.shadow.camera.far = 900;
   SETS.under.add(key, key.target);
   const rim = new THREE.DirectionalLight(col('#A8C0FF'), 1.4); SETS.under.add(rim, rim.target);
@@ -177,7 +177,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       case 'mound': return { pos: L(V3(80, 150, 120), V3(46, 56, 68)), tgt: L(V3(-34, 0, 2), V3(-12, 4, 2)), fov: 40 };
       case 'queen': {
         const a = 2.6 + 1.25 + u * 0.35;
-        return { pos: QP.clone().add(V3(Math.cos(a) * 74, 30 - 6 * u, -Math.sin(a) * 74)), tgt: QP.clone().add(V3(-2, -2, 0)), fov: 36 };
+        return { pos: QP.clone().add(V3(Math.cos(a) * 74, 30 - 6 * u, -Math.sin(a) * 74)), tgt: QP.clone().add(V3(3.2, -2, 3.2)), fov: 37 };
       }
       case 'trail': {
         const s = lerp(345, 312, ease.inOut(u));
@@ -206,9 +206,11 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         return { pos, tgt: b.clone().addScaledVector(f, 4.6).add(V3(0, 2.4, 0)), fov: 36 };
       }
       case 'garden': {
-        const k1 = ramp(t, s0, A.sponge - 0.3, ease.inOut), k2 = ramp(t, A.sponge - 0.4, s1, ease.inOut);
-        const pos = V3(15, 40, 140).lerp(V3(10, 52, 126), k1).lerp(GARDEN_END.pos, k2);
-        const tgt = V3(0, -42, -10).lerp(V3(0, -26, -10), k1).lerp(GARDEN_END.tgt, k2);
+        // one continuous glide (a quadratic curve) from the room's edge down to the sponge's surface
+        const k = ramp(t, s0 - 0.2, s1 + 0.15, ease.inOut);
+        const bez = (a, m, b) => a.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(m, 2 * (1 - k) * k).addScaledVector(b, k * k);
+        const pos = bez(V3(15, 40, 140), V3(8, 56, 118), GARDEN_END.pos);
+        const tgt = bez(V3(0, -42, -10), V3(-2, -14, -8), GARDEN_END.tgt);
         return { pos, tgt, fov: 40 };
       }
       case 'eat': {
@@ -252,7 +254,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     return { pos: V3(0.2, -2.0, 15.5), tgt: V3(0.0, -4.0, 0), fov: 36 };
   }
   // depth of field per shot: focus on the target; k = blur (px) of what is far behind
-  const DOF = { mound: 3, queen: 11, trail: 8, cutleaf: 13, carry: 12, chew: 16, garden: 4, eat: 16, weed: 11, dump: 10, bars: 30 };
+  const DOF = { mound: 3, queen: 11, trail: 8, cutleaf: 13, carry: 8, chew: 16, garden: 4, eat: 16, weed: 11, dump: 10, bars: 30 };
 
   // ================================================================== the living cutaway: air through the mound, waste to the dumps
   const air = (() => {
@@ -372,24 +374,24 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     wind: ov.el('WIND →', 't small'), stale: ov.el('STALE AIR OUT', 't small'), fresh: ov.el('FRESH AIR IN', 't small'),
     mya: ov.el('66 MILLION YEARS AGO', 't mid2'), farmingL: ov.el('ANTS START FARMING', 't small'),
     bars: ov.el(`<div class="bars" style="width:1000px">
-        <div class="row"><div class="who">ANTS</div><div class="bar ants"></div><div class="num nA">66,000,000 YEARS</div></div>
+        <div class="row"><div class="who">ANTS</div><div class="bar ants"><div class="num nA">66,000,000 YEARS</div></div></div>
         <div class="row"><div class="who">HUMANS</div><div class="bar hum"></div><div class="num nH">12,000 YEARS</div></div>
         <div class="note">farming, to scale (the human bar is drawn far too thick: true to scale it would not show at all)</div></div>`, 't'),
   };
   {
     const st = document.createElement('style');
-    st.textContent = `.bars{width:900px;font-weight:800;padding:40px 30px 46px;border-radius:28px;background:radial-gradient(ellipse at center,rgba(8,6,4,.78),rgba(8,6,4,.55) 60%,rgba(8,6,4,0) 100%)}.bars .row{display:flex;align-items:center;gap:22px;margin:26px 0}
-      .bars .who{width:270px;font-size:58px;text-align:right;letter-spacing:.02em}.bars .bar{height:70px;border-radius:6px}
-      .bars .ants{background:linear-gradient(90deg,#9CFFB8,#52E39A);box-shadow:0 0 30px rgba(82,227,154,.55)}
+    st.textContent = `.bars{width:900px;font-weight:800;padding:40px 30px 46px;border-radius:28px;background:radial-gradient(ellipse at center,rgba(8,6,4,.86),rgba(8,6,4,.72) 55%,rgba(8,6,4,0) 100%)}.bars .row{display:flex;align-items:center;gap:22px;margin:26px 0}
+      .bars .who{width:300px;flex:none;font-size:60px;text-align:right;letter-spacing:.02em}.bars .bar{height:84px;border-radius:8px;flex:none}
+      .bars .ants{background:linear-gradient(90deg,#9CFFB8,#52E39A);box-shadow:0 0 30px rgba(82,227,154,.55);display:flex;align-items:center;justify-content:flex-end;overflow:hidden}.bars .nA{color:#0B2A16;text-shadow:none;padding-right:22px}
       .bars .hum{background:#FFB04A;width:4px;margin-right:16px;box-shadow:0 0 18px rgba(255,176,74,.8)}
-      .bars .num{font-size:46px;white-space:nowrap}.bars .note{font-size:34px;font-weight:600;color:var(--ink-dim);margin-left:292px;width:600px;line-height:1.25}`;
+      .bars .num{font-size:46px;white-space:nowrap}.bars .note{font-size:36px;font-weight:600;color:var(--ink-dim);margin-left:322px;width:640px;line-height:1.25;white-space:normal;text-align:left}`;
     document.head.appendChild(st);
   }
-  el.hw.style.color = '#FFB04A'; el.air.style.color = '#7FE0FF'; el.dumps.style.color = '#F08A4A'; el.gardens.style.color = '#9CFFB8';
-  el.rubbish.style.color = '#F08A4A'; el.dumps2.style.color = '#F08A4A'; el.gardens2.style.color = '#9CFFB8';
+  el.hw.style.color = '#FFB04A'; el.air.style.color = '#7FE0FF'; el.dumps.style.color = '#FFC08F'; el.gardens.style.color = '#9CFFB8';
+  el.rubbish.style.color = '#FFC08F'; el.dumps2.style.color = '#FFC08F'; el.gardens2.style.color = '#9CFFB8';
   el.stale.style.color = '#FFB070'; el.fresh.style.color = '#7FE0FF'; el.fungus.style.color = '#F4EEDC';
   const leaders = { cement: ov.line(P.ink, 4), house: ov.line('#FFFFFF', 6), ruler: ov.line('#FFFFFF', 5), ticks: ov.line('#FFFFFF', 4),
-    queen: ov.line(P.ink, 4), mould: ov.line(P.ink, 4), r0: ov.line('#F08A4A', 7), r1: ov.line('#F08A4A', 7), r2: ov.line('#F08A4A', 7), r3: ov.line('#F08A4A', 7), r4: ov.line('#F08A4A', 7) };
+    queen: ov.line(P.ink, 4), mould: ov.line(P.ink, 4), r0: ov.line('#FFC08F', 7), r1: ov.line('#FFC08F', 7), r2: ov.line('#FFC08F', 7), r3: ov.line('#FFC08F', 7), r4: ov.line('#FFC08F', 7) };
   const routeLines = [leaders.r0, leaders.r1, leaders.r2, leaders.r3, leaders.r4];
   const setLine = (ln, pts, op = 1) => { ln.setAttribute('points', pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')); ln.style.opacity = op; };
   const hideLine = (ln) => setLine(ln, [{ x: 0, y: 0 }], 0);
@@ -412,7 +414,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     let dig = 3, liveK = 0, fillK = 0;
     if (shot === 'hook') { dig = digAt(t); fillK = fill; }
     else if (shot === 'dive') { dig = DIG_END; fillK = 1.1; }
-    else if (shot === 'outro') { liveK = 1 - ramp(t, D - 4.6, D - 2.6, ease.inOut); fillK = t > D - 2.2 ? fill : 0; }
+    else if (shot === 'outro') { liveK = 1 - ramp(t, A.under2 + 0.05, A.under2 + 1.0, ease.inOut); fillK = t > D - 2.2 ? fill : 0; }
     else if (live) { liveK = 1; }
     SU.uDig.value = dig; SU.uFill.value = fillK; SU.uLive.value = liveK;
     const drop = shot === 'hook' ? ramp(t, 4.15, 4.9, ease.in) : shot === 'outro' ? 1 - ramp(t, D - 3.7, D - 2.4, ease.out) : 1;
@@ -566,7 +568,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       word(el.alld, t, A.alld, endOf('queen') + 0.3, 300);
       word(el.queen, t, A.queen, endOf('queen') + 0.3, 390);
       const oq = fadeIn(t, A.queen - 0.1, A.queen + 0.2);
-      if (oq > 0) { const s = scr(QP.clone().add(V3(-4, 4, 0))); setLine(leaders.queen, [{ x: 540, y: 450 }, { x: s.x, y: s.y - 30 }], oq); }
+      if (oq > 0) { const s = scr(QP.clone().add(V3(-4, 4, 0))); setLine(leaders.queen, [{ x: 540, y: 450 }, { x: s.x + 12, y: s.y + 18 }], oq); }
     }
     if (shot === 'trail') word(el.highways, t, A.cleared, endOf('trail') + 0.3, 330);
     if (shot === 'carry') {
@@ -615,9 +617,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     }
     if (shot === 'bars') {
       const o = fadeIn(t, startOf('bars') + 0.05, startOf('bars') + 0.35);
-      place(el.bars, 540, 520, o);
+      place(el.bars, 540, 800, o);
       const ka = ramp(t, A.farmers - 0.05, A.farmers + 0.9, ease.inOut);
-      el.bars.querySelector('.ants').style.width = `${Math.round(500 * ka)}px`;
+      el.bars.querySelector('.ants').style.width = `${Math.round(640 * ka)}px`;
       el.bars.querySelector('.nA').style.opacity = ka;
       const kh = fadeIn(t, A.before - 0.1, A.before + 0.25);
       el.bars.querySelector('.hum').style.opacity = kh; el.bars.querySelector('.nH').style.opacity = kh;
@@ -660,7 +662,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     camera.updateProjectionMatrix();
     camera.lookAt(cam.tgt);
     camera.updateMatrixWorld(true);
-    if (!opt.sub) updateOverlay(t, shot);
+    if (!opt.sub && !Q.has('cover')) updateOverlay(t, shot);
   }
 
   window.shaderErrors = () => { const out = []; scene.traverse((o) => { if (!o.material) return; for (const m of [].concat(o.material)) { const p = renderer.properties.get(m).currentProgram; if (p && p.diagnostics && !p.diagnostics.runnable) out.push((o.name || o.type) + ': ' + (p.diagnostics.vertexShader.log + ' ' + p.diagnostics.fragmentShader.log).trim().slice(0, 600)); } }); return out; };
@@ -668,6 +670,11 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     cam: (t) => { const s = shotAt(t)[0]; const c = cameraFor(s, t); return { shot: s, pos: c.pos.toArray().map((v) => +v.toFixed(2)), tgt: c.tgt.toArray().map((v) => +v.toFixed(2)) }; },
     nest: () => ({ chambers: nest.chambers.length, tunnels: nest.tunnels.length, nodes: nest.nodes.length, routes: routes.list.length }),
     tris: () => renderer.info.render.triangles,
+    topH: (x, z) => +und.topH(x, z).toFixed(1),
+    room: () => und.ROOM,
+    casters: () => { const out = []; const b = new THREE.Box3();
+      SETS.under.traverseVisible((o) => { if (o.isMesh && o.castShadow) { b.setFromObject(o); out.push([o.name || o.type, o.isInstancedMesh ? o.count : 1, b.min.toArray().map((v) => Math.round(v)), b.max.toArray().map((v) => Math.round(v))]); } });
+      return { key: key.position.toArray().map((v) => Math.round(v)), tgt: key.target.position.toArray().map((v) => Math.round(v)), out }; },
   };
   return {
     scene, camera, update,
