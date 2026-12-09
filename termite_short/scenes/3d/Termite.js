@@ -73,7 +73,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   sav.skyU.uSunDir.value.copy(SUN_DIR);
   const mound = buildMound(P, renderer); SETS.savanna.add(mound.mesh);
   const tower = buildTower(2.44); SETS.savanna.add(tower.mesh);
-  const TOWER_AT = V3(2.75, 0, 1.15);
+  const TOWER_AT = V3(2.05, 0, 1.25);
   tower.mesh.position.copy(TOWER_AT); tower.mesh.rotation.y = 0.5;
   const groundClip = new THREE.Plane(V3(0, 1, 0), 0);
   tower.mat.clippingPlanes = [groundClip];
@@ -120,7 +120,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // ---------------------------------------------------------------- city
   const city = buildCity(P); SETS.city.add(city.group);
   const envCity = envFrom(buildSky(city.skyU));
-  const bpCity = buildBlueprint(); bpCity.lines.scale.setScalar(6.8); bpCity.lines.position.set(-CITY.L / 2 - 34, 0, 6); SETS.city.add(bpCity.lines);
+  const bpCity = buildBlueprint(); bpCity.lines.scale.setScalar(6.2); bpCity.lines.position.set(-CITY.L / 2 - 13, 0, 7); SETS.city.add(bpCity.lines);
   const CITY_SUN = city.skyU.uSunDir.value.clone();
 
   // ---------------------------------------------------------------- karoo
@@ -138,7 +138,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const FOG = {
     savanna: new THREE.Fog(col('#E8B386'), 80, 1300), macro: new THREE.Fog(col('#E9B88E'), 0.12, 1.15),
     nest: new THREE.Fog(col('#1C0F08'), 0.22, 0.75), city: new THREE.Fog(col('#D9A58A'), 260, 1500),
-    karoo: new THREE.Fog(col('#D9CDBE'), 500, 3200), steppe: new THREE.Fog(col('#A9B3C4'), 18, 190),
+    karoo: new THREE.Fog(col('#D9CDBE'), 800, 3800), steppe: new THREE.Fog(col('#A9B3C4'), 18, 190),
   };
 
   // ================================================================== overlay
@@ -188,10 +188,16 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   el.coolIn.style.color = '#8FD3FF'; el.warmOut.style.color = '#FFB27A';
   el.plate.parentNode.insertBefore(el.plate, el.plate.parentNode.firstChild);
   const leaders = {
-    burj: ov.line('#CFE3F5', 4), noPlan: ov.line(P.accent, 12), noBoss: ov.line(P.accent, 12), fresh: ov.line('#F7F3EC', 4),
+    burj: ov.line('#CFE3F5', 4), noPlan: ov.line(P.accent, 10), noBoss: ov.line(P.accent, 10), fresh: ov.line('#F7F3EC', 4),
     tunnels: ov.line('#FFC27A', 4), noAC: ov.line(P.accent, 12), coolIn: ov.line('#8FD3FF', 4), warmOut: ov.line('#FFB27A', 4),
     tl1: ov.line('#E8B15A', 34), tl2: ov.line('#7FE0FF', 34), tlBase: ov.line('rgba(255,255,255,0.25)', 34),
   };
+  // strikes are drawn above the words they cross out (the leaders layer sits under the text)
+  const topSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  topSvg.setAttribute('width', 1080); topSvg.setAttribute('height', 1920);
+  topSvg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none';
+  ov.root.appendChild(topSvg); topSvg.appendChild(leaders.noAC);
+  el.sendLab2.style.fontSize = '54px';
   const setLine = (ln, pts, op = 1) => { ln.setAttribute('points', pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')); ln.style.opacity = op; };
   const hideLine = (ln) => setLine(ln, [{ x: 0, y: 0 }], 0);
   const fadeIn = (t, a, b = a + 0.3) => ramp(t, a, b, ease.out);
@@ -218,7 +224,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     const tgt = TGT0.clone().lerp(TGTW, k);
     let pos = tgt.clone().addScaledVector(dir, d);
     // after the pull-out: a slow drift (orbit + a little push); in the outro the same drift runs backwards into the push-in
-    const drift = ta >= 0 ? ramp(ta, 2.45, 6.2, ease.inOut) : 0.9 * (1 - ramp(ta, -7.6, -2.7, ease.inOut));
+    const drift = ta >= 0 ? ramp(ta, 1.7, 6.4, ease.out) : 0.9 * (1 - ramp(ta, -7.6, -2.7, ease.inOut));
     if (drift > 0) {
       const off = pos.clone().sub(tgt).applyAxisAngle(UPV, -0.12 * drift * (ta >= 0 ? 1 : -1)).multiplyScalar(1 - 0.06 * drift);
       pos = tgt.clone().add(off);
@@ -328,7 +334,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
           [s1, H.clone().add(V3(-52, 36, 48)), H.clone().add(V3(0, 0.5, 0)), 40],
         ]);
       }
-      case 'steppe': return { pos: L(V3(7.5, 1.6, 19), V3(9.5, 1.8, 18)), tgt: L(V3(-0.5, 2.6, -12), V3(1.5, 2.6, -12)), fov: 34 };
+      case 'steppe': return { pos: L(V3(7.5, 2.3, 19), V3(9.5, 2.5, 18)), tgt: L(V3(-0.5, 2.15, -12), V3(1.5, 2.15, -12)), fov: 34 };
     }
     return { pos: V3(0, 3, 16), tgt: V3(0, 3, 0), fov: 36 };
   }
@@ -498,9 +504,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
 
   function updateKaroo(t) {
     scene.background = null;
-    scene.environment = envKaroo; scene.environmentIntensity = 0.6;
-    sun.color.set('#FFE0B0'); sun.intensity = 3.2;
-    hemi.color.set('#A9C2E2'); hemi.groundColor.set('#8A6040'); hemi.intensity = 0.5;
+    scene.environment = envKaroo; scene.environmentIntensity = 0.42;
+    sun.color.set('#FFE0B0'); sun.intensity = 2.5;
+    hemi.color.set('#A9C2E2'); hemi.groundColor.set('#8A6040'); hemi.intensity = 0.38;
     karoo.set({ grow: ramp(t, A.africa + 0.3, A.still + 0.6), ringOn: fadeWin(t, A.y34 - 0.2, endOf('karoo') + 0.5, 0.3) * (0.7 + 0.3 * Math.sin(t * 6)) });
     const c = cameraFor('karoo', t);
     aimSun(KAROO_SUN, c.tgt, Math.min(260, Math.max(60, c.pos.distanceTo(c.tgt) * 1.1)), 1);
@@ -518,13 +524,13 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // ================================================================== overlays
   function overlays(t, name) {
     const ta = tau(t);
-    const plateOn = Math.max(fadeWin(ta, -0.6, A.mound1 - 0.05, 0.3), fadeWin(t, A.taller - 0.1, A.built - 0.12), fadeWin(t, A.blind - 0.15, A.without - 0.15, 0.15),
+    const plateOn = Math.max(fadeWin(ta, -0.6, A.taller, 0.3), fadeWin(t, A.taller - 0.1, A.built - 0.12), fadeWin(t, A.blind - 0.15, A.without - 0.15, 0.15),
       fadeWin(t, A.plan - 0.15, A.build - 0.12), fadeWin(t, A.piles - 0.2, A.lung - 0.15), fadeWin(t, A.breathes - 0.2, A.deep - 0.1),
       fadeWin(t, A.farm1 - 0.2, endOf('nest') - 0.05), fadeWin(t, A.zimbabwe - 0.2, endOf('city') - 0.05), fadeWin(t, A.guess1 - 0.2, endOf('steppe') - 0.05),
       fadeWin(t, A.like - 0.2, A.bec + 0.1));
     ov.place(el.plate, 0, 0, { anchor: 'tl', opacity: plateOn });
     // ---- hook
-    const ifOn = fadeWin(ta, -0.35, A.mound1 - 0.05, 0.3);
+    const ifOn = Math.min(fadeWin(ta, -0.35, A.taller + 0.1, 0.3), 1 - ramp(ta, A.taller - 0.2, A.taller - 0.02));
     place(el.if1, 540, 330, ifOn);
     place(el.if2, 540, 430, ifOn, popScale(t, A.size - 0.05));
     const kmOn = name === 'hook' ? fadeWin(t, A.taller - 0.1, A.built - 0.12, 0.2) : 0;
@@ -543,8 +549,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.noPlan, 540, 360, npOn, popScale(t, A.plan - 0.12));
     place(el.noBoss, 540, 480, nbOn, popScale(t, A.charge - 0.12));
     const s1 = ramp(t, A.plan + 0.15, A.plan + 0.45, ease.out), s2 = ramp(t, A.charge_e - 0.1, A.charge_e + 0.2, ease.out);
-    if (npOn > 0 && s1 > 0) setLine(leaders.noPlan, [{ x: 540 - 230, y: 362 }, { x: 540 - 230 + 460 * s1, y: 362 }], npOn); else hideLine(leaders.noPlan);
-    if (nbOn > 0 && s2 > 0) setLine(leaders.noBoss, [{ x: 540 - 230, y: 482 }, { x: 540 - 230 + 460 * s2, y: 482 }], nbOn); else hideLine(leaders.noBoss);
+    if (npOn > 0 && s1 > 0) setLine(leaders.noPlan, [{ x: 540 - 215, y: 414 }, { x: 540 - 215 + 430 * s1, y: 414 }], npOn); else hideLine(leaders.noPlan);
+    if (nbOn > 0 && s2 > 0) setLine(leaders.noBoss, [{ x: 540 - 215, y: 534 }, { x: 540 - 215 + 430 * s2, y: 534 }], nbOn); else hideLine(leaders.noBoss);
 
     // ---- build: "fresh mud" points at the glistening pile, then piles > pillars > arches
     const frOn = name === 'macro' ? fadeWin(t, A.fresh - 0.15, A.piles - 0.25, 0.2) : 0;

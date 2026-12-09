@@ -85,6 +85,10 @@ function tuskGeometry() {
   return g;
 }
 
+// the snow plain's height: long low swells, small drifts, hills far out (the herd stands on it)
+export const steppeH = (x, z) => 1.2 * (fbm(x * 0.01, z * 0.01, 3) - 0.5) + 0.12 * (fbm(x * 0.15, z * 0.15, 2) - 0.5)
+  + 40 * Math.max(0, (Math.sqrt(x * x + z * z) - 400) / 1100) ** 2 * fbm(x * 0.004, z * 0.004, 2);
+
 export function buildSteppe(P) {
   const group = new THREE.Group();
   const skyU = skyUniforms();
@@ -98,24 +102,48 @@ export function buildSteppe(P) {
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i), v = p.getZ(i);
     const x = Math.sign(u) * Math.abs(u) ** 2.2 * 1500, z = Math.sign(v) * Math.abs(v) ** 2.2 * 1500;
-    p.setXYZ(i, x, 2.5 * (fbm(x * 0.01, z * 0.01, 3) - 0.5) + 0.3 * (fbm(x * 0.15, z * 0.15, 2) - 0.5) + 40 * Math.max(0, (Math.sqrt(x * x + z * z) - 400) / 1100) ** 2 * fbm(x * 0.004, z * 0.004, 2), z);
+    p.setXYZ(i, x, steppeH(x, z), z);
   }
   g.computeVertexNormals();
-  const sm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+  // snow: wind-carved sastrugi, sparkle, dry grass poking through, and the herd's trampled trails with footprints
+  const trail = Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 1, 0));
+  const sm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.92, specularIntensity: 0.22, envMapIntensity: 0.8 });
   sm.onBeforeCompile = (sh) => {
+    sh.uniforms.uTr = { value: trail };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vW = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n ${NOISE}\n ${BUMP}\n varying vec3 vW; float gh;`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n ${NOISE}\n ${BUMP}\n varying vec3 vW; uniform vec4 uTr[5]; float gh;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 q = vW.xz;
-        float s1 = vnoise(vec2(q.x * 0.9 + q.y * 0.3, q.y * 3.5)), s2 = vnoise(q * 6.);
-        float drift = vnoise(vec2(q.x * 0.12 + q.y * 0.05, q.y * 0.5)) ;
-        vec3 col = vec3(0.95, 0.96, 0.99) * (0.86 + 0.14 * s2) * (0.92 + 0.1 * drift);
+        float dist = length(vW - cameraPosition);
+        // sastrugi: wind ridges, mildly stretched across the wind, at three sizes
+        float r1 = vnoise(vec2(q.x * 0.35 + q.y * 0.12, q.y * 0.9));
+        float r2 = vnoise(vec2(q.x * 1.6 + q.y * 0.5, q.y * 3.2));
+        float s2 = vnoise(q * 7.);
+        float drift = vnoise(q * 0.05);
+        vec3 col = vec3(0.97, 0.97, 0.98) * (0.9 + 0.1 * s2) * (0.94 + 0.08 * drift);
+        // wind-packed crust: slightly greyer, glazed patches between the ridges
+        col *= 1. - 0.07 * smoothstep(0.55, 0.8, vnoise(q * 0.4 + 3.1));
         // glints of ice crystals
-        vec2 gc = cell2(q * 40.); col += vec3(1.2) * step(0.985, gc.y) * (1. - smoothstep(0.05, 0.12, gc.x));
-        // tufts of dead grass poking through
-        float tuft = smoothstep(0.72, 0.85, vnoise(q * 1.7)) * smoothstep(0.5, 0.7, vnoise(q * 0.2));
-        col = mix(col, vec3(0.55, 0.48, 0.38), tuft * 0.5);
-        gh = 0.25 * drift + 0.06 * s1 + 0.008 * s2;
+        vec2 gc = cell2(q * 40.); col += vec3(1.4) * step(0.985, gc.y) * (1. - smoothstep(0.05, 0.12, gc.x)) * smoothstep(40., 8., dist);
+        // tufts of dry grass poking through the snow: speckles of straw and dark stems in patches
+        float patchG = smoothstep(0.55, 0.75, vnoise(q * 0.16 + 7.3)) * smoothstep(0.35, 0.65, vnoise(q * 1.1));
+        float stems = smoothstep(0.5, 0.75, vnoise(vec2(q.x * 30., q.y * 8.))) * patchG;
+        col = mix(col, mix(vec3(0.62, 0.52, 0.34), vec3(0.28, 0.22, 0.15), smoothstep(0.6, 0.9, vnoise(q * 13.))), clamp(stems * 1.3, 0., 0.85));
+        // the herd's trail: trampled grey snow with two rows of deep round footprints behind each mammoth
+        float tr = 0., prints = 0.;
+        for (int i = 0; i < 5; i++) {
+          vec4 T = uTr[i];
+          float dz = (q.y - T.y) / T.z, behind = T.x - q.x;
+          float band = smoothstep(1.1, 0.55, abs(dz)) * smoothstep(-0.6, 0.6, behind) * smoothstep(90., 20., behind);
+          tr = max(tr, band);
+          float row = abs(abs(dz) - 0.42);
+          float fx = fract((q.x + step(0., dz) * 0.55 * T.z) / (1.1 * T.z)) - 0.5;
+          float pr = smoothstep(0.26, 0.12, length(vec2(fx * 1.1 * T.z, row * T.z)) / T.z) * smoothstep(-0.2, 0.8, behind) * smoothstep(90., 10., behind);
+          prints = max(prints, pr);
+        }
+        col = mix(col, col * vec3(0.84, 0.85, 0.88), tr * 0.6);
+        col = mix(col, vec3(0.62, 0.66, 0.74), prints * 0.65);
+        gh = 0.14 * r1 + 0.035 * r2 + 0.006 * s2 - 0.05 * tr * vnoise(q * 3.) - 0.09 * prints;
         diffuseColor.rgb = col;`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = bumpN(-vViewPosition, normal, gh, 1.0);');
   };
@@ -201,7 +229,8 @@ export function buildSteppe(P) {
     members.forEach((m, i) => {
       // a stride is about 2.2 m at full size
       const x = m.x0 + walk * m.sp;
-      o.position.set(x, 0, m.z); o.rotation.set(0, 0, 0); o.scale.setScalar(m.s); o.updateMatrix();
+      o.position.set(x, steppeH(x, m.z) - 0.12 * m.s, m.z); o.rotation.set(0, 0, 0); o.scale.setScalar(m.s); o.updateMatrix();
+      trail[i].set(x + 0.9 * m.s, m.z, m.s, 0);
       herd.setMatrixAt(i, o.matrix); tusks.setMatrixAt(i, o.matrix);
       iPh.setXY(i, (walk / (2.2 * m.s)) * 6.2832 + m.ph, 1);
     });

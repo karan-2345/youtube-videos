@@ -75,30 +75,41 @@ export function buildKaroo(P) {
         vec2 hm = heu(q + vec2(vnoise(q * 0.08), vnoise(q * 0.08 + 5.)) * 3.);
         float r = hm.x;
         float n1 = fbm(q * 0.004), n2 = vnoise(q * 0.05), n3 = vnoise(q * 0.6);
-        // the matrix: ochre sand under grey-green shrubs
-        vec3 sand = mix(vec3(0.56, 0.32, 0.19), vec3(0.68, 0.43, 0.27), n2);
+        float near = smoothstep(3., 0.6, fw * 20.);
+        // the matrix: red-brown sand under a dense speckle of grey-green shrubs; from high up the shrubs average into
+        // a darker, patchy olive-brown (never a flat colour)
+        vec3 sand = mix(vec3(0.6, 0.33, 0.18), vec3(0.7, 0.42, 0.24), n2);
         vec2 sc = cell2(q * 0.75);
         float shrub = (1. - smoothstep(0.2, 0.5, sc.x)) * step(0.35, sc.y);
-        vec3 col = mix(sand, mix(vec3(0.3, 0.34, 0.24), vec3(0.42, 0.44, 0.3), sc.y), shrub * smoothstep(3., 0.6, fw * 20.) );
-        col = mix(col, mix(sand, vec3(0.4, 0.37, 0.22), 0.35), smoothstep(0.6, 3., fw * 20.));
-        // spring flowers in drifts: orange, with yellow and white
-        float fl = smoothstep(0.55, 0.8, fbm(q * 0.012 + 3.) + 0.2 * n2) * 0.8;
+        vec3 shrubC = mix(vec3(0.26, 0.29, 0.19), vec3(0.4, 0.41, 0.27), sc.y);
+        float cover = 0.32 + 0.3 * vnoise(q * 0.09 + 2.) + 0.18 * vnoise(q * 0.31);       // shrub cover, patchy
+        vec3 avg = mix(sand, shrubC * 1.05, cover);
+        vec3 col = mix(avg, mix(sand, shrubC, shrub), near);
+        // bush clumps a few metres across: the dark speckle that shows from the air
+        float mid = smoothstep(16., 5., fw * 20.) * (1. - near * 0.6);
+        vec2 sc3 = cell2(q * 0.21 + 3.7);
+        float clump = (1. - smoothstep(0.12, 0.42, sc3.x)) * step(0.42, sc3.y);
+        col = mix(col, shrubC * (0.7 + 0.3 * sc3.y), clump * mid * 0.8);
+        // spring flowers in drifts: Namaqualand daisies, orange with yellow and white
+        float fl = smoothstep(0.58, 0.8, fbm(q * 0.012 + 3.) + 0.2 * n2) * (0.55 + 0.45 * vnoise(q * 0.2 + 9.));
         vec2 fc = cell2(q * 2.3 + 7.);
         float dot1 = (1. - smoothstep(0.15, 0.45, fc.x));
         vec3 fcol = fc.y < 0.6 ? vec3(0.96, 0.42, 0.04) : (fc.y < 0.85 ? vec3(0.98, 0.76, 0.1) : vec3(0.95, 0.94, 0.88));
-        float far = smoothstep(0.4, 3., fw * 20.);
-        col = mix(col, mix(fcol * dot1 + col * (1. - dot1), vec3(0.92, 0.46, 0.1), far * 0.8), fl * 0.85);
-        // heuweltjies: a pale bare crown, a ring of bright succulents flowering purple and white
-        float crown = 1. - smoothstep(0.35, 0.75, r);
-        float ring = smoothstep(0.45, 0.8, r) * (1. - smoothstep(0.95, 1.25, r));
-        col = mix(col, vec3(0.8, 0.7, 0.56) * (0.85 + 0.25 * n3), crown * 0.8);
-        vec3 succ = mix(vec3(0.34, 0.46, 0.24), vec3(0.62, 0.3, 0.6), smoothstep(0.45, 0.75, vnoise(q * 0.9 + hm.y * 30.)) * 0.8);
-        succ = mix(succ, vec3(0.9, 0.88, 0.9), smoothstep(0.75, 0.92, vnoise(q * 1.7)) * 0.4);
-        col = mix(col, succ, ring * 0.8);
+        col = mix(col, mix(col, fcol, dot1), fl * near);
+        col = mix(col, vec3(0.9, 0.42, 0.08), fl * (1. - near) * 0.7);
+        // heuweltjies: a paler, bare, slightly raised crown (fine calcrete-rich soil) inside a ring of greener,
+        // denser bushes and succulents; from the air a polka-dot pattern, at low level a soft-edged clearing
+        float crown = 1. - smoothstep(0.3, 0.8, r);
+        float ring = smoothstep(0.45, 0.82, r) * (1. - smoothstep(0.92, 1.22, r));
+        vec3 crownC = mix(vec3(0.63, 0.5, 0.37), vec3(0.72, 0.6, 0.46), n3) * (0.9 + 0.15 * vnoise(q * 0.25 + hm.y * 9.));
+        col = mix(col, crownC, crown * 0.62 * (1. - 0.45 * clump * mid));
+        vec3 succ = mix(vec3(0.24, 0.33, 0.16), vec3(0.36, 0.44, 0.22), vnoise(q * 0.35 + hm.y * 30.));
+        succ = mix(succ, vec3(0.56, 0.3, 0.52), smoothstep(0.7, 0.9, vnoise(q * 0.9 + hm.y * 30.)) * 0.5 * near);
+        col = mix(col, succ, ring * (0.55 + 0.3 * near));
         // a dark trace of burrows on some crowns
-        col *= 1. - 0.25 * crown * smoothstep(0.6, 0.85, vnoise(q * 1.3));
-        col *= 0.88 + 0.22 * n1;
-        gh = 0.15 * shrub * smoothstep(3., 0.6, fw * 20.) + 0.06 * n3 + 0.1 * ring * vnoise(q * 2.);
+        col *= 1. - 0.2 * crown * smoothstep(0.6, 0.85, vnoise(q * 1.3)) * near;
+        col *= 0.86 + 0.24 * n1;
+        gh = 0.15 * shrub * near + 0.06 * n3 + 0.1 * ring * vnoise(q * 2.);
         diffuseColor.rgb = col;`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = bumpN(-vViewPosition, normal, gh, 1.0);');
   };
