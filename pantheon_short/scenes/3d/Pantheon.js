@@ -373,8 +373,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     setLine(ln, [{ x: s.x, y: s.y }, { x: lx, y: ey }], o);
   }
   function dimension(ln, a, b, o) {
-    if (o <= 0.001) { hideLine(ln); return; }
     const sa = S(a), sb = S(b);
+    if (o <= 0.001) { hideLine(ln); return { x: (sa.x + sb.x) / 2, y: (sa.y + sb.y) / 2 }; }
     // an arrow both ways: a line with two short bars at the ends
     const dx = sb.x - sa.x, dy = sb.y - sa.y, L = Math.max(1, Math.hypot(dx, dy)), nx = -dy / L * 16, ny = dx / L * 16;
     setLine(ln, [{ x: sa.x + nx, y: sa.y + ny }, { x: sa.x - nx, y: sa.y - ny }, { x: sa.x, y: sa.y }, { x: sb.x, y: sb.y }, { x: sb.x + nx, y: sb.y + ny }, { x: sb.x - nx, y: sb.y - ny }], o);
