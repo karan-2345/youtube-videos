@@ -38,6 +38,10 @@ re-explain anything. Keep the user posted in a line or two as each stage finishe
   a procedural Egyptian wall painting, a lab table-top with a deformable sand tray, and a macro grain pile.
   `ice_short/scenes/3d/lib/` has a Gerstner sea, a sailing ship with a cutaway hold, 1800s people, a harbour town,
   melting ice, an antique globe with real coastlines, and rooms (a ship's hold, a cell, a winter pond, a desk).
+  `termite_short/scenes/3d/lib/` has a millimetre-scale insect with a gait, a cutaway mound with air flow, a savanna
+  with night, a fungus comb, a dusk city with an office block, an aerial plain, mammoths in snow and a skyscraper.
+- Engagement (the user asked for it): give viewers a reason to comment (a question with a held answer), and end
+  with a like prompt tied to the subject and a share prompt aimed at a person; the pinned comment repeats the question.
 - Frame 0 must already move and show the promise; top text sits in y 240 to 700; captions use y 1330 to 1470;
   keep numbers inside the 3:4 crop (y 240 to 1680).
 - Check that every `A.xxx` in the scene exists in `scene.json` (else black frames), that no anchor shares a beat's

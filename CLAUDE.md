@@ -95,6 +95,24 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `termite_short/scenes/3d/lib/` has: a termite worker built in millimetres (tripod gait, antennae, setae,
+  translucent abdomen) and mud pellets, a cathedral mound with a clipping-plane cutaway (`clipIntersection`, a cap, a
+  knife wipe) and air-flow particles, a savanna with a night mode, a gyroid fungus comb (surface nets), an
+  Eastgate-like office block in a dusk/night city with X-ray air flow, a Karoo heuweltjie plain (one hash shared by JS
+  heights and GLSL colours), an Ice Age steppe with surface-nets mammoths, and a Burj-style tower.
+- The overlay's leader lines (`ov.line`) are drawn UNDER the text: a strike-through must go on an svg appended after
+  the text elements (`topSvg` in `termite_short/scenes/3d/Termite.js`) or the words hide it. Never strike through
+  "NO PLAN"-style text (it reads as the opposite): underline it. Contact sheets at 0.2 scale hide thin lines: check
+  overlays on full-size crops.
+- The hook camera must never come to a stop: start the slow drift while the pull-out is still easing out, and keep
+  the hook text up until the next text replaces it (no empty second in the first 3 s).
+- In a size comparison, check the compared object's screen position with `dbg.scr(x, y, z)` at that moment; keep
+  it at the same depth as the subject and fully in frame (the termite Burj was half off the edge in the preview).
+- Snow seen at a grazing angle under a low backlight reads as water: avoid stretched stripe noise, add footprints
+  and trails, dry grass tufts, `specularIntensity` about 0.2, and a higher camera. Stand animals on the terrain height
+  (`steppeH`), or they look as if they are wading.
+- A terrain shader that fades detail by `fwidth` goes soft like felt from the air: add a mid layer (clumps a few
+  metres across) that still shows from high up.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,13 +129,17 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-09)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The termite Short (`termite_short/`, "If termites were our size...") was delivered on 2026-12-09; see
+  `termite_short/HANDOFF.md`. Its hook is built for retention (motion in frame 0, a scale reveal by 3 s) and it asks
+  for engagement: a guess in the comments (with a music hush and a counter), a like prompt and a share prompt.
+  The user asked for these engagement prompts: keep doing them in new Shorts.
+- Ice (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user
+  hasn't said which are uploaded.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
+  Pisa), or the user's own hook or idea card, used word for word. If the user's message still has a template
+  placeholder instead of a hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
 - The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
@@ -134,3 +156,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| If termites were our size... (termite mounds) | `termite_short/` | 70.5 s | delivered 2026-12-09 |
