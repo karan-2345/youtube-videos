@@ -29,6 +29,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const A = data.anchors, P = data.palette, D = data.duration;
   const CUTS = data.shots.cuts;
   const Q = new URLSearchParams(location.search);
+  if (Q.has('cover')) document.getElementById('overlay').style.visibility = 'hidden';   // the cover is the bare frame
   const SS = Number(Q.get('ss') || 1.5);
   const OMEGA = 2 * Math.PI / D;
   const tau = (t) => (t < D * 0.5 ? t : t - D);

@@ -2,8 +2,8 @@
 
 ## Status
 
-In progress (2026-12-09): script, facts (ALL PASS), voice, all ten shots, sound and music are done; the full render,
-assemble, cover and checks come next. Measurements go here when the final is made.
+Delivered 2026-12-09 (measurements below). Finals in `renders/final/`: `termite_short.mp4` (captioned),
+`termite_short_clean.mp4`, `cover.png`, `upload.md`, `captions/termite_short.srt`.
 
 The user's idea card: "The 6-Ton Home Built Without Tools" (termite mounds: air conditioning, fungus gardens, no
 blueprint, how do they coordinate?). Their priorities: a hook that stops the scroll in the first 2-3 seconds, strong
@@ -43,3 +43,20 @@ Voice: Kokoro `af_heart`, speed 0.95.
   switched on by the scene's `look().dof`; macro shots get a shallow focus automatically.
 - **Loop:** the outro uses the hook camera at negative time (`tau`), the tower sinks again before the end, and every
   periodic motion uses whole multiples of 2π/D. Seam (still at 70.46 s vs 0): 3.1 levels.
+
+## Fixed after the preview (every 4th frame, reviewed on contact sheets)
+
+- Hook: the "IF TERMITES WERE OUR SIZE..." text stayed up only to 2.0 s and the camera stopped dead from 2.2 to 3 s:
+  the text now holds until "2 KM TALL" replaces it, and the slow orbit starts while the pull-out is still easing out.
+- The skyscraper stood half off the right edge: moved to (2.05, 0, 1.25), beside the mound at the same depth.
+- "NO PLAN / NO BOSS" had red lines through the words (reads as the opposite): now red underlines.
+- The strike through "AIR CONDITIONING" was hidden under the text: strikes now live on an svg above the text.
+- City: the cyan mound outline was mostly out of frame: it now stands beside the office block (scale 6.2).
+- Steppe: the snow read as a lake and the mammoths seemed to wade (they stood at y = 0 on ±1.3 m terrain): new snow
+  shader (sastrugi, dry grass tufts, trampled trails with footprints behind each mammoth, low specular), the herd on
+  `steppeH`, a higher camera.
+- Karoo aerial looked like cells on a slide: red-brown sand under patchy shrub cover, bush clumps that show from the
+  air, paler crowns with green rings, less sun and haze.
+- Outro: "HUMANS ARE THE BEST BUILDERS" ran edge to edge: 54 px.
+- Cover: the 5.4 s frame (the skyscraper beside the mound), "BUILT / BLIND" in the sky right of the spire, inside the
+  3:4 crop; `Q=cover=1` hides the overlay.
