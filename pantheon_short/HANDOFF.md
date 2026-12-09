@@ -2,7 +2,9 @@
 
 ## Status
 
-**Delivered 2026-12-09.** MEASUREMENTS. The user hasn't said yet whether it's uploaded.
+**Delivered 2026-12-09.** Final: 1080 x 1920, 60 fps, 4123 frames, 68.72 s; -14.0 LUFS integrated, true peak
+-1.1 dBTP (after AAC), LRA 1.8 LU; the SRT equals the script (210 words); loop seam (last frame -> first) 0.91 mean
+levels against 0.64-0.71 for an ordinary frame step. The user hasn't said yet whether it's uploaded.
 
 The user asked for a "cut-away" Short, was offered four ideas (Pantheon dome, Mary Rose, Antikythera mechanism,
 Colosseum hypogeum) and picked the Pantheon's dome. The hook was written for it (no hook was given).
@@ -56,3 +58,13 @@ Voice: Kokoro `af_heart`, speed 0.95.
 | `scenes/3d/lib/lab.js` | the tank (heavy stone, pumice), the rusting beam and the Roman block |
 | `scenes/3d/lib/figures.js` | people (from the ice Short) with a `tourist` wardrobe |
 | `tools/sfx.py`, `music.py` | effects and cue sheet; the organ-and-harp bed |
+
+## Render notes
+
+- The full render (3 workers, ss=1.5) was killed at about 80 % when the cloud session's worker restarted; the
+  segment mp4s had no moov atom. Their frames were recovered by walking the length-prefixed NALs in `mdat` with the
+  SPS/PPS from a reference encode made with the same x264 settings, and the rest was rendered in resumable 100-frame
+  chunks (`capture.js range`) started with `setsid nohup`. All 13 parts were joined at crf 12 into
+  `renders/scene.mp4`; every join was checked against an ordinary frame step (no jump).
+- One chunk failed at first: `dimension()` in `Pantheon.js` returned `undefined` when its fade was 0 and
+  `overlays()` read `.x` from it. It now always returns the midpoint.

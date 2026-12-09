@@ -95,6 +95,17 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- A restart of the cloud session's worker kills background renders (even under `nohup`), and the segment mp4s are left
+  without a moov atom. Render long films as resumable chunks (`capture.js range` in 100-frame pieces, skipping ones
+  already done, started with `setsid nohup`) and check each chunk's frame count with ffprobe (a worker loop can say
+  "done" after a failed chunk). The frames of a moov-less mp4 can be saved: encode a few frames with the same x264
+  settings to get the SPS/PPS, walk the 4-byte length-prefixed NALs in `mdat`, write Annex B and read it with
+  `ffmpeg -r 60 -f h264` (see `pantheon_short/HANDOFF.md`).
+- An overlay helper must return a usable value at every time, including when it is faded to 0: one that returned
+  `undefined` at a fade edge threw in `overlays()` and failed a chunk that the stills had never hit.
+- `pantheon_short/scenes/3d/lib/` has: a procedural Pantheon with a cutaway section shader (aggregate bands, stress
+  map, force chevrons, a climbing glow), sinking coffers, a Roman piazza and city, rain through an oculus, a bird
+  flock, and a studio with a float/sink tank and a rusting rebar beam.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,13 +122,14 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-09)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
+- The Pantheon dome Short (`pantheon_short/`, a cutaway) was delivered on 2026-12-09; see `pantheon_short/HANDOFF.md`.
+  Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the
+  user hasn't said which are uploaded.
+- Next: whichever idea the user picks from `IDEAS.md` (older ideas, five landmarks, and the three cutaway ideas not
+  made: Mary Rose, Antikythera mechanism, Colosseum hypogeum), or the user's own hook, used word for word. If the
+  user's message still has a template placeholder instead of a hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
 - The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
@@ -134,3 +146,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| The Pantheon's dome: lighter and thinner the higher it climbs (cutaway) | `pantheon_short/` | 68.7 s | delivered 2026-12-09 |
