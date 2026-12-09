@@ -113,6 +113,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   (`steppeH`), or they look as if they are wading.
 - A terrain shader that fades detail by `fwidth` goes soft like felt from the air: add a mid layer (clumps a few
   metres across) that still shows from high up.
+- A grainy, detailed 70 s film at crf 18 came out at 154 MB (too big for git): `termite_short/tools/assemble.py`
+  caps the encode at 10.5 Mbit/s (`-maxrate 10.5M -bufsize 21M`), which keeps a 70 s final under 100 MB.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 

@@ -10,6 +10,17 @@ blueprint, how do they coordinate?). Their priorities: a hook that stops the scr
 storytelling after it, top-quality animation, and prompts that make people comment, like and share.
 Voice: Kokoro `af_heart`, speed 0.95.
 
+## Measurements (final)
+
+- `termite_short.mp4`: 4229 frames at 60 fps, 70.48 s, 1080 x 1920, 94.8 MB (crf 18 capped at 10.5 Mbit/s; uncapped it
+  was 154 MB, too big for git); `_clean` 94.8 MB.
+- Loudness: -13.9 LUFS integrated, true peak -2.1 dBFS, LRA 2.0 LU (voice -22.4, SFX 8 LU under, music 12 LU under and
+  ducked; drums from the build to the outro, a music hush on "guess in the comments").
+- Captions: SRT text equals the script word for word (203 words).
+- Loop seam (exact last frame vs frame 0): 2.60 levels mean difference, against 2.19 for an ordinary step (0 -> 1).
+- Full render: 3 workers at ss 1.5, 6009 s wall (0.70 frames/s; the middle segment with the nest comb and the city was
+  the slowest, about 0.26 frames/s).
+
 ## Script (`config/narration.py`, 203 words, 70.5 s)
 
 | Beat | What happens on screen |

@@ -47,7 +47,7 @@ Blind, 5 mm long, no plan and no boss 🐜 and they still build towers that woul
 walls that breathe like a lung, a fungus farm underground, and a design architects copied. Guess how old the oldest
 mound is before the answer drops 👇
 
-#termites #nature #science #animals #architecture #biomimicry #insects #engineering #didyouknow #learnontiktok
+#termites #nature #science #animals #architecture #biomimicry #insects #engineering #didyouknow #reels
 
 ## Pinned comment
 
