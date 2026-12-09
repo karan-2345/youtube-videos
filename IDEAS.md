@@ -47,4 +47,22 @@ as `pyramid_short/`). Facts not checked yet:
 > "The clock in Big Ben's tower is kept on time by a little stack of old pennies, because adding just one coin to its
 > giant pendulum makes the clock gain almost half a second a day."
 
+**Cut-away ideas** (proposed 2026-12-09; the user picked the Pantheon's dome, made as `pantheon_short/`). Facts not
+checked yet:
+
+**The Mary Rose**
+> "Henry VIII's favourite warship rolled over and sank in front of him in 1545, and because the mud swallowed half of
+> her, the inside of a Tudor warship survived for 437 years."
+- 3D: the ship cut open along her length, the mud line across her, the decks with guns, longbows and the crew's things.
+
+**The Antikythera mechanism**
+> "A lump of corroded bronze pulled from a Greek shipwreck in 1901 turned out to be a two-thousand-year-old computer,
+> because hidden inside it are dozens of tiny gears that predicted eclipses."
+- 3D: the corroded lump turning, X-ray style, into the full gear train with its dials moving.
+
+**The Colosseum's hidden basement**
+> "The floor of the Colosseum hid a maze of tunnels two storeys deep, because the Romans built lifts down there that
+> could raise a lion into the arena as if out of nowhere."
+- 3D: the arena floor cut away over the hypogeum, a capstan lift raising a cage to a trapdoor.
+
 Add new ideas here, with the hook line, the surprise and the 3D picture.
