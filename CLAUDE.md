@@ -95,6 +95,26 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `bees_short/scenes/3d/lib/` has: instanced honeycomb with wax and honey shaders (`comb.js`), bees with IK legs
+  (walk, fly, hang from a bar), a hollow tree cut open in a golden-hour forest, a studio with a scale and LCD, an
+  airliner cut-away over a shader cloud sea, the James Webb Telescope, and a heat-camera look (materials write
+  temperature as grey when `uTherm` = 1; `runtime.js` maps it through an ironbow palette with `look.thermal`).
+  Whip pans there: roll the camera +-0.85 rad over 0.2 s each side, with `look.ca` (chromatic aberration) and 5 blur
+  samples.
+- Reconfigure the same few lights per set (colour, intensity, position, shadow camera) instead of giving each set its
+  own lights: the light count is part of every shader's key, so a set change with other lights recompiles everything.
+- `ExtrudeGeometry` on traced outlines can give NaN normals (white sparkles under bloom): build those faces with
+  explicit normals.
+- Never bob or roll a set's root when the camera is close to it: the whole set moves under the camera (the airliner
+  cabin's first frame went blank white). Move only far parts, or move the camera with them.
+- A cut-away (clipping plane, DoubleSide) shows the inside of solid bodies through the cut, and their back faces
+  catch stray highlights (glowing streaks in the honey): paint back faces a flat body colour with `gl_FrontFacing`,
+  but not on thin walls whose inner faces are seen normally.
+- Keep 3D readouts (an LCD, a counter on an object) and labelled props out of the caption band (1330-1470) while
+  captions show: frame from further back rather than accept them under the words. `tag()` in Bees.js clamps labels
+  to y 330-1640.
+- `node tools/capture.js preview 5 renders/preview/preview.mp4 3` with `Q="ss=1&blur=0"` took only 4 minutes in
+  bees_short (825 frames): run it before every full render.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,12 +131,17 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-11)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
+- The bees Short (`bees_short/`, "Bees build better than engineers", honeycomb hexagons) was delivered on 2026-12-11;
+  see `bees_short/HANDOFF.md`. The user asked for a "cut-away" Short, was offered four ideas, and sent their own idea
+  instead (a screenshot of a Meta AI page-assistant idea) with "great interesting hook and animation" and "great
+  cinematic transition": they like whip pans, match cuts and flashes between shots. Ice King (2026-11-27), pyramid,
+  fat and Pisa were delivered before it; the user hasn't said which are uploaded.
+- An idea the user sends may carry a caption with a wrong claim (the bees one said wax is heated "to 104 °F until
+  physics shapes it", which measurements contradict): check it like any claim and tell the user.
+- Next: whichever idea the user picks from `IDEAS.md` (three older ideas, five landmarks, three cut-aways: Statue of
+  Liberty's skeleton, Taipei 101's damper ball, Hoover Dam's pipes), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
@@ -134,3 +159,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Bees build better than engineers (honeycomb hexagons) | `bees_short/` | 68.7 s | delivered 2026-12-11 |

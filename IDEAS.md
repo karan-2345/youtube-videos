@@ -47,4 +47,28 @@ as `pyramid_short/`). Facts not checked yet:
 > "The clock in Big Ben's tower is kept on time by a little stack of old pennies, because adding just one coin to its
 > giant pendulum makes the clock gain almost half a second a day."
 
+**Cut-away ideas** (proposed 2026-12-11 with Venice above; the user chose their own bees idea instead, made as
+`bees_short/`). Numbers checked quickly through search only; source every claim before writing:
+
+**The Statue of Liberty's hidden skeleton**
+> "The Statue of Liberty's copper skin is only as thick as two pennies pressed together, so she should have crumpled in
+> the first big storm, but hidden inside her is an iron skeleton built by the man who went on to build the Eiffel Tower."
+- Surprise: the skin hangs from flat iron bars that bend like springs, so she sways (about 3 in; the torch about 6 in
+  in 50 mph winds; NPS Statue Statistics).
+- 3D: the copper skin peels away panel by panel to show Eiffel's central tower and the web of bars; a gust flexes it.
+
+**The giant ball inside Taipei 101**
+> "Near the top of one of the world's tallest skyscrapers hangs a steel ball heavier than four hundred cars, and it's
+> there because when a typhoon pushes the tower one way, the ball swings the other way and calms it down."
+- Surprise: 660 tonnes, hung between about floors 87 and 92, cuts sway by up to 40 % (the builder's figure); its
+  biggest swing was 1 m in Typhoon Soudelor (2015).
+- 3D: the tower sliced open at the top, the gold ball swinging against the storm while the building steadies.
+
+**Hoover Dam has almost 600 miles of pipe inside it**
+> "When they built the Hoover Dam, the concrete was going to stay hot for 125 years, so they buried almost 600 miles
+> of pipe inside it and pumped ice-cold water through it, and those pipes are still in there today."
+- Surprise: setting concrete heats itself; poured as one block it would have taken 125 years to cool (Bureau of
+  Reclamation), so it was built as columns with 582 miles of pipe, later filled with grout.
+- 3D: the dam cut open to show its blocks and coiled pipes glowing from hot red to cold blue.
+
 Add new ideas here, with the hook line, the surprise and the 3D picture.
