@@ -27,6 +27,12 @@ def build() -> Path:
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
                    env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
     im = Image.open(frame).convert("RGB")
+    # a soft dark band behind the title, so gold letters read on the gold comb
+    band = Image.new("L", im.size, 0)
+    for yy in range(0, 900):
+        a_ = 1.0 if 230 <= yy <= 620 else max(0.0, 1 - (230 - yy) / 230) if yy < 230 else max(0.0, 1 - (yy - 620) / 280)
+        ImageDraw.Draw(band).line([(0, yy), (1080, yy)], fill=int(120 * a_))
+    im = Image.composite(Image.new("RGB", im.size, (12, 6, 2)), im, band)
     font_path = ROOT / "assets" / "fonts" / "Inter-VariableFont_opsz,wght.ttf"
     y = 290
     for text, color in LINES:
