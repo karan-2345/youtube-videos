@@ -321,7 +321,24 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     [7.6, V3(1.5, 9.5, 24), V3(1.0, 9.0, HERO_FACE), 40],
     [12.6, V3(-0.6, 10.0, 18.5), V3(-0.4, 9.6, HERO_FACE), 40],
   ];
-  const hookPath = makePath(HK);
+  const hookRaw = makePath(HK);
+  // The loop point (tau 0) is a key where the push-in's speed halves; across +-SW seconds the camera follows a
+  // Hermite curve between the raw path's ends (matching their velocities), so the replay never brakes at the seam.
+  const SW = 0.5;
+  const hermite = (a, va, b, vb, s, L) => {
+    const s2 = s * s, s3 = s2 * s;
+    return a.clone().multiplyScalar(2 * s3 - 3 * s2 + 1).addScaledVector(va, (s3 - 2 * s2 + s) * L)
+      .addScaledVector(b, -2 * s3 + 3 * s2).addScaledVector(vb, (s3 - s2) * L);
+  };
+  const vel = (tt, k) => hookRaw(tt + 0.01)[k].clone().sub(hookRaw(tt - 0.01)[k]).multiplyScalar(50);
+  const hookPath = (tt) => {
+    const r = hookRaw(tt);
+    if (Math.abs(tt) >= SW) return r;
+    const s = (tt + SW) / (2 * SW), a = hookRaw(-SW), b = hookRaw(SW);
+    r.pos = hermite(a.pos, vel(-SW, 'pos'), b.pos, vel(SW, 'pos'), s, 2 * SW);
+    r.tgt = hermite(a.tgt, vel(-SW, 'tgt'), b.tgt, vel(SW, 'tgt'), s, 2 * SW);
+    return r;
+  };
   const PATHS = {
     wax: makePath([
       [12.609, st(2.6, 5.6, 4.2), st(0.12, 6.75, -0.6), 28],
