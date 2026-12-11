@@ -115,6 +115,12 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   to y 330-1640.
 - `node tools/capture.js preview 5 renders/preview/preview.mp4 3` with `Q="ss=1&blur=0"` took only 4 minutes in
   bees_short (825 frames): run it before every full render.
+- A camera key exactly at the loop point (tau 0) with a fast segment on one side and a slow one on the other makes
+  the replay brake on frame 0 (the seam measured 1.8x an ordinary step). Check `dbg.cam` positions for the frames
+  either side of the seam before the full render; `bees_short` eases the speed with a Hermite blend over +-0.5 s.
+- Heavy film grain can push a 69 s final at crf 18 past GitHub's 100 MB file limit (bees: 113 MB). Commit copies at
+  crf 19.5 and send the user the crf 18 `_full` file (git-ignored) with SendUserFile: they asked for the
+  full-quality file in the chat, to download from there.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 

@@ -2,8 +2,13 @@
 
 ## Status
 
-**Delivered 2026-12-11.** Final `renders/final/bees_short.mp4`: 1080x1920, 60 fps, 4122 frames, 68.7 s.
-RESULTS_LINE
+**Delivered 2026-12-11.** Final `renders/final/bees_short.mp4`: 1080x1920, 60 fps, 4122 frames, 68.7 s; -14.0 LUFS
+integrated, true peak -1.8 dBTP; SRT text equals `narration.py` (195 words); loop seam (frame 4121 -> 0) 6.6 levels
+against 5.6 and 5.3 for the frames either side. Full render 3509 s on 3 workers (1.17 frames/s); frames 0-31 and
+4090-4121 were re-rendered after easing the camera across the loop point (it used to brake there) and spliced in.
+The repo copies are encoded at crf 19.5 (crf 18 gave 113 MB, over GitHub's limit); the user was sent
+`bees_short_full.mp4` (crf 18, 114 MB, git-ignored), as they asked for the full-quality file in the chat.
+The user hasn't said yet whether it's uploaded.
 
 The user asked for a cut-away Short, then sent their own idea instead of the four proposed (a Meta AI page-assistant
 idea, "Bees Build Better Than Engineers"), asking for "great interesting hook and animation" and "great cinematic
