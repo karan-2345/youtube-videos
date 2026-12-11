@@ -239,16 +239,19 @@ def assemble() -> dict:
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
     total = timing["frames"] / style.FPS
-    # crf 19.5: the grain makes crf 18 come out at 113 MB, over GitHub's 100 MB file limit (no visible difference)
+    # the repo copies use crf 19.5: the grain makes crf 18 come out at about 113 MB, over GitHub's 100 MB file limit.
+    # _full (crf 18, git-ignored) is the full-quality file sent to the user.
     enc = ["-c:v", "libx264", "-preset", "slow", "-crf", "19.5", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", str(SR),
            "-movflags", "+faststart"]
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
     outs = {}
-    for suffix, vf in (("", f"subtitles={ass.relative_to(ROOT).as_posix()}:fontsdir=assets/fonts,{tag}"), ("_clean", tag)):
+    subs = f"subtitles={ass.relative_to(ROOT).as_posix()}:fontsdir=assets/fonts,{tag}"
+    full = [x if x != "19.5" else "18" for x in enc]
+    for suffix, vf, e in (("", subs, enc), ("_clean", tag, enc), ("_full", subs, full)):
         out = FINAL / f"{NAME}{suffix}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), "-vf", vf,
-                        "-map", "0:v", "-map", "1:a", *enc, "-t", f"{total:.4f}", str(out)], check=True, cwd=ROOT)
+                        "-map", "0:v", "-map", "1:a", *e, "-t", f"{total:.4f}", str(out)], check=True, cwd=ROOT)
         outs[suffix or "captioned"] = out
     silent = FINAL / f"{NAME}_silent.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(outs["_clean"]), "-map", "0:v", "-c", "copy", "-an",
