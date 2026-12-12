@@ -47,4 +47,29 @@ as `pyramid_short/`). Facts not checked yet:
 > "The clock in Big Ben's tower is kept on time by a little stack of old pennies, because adding just one coin to its
 > giant pendulum makes the clock gain almost half a second a day."
 
+**Cut-away ideas** (proposed 2026-12-12: slice something familiar open and show the hidden thing inside). Headline
+numbers checked only through WebSearch summaries so far:
+
+**Taipei 101's swinging ball**
+> "Near the top of one of the tallest towers on Earth, a steel ball as heavy as 440 cars hangs on cables, and when a
+> typhoon shoves the building, that ball swings to soak up the sway."
+- Surprise: 660 t, 5.5 m wide, 41 steel plates; Typhoon Soudelor (2015) swung it a full metre. Maker claims up to 40%
+  less sway (a company figure).
+- 3D: a storm, the tower slicing open floor by floor down to the gold ball swinging in its cradle.
+
+**The Statue of Liberty is thinner than two pennies**
+> "The Statue of Liberty's copper skin is thinner than two pennies stacked together, so she should have crumpled in the
+> first big storm, but hidden inside her is an iron skeleton built by the man who went on to build the Eiffel Tower."
+- Surprise: 3/32 in (2.4 mm), ~300 hammered sheets hung on 1,300+ springy iron bars so she sways instead of cracking.
+- 3D: the statue splitting open down the middle to show Eiffel's pylon and lattice. Hardest build (a human figure).
+
+**Venice stands on a forest** (see above), as a cut-away of the ground under the Salute church.
+
+**Hoover Dam's hidden pipes**
+> "If the Hoover Dam had been poured in one go, it would still be cooling down today, because setting concrete makes
+> its own heat, so the builders poured it in blocks and hid 582 miles of pipe inside to run ice-cold water through it."
+- Surprise: about 125 years to cool as one pour (quoted from Reclamation via secondary sources: confirm); the pipes are
+  still in there, grouted solid; the chiller plant could make 1,000 tons of ice a day.
+- 3D: the dam slicing open into its columns, hot glowing cores, blue pipes threading through and cooling them.
+
 Add new ideas here, with the hook line, the surprise and the 3D picture.
