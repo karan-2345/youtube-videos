@@ -2,7 +2,17 @@
 
 ## Status
 
-**In progress (2026-12-12):** the full render is running; assemble, cover, checks and delivery follow.
+**Delivered 2026-12-12** (captioned mp4, `cover.png`, `upload.md` sent; finals committed). The user hasn't said yet
+whether it is uploaded.
+
+Measured on `renders/final/kinesin_short.mp4`: 1080 x 1920, 60 fps, 4196 frames, 69.93 s; -14.0 LUFS integrated,
+true peak -1.9 dBTP, LRA 2.1 LU; SRT equals the script (200 words); loop seam (exact last frame vs frame 0) 5.9 levels
+against 4.9 for an ordinary frame step; master lag against the premix 0. The full render took 1 h 32 min (3 workers,
+ss=1.5, 0.76 frames/s). Finals are encoded at crf 20 (crf 18 gave 137 MB, over GitHub's 100 MB limit; `assemble.py`
+now re-encodes a step lighter if a file still comes out over 99 MB). The audio was checked by measurement only.
+
+Known and left: the far background tubes show their lattice as hard-edged light and dark blocks (the far version of
+the tubulin lattice), most visible on the cover's top tube; softening it would mean re-rendering most of the film.
 
 The user asked for a biology cut-away "on kinesis functions" (kinesis means movement; the protein is kinesin) and
 picked it from the biology ideas in `IDEAS.md`. The hook is my own, built on the idea's line.

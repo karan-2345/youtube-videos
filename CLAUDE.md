@@ -71,6 +71,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - The render is slow (SwiftShader on 4 CPUs): about 0.8 frames/s per worker at ss=1, roughly half that at ss=1.5.
   Always review stills, then a fast preview video, before the full render (1.5 to 2 h).
 - `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
+- GitHub refuses files over 100 MB. A grainy, bokeh-heavy 70 s film at crf 18 came out at 137 MB; crf 20 gave 98 MB
+  with no visible loss (`kinesin_short/tools/assemble.py` steps the crf up until a final is under 99 MB).
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git; finals under 100 MB are committed.
 - An anchor must never share a name with a beat (`mud`, `lab`, `end`...): `anchors()` writes the beats' start times
   into the same dict and silently overwrites it. A `ramp(t, a, b)` with a > b is 1 before a, not 0: check every ramp
@@ -124,7 +126,7 @@ pull request unless asked. No model names or IDs in commits or files.
 
 ## Where we left off (2026-12-12)
 
-- The kinesin Short (`kinesin_short/`, "tiny walkers") was being rendered on 2026-12-12; see `kinesin_short/HANDOFF.md`.
+- The kinesin Short (`kinesin_short/`, "tiny walkers") was delivered on 2026-12-12; see `kinesin_short/HANDOFF.md`.
   The user asked for biology "like on kinesis functions" (kinesis = movement; the protein is kinesin). Ice King
   (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user
   hasn't said which are uploaded.
@@ -147,4 +149,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
-| Tiny walkers: kinesin, the protein that walks | `kinesin_short/` | 69.9 s | rendering 2026-12-12 |
+| Tiny walkers: kinesin, the protein that walks | `kinesin_short/` | 69.9 s | delivered 2026-12-12 |
