@@ -75,12 +75,7 @@ numbers checked only through WebSearch summaries so far:
 **Biology cut-aways: machines inside your cells** (proposed 2026-12-12, after the user asked for something "like
 kinesin"). Headline numbers checked only through WebSearch summaries so far:
 
-**Kinesin, the protein that walks**
-> "Right now, inside nearly every cell in your body, tiny proteins are walking on two legs along tracks, and they're
-> dragging bags far bigger than themselves, taking about a hundred steps every second."
-- Surprise: 8 nm steps, hand over hand, one ATP per step (~800 nm/s); in your longest nerves, spine to toe, deliveries
-  take days. Simplified on screen: the real inside of a cell is crowded and everything jitters.
-- 3D: zoom from a hand into a nerve, slice it open: microtubule tracks, kinesin walking with a vesicle, dynein going back.
+(Kinesin was made: `kinesin_short/`, 2026-12-12.)
 
 **Myosin and rigor mortis**
 > "Every move you make, even a blink, is billions of tiny arms inside your muscles grabbing a rope and pulling, and each

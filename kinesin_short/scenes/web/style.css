@@ -1,0 +1,44 @@
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-VariableFont_opsz,wght.ttf'); font-weight: 100 900; font-style: normal; }
+:root {
+  --bg: #03070C;
+  --bg-top: #081A2A;
+  --bg-low: #02060B;
+  --haze: #0E3550;
+  --bokeh: #7FD4FF;
+  --tub-a: #2A7FA6;
+  --tub-b: #63C8DD;
+  --kin: #FF9E3D;
+  --kin2: #FFC27A;
+  --klc: #C8E86A;
+  --faulty: #FF4A3A;
+  --atp: #FFE98A;
+  --membrane: #3E5F7A;
+  --myelin: #E9D8C6;
+  --nf: #7E6AB8;
+  --prot1: #4F8FB8;
+  --prot2: #7AA7C8;
+  --prot3: #5C7FA0;
+  --prot4: #8FB8A8;
+  --ves: #B9A3FF;
+  --ves-rim: #D9C8FF;
+  --cargo1: #9BE86A;
+  --cargo2: #FFE070;
+  --cargo3: #5FE0C0;
+  --auto: #7D7484;
+  --auto-rim: #B8A8C8;
+  --mito: #FF6E55;
+  --crista: #FFA060;
+  --dyn: #B07CFF;
+  --dyn2: #CDA8FF;
+  --dyn3: #8FA8E8;
+  --glass: #9AD8FF;
+  --nerve: #FFD36A;
+  --ink: #F7F3EC;
+  --ink-dim: #D9D2C4;
+  --ink-faint: #8E8578;
+  --accent: #FF4A3A;
+  --amber: #FFB45A;
+  --cool: #7FE0FF;
+  --violet: #C9A4FF;
+  --good: #52E39A;
+}

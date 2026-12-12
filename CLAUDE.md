@@ -95,6 +95,17 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `kinesin_short/scenes/3d/lib/` has: SDF motor proteins (kinesin, dynein) with hand-over-hand poses, an instanced
+  microtubule lattice, a cutaway corridor (`setCut`: discards whatever sits between the camera and the subject, per
+  shot), vesicles / autophagosome / mitochondrion that cut open, a nerve bundle cross-section, the glass human with a
+  lit nervous system, and an Earth with clouds, city lights and day/night.
+- ffmpeg's `alimiter` delays the audio by its attack (5 ms) unless `latency=1`, and it starts from silence: limit a
+  copy wrapped round by a second at each end and cut the middle out (`kinesin_short/tools/assemble.py`), or the
+  master is late and clicks at the loop point. Measure it: cross-correlate the master with the premix (lag 0).
+- A walking human's foot swings almost a metre a second: a close-up on it can't hold it. Slow the walker to a stand
+  for the shot (integrate the slowing into the gait phase and the floor scroll) and stop its footstep SFX there.
+- Look at the fast preview's frames as soon as they exist (`renders/preview/frames/pNNNNN.png`, index = t * 60 / step)
+  rather than waiting for the video; contact sheets from them caught every problem in the kinesin Short.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,13 +122,15 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-12)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
+- The kinesin Short (`kinesin_short/`, "tiny walkers") was being rendered on 2026-12-12; see `kinesin_short/HANDOFF.md`.
+  The user asked for biology "like on kinesis functions" (kinesis = movement; the protein is kinesin). Ice King
+  (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user
+  hasn't said which are uploaded.
+- Next: whichever idea the user picks from `IDEAS.md` (three biology cut-aways left: myosin and rigor mortis, ATP
+  synthase, 2 m of DNA; four engineering cut-aways; older ideas and landmarks), or the user's own hook, used word for
+  word. If the user's message still has a template placeholder instead of a hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
 - The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
@@ -134,3 +147,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Tiny walkers: kinesin, the protein that walks | `kinesin_short/` | 69.9 s | rendering 2026-12-12 |
