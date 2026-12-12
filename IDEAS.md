@@ -72,4 +72,33 @@ numbers checked only through WebSearch summaries so far:
   still in there, grouted solid; the chiller plant could make 1,000 tons of ice a day.
 - 3D: the dam slicing open into its columns, hot glowing cores, blue pipes threading through and cooling them.
 
+**Biology cut-aways: machines inside your cells** (proposed 2026-12-12, after the user asked for something "like
+kinesin"). Headline numbers checked only through WebSearch summaries so far:
+
+**Kinesin, the protein that walks**
+> "Right now, inside nearly every cell in your body, tiny proteins are walking on two legs along tracks, and they're
+> dragging bags far bigger than themselves, taking about a hundred steps every second."
+- Surprise: 8 nm steps, hand over hand, one ATP per step (~800 nm/s); in your longest nerves, spine to toe, deliveries
+  take days. Simplified on screen: the real inside of a cell is crowded and everything jitters.
+- 3D: zoom from a hand into a nerve, slice it open: microtubule tracks, kinesin walking with a vesicle, dynein going back.
+
+**Myosin and rigor mortis**
+> "Every move you make, even a blink, is billions of tiny arms inside your muscles grabbing a rope and pulling, and each
+> one needs fuel to let go again, which is why a body goes stiff a few hours after death."
+- Surprise: myosin heads row along actin; ATP is what releases them; no ATP, they lock (onset ~2-6 h, varies).
+- 3D: arm -> muscle -> fibre -> sarcomere sliced open, heads rowing, then freezing in place.
+
+**ATP synthase, the turbine**
+> "You use up about your own body weight in a fuel called ATP every day, and you only keep going because trillions of
+> tiny turbines in your cells rebuild it, spinning faster than a car engine."
+- Surprise: a real rotary motor turned by a flow of protons, ~100-650 turns a second (6,000+ rpm), 3 ATP per turn.
+  The body-weight-a-day claim is widely quoted: confirm its source.
+- 3D: a mitochondrion sliced open, its folded inner membrane studded with spinning turbines.
+
+**Two metres of DNA in every cell**
+> "Every one of your cells holds a thread of DNA about two metres long, and yet it's packed into a space far smaller
+> than a speck of dust, so neatly that the cell can still find and read any part of it."
+- Surprise: ~6 billion letters at 0.34 nm each; wound on histone spools, then coiled again and again.
+- 3D: cell -> nucleus sliced open -> chromosome unspooling to beads on a string to the double helix.
+
 Add new ideas here, with the hook line, the surprise and the 3D picture.
