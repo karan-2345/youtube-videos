@@ -426,9 +426,30 @@ export async function setup({ renderer, data, overlay: ov, W, H }) {
       CU.uPulse.value = shot === 'card' ? win(t, A.reddot - 0.6, A.disappears, 0.2, 0.3) * (0.6 + 0.4 * Math.sin(t * 9)) : 0;
     }
 
+    const drawAF = (ot, force) => { // the autofocus box: hunts round the pupil from frame 0, locks (teal) at TL, rides the dive in, back at the end
+      let op = Math.max(1 - ramp(ot, startOf('dive') + 0.1, startOf('dive') + 0.42, ease.in), ramp(ot, D - 0.75, D - 0.05, ease.inOut));
+      if (force) op = 1;
+      else if (!(shot === 'iris' || shot === 'dive' || (shot === 'return' && ot > D - 1.0))) op = 0;
+      if (op > 0.001) {
+        eye.group.updateMatrixWorld(true);
+        const c = toScreen(eye.iris.localToWorld(V3(0, 0, 0)), camera);
+        const e = toScreen(eye.iris.localToWorld(V3(eye.IU.uPupil.value, 0, 0)), camera);
+        const R = Math.sqrt((e.x - c.x) * (e.x - c.x) + (e.y - c.y) * (e.y - c.y));
+        const lk = force ? 1 : lockK(ot);
+        const hs = R * (lerp(1.36 + 0.22 * hunt(ot, 1), 1.16, lk) - 0.07 * Math.exp(-(((ot - TL - 0.13) / 0.05) ** 2)) * (ot < startOf('versus') && !force ? 1 : 0));
+        const dx = R * 0.2 * hunt(ot, 2) * (1 - lk), dy = R * 0.16 * hunt(ot, 3) * (1 - lk);
+        const blink = !force && ot > TL + 0.1 && ot < TL + 0.34 && Math.floor((ot - TL - 0.1) / 0.06) % 2 === 0 ? 0.3 : 1;
+        AFB.style.width = AFB.style.height = `${(2 * hs).toFixed(1)}px`;
+        AFB.style.transform = `translate(${(c.x + dx - hs).toFixed(1)}px, ${(c.y + dy - hs).toFixed(1)}px)`;
+        const g = Math.round(255 + (70 - 255) * lk), gg = Math.round(255 + (230 - 255) * lk), gb = Math.round(255 + (214 - 255) * lk);
+        AFB.style.color = `rgb(${g},${gg},${gb})`;
+        AFB.style.filter = lk > 0.01 ? `drop-shadow(0 0 7px rgba(0,0,0,.85)) drop-shadow(0 0 ${(16 * lk).toFixed(1)}px rgba(70,230,214,${(0.9 * lk).toFixed(2)}))` : '';
+        AFB.style.opacity = (op * blink).toFixed(3);
+      } else AFB.style.opacity = 0;
+    };
     if (Q.has('cover')) {                                   // the cover: the picture only (tools/cover.py adds the title)
       for (const k in OV) OV[k].style.opacity = 0;
-      AFB.style.opacity = 0; plate.style.opacity = 0; sacPath.style.opacity = 0;
+      plate.style.opacity = 0; drawAF(frameT, true); sacPath.style.opacity = 0;
       return;
     }
     // ================================================================ overlay
@@ -438,26 +459,7 @@ export async function setup({ renderer, data, overlay: ov, W, H }) {
     const cardish = ['card', 'fill', 'cta'].includes(shot);
     plate.style.opacity = cardish ? 0 : isView && !['events', 'stereo'].includes(shot) ? 0.9 : 0.35;
     // hook
-    { // the autofocus box: hunts round the pupil from frame 0, locks (teal) at TL, rides the dive in, back at the end
-      let op = Math.max(1 - ramp(ot, startOf('dive') + 0.1, startOf('dive') + 0.42, ease.in), ramp(ot, D - 0.75, D - 0.05, ease.inOut));
-      if (!(shot === 'iris' || shot === 'dive' || (shot === 'return' && ot > D - 1.0))) op = 0;
-      if (op > 0.001) {
-        eye.group.updateMatrixWorld(true);
-        const c = toScreen(eye.iris.localToWorld(V3(0, 0, 0)), camera);
-        const e = toScreen(eye.iris.localToWorld(V3(eye.IU.uPupil.value, 0, 0)), camera);
-        const R = Math.sqrt((e.x - c.x) * (e.x - c.x) + (e.y - c.y) * (e.y - c.y));
-        const lk = lockK(ot);
-        const hs = R * (lerp(1.36 + 0.22 * hunt(ot, 1), 1.16, lk) - 0.07 * Math.exp(-(((ot - TL - 0.13) / 0.05) ** 2)) * (ot < startOf('versus') ? 1 : 0));
-        const dx = R * 0.2 * hunt(ot, 2) * (1 - lk), dy = R * 0.16 * hunt(ot, 3) * (1 - lk);
-        const blink = ot > TL + 0.1 && ot < TL + 0.34 && Math.floor((ot - TL - 0.1) / 0.06) % 2 === 0 ? 0.3 : 1;
-        AFB.style.width = AFB.style.height = `${(2 * hs).toFixed(1)}px`;
-        AFB.style.transform = `translate(${(c.x + dx - hs).toFixed(1)}px, ${(c.y + dy - hs).toFixed(1)}px)`;
-        const g = Math.round(255 + (70 - 255) * lk), gg = Math.round(255 + (230 - 255) * lk), gb = Math.round(255 + (214 - 255) * lk);
-        AFB.style.color = `rgb(${g},${gg},${gb})`;
-        AFB.style.filter = lk > 0.01 ? `drop-shadow(0 0 7px rgba(0,0,0,.85)) drop-shadow(0 0 ${(16 * lk).toFixed(1)}px rgba(70,230,214,${(0.9 * lk).toFixed(2)}))` : '';
-        AFB.style.opacity = (op * blink).toFixed(3);
-      } else AFB.style.opacity = 0;
-    }
+    drawAF(ot, false);
     const hk1 = Math.max(win(ot, -1, A.n576 - 0.1, 0.01, 0.25), ramp(ot, D - 0.75, D - 0.05, ease.inOut));
     a('hk1', 540, 360, hk1);
     OV.hk576.firstChild.textContent = String(Math.round(576 * ease.out(ramp(ot, A.n576 - 0.05, A.mega + 0.3))));

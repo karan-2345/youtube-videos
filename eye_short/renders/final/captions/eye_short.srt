@@ -1,0 +1,97 @@
+1
+00:00:00,120 --> 00:00:04,645
+If your eyes were a camera, they'd have
+576 megapixels,
+
+2
+00:00:04,645 --> 00:00:06,669
+which beats every phone ever made,
+
+3
+00:00:06,669 --> 00:00:10,361
+and yet each of your eyes has a hole in
+its picture right now,
+
+4
+00:00:10,361 --> 00:00:12,564
+and your brain is hiding it from you.
+
+5
+00:00:13,014 --> 00:00:17,635
+So close your left eye, stare at the
+cross, and slowly bring your phone closer,
+
+6
+00:00:17,635 --> 00:00:19,331
+until the red dot disappears.
+
+7
+00:00:21,081 --> 00:00:24,865
+That's where the nerve leaves your eye, so
+there are no light sensors there,
+
+8
+00:00:24,865 --> 00:00:26,856
+and your brain just paints over the gap.
+
+9
+00:00:27,306 --> 00:00:30,341
+If it vanished, leave a like, type gone in
+the comments,
+
+10
+00:00:30,341 --> 00:00:32,888
+and send this to a friend who won't
+believe it.
+
+11
+00:00:33,338 --> 00:00:35,469
+And that's not even the biggest trick,
+
+12
+00:00:35,469 --> 00:00:39,674
+because only a spot the width of your
+thumb at arm's length is truly sharp,
+
+13
+00:00:39,674 --> 00:00:41,636
+and everything around it is blurry.
+
+14
+00:00:42,086 --> 00:00:44,667
+So your eyes jump about three times a
+second,
+
+15
+00:00:44,667 --> 00:00:49,370
+and your brain stitches the sharp
+snapshots from both your eyes into the one
+wide,
+
+16
+00:00:49,370 --> 00:00:51,492
+3D world you think you're seeing.
+
+17
+00:00:51,942 --> 00:00:56,048
+That's why engineers building robot eyes
+have started copying us,
+
+18
+00:00:56,048 --> 00:00:58,764
+with cameras that only notice what
+changes,
+
+19
+00:00:58,764 --> 00:01:00,912
+instead of just adding megapixels.
+
+20
+00:01:01,362 --> 00:01:03,916
+So the best camera you own is really your
+brain,
+
+21
+00:01:03,916 --> 00:01:06,629
+which is what people forget when they tell
+you that

@@ -97,6 +97,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - An SDF rounded box's radius adds to every side: a "thin" plate needs a 2D rounded rectangle times a z slab.
   Per-vertex random displacement on non-indexed geometry opens cracks between faces. Don't name a Python function
   `zip` (it shadows the builtin).
+- Dense detail (grass, flowers) plus grain at CRF 18 made a 67 s final 164 MB, over GitHub's 100 MB file limit:
+  `eye_short/tools/assemble.py` caps the encode at 10.5 Mbps (`-maxrate 10.5M -bufsize 21M`), 71 MB. Copy that cap.
 - `eye_short/scenes/3d/lib/` has: an eye with a detailed iris and an aperture pupil, a retina of photoreceptors, a
   golden-hour countryside (clouds, snowy ranges, fields, hedgerow trees, turbines, grass, flowers), a "view through
   the eye" post shader (fovea, blur, blind spot, saccades, event camera), a skin-shaded hand, a phone, a robot head
@@ -123,7 +125,7 @@ pull request unless asked. No model names or IDs in commits or files.
 ## Where we left off (2026-12-13)
 
 - The eye Short (`eye_short/`, "your eye is a 576 MP camera... with a hole in it", from the user's screenshot of an
-  idea card) is in its final render (2026-12-13); see `eye_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23),
+  idea card) was delivered on 2026-12-13; see `eye_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23),
   fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
 - The user's latest emphasis (2026-12-13): **the first 2 to 3 seconds decide the reach** (a high skip rate kills it),
   so frame 0 must already be busy with motion that sets up the promise (the eye Short: an autofocus box hunting round
@@ -150,4 +152,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
-| Your eye is a 576 MP camera... with a hole in it | `eye_short/` | 67.2 s | rendering 2026-12-13 |
+| Your eye is a 576 MP camera... with a hole in it | `eye_short/` | 67.2 s | delivered 2026-12-13 |

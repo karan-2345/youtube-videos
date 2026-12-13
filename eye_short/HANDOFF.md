@@ -2,7 +2,13 @@
 
 ## Status
 
-**In progress (2026-12-13):** the full render is running; assemble, cover, checks and delivery follow.
+**Delivered 2026-12-13.** Final `renders/final/eye_short.mp4`: 1080x1920, 60 fps, 4031 frames, 67.18 s; -14.0 LUFS
+integrated, true peak -2.1 dBFS (ebur128; loudnorm reports -2.2 dBTP); SRT text equals `narration.py` (201 words, 21
+cues); loop seam (frame 4030 -> 0) mean difference 6.6 levels against 5.0 to 5.7 for ordinary frame steps (the
+caption changes there as well); no dark frames, and every brightness jump falls on a planned cut. Full render 3506 s
+on 3 workers at ss 1.5 (1.15 frames/s). Encoded at CRF 18 capped at 10.5 Mbps (8.2 Mbps average, 71 MB): uncapped,
+the grass, flowers and grain made it 164 MB, over GitHub's 100 MB limit. Cover: the hook's iris with the autofocus box
+locked in teal, "YOUR EYE: / 576 MP". The user hasn't said yet whether it's uploaded.
 
 The idea came from a screenshot of an idea card ("The 576 Megapixel Camera: Your Eyes": 576 MP vs 50 to 200 MP phones,
 the brain hides the blind spot and stitches 2D into 3D, robots copy it). The user asked for everything on the hook
