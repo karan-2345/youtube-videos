@@ -2,7 +2,7 @@
 
 ## Status
 
-**Delivered 2026-12-13.** STATUS_LINE
+**Delivered 2026-12-13.** Final `renders/final/void_short.mp4`: 1080x1920, 60 fps, 4203 frames, 70.05 s; -14.0 LUFS integrated, true peak -2.1 dBTP in the master / -1.2 dBTP after AAC; SRT text equals `narration.py` (203 words); loop seam (frame 4202 -> 0) mean difference 3.9 levels (an ordinary frame step is 2.2). Full render 3996 s on 3 workers at ss 1.5 (1.05 frames/s), with 3-sample motion blur on the fast camera moves. The user hasn't said yet whether it's uploaded.
 
 The user asked for "a new cut-away Short related to previous topics" and didn't pick from the four ideas offered
 (pyramid void, Titanic's watertight rooms, Persian ice dome, Venice on a forest), so the recommended one was made: the
