@@ -1,0 +1,25 @@
+{
+ "palette": {
+  "bg": "#04060B",
+  "sky_top": "#050B1C",
+  "sky_mid": "#142A57",
+  "sky_low": "#33427A",
+  "dusk": "#D06A3A",
+  "city": "#D9843F",
+  "lime": "#D3BE98",
+  "lime_cut": "#CDC3AF",
+  "granite": "#A98479",
+  "granite_out": "#B89A86",
+  "sand": "#9C8164",
+  "sand_dark": "#6E5A45",
+  "gold": "#FFB547",
+  "muon": "#BFEFFF",
+  "skin": "#C58C6A",
+  "ink": "#F5F1EA",
+  "ink_dim": "#D6D0C6",
+  "ink_faint": "#8E8A84",
+  "accent": "#FFB547",
+  "cool": "#7FE0FF",
+  "good": "#52E39A"
+ }
+}

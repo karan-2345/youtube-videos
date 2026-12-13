@@ -47,4 +47,19 @@ as `pyramid_short/`). Facts not checked yet:
 > "The clock in Big Ben's tower is kept on time by a little stack of old pennies, because adding just one coin to its
 > giant pendulum makes the clock gain almost half a second a day."
 
+**Cut-away ideas** (proposed 2026-12-13 with the pyramid void, which was made as `void_short/`). Facts not checked yet:
+
+**The Titanic's watertight rooms**
+> "The Titanic was split into sixteen watertight rooms so that she could never sink, but their walls stopped short of
+> the ceiling, so when the iceberg opened six of them, the water simply spilled over the top into the next one."
+- Surprise: the bulkheads only rose a few decks; the ship filled like an ice-cube tray tipped forward.
+- 3D: the ship cut open lengthwise (like the Ice King's cutaway hold), water filling one room after another.
+
+**The Persian ice dome**
+> "People in the Iranian desert were keeping ice frozen all through the summer more than two thousand years ago, and
+> they did it with no power at all, just a giant dome made of mud."
+- Surprise: ice made on winter nights in shallow shaded pools, stored in a deep pit under a thick mud-brick dome (the
+  yakhchal), cooled by its shape and by wind catchers.
+- 3D: a yakhchal cut in half: the pit, the ice blocks, the thick walls, the night-time pools beside it.
+
 Add new ideas here, with the hook line, the surprise and the 3D picture.

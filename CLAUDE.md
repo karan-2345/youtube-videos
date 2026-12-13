@@ -95,6 +95,17 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `void_short/scenes/3d/lib/` has: a cut-away pyramid (rooms carved into a shader-discarded cut face, `roomAt`/`stoneAt`
+  for particles), instanced screen-space particle streaks with sparks (`muons.js`: one draw call for thousands, periodic
+  over the video), a night Giza plateau, an SDF hand, a cosmic-ray shower, a microscope view of emulsion tracks, and the
+  north face with chevron stones. three.js AdditiveBlending is (SRC_ALPHA, ONE): an additive shader must output alpha 1.
+- Never share one uniforms object between patched materials (`Object.assign({}, U, {...})` per material), or the last
+  one compiled wins (the ghost half rendered solid).
+- Place props on the ground with the terrain's height function: 300 m out on the plateau the dunes are higher than
+  1.25 m and the hand vanished under the sand.
+- A DOM backdrop (a scope ring) created after the text elements covers them: create it first.
+- The music tool can lead a bar in before its start (pads that swell): give the buffer a pre-roll and wrap it onto the
+  end of the loop (`void_short/tools/music.py`).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,13 +122,16 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-13)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
+- The hidden-void Short (`void_short/`, the Great Pyramid's Big Void found with muons) was delivered on 2026-12-13;
+  see `void_short/HANDOFF.md`. The user asked for "a cut-away Short related to previous topics" and didn't answer the
+  idea question, so the recommended idea was made. Ice King (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and
+  Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- Next: whichever idea the user picks from `IDEAS.md` (three older ideas, five landmarks, two cut-aways: the Titanic's
+  watertight rooms and the Persian ice dome), or the user's own hook, used word for word. If the user's message still
+  has a template placeholder instead of a hook, ask which idea (offer the list). If the user doesn't answer a question
+  about the idea, go on with the recommended one and say so.
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
 - The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
@@ -134,3 +148,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| There's a huge empty space inside the Great Pyramid (muons) | `void_short/` | 70.05 s | delivered 2026-12-13 |
