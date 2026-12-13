@@ -92,6 +92,15 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
 - 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
+- `smoothstep(e0, e1, x)` with e0 == e1 is 1 for x > e0 even when you meant "off": a uniform at 0 feeding both
+  edges turned the whole view black (`eye_short` blind spot). Guard it (`u > 0.001 ? smoothstep(...) : 0.`).
+- An SDF rounded box's radius adds to every side: a "thin" plate needs a 2D rounded rectangle times a z slab.
+  Per-vertex random displacement on non-indexed geometry opens cracks between faces. Don't name a Python function
+  `zip` (it shadows the builtin).
+- `eye_short/scenes/3d/lib/` has: an eye with a detailed iris and an aperture pupil, a retina of photoreceptors, a
+  golden-hour countryside (clouds, snowy ranges, fields, hedgerow trees, turbines, grass, flowers), a "view through
+  the eye" post shader (fovea, blur, blind spot, saccades, event camera), a skin-shaded hand, a phone, a robot head
+  and a glass brain.
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
@@ -111,10 +120,17 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-13)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The eye Short (`eye_short/`, "your eye is a 576 MP camera... with a hole in it", from the user's screenshot of an
+  idea card) is in its final render (2026-12-13); see `eye_short/HANDOFF.md`. Ice King (2026-11-27), pyramid (2026-11-23),
+  fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The user's latest emphasis (2026-12-13): **the first 2 to 3 seconds decide the reach** (a high skip rate kills it),
+  so frame 0 must already be busy with motion that sets up the promise (the eye Short: an autofocus box hunting round
+  an iris whose pupil is an aperture, locking and snapping on the hook's key word within the first second). And build
+  **engagement into the script**: an interactive moment (a test the viewer does on their own phone) and a call to
+  action tied to it (comment one word, send it to a friend "who won't believe it"), repeated in the description,
+  Reels caption and pinned comment.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +150,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Your eye is a 576 MP camera... with a hole in it | `eye_short/` | 67.2 s | rendering 2026-12-13 |

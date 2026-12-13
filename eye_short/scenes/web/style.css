@@ -1,0 +1,19 @@
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-VariableFont_opsz,wght.ttf'); font-weight: 100 900; font-style: normal; }
+:root {
+  --bg: #05070C;
+  --studio-top: #0B1626;
+  --studio-low: #020308;
+  --iris-out: #2F7F96;
+  --iris-mid: #7FB9C4;
+  --iris-in: #C27A28;
+  --retina: #C8502A;
+  --rod: #7FE6FF;
+  --sun: #FFD9A8;
+  --ink: #F7F3EC;
+  --ink-dim: #D9D2C4;
+  --ink-faint: #8E8578;
+  --accent: #FF3B4E;
+  --cool: #46E6D6;
+  --gold: #FFC861;
+  --good: #52E39A;
+}

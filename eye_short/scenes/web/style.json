@@ -1,0 +1,20 @@
+{
+ "palette": {
+  "bg": "#05070C",
+  "studio_top": "#0B1626",
+  "studio_low": "#020308",
+  "iris_out": "#2F7F96",
+  "iris_mid": "#7FB9C4",
+  "iris_in": "#C27A28",
+  "retina": "#C8502A",
+  "rod": "#7FE6FF",
+  "sun": "#FFD9A8",
+  "ink": "#F7F3EC",
+  "ink_dim": "#D9D2C4",
+  "ink_faint": "#8E8578",
+  "accent": "#FF3B4E",
+  "cool": "#46E6D6",
+  "gold": "#FFC861",
+  "good": "#52E39A"
+ }
+}
