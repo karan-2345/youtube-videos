@@ -1,0 +1,68 @@
+/* On-screen type: Inter ExtraBold, centred, short uppercase labels (the chess Short's look). Colours: style.css. */
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+#gl { position: absolute; inset: 0; }
+#overlay { position: absolute; inset: 0; pointer-events: none; color: var(--ink);
+           font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+#leaders { position: absolute; inset: 0; overflow: visible; }
+
+.t { white-space: nowrap; text-align: center; font-weight: 800; font-feature-settings: 'tnum' 1, 'case' 1;
+     text-shadow: 0 0 28px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.7); will-change: transform, opacity; }
+.huge  { font-size: 250px; line-height: 1; letter-spacing: -0.02em; }
+.big   { font-size: 168px; line-height: 1; letter-spacing: -0.03em; }
+.mid   { font-size: 100px; line-height: 1.05; letter-spacing: -0.02em; }
+.small { font-size: 64px; line-height: 1.1; letter-spacing: -0.01em; }
+.label { font-size: 40px; line-height: 1.2; letter-spacing: 0.03em; color: var(--ink-dim); text-transform: uppercase; }
+.dim   { color: var(--ink-faint); }
+.acc   { color: var(--accent); }
+.ghost { opacity: 0; }
+.strike { position: relative; }
+.strike::after { content: ''; position: absolute; left: var(--s0, 0); top: 52%; height: 14px; border-radius: 7px;
+                 width: var(--sw, 0px); background: var(--accent); box-shadow: 0 0 18px rgba(224, 80, 47, 0.6); }
+
+/* the fat Short: verdict badges on the myths, a mint "right answer", a soft dark plate behind top text */
+.mint { color: var(--good); }
+.red  { color: var(--accent); }
+.badge { position: relative; display: inline-block; }
+.xmark { width: 150px; height: 150px; position: relative; }
+.xmark::before, .xmark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 170px; height: 26px;
+  border-radius: 13px; background: var(--accent); box-shadow: 0 0 30px rgba(229, 72, 44, 0.75), 0 4px 10px rgba(0, 0, 0, 0.6); }
+.xmark::before { transform: translate(-50%, -50%) rotate(45deg); }
+.xmark::after  { transform: translate(-50%, -50%) rotate(-45deg); }
+.check { width: 150px; height: 150px; position: relative; }
+.check::before { content: ''; position: absolute; left: 22px; top: 18px; width: 58px; height: 108px; border: solid var(--good);
+  border-width: 0 26px 26px 0; border-radius: 6px; transform: rotate(40deg);
+  box-shadow: 8px 8px 24px -6px rgba(82, 227, 154, 0.6); }
+.plate { position: absolute; left: 0; top: 0; width: 1080px; height: 760px; opacity: 0;
+  background: linear-gradient(to bottom, rgba(3, 6, 10, 0.72) 0%, rgba(3, 6, 10, 0.45) 55%, rgba(3, 6, 10, 0) 100%); }
+.sub { font-size: 46px; line-height: 1.15; letter-spacing: 0.02em; color: var(--ink-dim); text-transform: uppercase; }
+.dotc { display: inline-block; width: 34px; height: 34px; border-radius: 50%; margin-right: 18px; vertical-align: -3px;
+  box-shadow: inset -6px -8px 12px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 255, 255, 0.15); }
+
+.title { font-size: 132px; line-height: 1; letter-spacing: -0.03em; }
+.mid2  { font-size: 84px; line-height: 1.05; letter-spacing: -0.02em; }
+
+/* the flytrap Short: the touch counter (a big digit in a ring), tags, stopwatch, bars, icons */
+.counter { width: 360px; height: 360px; position: absolute; }
+.counter svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.counter .num { position: absolute; left: 0; top: 0; width: 360px; height: 360px; display: flex; align-items: center; justify-content: center;
+  font-size: 210px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-feature-settings: 'tnum' 1;
+  color: var(--c, #9ff0ff); text-shadow: 0 0 40px var(--g, rgba(80,220,255,0.9)), 0 0 90px var(--g, rgba(80,220,255,0.6)), 0 4px 10px rgba(0,0,0,0.7); }
+.counter .lab { position: absolute; left: 0; top: 330px; width: 360px; text-align: center; font-size: 38px; font-weight: 800; letter-spacing: 0.12em;
+  color: var(--c, #9ff0ff); text-shadow: 0 0 18px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.8); text-transform: uppercase; white-space: nowrap; }
+.tag { font-size: 46px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: #fff;
+  padding: 14px 30px; border-radius: 18px; background: rgba(6, 10, 12, 0.55); box-shadow: 0 6px 30px rgba(0,0,0,0.45);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+.tag.cyan { color: #8ff2ff; } .tag.red { color: #ff6a52; } .tag.gold { color: #ffd36a; } .tag.mint { color: #7dffb0; }
+.watch { font-size: 120px; font-weight: 800; font-feature-settings: 'tnum' 1; letter-spacing: -0.02em; color: #fff; white-space: nowrap;
+  text-shadow: 0 0 30px rgba(0,0,0,0.9), 0 3px 8px rgba(0,0,0,0.8); }
+.watch small { font-size: 64px; color: #ffd36a; margin-left: 10px; }
+.bars { width: 760px; }
+.bar { display: flex; align-items: center; margin: 16px 0; }
+.bar .bl { width: 210px; font-size: 44px; font-weight: 800; letter-spacing: 0.06em; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+.bar .track { flex: 1; height: 34px; border-radius: 17px; background: rgba(255,255,255,0.16); overflow: hidden; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25); }
+.bar .fill { height: 100%; width: 0%; border-radius: 17px; }
+.bar .bv { width: 150px; text-align: right; font-size: 44px; font-weight: 800; color: #fff; font-feature-settings: 'tnum' 1; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+.big1873 { font-size: 230px; font-weight: 800; letter-spacing: -0.03em; color: #f3dfb4; text-shadow: 0 0 40px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.8); }
+.cta { display: flex; align-items: center; gap: 26px; padding: 22px 40px 22px 28px; border-radius: 30px; background: rgba(255,255,255,0.94);
+  color: #111; font-size: 52px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+.cta svg { flex: none; }
