@@ -746,6 +746,176 @@ def slide(seed=1, dur=0.8):
     return _fade(_norm(x, 0.35))
 
 
+# ---------------------------------------------------------------- the flytrap's own effects
+def buzz(seed=1, dur=1.5, f0=190.0, rough=1.0, fade_in=0.15, fade_out=0.2):
+    """A fly's wingbeat: a buzzy tone near 190 Hz that wavers, with a breathy edge."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    wob = np.interp(t, np.linspace(0, dur, 40), r.normal(0, 1, 40))
+    f = f0 * (1 + 0.06 * wob * rough + 0.02 * np.sin(2 * np.pi * 7 * t))
+    ph = np.cumsum(f) / SR
+    saw = 2 * (ph % 1) - 1
+    x = _bp(saw, 150, 3200) + 0.25 * _bp(r.normal(0, 1, n), 800, 4000) * (0.6 + 0.4 * np.sin(2 * np.pi * f0 * t) ** 2)
+    amp = 0.75 + 0.25 * np.interp(t, np.linspace(0, dur, 25), r.uniform(0, 1, 25)) * rough
+    env = np.minimum(1, t / max(fade_in, 1e-3)) * np.minimum(1, (dur - t) / max(fade_out, 1e-3))
+    return _fade(_norm(x * amp * env, 0.4))
+
+
+def snap(seed=1, big=1.0):
+    """The trap slamming: a leathery whip-in, a sharp slap and a low thump."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.9)
+    pre = int(0.09 * SR)
+    x = np.zeros(n)
+    w = _bp(r.normal(0, 1, pre), 900, 5000) * np.linspace(0, 1, pre) ** 3 * 0.35
+    x[:pre] += w
+    tt = t[: n - pre]
+    slap = _bp(r.normal(0, 1, n - pre), 700, 7000) * np.exp(-tt / 0.012)
+    body = _bp(r.normal(0, 1, n - pre), 250, 1200) * np.exp(-tt / 0.04) * 0.6
+    thump = np.sin(_glide(150, 48, tt, 0.04)) * np.exp(-tt / (0.10 + 0.08 * big)) * (0.8 * big)
+    x[pre:] += slap + body + thump
+    return _fade(_norm(x, 0.5))
+
+
+def zap(seed=1, f=1400.0, dur=0.45):
+    """An electric pulse: a crackle and a falling buzzy tone (each counted touch)."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    sweep = np.sin(_glide(f * 1.6, f * 0.55, t, 0.08) + 3 * np.sin(2 * np.pi * 90 * t)) * _env(t, 0.002, 0.12)
+    cr = (r.random(n) < 0.004 * np.exp(-t / 0.08)).astype(float)
+    cr = _bp(cr * r.uniform(0.3, 1, n), 2000, 9000) * 6
+    return _fade(_norm(sweep * 0.7 + cr, 0.4))
+
+
+def counttick(seed=1, f=880.0):
+    """The counter clicking up a number: a woodblock knock with a bright ping."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.6)
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.02) + 0.5 * np.sin(2 * np.pi * f * 2.7 * t) * np.exp(-t / 0.006)
+    x += 0.5 * (np.sin(2 * np.pi * f * 2 * t) + 0.3 * np.sin(2 * np.pi * f * 4.02 * t)) * np.exp(-t / 0.22)
+    x += _bp(r.normal(0, 1, n), 1500, 6000) * np.exp(-t / 0.002) * 0.3
+    return _fade(_norm(x, 0.4))
+
+
+def riser(seed=1, dur=1.0):
+    """Tension: a filtered noise swell and a rising tone into the snap."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    u = t / dur
+    noise = r.normal(0, 1, n)
+    out = np.zeros(n)
+    k = 10
+    for i in range(k):
+        a, b = i * n // k, (i + 1) * n // k
+        c = 400 + 3600 * (i / k) ** 2
+        out[a:b] = _bp(noise, c * 0.7, c * 1.3)[a:b]
+    tone = np.sin(_glide(180, 720, t, dur * 0.9) * 1.0) * 0.25
+    return _fade(_norm((out * 0.8 + tone) * u ** 2, 0.4), 0.01)
+
+
+def boing(seed=1):
+    """The lobes flipping: a springy twang that settles."""
+    n, t = _t(0.8)
+    f = 260 + 140 * np.exp(-t / 0.08) * np.cos(2 * np.pi * 9 * t)
+    x = (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)) * _env(t, 0.003, 0.25)
+    return _fade(_norm(x, 0.4))
+
+
+def rain(seed=1, dur=6.0, heavy=1.0):
+    """Rain: a soft hiss and random patters on leaves."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    hiss = _bp(r.normal(0, 1, n), 1500, 9000) * 0.25
+    pat = np.zeros(n)
+    for i in r.integers(0, n - 2000, int(dur * 120 * heavy)):
+        m = 1200; tt = np.arange(m) / SR; f = r.uniform(1800, 5200)
+        pat[i:i + m] += np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.004) * r.uniform(0.2, 1)
+    env = np.minimum(1, t / 0.5) * np.minimum(1, (dur - t) / 0.8)
+    return _fade(_norm((hiss + pat * 0.5) * env, 0.4))
+
+
+def plip(seed=1):
+    """One big raindrop hitting a leaf."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.5)
+    x = np.sin(_glide(900, 2200, t, 0.02)) * _env(t, 0.001, 0.05) + _bp(r.normal(0, 1, n), 2000, 8000) * np.exp(-t / 0.01) * 0.5
+    return _fade(_norm(x, 0.4))
+
+
+def crickets(seed=1, dur=8.0):
+    """Insects in the bog: chirp trains near 4.5 kHz."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    out = np.zeros(n)
+    for v in range(3):
+        f = r.uniform(4000, 5200); per = r.uniform(0.45, 0.9); off = r.uniform(0, per)
+        g = ((t + off) % per) < 0.12
+        pulses = (np.sin(2 * np.pi * 32 * t) > 0.2)
+        out += np.sin(2 * np.pi * f * t) * g * pulses * r.uniform(0.4, 1)
+    out = _bp(out, 3000, 7000)
+    env = np.minimum(1, t / 0.4) * np.minimum(1, (dur - t) / 0.4)
+    return _fade(_norm(out * env, 0.3))
+
+
+def birds(seed=1, dur=8.0, count=6):
+    """Distant birdsong: short gliding whistles."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    out = np.zeros(n)
+    for _ in range(count):
+        i = int(r.uniform(0, dur - 0.8) * SR)
+        for k in range(r.integers(2, 5)):
+            m = int(r.uniform(0.06, 0.15) * SR); tt = np.arange(m) / SR
+            f0, f1 = r.uniform(2500, 4500), r.uniform(2000, 5500)
+            j = i + int(k * 0.13 * SR)
+            if j + m < n:
+                out[j:j + m] += np.sin(_glide(f0, f1, tt, 0.05)) * np.sin(np.pi * tt / tt[-1])
+    env = np.minimum(1, t / 0.4) * np.minimum(1, (dur - t) / 0.4)
+    return _fade(_norm(out * env, 0.3))
+
+
+def needle(seed=1):
+    """The galvanometer needle jumping: a click and a metallic ring."""
+    r = np.random.default_rng(seed)
+    n, t = _t(1.2)
+    x = _bp(r.normal(0, 1, n), 1500, 7000) * np.exp(-t / 0.004)
+    for f, d, g in ((1180, 0.5, 1.0), (2870, 0.25, 0.5), (4130, 0.15, 0.3)):
+        x += np.sin(2 * np.pi * f * t) * np.exp(-t / d) * g * 0.3
+    x += np.sin(_glide(300, 120, t, 0.05)) * np.exp(-t / 0.08) * 0.4
+    return _fade(_norm(x, 0.4))
+
+
+def fingertap(seed=1):
+    """A fingertip touching the leaf: a soft fleshy tap."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.25)
+    x = _lp(r.normal(0, 1, n), 1200) * np.exp(-t / 0.012) + np.sin(2 * np.pi * 140 * t) * np.exp(-t / 0.03) * 0.5
+    return _fade(_norm(x, 0.4))
+
+
+def thump(seed=1):
+    """A muffled kick inside the closed trap."""
+    r = np.random.default_rng(seed)
+    n, t = _t(0.35)
+    x = np.sin(_glide(160, 70, t, 0.03)) * np.exp(-t / 0.06) + _lp(r.normal(0, 1, n), 900) * np.exp(-t / 0.015) * 0.6
+    return _fade(_norm(x, 0.4))
+
+
+def clockbed(seed=1, dur=8.0, rate=1.0):
+    """A wall clock in a quiet room: tick-tock, a lamp's soft hiss."""
+    r = np.random.default_rng(seed)
+    n, t = _t(dur)
+    out = _bp(r.normal(0, 1, n), 200, 2500) * 0.015
+    k = 0
+    while k / rate < dur - 0.1:
+        i = int(k / rate * SR); m = 2400; tt = np.arange(m) / SR
+        f = 2100 if k % 2 == 0 else 1700
+        out[i:i + m] += (np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.006) + _bp(r.normal(0, 1, m), 1000, 5000) * np.exp(-tt / 0.002) * 0.5) * 0.5
+        k += 1
+    env = np.minimum(1, t / 0.2) * np.minimum(1, (dur - t) / 0.3)
+    return _fade(_norm(out * env, 0.3))
+
+
 SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name not in
           ("butter", "sosfilt", "render_track", "cue_sheet", "Path")}
 
@@ -759,85 +929,92 @@ def cue_sheet() -> list:
     end_of = {n: (d["shots"]["cuts"][i + 1][1] if i + 1 < len(names) else D) for i, n in enumerate(names)}
     C = []
     add = lambda t, name, db=0.0, seed=1, **kw: C.append([t, name, db, seed, kw])
-    # ---- beds: the sea (the hook and the glass run straight into each other across the loop)
-    add(0.0, "waves", -3, 1, dur=cuts["laugh"] + 0.4)
-    add(cuts["glass"] + 1.2, "waves", -4, 2, dur=D - cuts["glass"] - 1.2 + 0.6)
-    for k, s in enumerate(("laugh", "tudor", "dockMelt", "race")):
-        add(cuts[s], "lap", -9, 3 + k, dur=end_of[s] - cuts[s] + 0.3)
-    add(cuts["tuscany"], "waves", 0, 7, dur=end_of["tuscany"] - cuts["tuscany"] + 0.3, big=1.6)
-    add(cuts["calcutta"], "lap", -10, 9, dur=end_of["crown"] - cuts["calcutta"] + 0.3)
-    add(cuts["laugh"], "murmur", -12, 1, dur=end_of["laugh"] - cuts["laugh"] + 0.2)
-    add(cuts["tudor"], "murmur", -16, 2, dur=end_of["tudor"] - cuts["tudor"] + 0.2)
-    add(cuts["dockMelt"], "murmur", -18, 3, dur=2.4)
-    add(cuts["calcutta"], "murmur", -13, 4, dur=end_of["house"] - cuts["calcutta"] + 0.3)
-    # the ship: creaks, gulls, sails
-    for t0, s in [(1.0, 1), (3.9, 2), (cuts["holdMelt"] + 0.3, 3), (cuts["holdMelt"] + 1.6, 4), (cuts["pack"] + 0.2, 5),
-                  (cuts["tuscany"] + 1.5, 6), (cuts["tuscany"] + 4.8, 7), (cuts["voyage"] + 0.2, 8), (cuts["arrive"] + 0.4, 9), (D - 2.2, 10)]:
-        add(t0, "creak", -8, s)
-    for t0, s in [(0.9, 1), (5.2, 2), (cuts["laugh"] + 1.0, 3), (cuts["dockMelt"] + 2.5, 4), (cuts["arrive"] + 1.4, 5), (cuts["calcutta"] + 0.6, 6), (D - 1.4, 7)]:
-        add(t0, "gull", -10, s)
-    add(2.2, "flap", -9, 1); add(cuts["tuscany"] + 0.8, "flap", -6, 2); add(cuts["tuscany"] + 3.4, "flap", -7, 3)
-    # ---- the hook
-    add(A["frozen"], "icecrack", -6, 1)
-    add(A["tropical"] - 0.6, "whoosh", -6, 1)
-    add(A["laughed"] - 0.05, "laughs", 0, 1, dur=1.9)
-    add(A["laughed"] + 0.25, "laughs", -6, 2, dur=1.4, voices=5)
-    # ---- the globe: a whoosh in, the pen drawing the route, a pin
-    add(cuts["globe1"] - 0.25, "whoosh", -4, 2)
-    add(A["later"], "scratch", -6, 1, dur=A["india0"] - A["later"] + 0.2)
-    add(A["india0"], "pop", -4, 1)
-    # ---- Tudor, the Gazette
-    add(A["name"] + 0.1, "chime", -14, 1)
-    add(cuts["paper"] - 0.1, "rustle", -2, 1)
-    add(A["slippery"] - 0.05, "scratch", -4, 2, dur=A["plan_e"] - A["slippery"] + 0.3)
-    # ---- melting on the way, nowhere to store it, the loss
-    for k in range(9):
-        add(cuts["holdMelt"] + 0.15 + k * 0.29, "drip", -8 - (k % 3) * 2, k + 1)
-    add(cuts["holdMelt"] + 0.4, "slosh", -8, 1)
-    add(A["martinique"], "sizzle", -14, 1)
-    add(A["nowhere"] - 0.1, "dim", -6, 1)
-    for k in range(6):
-        add(A["martinique"] + 0.6 + k * 0.5, "drip", -12, k + 20)
-    add(A["thousands"] - 0.15, "xstamp", -2, 1)
-    # ---- prison
-    add(cuts["prison"] + 0.05, "clang", -2, 1)
-    add(A["prison"] - 0.05, "boom", -8, 1)
-    add(cuts["prison"] + 1.6, "drip", -12, 31); add(cuts["prison"] + 3.1, "drip", -13, 32)
-    add(A["still"] - 0.3, "rise", -8, 1)
-    # ---- the race: time-lapse ticks, drips, the small pieces gone
-    for k in range(int((A["small_e"] + 0.4 - A["melts"]) / 0.18)):
-        add(A["melts"] - 0.2 + k * 0.18, "tick", -14, k + 1)
-    for k in range(5):
-        add(A["melts"] + k * 0.42, "drip", -12, k + 40)
-    add(A["small_e"] + 0.15, "chime", -6, 2)
-    # ---- the pond, the packing
-    add(cuts["pond"], "wind", -8, 1, dur=end_of["pond"] - cuts["pond"] + 0.4)
-    add(cuts["pond"] + 0.05, "sawstroke", -6, 1, dur=1.5)
-    add(A["square"] - 0.05, "icecrack", -3, 2)
-    for k in range(10):
-        add(A["packed"] - 0.2 + k * 0.11 + 0.03 * (k % 2), "clunk", -6 - (k % 3) * 2, k + 1)
-    add(A["buried"] - 0.2, "hiss", -6, 1, dur=A["away"] - A["buried"] + 0.8)
-    # ---- 1833: the bell, the voyage, the equator, the arrival
-    add(A["y1833"] - 0.05, "bell", -4, 1)
-    add(cuts["voyage"], "whoosh", -8, 3)
-    for k in range(10):
-        add(A["four"] - 0.1 + k * 0.13, "tick", -12, k + 50)
-    add(cuts["globe2"] - 0.2, "whoosh", -6, 4)
-    add(A["crossing"], "scratch", -8, 3, dur=end_of["globe2"] - A["crossing"])
-    add(A["equator"] + 0.02, "chime", -4, 3)
-    add(A["twice"] + 0.02, "chime", -3, 4, f0=1318.5)
-    add(A["t100"] - 0.1, "chime", -6, 5, f0=880.0)
-    add(A["stillf"] - 0.4, "slide", -6, 1)
-    # ---- Calcutta: the crowd, the ice house, the crown
-    add(A["amazed"] - 0.25, "ooh", -2, 1)
-    add(A["built"], "hammer", -8, 1, dur=A["forice_e"] - A["built"] + 0.2)
-    add(A["forice_e"] + 0.1, "whoomp", -8, 1)
-    add(A["known"] - 0.3, "shimmer", -6, 1, dur=2.0)
-    add(A["iceking"] - 0.05, "chime", -3, 6)
-    # ---- the glass
-    add(A["clink"] - 0.05, "clink", 0, 1)
-    add(A["clink"] + 0.1, "fizz", -10, 1, dur=2.4)
-    add(A["trip"] - 0.5, "whoosh", -10, 5)
+    # event times, as in scenes/3d/Flytrap.js
+    T1, T2, TS = 0.70, A["two0"] + 0.02, A["slams"] - 0.03
+    K3, K4, K5 = A["kicking"] + 0.06, A["counting2"] + 0.06, A["at5"] + 0.02
+    HIT, FORGET = A["hits"], A["forgets"]
+    P1, P2, PSNAP = A["poked"] + 0.06, A["watch"] + 0.08, A["snapw"] - 0.02
+    LT, JUMP = A["needle"] - 0.12, A["jump"] - 0.06
+    OPEN0 = A["opens"] - 0.25
+    LAND, FLY0 = D - 0.45, D - 1.75
+
+    # ---- beds: the bog (insects, birds, a breeze) everywhere but the lab; they run across the loop seam
+    lab0, lab1 = cuts["lab"], end_of["labfly"]
+    add(-1.0, "crickets", -8, 1, dur=lab0 + 1.3)
+    add(lab1 - 0.2, "crickets", -8, 2, dur=D - lab1 + 1.2)
+    add(0.4, "birds", -14, 1, dur=lab0 - 0.4)
+    add(lab1 + 0.5, "birds", -14, 2, dur=D - lab1 + 0.2, count=4)
+    add(0.0, "wind", -16, 1, dur=lab0 + 0.2)
+    add(lab1, "wind", -16, 2, dur=D - lab1)
+    add(lab0, "clockbed", -10, 1, dur=lab1 - lab0 + 0.1)
+
+    # ---- the hook: the fly, two touches, the snap
+    add(FLY0 - D - 0.05, "buzz", -2, 1, dur=LAND - FLY0 + 0.15, fade_in=0.4, fade_out=0.12)   # the landing (wraps from the end)
+    add(FLY0 - 0.05, "buzz", -2, 1, dur=LAND - FLY0 + 0.15, fade_in=0.4, fade_out=0.12)
+    add(T1, "zap", -4, 1); add(T1 + 0.02, "counttick", -2, 1, f=880.0)
+    add(T2, "zap", -2, 2, f=1700.0); add(T2 + 0.02, "counttick", 0, 2, f=1046.5)
+    add(T2 + 0.1, "riser", -6, 1, dur=TS - T2 - 0.1)
+    add(TS - 0.09, "snap", 3, 1, big=1.3)
+    add(TS + 0.02, "boom", -8, 1)
+    add(TS + 0.12, "buzz", -4, 2, dur=1.0, f0=230.0, rough=2.0, fade_in=0.02, fade_out=0.3)
+    # ---- the slow motion: a long whoosh, a deep slowed snap, the stopwatch, the bars
+    add(cuts["slowmo"] - 0.05, "whoosh", -6, 1, dur=0.6)
+    add(7.9 - 0.4, "rise", -10, 1, dur=2.0)
+    add(9.85, "whoomp", -4, 1)
+    for k in range(int((A["faster"] - 7.9) / 0.2)):
+        add(7.9 + k * 0.2, "tick", -14, k + 1)
+    add(A["faster"], "pop", -6, 1); add(A["blink"], "pop", -7, 2)
+    # ---- the section: the bend, the flip
+    add(cuts["section"] - 0.05, "whoosh", -8, 2, dur=0.5)
+    add(A["bent"] - 0.1, "creak", -10, 1)
+    add(A["flips"] - 0.04, "boing", -2, 1)
+    add(A["flips"] - 0.06, "snap", -8, 2, big=0.6)
+    # ---- energy, the raindrop, forgetting
+    add(A["energy"] - 0.05, "dim", -4, 1)
+    add(cuts["rain"] - 0.2, "rain", -6, 1, dur=A["halfmin"] - cuts["rain"] + 1.6)
+    add(HIT - 0.02, "plip", 0, 1)
+    add(HIT + 0.02, "zap", -6, 3); add(HIT + 0.04, "counttick", -3, 3, f=880.0)
+    add(A["nothing"], "pop", -10, 3)
+    for k in range(int((FORGET - A["halfmin"]) / 0.12)):
+        add(A["halfmin"] + k * 0.12, "tick", -15, k + 40)
+    add(FORGET - 0.3, "rewind", -6, 1)
+    add(FORGET + 0.02, "counttick", -6, 4, f=440.0)
+    # ---- inside: the fly kicks, 3, 4, 5, the seal, the juice
+    add(cuts["inside"], "buzz", -12, 3, dur=A["five_end"] - cuts["inside"], f0=210.0, rough=1.6, fade_in=0.3, fade_out=1.5)
+    for k, (tk, f) in enumerate(((K3, 1174.7), (K4, 1318.5), (K5, 1568.0))):
+        add(tk - 0.03, "thump", -4, k + 1)
+        add(tk, "zap", -6, k + 4, f=1500 + 200 * k)
+        add(tk + 0.02, "counttick", -2, k + 5, f=f)
+    add(K5 + 0.15, "chime", -6, 1, f0=1046.5)
+    add(K5 + 0.2, "squelch", -8, 1)
+    add(A["floods"] - 0.1, "bubbles", -8, 1, dur=2.0)
+    add(A["floods"] + 0.2, "slosh", -10, 1)
+    # ---- no brain, the pulse, a nerve
+    add(A["brain"] - 0.1, "pop", -8, 4)
+    add(A["touch2"] + 0.05, "zap", -3, 6, f=1300.0, dur=0.8)
+    add(A["electric"] - 0.1, "shimmer", -10, 1, dur=2.2)
+    add(A["likenerve"] - 0.05, "blip", -6, 1, f=990.0)
+    # ---- 1873: the lab, Darwin, the needle
+    add(cuts["lab"] - 0.3, "whoosh", -6, 3, dur=0.8)
+    add(A["y1873"] - 0.05, "bell", -8, 1)
+    add(A["darwin"] - 0.1, "rustle", -10, 1)
+    add(LT, "zap", -8, 7, f=1200.0)
+    add(LT + 0.06, "whoosh", -8, 4, dur=0.45)
+    add(JUMP - 0.01, "needle", -2, 1)
+    # ---- a week: time-lapse, the trap opening, the empty shell
+    add(cuts["week"] - 0.1, "rewind", -10, 2, dur=0.5)
+    for k in range(7):
+        add(cuts["week"] + 0.1 + k * (OPEN0 - cuts["week"] - 0.1) / 7, "tick", -10, 60 + k)
+    add(OPEN0 + 0.2, "creak", -8, 2); add(OPEN0 + 0.9, "creak", -10, 3)
+    add(A["emptyshell"] - 0.2, "dim", -12, 2, dur=1.2)
+    # ---- the poke: two taps, the snap on nothing
+    add(P1 - 0.01, "fingertap", -6, 1); add(P1 + 0.01, "zap", -6, 8); add(P1 + 0.03, "counttick", -3, 8, f=880.0)
+    add(P2 - 0.01, "fingertap", -6, 2); add(P2 + 0.01, "zap", -4, 9, f=1700.0); add(P2 + 0.03, "counttick", -1, 9, f=1046.5)
+    add(PSNAP - 0.09, "snap", 0, 3, big=1.0)
+    add(A["countingyou"] - 0.05, "chime", -6, 2, f0=1318.5)
+    # ---- the call to action: pops for the boxes, the shell blown away, a new fly coming in (see the hook)
+    add(A["tell"] - 0.05, "pop", -2, 5); add(A["send"] - 0.05, "pop", -2, 6)
+    add(61.85, "whoosh", -8, 5, dur=1.1)
     return C
 
 

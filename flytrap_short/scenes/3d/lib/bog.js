@@ -258,7 +258,7 @@ export function buildBog({ seed = 5 } = {}) {
 
   // ---- rain: streaks (instanced, falling on a loop) and a few drops resting on the leaves
   const RN = 500;
-  const rainGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 4, 1);
+  const rainGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 5, 1);
   const rainMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.5, 1.7), transparent: true, opacity: 0.0, depthWrite: false });
   const rain = new THREE.InstancedMesh(rainGeo, rainMat, RN);
   rain.frustumCulled = false; rain.visible = false;
@@ -267,7 +267,7 @@ export function buildBog({ seed = 5 } = {}) {
   const _M = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
   function setRain(t, amount, centre = new THREE.Vector3()) {
     rain.visible = amount > 0.001;
-    rainMat.opacity = 0.35 * amount;
+    rainMat.opacity = 0.55 * amount;
     if (!rain.visible) return;
     const H = 60, V = 600;   // 6 m/s
     for (let i = 0; i < RN; i++) {

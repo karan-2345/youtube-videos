@@ -169,58 +169,241 @@ export function buildLab() {
 }
 
 // ------------------------------------------------------------------------------------------------ the fingertip
-export function buildFinger() {
-  // a fingertip pointing down -y, pad facing +z (toward the camera side), nail on the back (-z); radius ~0.8 cm
-  const group = new THREE.Group();
-  const prof = [];
-  for (let i = 0; i <= 24; i++) {
-    const a = i / 24 * Math.PI / 2;               // tip hemisphere
-    prof.push(new THREE.Vector2(Math.sin(a) * 0.8, -Math.cos(a) * 0.8));
+// A human index fingertip, 1 unit = 1 cm. Local frame: the axis runs from the tip (y = -TIP) up toward the hand (+y),
+// the pad (palm side) faces +z, the nail -z. The origin is the centre of the tip's rounded end, so a fingertip of
+// radius ~0.8 placed 0.8 above a point just touches it. The section is wider than deep and flatter on the nail side;
+// the pad is full; the last knuckle (DIP joint, y = 2.3) bends the finger a little toward the back.
+const FG = { TIP: 0.84, RX: 0.80, YJ: 2.3, BEND: 0.24, LEN: 10 };
+const gss = (x) => Math.exp(-x * x);
+function fingerRadii(y) {
+  const pad = gss((y - 0.25) / 0.75);
+  const knuckle = gss((y - FG.YJ) / 0.32);
+  return {
+    rx: FG.RX * (1 + 0.012 * y) + 0.03 * knuckle - 0.025 * gss((y - 1.3) / 0.45),
+    rp: 0.62 + 0.10 * pad + 0.02 * Math.min(y, 6) / 6 - 0.025 * gss((y - (FG.YJ - 0.2)) / 0.12),   // pad / palm side
+    rd: 0.52 + 0.06 * Math.min(Math.max(y, 0), 3) / 3 + 0.07 * knuckle,                             // back (nail side)
+  };
+}
+// axis curve with a smooth bend at the knuckle: returns the centre, the tangent and the palm-side normal at y
+function fingerAxis(y) {
+  const phi = (yy) => FG.BEND * sstep(FG.YJ - 0.6, FG.YJ + 0.7, yy);
+  let cy = 0, cz = 0;
+  if (y > 0) { const n = Math.ceil(y / 0.05), dy = y / n; for (let i = 0; i < n; i++) { const f = phi((i + 0.5) * dy); cy += Math.cos(f) * dy; cz -= Math.sin(f) * dy; } }
+  else cy = y;
+  const f = phi(y);
+  return { c: new THREE.Vector3(0, cy, cz), Nz: new THREE.Vector3(0, Math.sin(f), Math.cos(f)) };
+}
+// a point on the skin: y along the axis, th round the section (0 = pad, PI = nail), rho = section scale (the cap)
+function fingerPoint(y, th, rho = 1, zTip = 0) {
+  const R = fingerRadii(Math.max(y, 0));
+  const sn = Math.sin(th), cs = Math.cos(th), e = 0.85;                       // superellipse: a little boxy
+  const x = R.rx * rho * Math.sign(sn) * Math.pow(Math.abs(sn), e);
+  const z = (cs > 0 ? R.rp : R.rd) * rho * Math.sign(cs) * Math.pow(Math.abs(cs), e) + zTip;
+  const ax = fingerAxis(y);
+  return ax.c.add(new THREE.Vector3(x, 0, 0)).addScaledVector(ax.Nz, z);
+}
+
+function fingerSkinGeometry() {
+  const NT = 96, rows = [];
+  // the rounded end: rho from 0 to 1 while y runs from -TIP to 0; the very tip sits a little toward the pad
+  const NC = 40;
+  for (let i = 0; i <= NC; i++) { const a = (i / NC) * Math.PI / 2; rows.push({ y: -FG.TIP * Math.cos(a), rho: Math.max(Math.sin(a), 0.002), zt: 0.14 * Math.cos(a) * Math.cos(a) }); }
+  // the shaft: denser near the nail and the knuckle
+  const NS = 110;
+  for (let i = 1; i <= NS; i++) { const u = i / NS; rows.push({ y: FG.LEN * Math.pow(u, 1.6), rho: 1, zt: 0 }); }
+  const pos = [], st = [], idx = [];
+  for (const r of rows) for (let j = 0; j < NT; j++) {
+    const th = (j / NT) * Math.PI * 2 + Math.PI / 2;                           // seam on the side
+    const P = fingerPoint(r.y, th, r.rho, r.zt);
+    pos.push(P.x, P.y, P.z); st.push(r.y, Math.sin(th), Math.cos(th));
   }
-  prof.push(new THREE.Vector2(0.82, 1.5), new THREE.Vector2(0.86, 4), new THREE.Vector2(0.9, 9));
-  const g = new THREE.LatheGeometry(prof, 48);
-  g.scale(1, 1, 0.85);
-  g.rotateX(Math.PI);                              // tip at +y -> flip so the tip points down
-  g.rotateX(Math.PI);
-  const skin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.48, sheen: 0.6, sheenRoughness: 0.4, sheenColor: new THREE.Color('#ffd8c8'), clearcoat: 0.15 });
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < NT; j++) {
+    const a0 = i * NT + j, a1 = i * NT + (j + 1) % NT, b0 = a0 + NT, b1 = a1 + NT;
+    idx.push(a0, b0, a1, a1, b0, b1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aSt', new THREE.Float32BufferAttribute(st, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+// the nail plate: a curved slab on the back of the fingertip, following the shaft's section (so its free edge stands
+// a little proud of the rounded end), rounded at the cuticle, a gentle arc at the free edge
+const NAIL = { Y0: -0.56, Y1: 0.78, SW: 0.66 };
+function nailGeometry() {
+  const NL = 40, NW = 28, pos = [], att = [], idx = [];
+  const at = (l, w, off) => {
+    const base = l > 0.8 ? Math.sqrt(Math.max(1 - ((l - 0.8) / 0.2) ** 2 * 0.7, 0.05)) : 1;
+    const we = w * base;
+    const y = NAIL.Y0 + 0.10 * we * we + (NAIL.Y1 - NAIL.Y0 - 0.10 * we * we) * l;
+    const th = Math.PI + Math.asin(we * NAIL.SW);
+    const P = fingerPoint(Math.max(y, 0.0001), th), C = fingerAxis(Math.max(y, 0.0001)).c;
+    if (y < 0) P.y += y;                                                          // continue straight past the end
+    const out = P.clone().sub(C); out.y = 0; out.normalize();
+    return P.addScaledVector(out, off + (off > 0 ? 0.03 * (1 - we * we) - 0.012 * we * we : 0));
+  };
+  const grid = (off, flip, tag) => {
+    const o = pos.length / 3;
+    for (let i = 0; i <= NL; i++) for (let j = 0; j <= NW; j++) {
+      const l = i / NL, w = j / NW * 2 - 1, P = at(l, w, off);
+      pos.push(P.x, P.y, P.z); att.push(l, w, tag);
+    }
+    for (let i = 0; i < NL; i++) for (let j = 0; j < NW; j++) {
+      const a0 = o + i * (NW + 1) + j, a1 = a0 + 1, b0 = a0 + NW + 1, b1 = b0 + 1;
+      if (flip) idx.push(a0, a1, b0, a1, b1, b0); else idx.push(a0, b0, a1, a1, b0, b1);
+    }
+  };
+  const TOP = 0.034, BOT = -0.012;
+  grid(TOP, true, 1); grid(BOT, false, 0);
+  // the rim: the free edge (l = 0) and the two sides, so the plate has a visible thickness
+  const rim = (pts) => {
+    const o = pos.length / 3;
+    for (const [l, w] of pts) { const A = at(l, w, TOP), B = at(l, w, BOT); pos.push(A.x, A.y, A.z, B.x, B.y, B.z); att.push(l, w, 2, l, w, 2); }
+    for (let k = 0; k < pts.length - 1; k++) { const a = o + 2 * k; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+  };
+  const edge = [];
+  for (let i = NL; i >= 0; i--) edge.push([i / NL, -1]);
+  for (let j = 1; j <= NW; j++) edge.push([0, j / NW * 2 - 1]);
+  for (let i = 1; i <= NL; i++) edge.push([i / NL, 1]);
+  rim(edge);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aN', new THREE.Float32BufferAttribute(att, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+export function buildFinger() {
+  const group = new THREE.Group();
+  const skin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color('#ffcbb4'),
+    clearcoat: 0.12, clearcoatRoughness: 0.5 });
+  const NS = NAIL.SW.toFixed(3), NY0 = NAIL.Y0.toFixed(3), NY1 = NAIL.Y1.toFixed(3), YJ = FG.YJ.toFixed(3);
   patch(skin, {
-    vHead: 'varying vec3 vO;', vert: { '#include <begin_vertex>': '#include <begin_vertex>\n vO = position;' },
-    fHead: 'varying vec3 vO; float hB;',
+    vHead: 'attribute vec3 aSt; varying vec3 vSt;',
+    vert: { '#include <begin_vertex>': '#include <begin_vertex>\n vSt = aSt;' },
+    fHead: `varying vec3 vSt; float hB; float sq(float x) { return x * x; }
+      // distance (in nail units) outside the nail's outline on the back: < 0 under the nail
+      float nailD(float y, float s, float c) {
+        if (c > -0.2) return 9.;
+        float l = (y - ${NY0}) / (${NY1} - ${NY0});
+        float w = s / ${NS};
+        float base = l > 0.8 ? sqrt(max(1. - (l - 0.8) * (l - 0.8) / 0.04 * 0.7, 0.05)) : 1.;
+        return max(abs(w) - base, l - 1.);
+      }`,
     frag: {
       '#include <color_fragment>': `#include <color_fragment>
-        // fingerprint: a whorl of ridges on the pad (+z side), creases, pores
-        vec2 q = vec2(vO.x, vO.y + 0.35);
-        float r = length(q * vec2(1.0, 0.8)) + 0.04 * fbm(q * 6.);
-        float pad = smoothstep(-0.2, 0.6, vO.z);
-        float ridge = 0.5 + 0.5 * sin(r * 95.);
-        vec3 c = mix(vec3(0.78, 0.50, 0.40), vec3(0.88, 0.62, 0.52), fbm(vO.xy * 3.));
-        c = mix(c, vec3(0.90, 0.55, 0.48), smoothstep(0.3, -0.7, vO.y) * 0.3);
-        c *= 1. - 0.10 * ridge * pad;
-        diffuseColor.rgb = c;
-        hB = ridge * pad + 0.3 * vnoise(vO.xy * 40.);`,
+        float y = vSt.x, s = vSt.y, c = vSt.z;
+        float pad = smoothstep(0.15, 0.75, c);                 // palm side
+        float arcP = atan(s, c) * 0.72, arcB = atan(s, -c) * 0.6; // arc length from the pad's / the nail's centre line
+        float back = smoothstep(0.1, -0.5, c);                 // nail side
+        float ax = s * 0.8;                                    // across the finger, cm (roughly)
+        // colour: warm skin, redder at the tip and on the pad, a little browner over the knuckle
+        vec3 col = mix(vec3(0.60, 0.33, 0.23), vec3(0.70, 0.43, 0.31), fbm(vec2(ax, y) * 3.1));
+        col = mix(col, vec3(0.74, 0.32, 0.25), (1. - smoothstep(-0.8, 0.5, y)) * 0.45);
+        col = mix(col, vec3(0.72, 0.38, 0.30), pad * 0.25);
+        float kn = exp(-sq((y - ${YJ} - 0.05) / 0.4)) * back;
+        col = mix(col, vec3(0.50, 0.30, 0.22), kn * 0.35);
+        col *= 0.93 + 0.14 * vnoise(vec2(ax, y) * 22.);        // blotches
+        // fingerprint: a whorl on the pad, ridges ~0.45 mm apart
+        vec2 q = vec2(arcP, (y - 0.15) * 0.85);
+        float r = length(q) + 0.05 * fbm(q * 5.) + 0.02 * atan(q.y, q.x) / 6.283;
+        float fp = smoothstep(0.0, 0.25, pad) * (1. - smoothstep(1.0, 1.6, y));
+        float ridge = 0.5 + 0.5 * sin(r * 140.);
+        col *= 1. - 0.09 * ridge * fp;
+        // the knuckle's creases on the palm side: two deep lines
+        float cr = 0.;
+        cr += exp(-sq((y - (${YJ} - 0.28) - 0.02 * sin(ax * 7.)) / 0.018));
+        cr += 0.7 * exp(-sq((y - (${YJ} - 0.12) + 0.015 * sin(ax * 5.)) / 0.015));
+        cr *= pad;
+        // the wrinkles over the knuckle on the back: wavy lines in an oval patch
+        float wr = 0.;
+        { float yy = y - ${YJ} - 0.05 + 0.035 * sin(arcB * 9. + y * 3.) + 0.02 * vnoise(vec2(arcB, y) * 12.);
+          float m = exp(-sq(yy / 0.38) - sq(arcB / 0.42)) * back;
+          wr = m * smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(yy * 70.)); }
+        // the fold of skin round the nail (cuticle and side folds)
+        float nd = nailD(y, s, c);
+        float fold = back * (1. - smoothstep(0.0, 0.18, nd)) * step(-0.02, nd);
+        col = mix(col, vec3(0.62, 0.30, 0.24), fold * 0.55);
+        // fine skin lines and pores everywhere
+        vec4 ce = cell(vec2(ax, y) * 26.);
+        float lines = 1. - smoothstep(0.0, 0.08, ce.y - ce.x);
+        float pore = 1. - smoothstep(0.05, 0.12, cell(vec2(ax, y) * 60.).x);
+        col *= 1. - 0.12 * cr - 0.18 * wr - 0.05 * lines - 0.06 * pore * pad;
+        diffuseColor.rgb = col;
+        hB = 0.9 * ridge * fp - 2.2 * cr - 1.4 * wr - 0.35 * lines - 0.3 * pore + 1.2 * fold * (1. - smoothstep(0.0, 0.1, nd)) + 0.4 * vnoise(vec2(ax, y) * 45.);`,
+      '#include <emissivemap_fragment>': `#include <emissivemap_fragment>
+        // light through skin: a warm red glow, stronger at grazing angles and at the thin tip
+        { float ndv = clamp(dot(normal, normalize(vViewPosition)), 0., 1.); float rim = (1. - ndv) * (1. - ndv);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.95, 0.32, 0.18) * (0.14 + 0.22 * rim + 0.12 * (1. - smoothstep(-0.8, 0.2, vSt.x))); }`,
       '#include <normal_fragment_maps>': `#include <normal_fragment_maps>
         { vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition); float hx = dFdx(hB), hy = dFdy(hB);
           vec3 r1 = cross(dpdy, normal), r2 = cross(normal, dpdx); float det = dot(dpdx, r1);
-          normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.003); }`,
+          normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0035); }`,
     },
-    key: 'skin',
+    key: 'skin2',
   });
-  const tip = new THREE.Mesh(g, skin); tip.castShadow = true; group.add(tip);
-  // the nail on the back
-  const nail = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshPhysicalMaterial({ color: '#f0c8b8', roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 }));
-  nail.scale.set(0.62, 0.12, 1.0); nail.rotation.x = -Math.PI / 2; nail.rotation.z = 0; nail.position.set(0, 0.55, -0.66);
-  nail.rotation.set(-Math.PI / 2 - 0.08, 0, 0);
-  group.add(nail);
-  return { group };
+  const tip = new THREE.Mesh(fingerSkinGeometry(), skin); tip.castShadow = true; tip.receiveShadow = true; group.add(tip);
+
+  const nailMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.1, envMapIntensity: 0.55, side: THREE.DoubleSide });
+  patch(nailMat, {
+    vHead: 'attribute vec3 aN; varying vec3 vNl;',
+    vert: { '#include <begin_vertex>': '#include <begin_vertex>\n vNl = aN;' },
+    fHead: 'varying vec3 vNl; float hN, hB2; float sq(float x) { return x * x; }',
+    frag: {
+      '#include <color_fragment>': `#include <color_fragment>
+        float l = vNl.x, w = vNl.y;
+        // the nail bed shows pink through the plate; the free edge past the skin is ivory; the lunula is pale
+        vec3 bed = mix(vec3(0.84, 0.45, 0.42), vec3(0.90, 0.55, 0.50), vnoise(vec2(w * 3., l * 6.)));
+        float freeE = 1. - smoothstep(0.06, 0.10, l + 0.03 * w * w);
+        float band = exp(-sq((l - 0.105 - 0.03 * w * w) / 0.014));
+        float lun = 1. - smoothstep(0.0, 0.03, length(vec2(w * 0.55, (l - 1.0) * 1.6)) - 0.22);
+        vec3 col = mix(bed, vec3(0.95, 0.91, 0.82), freeE);
+        col = mix(col, vec3(0.98, 0.95, 0.90), band * 0.6);
+        col = mix(col, vec3(0.97, 0.86, 0.82), lun * 0.8);
+        if (vNl.z < 0.5) col = vec3(0.90, 0.84, 0.76);         // the underside and the cut edge
+        // faint ridges along the nail
+        float rid = 0.5 + 0.5 * sin(w * 46. + 1.3 * vnoise(vec2(w * 8., l * 3.)));
+        col *= 0.97 + 0.03 * rid;
+        diffuseColor.rgb = col;
+        hN = rid * 0.6 + 0.4 * vnoise(vec2(w * 20., l * 30.));
+        hB2 = (1. - freeE) * (1. - lun * 0.6) * step(0.5, vNl.z);`,
+      '#include <emissivemap_fragment>': `#include <emissivemap_fragment>
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.95, 0.36, 0.26) * (0.10 + 0.16 * hB2);
+        totalEmissiveRadiance += vec3(1.0, 0.93, 0.84) * 0.16 * (1. - smoothstep(0.06, 0.10, vNl.x)) * step(0.5, vNl.z);`,
+      '#include <normal_fragment_maps>': `#include <normal_fragment_maps>
+        { vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition); float hx = dFdx(hN), hy = dFdy(hN);
+          vec3 r1 = cross(dpdy, normal), r2 = cross(normal, dpdx); float det = dot(dpdx, r1);
+          normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0012); }`,
+    },
+    key: 'nail2',
+  });
+  const nail = new THREE.Mesh(nailGeometry(), nailMat); nail.castShadow = true; group.add(nail);
+  return { group, skin, nail };
 }
 
 // ------------------------------------------------------------------------------------------------ digestive juice
 export function buildJuice() {
   // a lens-shaped pool that fills the sealed trap's cavity; clipped by the section plane and its own fill level
   const g = new THREE.SphereGeometry(1, 48, 32);
-  const m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#e8b060'), roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02,
-    transparent: true, opacity: 0.55, envMapIntensity: 2.5, emissive: new THREE.Color('#3a1404'), side: THREE.DoubleSide, depthWrite: false });
+  const m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#f0a848'), roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02,
+    transparent: true, opacity: 0.5, envMapIntensity: 2.5, emissive: new THREE.Color('#4a1a04'), side: THREE.DoubleSide, depthWrite: false });
+  // a liquid look: a bright meniscus line at the fill level, slow caustic shimmer and a few rising bubbles
+  const U = { uLevel: { value: new THREE.Vector4(0, -1, 0, 0) }, uTime: { value: 0 } };
+  patch(m, {
+    uniforms: U, key: 'juice',
+    vHead: 'varying vec3 vJW;',
+    fHead: 'varying vec3 vJW; uniform vec4 uLevel; uniform float uTime;',
+    vert: { '#include <worldpos_vertex>': '#include <worldpos_vertex>\n  vJW = (modelMatrix * vec4(transformed, 1.0)).xyz;' },
+    frag: { '#include <emissivemap_fragment>': `#include <emissivemap_fragment>
+      float dL = dot(uLevel.xyz, vJW) + uLevel.w;                       // depth below the fill level (>= 0 where kept)
+      float men = smoothstep(0.045, 0.0, dL);
+      float ca = vnoise(vJW.xz * 7.0 + vec2(uTime * 0.6, -uTime * 0.4)) * vnoise(vJW.xy * 9.0 - uTime * 0.5);
+      vec2 bp = vec2(vJW.x * 9.0, vJW.y * 9.0 - uTime * 2.2);              // bubbles drift up
+      vec4 bc = cell(bp); float bub = smoothstep(0.16, 0.08, bc.x) * step(0.82, h21(bc.zw)) * (1.0 - smoothstep(0.0, 0.06, -dL));
+      totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * (men * 1.6 + ca * 0.35 + bub * 0.9);
+      diffuseColor.a = clamp(diffuseColor.a + men * 0.35 + bub * 0.3, 0.0, 1.0);` },
+  });
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 4;
-  return { mesh, mat: m };
+  return { mesh, mat: m, U };
 }

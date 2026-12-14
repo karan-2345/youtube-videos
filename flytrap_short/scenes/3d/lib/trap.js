@@ -85,7 +85,7 @@ function lobeMaterial(side, U) {
   const m = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness: side === 'in' ? 0.5 : 0.6, metalness: 0, clearcoat: side === 'in' ? 0.22 : 0.06,
     clearcoatRoughness: side === 'in' ? 0.3 : 0.45, sheen: side === 'out' ? 0.12 : 0.0, sheenColor: new THREE.Color('#b8e890'),
-    sheenRoughness: 0.7, side: THREE.DoubleSide, envMapIntensity: side === 'in' ? 0.45 : 0.4,
+    sheenRoughness: 0.7, side: THREE.DoubleSide, envMapIntensity: side === 'in' ? 0.45 : 0.4, specularIntensity: side === 'in' ? 0.6 : 0.85,
   });
   const COLOR = {
     in: `

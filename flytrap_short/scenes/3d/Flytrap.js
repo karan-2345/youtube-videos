@@ -62,7 +62,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     lf.group.rotation.y = -L.az * DEG; plant.add(lf.group); return lf;
   });
   const hero = leaves[0], trapB = leaves[1], trapC = leaves[2];
-  leaves[5].trap.U.uAge.value = 0.8;                  // an old, spent trap going black
+  leaves[5].trap.U.uAge.value = 0.8;
+  bog.sun.shadow.normalBias = 0.06; bog.sun.shadow.bias = -0.0012;                  // an old, spent trap going black
   scene.updateMatrixWorld(true);
 
   const surfOf = (trap) => (x, y) => {
@@ -107,13 +108,35 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // ================================================================== the fingertip, the juice, the raindrop, the cut
   const finger = buildFinger(); scene.add(finger.group); finger.group.visible = false;
   const juice = buildJuice(); hero.trap.group.add(juice.mesh); juice.mesh.visible = false;
-  const dropMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.0, clearcoat: 1, transparent: true, opacity: 0.5,
-    envMapIntensity: 3.0, emissive: new THREE.Color('#1a2838'), ior: 1.33, depthWrite: false });
-  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 16), dropMat); scene.add(drop); drop.visible = false;
+  const dropMat = new THREE.ShaderMaterial({
+    uniforms: { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color(6, 5, 3.6) }, uSky: { value: new THREE.Color(0.55, 0.62, 0.72) },
+      uGround: { value: new THREE.Color(0.05, 0.07, 0.02) }, uTint: { value: new THREE.Color(0.25, 0.04, 0.03) } },
+    vertexShader: `varying vec3 vN, vW;
+      void main(){ vec4 p = vec4(position, 1.); vec3 n = normal;
+        #ifdef USE_INSTANCING
+        p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
+        #endif
+        vec4 w = modelMatrix * p; vW = w.xyz; vN = normalize(mat3(modelMatrix) * n);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uSun, uSunC, uSky, uGround, uTint; varying vec3 vN, vW;
+      void main(){
+        vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+        float c = clamp(dot(N, V), 0., 1.), F = 0.02 + 0.98 * pow(1. - c, 5.);
+        vec3 R = reflect(-V, N);
+        vec3 env = mix(uGround, uSky, smoothstep(-0.15, 0.35, R.y));
+        float glint = pow(max(dot(R, uSun), 0.), 600.) * 30. + pow(max(dot(R, uSun), 0.), 40.) * 0.6;
+        // refraction: the drop shows the red leaf below, upside down, darker at the rim; a caustic opposite the sun
+        float caus = pow(max(dot(N, -uSun), 0.), 4.);
+        vec3 col = env * F + uSunC * glint + uTint * (1. - F) * 0.5 * c + uSunC * caus * 0.05;
+        float a = clamp(0.30 * (1. - c) + 0.10 + F * 0.6 + glint, 0., 1.);
+        gl_FragColor = vec4(col, a); }`,
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  });
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.17, 32, 20), dropMat); scene.add(drop); drop.visible = false;
   const splash = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 10, 8), dropMat, 16); splash.frustumCulled = false; scene.add(splash); splash.visible = false;
   const splashDir = Array.from({ length: 16 }, (_, i) => { const r = mulberry(40 + i); const a = i / 16 * Math.PI * 2 + r() * 0.3; return [Math.cos(a), 0.6 + r() * 0.9, Math.sin(a), 0.6 + r() * 0.7]; });
   const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), dropMat, 26); beads.frustumCulled = false; scene.add(beads); beads.visible = false;
-  const beadSeed = (() => { const r = mulberry(77); return Array.from({ length: 26 }, () => [r() < 0.5 ? 1 : -1, -0.8 + 1.6 * r(), 0.2 + 0.72 * r(), 0.03 + 0.05 * r(), r() * 2.5]); })();
+  const beadSeed = (() => { const r = mulberry(77); return Array.from({ length: 26 }, () => [r() < 0.5 ? 1 : -1, -0.8 + 1.6 * r(), 0.2 + 0.72 * r(), 0.05 + 0.08 * r() * r(), r() * 2.5]); })();
   // the section profile: a glowing line along the cut of both lobes
   const profMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 3.2, 4.5), transparent: true, depthTest: false });
   const prof = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.BufferGeometry(), profMat); m.renderOrder = 10; hero.trap.group.add(m); return m; });
@@ -131,6 +154,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const FORGET = A.forgets;
   const P1 = A.poked + 0.06, P2 = A.watch + 0.08, PSNAP = A.snapw - 0.02;
   const LT = A.needle - 0.12, JUMP = A.jump - 0.06;  // lab touch, needle jump
+  const WHIP = LT + 0.12;                    // whip pan from the fly to the galvanometer
   const OPEN0 = A.opens - 0.25, OPEN1 = A.opens + 1.6;
   const LAND = -0.45, FLY0 = -1.75;         // tau of the landing and of the flight's start
   const BLOW0 = 61.9, BLOW1 = 62.9;         // the empty shell blows away
@@ -204,7 +228,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const SHELL_P = V3(-0.10, 0.27, 0.03);
   function flyShell(t, blow = 0) {
     const b2 = blow * blow;
-    const P = SHELL_P.clone().add(V3(blow * 3.0, b2 * 4.0 + blow * 0.5, -blow * 1.6));
+    const P = SHELL_P.clone().add(V3(-blow * 3.5, b2 * 4.0 + blow * 0.6, blow * 1.2));
     const F = V3(Math.cos(0.5 + blow * 6), 0.15 + blow * 1.5, Math.sin(0.5 + blow * 6)).normalize();
     const Up = V3(0.85 + blow * 2, 0.5, 0.2 - blow * 3).normalize();
     fly.setBody(P, F, Up);
@@ -219,7 +243,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     const Pl = land.P.clone(), Fl = land.F.clone(), Ul = land.up.clone(), feetL = land.feet.map((f) => f.clone());
     const u = clamp01((tt - FLY0) / (LAND - FLY0));
     const e = 1 - Math.pow(1 - u, 2.4);
-    const start = Pl.clone().add(V3(5.5, 4.0, 2.5));
+    const start = Pl.clone().add(V3(-4.0, 3.4, -1.2));
     const P = start.clone().lerp(Pl, e);
     P.y += Math.sin(u * Math.PI) * 0.6 * (1 - u);
     P.x += n1(tt * 6, 4) * 0.10 * (1 - u); P.z += n1(tt * 5, 6) * 0.10 * (1 - u);
@@ -369,13 +393,24 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   function camLocal(trap, p, l) { return { p: local(trap, p), l: local(trap, l) }; }
   // the hook camera, a function of tau (keys at negative tau for the end of the film): in trap space, above and in
   // front of the trap's tip, looking down into it
+  const _oP = new THREE.Vector3(), _oN = new THREE.Vector3();
+  function openPoint(x, y, lift) {           // a point above the open trap's surface (walker coordinates)
+    const sg = y >= 0 ? 1 : -1, u = clamp(x / (TRAP.L / 2), -0.97, 0.97);
+    lobeFrame(STATES.open, sg, u, clamp(Math.abs(y) / halfW(u, TRAP.W), 0, 0.985), _oP, _oN);
+    return _oP.clone().addScaledVector(_oN, lift);
+  }
   function hookCam(tt) {
-    const d = track(tt, [[-2.6, 12.5], [-0.8, 9.6], [0, 9.0], [T2, 7.6], [TS, 7.0], [TS + 0.5, 7.8], [7.3, 8.2]], { fn: ease.inOut });
-    const az = track(tt, [[-2.6, 0.55], [0, 0.42], [TS, 0.30], [7.3, 0.26]], { fn: ease.inOut });
-    const el = track(tt, [[-2.6, 0.95], [0, 0.86], [TS, 0.80], [7.3, 0.84]], { fn: ease.inOut });
-    const look = [track(tt, [[-2.6, 0.2], [0, 0.10], [T2, 0.0], [TS, 0.0]]), track(tt, [[-2.6, 0.75], [0, 0.55], [TS, 0.55]]), track(tt, [[-2.6, 0.45], [0, 0.40], [T2, 0.0], [TS, 0.0]])];
-    const p = [look[0] + d * Math.cos(el) * Math.cos(az), look[1] + d * Math.sin(el), look[2] + d * Math.cos(el) * Math.sin(az)];
-    return camLocal(hero.trap, p, look);
+    // the look target follows the fly (its walk is a pure function of tau), then the closed trap; in the ending it
+    // moves from the empty shell to the landing spot
+    const pa = hookPath(Math.max(tt, LAND));
+    let L = openPoint(pa.x - Math.cos(pa.heading) * 0.22, pa.y - Math.sin(pa.heading) * 0.22, 0.18).lerp(V3(0.05, 0.55, 0), 0.15);
+    L.lerp(V3(0.0, 0.6, 0.0), sstep(TS - 0.1, TS + 0.45, tt));
+    L.lerp(SHELL_P.clone().add(V3(0, 0.1, 0)), 1 - sstep(-3.2, -2.0, tt));
+    const d = track(tt, [[-5, 10.0], [-2.6, 8.6], [-0.6, 6.8], [0, 6.3], [T2, 6.0], [TS - 0.1, 6.4], [TS + 0.45, 7.8], [7.3, 8.2]], { fn: ease.inOut });
+    const az = track(tt, [[-5, 0.80], [-2, 0.50], [0, 0.36], [TS, 0.18], [7.3, 0.14]], { fn: ease.inOut });
+    const el = track(tt, [[-5, 1.05], [-2, 0.95], [0, 0.90], [TS, 0.86], [7.3, 0.92]], { fn: ease.inOut });
+    const p = [L.x + d * Math.cos(el) * Math.cos(az), L.y + d * Math.sin(el), L.z + d * Math.cos(el) * Math.sin(az)];
+    return camLocal(hero.trap, p, L.toArray());
   }
   function shake(t, t0, amp) {
     if (t < t0) return V3(0, 0, 0);
@@ -389,7 +424,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     if (s === 'poke') return t > PSNAP - 0.05 && t < PSNAP + 0.5 ? 5 : 2;
     if (s === 'section') return t > A.flips - 0.05 && t < A.flips + 0.7 ? 4 : 1;
     if (s === 'rain') return 3;
-    if (s === 'inside' || s === 'labfly' || s === 'slowmo') return 2;
+    if (s === 'labfly') return t > WHIP - 0.02 && t < WHIP + 0.36 ? 5 : 2;
+    if (s === 'inside' || s === 'slowmo') return 2;
     return 1;
   }
 
@@ -460,25 +496,17 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         else if (tt > FLY0) flyFlight(tt);
         else fly.group.visible = false;
       } else replay(tt);
-      if (shot === 'cta' && tt < -2.6) {
-        // from the poked trap back to the hook's trap
-        const u = sstep(startOf('cta') + 0.2, D - 2.6, t);
-        const b = camLocal(trapB.trap, [3.0, 4.6, 3.6], [0.1, 0.5, 0.1]);
-        const h = hookCam(-2.6);
-        cam = { p: b.p.lerp(h.p, u), l: b.l.lerp(h.l, u) };
-        focusP = local(trapB.trap, [0, 0.6, 0]).lerp(local(hero.trap, [0, 0.4, 0]), u);
-      } else {
-        cam = hookCam(Math.max(tt, -2.6));
-        focusP = new THREE.Vector3().setFromMatrixPosition(fly.bodyM); hero.trap.group.localToWorld(focusP);
-        if (shot === 'cta' && t < BLOW1 + 0.3) focusP = local(hero.trap, [0, 0.35, 0]);
-      }
+      cam = hookCam(Math.max(tt, -5));
+      focusP = new THREE.Vector3().setFromMatrixPosition(fly.bodyM); hero.trap.group.localToWorld(focusP);
+      if (shot === 'cta' && t < BLOW0 + 0.1) focusP = local(hero.trap, SHELL_P.toArray());
+      if (shot === 'cta' && t >= BLOW0 + 0.1 && tt < FLY0 + 0.6) focusP = hookCam(tt).l;
       if (shot === 'hook') cam.p.add(shake(tt, TS + 0.06, 0.09));
       ap = 52;
     } else if (shot === 'slowmo') {
       heroClock = replay(TS + (t - SLOW) / 20);
       const s0 = startOf('slowmo'), e0 = endOf('slowmo');
-      cam = camLocal(hero.trap, [kv(t, [[s0, 4.2], [e0, 4.6]]), kv(t, [[s0, 1.3], [e0, 1.7]]), kv(t, [[s0, -4.6], [e0, -4.2]])], [0.1, 0.55, 0.0]);
-      focusP = local(hero.trap, [0.05, 0.6, -0.25]); ap = 46;
+      cam = camLocal(hero.trap, [kv(t, [[s0, 5.4], [e0, 4.8]]), kv(t, [[s0, 1.9], [e0, 2.1]]), kv(t, [[s0, 1.5], [e0, 0.9]])], [0.0, 0.6, 0.0]);
+      focusP = new THREE.Vector3().setFromMatrixPosition(fly.bodyM); hero.trap.group.localToWorld(focusP); ap = 44;
     } else if (shot === 'section') {
       HU.uCut.value = 1;
       fly.group.visible = false;
@@ -528,8 +556,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     // ---- per shot
     if (shot === 'energy') {
       const s0 = startOf('energy'), e0 = endOf('energy');
-      cam = { p: V3(kv(t, [[s0, 9], [e0, 13]]), kv(t, [[s0, 10], [e0, 13]]), kv(t, [[s0, 22], [e0, 22]])), l: V3(kv(t, [[s0, 0.8], [e0, 0.5]]), 1.2, kv(t, [[s0, 4.5], [e0, 3.5]])) };
-      focusP = local(hero.trap, [0, 0.6, 0]); ap = 24;
+      cam = { p: V3(kv(t, [[s0, -2.8], [e0, -2.0]]), kv(t, [[s0, 5.2], [e0, 6.0]]), kv(t, [[s0, 13.8], [e0, 12.8]])), l: V3(kv(t, [[s0, 1.0], [e0, 1.6]]), 1.5, kv(t, [[s0, 3.0], [e0, 2.2]])), fov: 32 };
+      focusP = local(hero.trap, [0, 0.6, 0]); ap = 20;
+      sunDir = V3(-0.35, 0.68, -0.64).normalize();
     } else if (shot === 'rain' || shot === 'forget') {
       const raining = shot === 'rain' ? 1 : 1 - sstep(A.halfmin, FORGET, t);
       bog.setRain(t, raining * 0.9, local(trapC.trap, [0, 0, 0]));
@@ -569,7 +598,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       const s0 = startOf('rain');
       const pp = shot === 'rain' ? [kv(t, [[s0, 4.2], [22.4, 3.6]]), kv(t, [[s0, 4.4], [22.4, 3.9]]), kv(t, [[s0, 2.6], [22.4, 1.9]])]
         : [kv(t, [[startOf('forget'), 3.6], [endOf('forget'), 3.0]]), kv(t, [[startOf('forget'), 3.9], [endOf('forget'), 3.4]]), kv(t, [[startOf('forget'), 1.9], [endOf('forget'), 1.4]])];
-      cam = camLocal(trapC.trap, pp, [0.1, 0.55, 0.2]);
+      { const tl = hi.base.clone().addScaledVector(hi.normal, 0.27); const off = V3(pp[0], pp[1], pp[2]).sub(V3(0.1, 0.55, 0.2));
+        cam = camLocal(trapC.trap, tl.clone().add(off.multiplyScalar(0.85)).toArray(), tl.clone().add(V3(0, 0.45, 0)).toArray()); }
       focusP = tip.clone(); ap = 48;
     } else if (shot === 'inside') {
       setPulses(hero.trap, t);
@@ -578,24 +608,26 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       cam = camLocal(hero.trap, pp, [0.05, 0.6, 0.0]);
       focusP = local(hero.trap, [0.05, 1.1, 0]); ap = 46;
     } else if (shot === 'juice') {
-      HU.uCut.value = 1; HU.uWet.value = sstep(A.floods, A.juice + 0.3, t);
+      HU.uWet.value = sstep(A.floods, A.juice + 0.3, t);
       hero.trap.group.updateMatrixWorld(true);
-      const n = V3(-1, 0, 0).transformDirection(hero.trap.group.matrixWorld);
-      cutPlane.setFromNormalAndCoplanarPoint(n, local(hero.trap, [0.25, 0, 0]));
+      cutPlane.setFromNormalAndCoplanarPoint(V3(0, 0, -1).transformDirection(hero.trap.group.matrixWorld), local(hero.trap, [0, 0, 0.0]));
       for (const m of cutMats) m.clippingPlanes = [cutPlane];
       juice.mesh.visible = true;
       const lvl = sstep(A.floods - 0.1, A.juice + 0.4, t);
-      juice.mesh.position.set(0.0, 0.66, 0); juice.mesh.scale.set(1.3, 0.62, 0.30);
+      juice.mesh.position.set(0.0, 0.64, 0); juice.mesh.scale.set(1.3, 0.62, 0.26);
       levelPlane.setFromNormalAndCoplanarPoint(V3(0, -1, 0).transformDirection(hero.trap.group.matrixWorld), local(hero.trap, [0, 0.08 + 1.15 * lvl, 0]));
       juice.mat.clippingPlanes = [cutPlane, levelPlane];
+      juice.U.uLevel.value.set(levelPlane.normal.x, levelPlane.normal.y, levelPlane.normal.z, levelPlane.constant); juice.U.uTime.value = t;
       juice.mat.opacity = 0.55 * sstep(A.floods - 0.2, A.floods + 0.2, t);
       const s0 = startOf('juice'), e0 = endOf('juice');
-      cam = camLocal(hero.trap, [kv(t, [[s0, 5.6], [e0, 5.0]]), kv(t, [[s0, 1.9], [e0, 1.6]]), kv(t, [[s0, 2.6], [e0, 1.4]])], [0.1, 0.62, 0]);
-      focusP = local(hero.trap, [0.25, 0.6, 0]); ap = 40;
+      cam = camLocal(hero.trap, [kv(t, [[s0, 0.9], [e0, 0.5]]), kv(t, [[s0, 1.6], [e0, 1.3]]), kv(t, [[s0, 7.6], [e0, 6.6]])], [0.05, 0.62, 0]);
+      focusP = local(hero.trap, [0.05, 0.55, 0.1]); ap = 36;
     } else if (shot === 'nobrain') {
       const u = sstep(startOf('nobrain'), endOf('nobrain'), t);
-      cam = { p: V3(mix(3.5, 9, u), mix(7, 15, u), mix(14, 26, u)), l: V3(0, mix(1.2, 1.0, u), mix(6, 3.0, u)) };
-      focusP = local(hero.trap, [0, 0.6, 0]); ap = 24;
+      // the whole plant from above: every trap round the rosette in frame from the first frame, rising away
+      cam = { p: V3(mix(1.4, 1.0, u), mix(36, 47, u), mix(10.5, 9.0, u)), l: V3(0, 0.5, mix(1.2, 0.5, u)), fov: 40 };
+      focusP = V3(0, 1.0, 1.0); ap = 14;
+      sunDir = V3(-0.35, 0.68, -0.64).normalize();
     } else if (shot === 'pulse') {
       // flashback: the first touch again, the electric wave spreading over the leaf in slow motion
       const rt = T1 + (t - (A.touch2 + 0.05)) * 0.6;
@@ -623,15 +655,22 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       const trapW = local(lab.hero.trap, [0, 0.4, 0]);
       if (shot === 'lab') {
         const s0 = startOf('lab'), e0 = endOf('lab');
-        cam = { p: V3(kv(t, [[s0, 22], [e0, 14]]), kv(t, [[s0, -974], [e0, -980]]), kv(t, [[s0, 44], [e0, 32]])),
-          l: V3(kv(t, [[s0, 2.5], [e0, 1.5]]), kv(t, [[s0, -992], [e0, -991.5]]), kv(t, [[s0, -1], [e0, -1]])) };
+        // the bench: the potted flytrap and the galvanometer both in frame, pushing in slowly
+        // seen from the front-left, the potted flytrap stands in front and the galvanometer behind it, so both fit
+        // the tall frame; a slow push in
+        const M = trapW.clone().lerp(galW, 0.5), dv = V3(-0.64, 0, 0.77);
+        const dist = kv(t, [[s0, 33], [e0, 26]]);
+        cam = { p: M.clone().addScaledVector(dv, dist * 0.92).add(V3(0, dist * 0.45, 0)), l: M.clone().add(V3(0, kv(t, [[s0, 0.6], [e0, 0.2]]), 0)) };
         focusP = trapW.clone().lerp(galW, 0.35); ap = 22;
       } else {
-        const s0 = startOf('labfly'), e0 = endOf('labfly');
+        const s0 = startOf('labfly');
         const flyW = new THREE.Vector3().setFromMatrixPosition(labFly.bodyM); lab.hero.trap.group.localToWorld(flyW);
-        const u = sstep(LT + 0.1, JUMP + 0.2, t);
-        cam = { p: flyW.clone().add(V3(kv(t, [[s0, 3.5], [e0, 5.0]]), kv(t, [[s0, 3.6], [e0, 4.6]]), kv(t, [[s0, 5.2], [e0, 7.0]]))), l: flyW.clone().lerp(galW, 0.12 + 0.4 * u) };
-        focusP = flyW.clone().lerp(galW, sstep(LT + 0.15, JUMP + 0.05, t)); ap = 40;
+        const dn = V3(0, 0, 1).transformDirection(lab.dial.matrixWorld);
+        const cF = { p: flyW.clone().add(V3(kv(t, [[s0, 2.2], [WHIP, 1.6]]), kv(t, [[s0, 2.6], [WHIP, 2.2]]), kv(t, [[s0, 3.6], [WHIP, 3.0]]))), l: flyW.clone() };
+        const cD = { p: galW.clone().addScaledVector(dn, kv(t, [[WHIP, 19], [endOf('labfly'), 16]])).add(V3(0, 1.2, 0)), l: galW.clone().add(V3(0, -0.6, 0)) };
+        const u = ease.inOut(clamp01((t - WHIP) / 0.32));
+        cam = { p: cF.p.lerp(cD.p, u), l: cF.l.lerp(cD.l, u) };
+        focusP = flyW.clone().lerp(galW, u); ap = mix(40, 16, u);
       }
     } else if (shot === 'week') {
       // a week in time-lapse: shadows sweep round and the light breathes; then the trap opens on the shell
@@ -649,22 +688,41 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       focusP = local(hero.trap, SHELL_P.toArray()); ap = 44;
     } else if (shot === 'poke') {
       setPulses(trapB.trap, t);
-      finger.group.visible = t < P2 + 0.9;
+      const s0 = startOf('poke'), e0 = endOf('poke');
+      cam = camLocal(trapB.trap, [kv(t, [[s0, 6.8], [e0, 7.2]]), kv(t, [[s0, 6.0], [e0, 5.4]]), kv(t, [[s0, 5.6], [e0, 4.6]])], [0.2, 0.9, 0.0]);
+      // screen axes, so the finger enters and leaves through the top of the frame (never swelling toward the lens)
+      const fwd = cam.l.clone().sub(cam.p).normalize();
+      const right = fwd.clone().cross(V3(0, 1, 0)).normalize(), up = right.clone().cross(fwd).normalize();
       const tipAt = (id) => { const hi = trapB.trap.hairInfo(id); return local(trapB.trap, hi.base.clone().addScaledVector(hi.normal, 0.2).toArray()); };
       const a = tipAt(1), b = tipAt(2);
+      const n = V3(0, 1, 0).transformDirection(trapB.trap.group.matrixWorld);
       const F = 0.80;                                   // the fingertip's radius: its pad stops on the hair tip
-      const kf = [[startOf('poke'), a.clone().add(V3(1.2, 5, 1))], [P1 - 0.3, a.clone().add(V3(0, F + 0.25, 0.15))], [P1, a.clone().add(V3(0, F - 0.06, 0.05))],
-        [P1 + 0.35, a.clone().add(V3(0.2, F + 0.9, 0.3))], [P2 - 0.3, b.clone().add(V3(0, F + 0.25, 0.15))], [P2, b.clone().add(V3(0, F - 0.06, 0.05))],
-        [P2 + 0.3, b.clone().add(V3(0.5, 3.0, 1.2))], [P2 + 0.9, b.clone().add(V3(2.5, 9, 3))]];
+      const at = (P, h) => P.clone().addScaledVector(n, F + h);
+      const away = (P) => P.clone().addScaledVector(up, 9).addScaledVector(fwd, 3);
+      // in from the top, a press on hair 1 (the pad dents onto it), lift, across to hair 2, press, and as the trap
+      // snaps the finger flinches up and out of frame
+      const kf = [[s0, away(a), ease.inOut], [P1 - 0.42, at(a, 0.55), ease.out], [P1, at(a, -0.07), ease.inOut], [P1 + 0.12, at(a, -0.04), ease.inOut],
+        [P1 + 0.42, at(a.clone().lerp(b, 0.4), 0.75), ease.inOut], [P2 - 0.26, at(b, 0.4), ease.inOut], [P2, at(b, -0.07), ease.inOut],
+        [P2 + 0.12, at(b, -0.04), ease.inOut], [PSNAP - 0.02, at(b, 0.3), ease.out], [PSNAP + 0.32, away(b), ease.inOut]];
       const pos = kf[0][1].clone();
-      for (let i = 0; i < kf.length - 1; i++) if (t >= kf[i][0] && t <= kf[i + 1][0]) pos.copy(kf[i][1]).lerp(kf[i + 1][1], ease.inOut((t - kf[i][0]) / (kf[i + 1][0] - kf[i][0])));
+      for (let i = 0; i < kf.length - 1; i++) if (t >= kf[i][0] && t <= kf[i + 1][0]) pos.copy(kf[i][1]).lerp(kf[i + 1][1], kf[i][2]((t - kf[i][0]) / (kf[i + 1][0] - kf[i][0])));
       if (t > kf[kf.length - 1][0]) pos.copy(kf[kf.length - 1][1]);
+      finger.group.visible = t < PSNAP + 0.34;
       finger.group.position.copy(pos);
-      finger.group.rotation.set(-0.25, -0.5, 0.12);
-      const s0 = startOf('poke'), e0 = endOf('poke');
-      cam = camLocal(trapB.trap, [kv(t, [[s0, 3.4], [e0, 3.8]]), kv(t, [[s0, 4.2], [e0, 4.0]]), kv(t, [[s0, 4.4], [e0, 3.4]])], [0.1, 0.55, 0.1]);
+      // orientation: the finger comes from up-right and a little toward us, the nail turned to the camera (3/4 view),
+      // and it tips back a little as it flinches
+      const fl = sstep(PSNAP - 0.02, PSNAP + 0.3, t);
+      const A = up.clone().multiplyScalar(0.80).addScaledVector(fwd, -0.42 - 0.2 * fl).addScaledVector(right, 0.34).normalize();
+      const D = fwd.clone().negate().addScaledVector(right, 0.55); D.addScaledVector(A, -D.dot(A)).normalize();
+      const Zl = D.clone().negate(), Xl = A.clone().cross(Zl).normalize();
+      finger.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xl, A, Zl));
       cam.p.add(shake(t, PSNAP + 0.06, 0.06));
       focusP = a.clone().lerp(b, 0.5); ap = 46;
+      if (Q.has('fcam')) {                                   // debug: a close look at the fingertip
+        const fc = finger.group.position.clone();
+        cam = { p: fc.clone().addScaledVector(fwd, -Number(Q.get('fcam') || 5)).addScaledVector(up, 0.6), l: fc.clone().addScaledVector(A, 0.8) };
+        focusP = fc.clone(); ap = 4;
+      }
     }
 
     // ---- pulses on the hero trap and trap B
@@ -673,15 +731,17 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
 
     // ---- sun, camera, lights
     bog.setSun(sunDir, isLab ? V3(0, 0, 5) : local(hero.trap, [0, 0, 0]));
-    camera.position.copy(cam.p); camera.up.set(0, 1, 0); camera.lookAt(cam.l); camera.fov = 30; camera.updateProjectionMatrix();
+    camera.position.copy(cam.p); camera.up.set(0, 1, 0); camera.lookAt(cam.l); camera.fov = cam.fov ?? 30; camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     scene.updateMatrixWorld(true);
     for (const lf of [...leaves, ...lab.leaves]) lf.trap.U.uSunV.value.copy(bog.SU.uSunDir.value).transformDirection(camera.matrixWorldInverse);
+    dropMat.uniforms.uSun.value.copy(bog.SU.uSunDir.value);
     lookState.dof = { focus: focusP ? camera.position.distanceTo(focusP) : 10, aperture: ap, maxCoc: 46 };
-    if (!info.sub) overlays(t);
+    if (!info.sub && !Q.has('cover')) overlays(t);
   }
 
-  window.dbg = { camera, hero, scene, fly, shotAt, A, update, cam: (t) => { update(t); return [camera.position.toArray(), camera.getWorldDirection(new THREE.Vector3()).toArray()]; } };
+  window.shaderErrors = () => { const out = []; scene.traverse((o) => { if (!o.material) return; for (const m of [].concat(o.material)) { const p = renderer.properties.get(m).currentProgram; if (p && p.diagnostics && !p.diagnostics.runnable) out.push((o.name || o.type) + ': ' + (p.diagnostics.vertexShader.log + ' ' + p.diagnostics.fragmentShader.log).trim().slice(0, 400)); } }); return out; };
+  window.dbg = { finger, camera, hero, scene, fly, shotAt, A, update, leaves, lab, cam: (t) => { update(t); return [camera.position.toArray(), camera.getWorldDirection(new THREE.Vector3()).toArray()]; } };
   return {
     scene, camera, update,
     blurSamples: (t) => (Q.get('blur') === '0' ? 1 : kAt(t)),

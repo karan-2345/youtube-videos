@@ -172,8 +172,9 @@ def mix(timing: dict) -> tuple[Path, dict]:
     fx = sfx.render_track(total)[:n]
     fx = np.pad(fx, (0, n - len(fx)))
     D = json.loads((ROOT / "renders/cache/scene.json").read_text())
-    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays
-    hush = []
+    cuts = dict(D["shots"]["cuts"])
+    drums = [(A["five"], A["nerve_end"])]                 # the beat: the kicking, the pulse, the lab
+    hush = [(cuts["slowmo"], cuts["section"])]            # the slow-motion snap plays over a hush
     mus = music.bed(total, drums_on=drums, hush=hush)[:n]
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     tmp = FINAL / "_lufs.wav"
