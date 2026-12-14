@@ -2,7 +2,11 @@
 
 ## Status
 
-**Delivered 2026-12-14.** MEASUREMENTS
+**Delivered 2026-12-14.** `renders/final/flytrap_short.mp4`: 3899 frames, 64.98 s, 1080x1920, 60 fps, 85 MB.
+Master -13.9 LUFS integrated, true peak -1.7 dBTP, LRA 2.2 LU. SRT text equals `narration.py` (17 cues, 201 words).
+Loop seam (exact last frame vs frame 0): mean diff 2.2 levels, against 1.1 for an ordinary step (frames 0 -> 1).
+Full render: 3 workers at ss=1.5, 5893 s (0.66 frames/s; the bog's grass and the finger make it slower than ice_short).
+Audio was checked by measurement only.
 
 The user sent an idea card ("The Plant That Can Count": the Venus flytrap counts trigger-hair touches) and asked for
 everything on the hook, strong storytelling, top animation quality, and prompts that make people comment, like and

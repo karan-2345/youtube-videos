@@ -95,6 +95,11 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- `flytrap_short/scenes/3d/lib/` has a Venus flytrap (lobes that snap by flipping curvature, trigger hairs, teeth,
+  an electric pulse on the leaf), a macro blowfly, a sundew bog, a detailed human finger with a nail (fingerprint
+  whorl, creases, cuticle, lunula), liquid with a meniscus and bubbles, and a Victorian galvanometer bench.
+- A thin slab (a nail) that renders as a flat grey board has its top face wound inward: check the winding of each
+  grid, and make thin shells `DoubleSide`.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,10 +116,14 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-14)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
+- The flytrap Short (`flytrap_short/`, "this plant can count") was delivered on 2026-12-14; see
+  `flytrap_short/HANDOFF.md`. Ice (2026-11-27), pyramid (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were
+  delivered before it; the user hasn't said which are uploaded.
+- The user asks for everything on the hook (first 2-3 s), and for on-screen prompts that make people comment and share
+  (flytrap_short ends on "EVER POKED ONE?" and "SEND TO THAT FRIEND"). They allow real footage, but stock and archive
+  hosts are blocked from the cloud sessions, so the films stay all-3D: say so.
 - Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
   Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
@@ -134,3 +143,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| This plant can count (the Venus flytrap) | `flytrap_short/` | 65.0 s | delivered 2026-12-14 |
