@@ -107,8 +107,8 @@ def main():
     sub("tools/assemble.py", r"    drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
     sub("config/style.py", r'SCENE = "[A-Za-z]+"', f'SCENE = "{scene}"')
-    sub("tools/tts.py", r"IPA_FIXES: dict\[str, str\] = \{.*?\n\}", "IPA_FIXES: dict[str, str] = {}")
-    sub("tools/tts.py", r"SAY = \{.*?\}\n", "SAY: dict[str, str] = {}     # e.g. {\"1990\": \"nineteen ninety\"}\n")
+    sub("tools/tts.py", r"IPA_FIXES: dict\[str, str\] = \{.*?\}\n", "IPA_FIXES: dict[str, str] = {}\n")
+    sub("tools/tts.py", r"SAY(?:: dict\[str, str\])? = \{.*?\}\n", "SAY: dict[str, str] = {}     # e.g. {\"1990\": \"nineteen ninety\"}\n")
     # export.py: keep the machinery, empty the anchors and the Short's own clocks
     ex = (src / "tools" / "export.py").read_text()
     ex = re.sub(r"ANCHORS = \[.*?\n\]\n", "ANCHORS = [\n    # (\"name\", \"beat\", \"phrase\"),   TODO\n]\n", ex, flags=re.S)

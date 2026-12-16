@@ -91,10 +91,62 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof -0.05`: that lands about 3
   frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
 - 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
+- Captions are burnt in only by `tools.assemble`, so stills never show them. Before the full render, draw the caption
+  band (y 1330 to 1470) onto the review stills: in the sail Short a 3D-anchored label (PULL) sat in the band and a
+  side label ran off the frame edge, which meant a re-render and splice. Clamp side labels by `el.offsetWidth`.
+- The sail Short rendered in 35 min (3 workers, ss=1.5, 2.0 frames/s in all), so the speed varies a lot by session.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
+- `venice_short/scenes/3d/lib/` has: a cut-open "glass tank" medium (water over mud, everything under the water line
+  shaded through one analytic Beer-Lambert pass, `withMedium(mat)`), an instanced forest of posts that are also trees
+  and ghost crowns, a procedural Santa Maria della Salute with a rising "build seam", Venetian palazzi, a gondola with
+  a rowing gondolier, a pile-driving raft, a rotting garden fence post, and a microscope set of wood cells and bacteria.
+  Lesson: 2,600 instanced trees with crowns + 3-sample motion blur render at ~0.15 frames/s per worker: put heavy
+  stretches across several workers' ranges, or fewer instances.
 - `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
   hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
   globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
+- Dark glossy liquids (molasses, oil) read as grey-blue water because three.js reflects the sky at grazing angles with
+  a white F90. `molasses_short/scenes/3d/lib/common.js` `syrupGloss(mat)` / `SYRUP_SPEC` patches
+  `lights_physical_fragment` to lower `specularF90` and tint `specularColor` **and `specularColorBlended`** (r186
+  reads the blended one; tinting only `specularColor` does nothing).
+- Normal-map noise sampled in world xz smears into vertical "hair" on steep faces (a wave's wall): fade it by slope and
+  give the face its own noise in (horizontal, height).
+- `molasses_short/scenes/3d/lib/` has: a shallow-water "virtual pipes" flood simulation run at setup (deterministic,
+  snapshots, debris paths, building hit times, high-water stain maps), a displaced flood surface with flow-advected
+  folds, a riveted steel tank that leaks, pops its rivets with syrup jets and bursts, a 1919 street with an elevated
+  railway (with a bend shader), clapboard houses and a firehouse, 1919 figurines (overcoats, flat caps, cloche hats,
+  molasses coating), a 1925 desk with a gavel and a blueprint that gets signed and stamped, and a pouring-syrup room.
+  `tools/sfx.py` there has rivet pops, a tank burst, a wave roar, house crashes, steel screech, a bell, a gavel.
+- A transparent object with `depthTest: false` (a backdrop shell, a glare sprite) draws over everything, because
+  three.js draws transparent objects after opaque ones: give backdrops `depthTest: true` and push them far away.
+- Shot names are not anchors: `A.<shot>` is `undefined` -> NaN uniforms -> black objects and white bloom. Use
+  `startOf(shot)`. The 5-line anchor check catches it only if the name is missing from `scene.json`, so run it.
+- Point sprites near or behind the camera blow up into screen-filling squares: clamp `gl_PointSize` (0 when
+  `mv.z > -0.3`, and a maximum).
+- `pow(1. - ndv, k)` is NaN when `ndv` rounds a hair above 1: always write `pow(max(1. - ndv, 0.), k)`.
+- A hero shared between sets: reset `.visible` (and pose, materials) whenever it moves set.
+- `tardigrade_short/scenes/web/runtime.js` has a depth-of-field pass: `look(t)` returns `{ dof: { focus, range, max } }`
+  (half-res bokeh gather; `range` is in scene units, so scale it with the set: ~1 for a 1-unit animal, ~0.35*focus for
+  a set in centimetres). Copy it forward for macro work.
+- `tardigrade_short/scenes/3d/lib/` has: a posable SDF water bear (walk, tun, poke) with a translucent cuticle shader,
+  an orbit Earth backdrop with real coastlines and a ray-marched atmosphere (placed by lat/lon under the camera; keep
+  the sun high or the sea glint fills the frame), a FOTON capsule and re-entry plasma, a darkfield microscope slide,
+  a moss forest at micro scale (leaf cells, dew lenses, curling when dry), a real doorstep with moss cushions, a cell
+  interior that turns to glass, and a test chamber (heat coils, frost, piston, radiation streaks).
+- `sail_short/scenes/3d/lib/` has: a night sky at infinity (baked Milky Way + 14,000 blackbody point stars) with
+  relativistic aberration and Doppler in the shaders and `aim()` per shot (`sky.js`), a CIE wavelength-to-RGB fit
+  (`SPECTRUM`), a camera-facing laser column with moving crests and a glow sprite (`beam.js`), a light sail with hex
+  panels, a rainbow metagrating and a chip (`sail.js`), instanced light streaks with aberration and dust (`photons.js`),
+  glossy force arrows (`arrows.js`), Earth from space with real coastlines, clouds and city lights (`earth.js`), a laser
+  array on a night plateau (`array.js`) and a train at dusk with a tossed ball (`train.js`). `tools/sfx.py` there has a
+  gliding hum, metal groans, a tape-stop freeze, an ignition, a train pass and counter ticks; `tools/music.py` is a
+  synth bed (pad, pluck arpeggio with ping-pong echo, electronic drums).
+- A custom `ShaderMaterial` (or an instanced one) inside a group that is moved must use `modelMatrix` in its vertex
+  shader (`projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * ...`), or it draws at the world origin.
+- A freeze-frame: hold a separate "light clock" (`lightT(t)` in `sail_short`) for everything that moves, keep the
+  camera on `t`, and hide the jump back at the unfreeze in a flash.
+- From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
+  looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -111,12 +163,16 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-11-27)
+## Where we left off (2026-12-04)
 
-- The Ice King Short (`ice_short/`, Frederic Tudor) was delivered on 2026-11-27; see `ice_short/HANDOFF.md`. Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21) were delivered before it; the user hasn't said which are uploaded.
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and five landmarks; Venice is the closest to
-  Pisa), or the user's own hook, used word for word. If the user's message still has a template placeholder instead
+- The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
+  `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
+  (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
+  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21); each has a `HANDOFF.md`. The user hasn't said which are
+  uploaded.
+- The user's channel is "Visual Curve" (they asked for "Follow Visual Curve for bite-sized science!" in the caption).
+- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and four landmarks), or the user's own hook,
+  used word for word. If the user's message still has a template placeholder instead
   of a hook, ask which idea (offer the list).
 - Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
   WebSearch summaries worked. Say so in facts.py when a source was read only through search.
@@ -134,3 +190,7 @@ pull request unless asked. No model names or IDs in commits or files.
 | Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
 | How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
 | The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
+| Venice stands on a forest (the Salute's million posts) | `venice_short/` | 65.3 s | delivered 2026-11-28 |
+| The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
+| This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
+| A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
