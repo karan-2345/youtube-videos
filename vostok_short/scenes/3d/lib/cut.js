@@ -11,44 +11,49 @@ export const CUT = { ice: 37.7, lake: 6.5, w: 70, d: 26 };
 export function buildCut() {
   const g = new THREE.Group();
   const { ice, lake, w, d } = CUT;
-  const U = { uT: { value: 0 }, uGlow: { value: 1 }, uHeat: { value: 0 } };
+  const U = { uT: { value: 0 }, uGlow: { value: 1 }, uHeat: { value: 0 }, uOrigin: { value: new THREE.Vector3() } };
   // ---- the ice block: top at y=0, bottom at y=-ice; the front face (z = d/2) is the cut
   const faceMat = new THREE.ShaderMaterial({
     uniforms: U,
-    vertexShader: 'varying vec3 vP; varying vec3 vN; void main(){ vP = (modelMatrix * vec4(position, 1.)).xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
+    vertexShader: 'uniform vec3 uOrigin; varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz - uOrigin; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */`
       ${NOISE}
-      uniform float uT, uGlow; varying vec3 vP; varying vec3 vN;
+      uniform float uT, uGlow; varying vec3 vP; varying vec3 vN; varying vec3 vV;
       float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      float bandAt(float y, float d){ float q = (y - d) / 0.16; return exp(-q * q); }
       void main(){
-        vec3 P = vP - vec3(0., 0., 0.);
-        float depth = clamp(-P.y / ${ice.toFixed(2)}, 0., 1.);
+        vec3 P = vP;
         float yy = -P.y;
-        // layers: thin annual bands near the top, wider and fainter below; a few dark dust/ash bands
-        float wob = 0.15 * fbm(vec2(P.x * 0.05, 3.)) + 0.4 * (fbm(vec2(P.x * 0.012, 9.)) - 0.5) * depth;
-        float band = sin((yy + wob) * mix(9., 2.2, depth) * 6.2831) * 0.5 + 0.5;
-        float dust = smoothstep(0.985, 1., sin((yy + wob) * 0.37 + 1.3) * 0.5 + 0.5) * (0.4 + 0.6 * fbm(vec2(P.x * 0.2, yy)));
-        vec3 shallow = vec3(0.88, 0.93, 0.98), mid = vec3(0.52, 0.74, 0.92), deep = vec3(0.16, 0.42, 0.72), accr = vec3(0.12, 0.36, 0.55);
-        vec3 c = mix(shallow, mid, smoothstep(0.0, 0.25, depth));
-        c = mix(c, deep, smoothstep(0.25, 0.85, depth));
-        c = mix(c, accr, smoothstep(0.94, 0.99, depth));
-        c *= 0.86 + 0.14 * band * (1. - depth * 0.7);
-        c = mix(c, vec3(0.32, 0.3, 0.34), dust * 0.55 * (1. - smoothstep(0.9, 1., depth)));
-        // air bubbles in glacier ice (fewer with depth: they dissolve into the ice below ~1 km)
-        vec2 q = P.xy * vec2(3.2, 3.2);
-        float b = hs(floor(q)); vec2 f = fract(q) - 0.5 - (vec2(hs(floor(q) + 3.), hs(floor(q) + 7.)) - 0.5) * 0.6;
-        float bub = smoothstep(0.08, 0.02, length(f)) * step(1. - 0.35 * (1. - smoothstep(0.05, 0.35, depth)), b);
-        c += vec3(0.6, 0.7, 0.8) * bub * 0.5;
-        // big crystals in the refrozen lake ice
-        float cry = smoothstep(0.02, 0.0, abs(fbm(P.xy * 0.8) - 0.5)) * smoothstep(0.94, 0.99, depth);
-        c += vec3(0.4, 0.7, 0.9) * cry * 0.4;
-        // inner glow: light scattered in the ice, stronger near the face's middle
-        c += vec3(0.05, 0.18, 0.32) * uGlow * (0.4 + 0.6 * fbm(P.xy * 0.08 + uT * 0.01)) * depth;
-        // the top: snow and firn
-        c = mix(c, vec3(0.95, 0.97, 1.0), smoothstep(-0.6, 0., P.y) * 0.8);
-        // sides (not the cut face) darker and plainer
+        float depth = clamp(yy / ${ice.toFixed(2)}, 0., 1.);
+        // layers, gently folded deeper down
+        float fold = (fbm(vec2(P.x * 0.03 + 2., 1.)) - 0.5) * 2.2 * depth * depth + (fbm(vec2(P.x * 0.12, 5.)) - 0.5) * 0.25;
+        float y2 = yy + fold;
+        float fine = sin(y2 * mix(14., 3.5, depth) * 6.2831) * 0.5 + 0.5;
+        float broad = fbm(vec2(P.x * 0.02, y2 * 0.9));
+        vec3 firn = vec3(0.86, 0.91, 0.97), glac = vec3(0.4, 0.62, 0.86), deep = vec3(0.12, 0.33, 0.6), accr = vec3(0.1, 0.42, 0.56);
+        vec3 c = mix(firn, glac, smoothstep(0.0, 0.035, depth));
+        c = mix(c, deep, smoothstep(0.15, 0.9, depth));
+        c = mix(c, accr, smoothstep(0.955, 0.985, depth));
+        c *= 0.78 + 0.22 * fine * (1. - 0.6 * depth) + 0.45 * (broad - 0.5) + 0.12 * sin(y2 * 0.9 + broad * 3.);
+        // dust and ash bands from old eruptions and dusty ice ages
+        float dust = 0.;
+        for (int i = 0; i < 7; i++){ float d = 3.1 + float(i) * 4.7 + 0.8 * sin(float(i) * 3.7); dust += bandAt(y2, d) * (0.55 + 0.45 * fbm(vec2(P.x * 0.3, float(i)))); }
+        c = mix(c, vec3(0.3, 0.3, 0.33) * (0.6 + 0.4 * depth), clamp(dust, 0., 1.) * 0.55 * (1. - smoothstep(0.93, 0.96, depth)));
+        // bubbles: tiny bright specks, fading out below ~1.2 km
+        vec2 q = P.xy * 7.;
+        vec2 cell = floor(q); vec2 f = fract(q) - 0.5 - (vec2(hs(cell + 3.), hs(cell + 7.)) - 0.5) * 0.7;
+        float bub = smoothstep(0.06, 0.0, length(f)) * step(0.72 + 0.28 * smoothstep(0.02, 0.32, depth), hs(cell));
+        c += vec3(0.75, 0.85, 0.95) * bub * 0.55;
+        // light scattering down from the surface and a cold inner glow
+        c *= 0.75 + 0.45 * exp(-yy / 9.);
+        c += vec3(0.02, 0.1, 0.2) * uGlow * fbm(P.xy * 0.06 + vec2(uT * 0.01, 0.)) * (0.4 + depth);
+        // the snow on top
+        c = mix(c, vec3(0.94, 0.96, 1.0), smoothstep(-0.5, 0.05, P.y) * 0.85);
+        // a polished, wet-looking cut: a soft sheen at grazing angles
+        float fr = pow(1. - max(dot(vN, vV), 0.), 4.);
+        c += vec3(0.25, 0.4, 0.55) * fr * 0.35;
         float face = smoothstep(0.5, 0.9, vN.z);
-        c = mix(c * vec3(0.55, 0.7, 0.85), c, face);
+        c = mix(c * vec3(0.5, 0.62, 0.78), c, face);
         gl_FragColor = vec4(c, 1.);
       }`,
   });
@@ -71,13 +76,16 @@ export function buildCut() {
   // ---- the lake: a water body under the ice (its own cut face), the ice ceiling's underside, motes
   const waterMat = new THREE.ShaderMaterial({
     uniforms: U,
-    vertexShader: 'varying vec3 vP; varying vec3 vN; void main(){ vP = (modelMatrix * vec4(position, 1.)).xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
+    vertexShader: 'uniform vec3 uOrigin; varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz - uOrigin; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */`
       ${NOISE}
-      uniform float uT, uHeat; varying vec3 vP; varying vec3 vN;
+      uniform float uT, uHeat; varying vec3 vP; varying vec3 vN; varying vec3 vV;
       void main(){
-        float k = clamp((vP.y + ${(ice + lake).toFixed(2)}) / ${lake.toFixed(2)}, 0., 1.);   // 0 bottom, 1 top
-        vec3 c = mix(vec3(0.0, 0.03, 0.06), vec3(0.03, 0.22, 0.3), pow(k, 1.6));
+        float k = clamp((vP.y + ${(ice + lake).toFixed(2)}) / ${lake.toFixed(2)}, 0., 1.);   // 0 bottom, 1 top (local)
+        vec3 c = mix(vec3(0.0, 0.02, 0.05), vec3(0.02, 0.2, 0.28), pow(k, 1.8));
+        c += vec3(0.1, 0.5, 0.6) * pow(k, 14.) * 0.6;
+        float rays = pow(fbm(vec2(vP.x * 0.4 - vP.y * 0.15, uT * 0.05)), 3.) * smoothstep(0.2, 1., k);
+        c += vec3(0.05, 0.3, 0.35) * rays * 0.8;
         // caustic shimmer from light in the ice above, drifting
         vec2 q = vP.xz * 0.6 + vec2(vP.y * 0.3);
         float ca = pow(abs(sin(fbm(q + uT * 0.12) * 12.)), 8.) * 0.5 + pow(abs(sin(fbm(q * 1.7 - uT * 0.09) * 9.)), 10.) * 0.4;
@@ -94,19 +102,20 @@ export function buildCut() {
   // rock basin around and under the lake
   const rockMat = new THREE.ShaderMaterial({
     uniforms: U,
-    vertexShader: 'varying vec3 vP; varying vec3 vN; void main(){ vP = (modelMatrix * vec4(position, 1.)).xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
+    vertexShader: 'uniform vec3 uOrigin; varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz - uOrigin; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */`
       ${NOISE}
-      uniform float uT, uHeat; varying vec3 vP; varying vec3 vN;
+      uniform float uT, uHeat; varying vec3 vP; varying vec3 vN; varying vec3 vV;
       void main(){
-        float n = fbm(vP.xy * 0.35) * 0.6 + fbm(vP.xy * 2.1) * 0.4;
-        vec3 c = mix(vec3(0.07, 0.06, 0.06), vec3(0.24, 0.2, 0.18), n);
-        float strata = sin(vP.y * 3. + fbm(vP.xy * 0.2) * 6.) * 0.5 + 0.5;
-        c *= 0.8 + 0.25 * strata;
+        float n = fbm(vP.xy * 0.25) * 0.55 + fbm(vP.xy * 1.6) * 0.3 + fbm(vP.xy * 7.) * 0.15;
+        vec3 c = mix(vec3(0.05, 0.05, 0.06), vec3(0.2, 0.18, 0.17), n);
+        float crack = smoothstep(0.012, 0.0, abs(fbm(vP.xy * 0.35 + 3.) - 0.5)) * 0.6;
+        c *= 1. - 0.5 * crack;
         float depth = -vP.y - ${(ice + lake).toFixed(2)};
-        c += vec3(1.0, 0.3, 0.05) * uHeat * smoothstep(4., 18., depth) * (0.5 + 0.5 * fbm(vP.xy * 0.3 + uT * 0.04)) * 0.7;
+        float glow = smoothstep(3., 20., depth) * (0.4 + 0.6 * fbm(vP.xy * 0.25 + vec2(0., uT * 0.05)));
+        c += vec3(1.0, 0.28, 0.04) * uHeat * glow * 0.55 + vec3(1., 0.4, 0.1) * uHeat * crack * smoothstep(6., 20., depth) * 0.5;
         float face = smoothstep(0.5, 0.9, vN.z);
-        c *= mix(0.45, 1., face);
+        c *= mix(0.5, 1., face);
         gl_FragColor = vec4(c, 1.);
       }`,
   });
@@ -139,8 +148,8 @@ export function buildCut() {
         gl_FragColor = vec4(c, (0.35 + 0.5 * fr + 0.6 * edge) * uO);
       }`,
   });
-  const cubeV = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cubeMat('#1D8FB0')); cubeV.scale.setScalar(17.5);
-  const cubeO = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cubeMat('#3A7FD0')); cubeO.scale.setScalar(11.8);
+  const cubeV = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cubeMat('#1D8FB0')); cubeV.scale.setScalar(10.5);
+  const cubeO = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cubeMat('#3A7FD0')); cubeO.scale.setScalar(7.08);
   const cubes = new THREE.Group(); cubes.add(cubeV, cubeO); g.add(cubes);
   cubeV.renderOrder = 8; cubeO.renderOrder = 8;
   return { group: g, U, st, cubes, cubeV, cubeO, motes, water, lamp };

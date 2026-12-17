@@ -5,7 +5,7 @@
 //   a frosted fuel drum on a cradle whose tap oozes diesel thick as jelly into a pan;
 //   a frosted steel pipe in a vice that snaps under a hammer, with flying shards and a puff of frost.
 import * as THREE from 'three';
-import { patch, mulberry } from './common.js';
+import { patch, mulberry, NOISE } from './common.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -33,7 +33,7 @@ export function buildPerson() {
   const root = new THREE.Group();
   const red = suitMat('#C42A1F'), navy = suitMat('#1D2738', { quilt: 0.0, rough: 0.75 }), boot = suitMat('#E9E6DE', { quilt: 0.0, rough: 0.5 });
   const fur = patch(new THREE.MeshStandardMaterial({ color: new THREE.Color('#C9B79A'), roughness: 0.95 }), {
-    vHead: 'varying vec3 vOp;', vert: { '#include <begin_vertex>': '#include <begin_vertex>\n vOp = position; transformed += normal * 0.018 * (vnoise(position.xy * 160.) + vnoise(position.zy * 140.) - 0.6);' },
+    vHead: 'varying vec3 vOp;' + NOISE, vert: { '#include <begin_vertex>': '#include <begin_vertex>\n vOp = position; transformed += normal * 0.018 * (vnoise(position.xy * 160.) + vnoise(position.zy * 140.) - 0.6);' },
     fHead: 'varying vec3 vOp;', frag: { '#include <color_fragment>': '#include <color_fragment>\n diffuseColor.rgb *= 0.6 + 0.6 * vnoise(vOp.xz * 300. + vOp.y * 200.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.95, 1.), 0.3 * smoothstep(0.6, 0.9, vnoise(vOp.xy * 120.)));' },
   });
   const refl = new THREE.MeshStandardMaterial({ color: '#B8BEC6', roughness: 0.25, metalness: 0.8 });
@@ -172,7 +172,7 @@ export function buildIceCloud({ n = 5200, seed = 4 } = {}) {
       void main(){
         vec2 c = gl_PointCoord - 0.5; float r2 = dot(c, c) * 4.;
         float a = mix(exp(-r2 * 6.), exp(-r2 * 2.2), vSoft) * vC.a;
-        gl_FragColor = vec4(vC.rgb * a, a);
+        gl_FragColor = vec4(vC.rgb, a);
       }`,
   });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 6;
@@ -200,7 +200,7 @@ export function buildSteam({ n = 220, seed = 9 } = {}) {
         vCc = uCol;
         gl_PointSize = -mv.z < 0.2 ? 0. : clamp(uScale * (0.05 + tt * 0.12) * uH / -mv.z, 1., 120.);
       }`,
-    fragmentShader: 'varying float vA; varying vec3 vCc; void main(){ vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 10.) * vA; gl_FragColor = vec4(vCc * a, a); }',
+    fragmentShader: 'varying float vA; varying vec3 vCc; void main(){ vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 10.) * vA; gl_FragColor = vec4(vCc, a); }',
   });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
   return { pts, U };
@@ -301,7 +301,7 @@ export function buildPipe() {
   const sg = new THREE.TetrahedronGeometry(0.008, 0);
   for (let i = 0; i < 40; i++) {
     const m = new THREE.Mesh(sg, fresh); m.castShadow = true; g.add(m);
-    shards.push({ m, v: V3((r() - 0.5) * 1.2, 0.6 + r() * 1.4, (r() - 0.2) * 1.0), w: V3(r() * 20, r() * 20, r() * 20), s: 0.5 + r() * 1.5 });
+    shards.push({ m, v: V3((r() - 0.5) * 1.2, 0.6 + r() * 1.4, (r() - 0.2) * 1.0), w: V3(r() * 20, r() * 20, r() * 20), s: 0.15 + r() * 0.45 });
   }
   function set(k, tHit) {
     // k = seconds from the hit (negative before it)

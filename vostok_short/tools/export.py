@@ -63,7 +63,7 @@ ANCHORS = [
     ("mars", "hook", "Mars"), ("winter1", "hook", "winter"), ("y1983", "hook", "1983"), ("airw", "hook", "air"),
     ("tiny", "hook", "tiny"), ("antarctica", "hook", "Antarctica"), ("fell", "hook", "fell"), ("rec", "hook", "−89.2"),
     ("degrees", "hook", "degrees"), ("coldest1", "hook", "coldest"), ("measured", "hook", "measured"),
-    ("vostokw", "where", "Vostok"), ("top", "where", "top"), ("sheet", "where", "ice sheet"), ("three", "where", "three"),
+    ("vostokw", "where", "Vostok"), ("top", "where", "top"), ("sheet", "where", "ice sheet"), ("three", "where", "three"), ("up", "where", "up"),
     ("thousand", "where", "thousand"), ("sea", "where", "sea"), ("warm", "where", "warm"), ("ocean", "where", "ocean"),
     ("never", "where", "never"), ("and_d", "dark", "and the air"),
     ("sun", "dark", "sun"), ("risew", "dark", "rise"), ("fourm", "dark", "four months"), ("dry", "dark", "dry"),

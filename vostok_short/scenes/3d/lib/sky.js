@@ -67,7 +67,7 @@ export function buildSky({ R = 3000 } = {}) {
             vec2 q = vec2((da - along) * sin(rho), rho - rs);
             float sig = pxw * (0.7 + 1.1 * h.w * h.w);
             float b = gain * pow(h.w, 6.) * 9. + gain * 0.18;
-            float tr = uTrail > 0.001 ? mix(0.25, 1., along / max(uTrail, 1e-4)) : 1.;
+            float tr = uTrail > 0.001 ? mix(0.15, 0.8, along / max(uTrail, 1e-4)) * smoothstep(0.72, 0.8, h.w) : 1.;
             col += starCol(fract(h.w * 7.31)) * b * tr * exp(-dot(q, q) / (sig * sig));
           }
         }

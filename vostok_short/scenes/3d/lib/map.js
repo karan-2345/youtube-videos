@@ -5,12 +5,12 @@
 import * as THREE from 'three';
 import { NOISE, mulberry } from './common.js';
 
-export const MAP = { size: 200, hScale: 7 };     // 200 units across the 2048 px map; 4 km of ice -> 7 units
+export const MAP = { size: 200, hScale: 16 };    // 200 units across the 2048 px map; 4 km of ice -> 16 units (exaggerated)
 
 export function buildMap({ tex, img }) {
   const g = new THREE.Group();
   const { size, hScale } = MAP;
-  const U = { uTex: { value: tex }, uH: { value: hScale }, uSun: { value: new THREE.Vector3(-0.5, 0.45, 0.35).normalize() }, uT: { value: 0 }, uLift: { value: 1 } };
+  const U = { uTex: { value: tex }, uH: { value: hScale }, uSun: { value: new THREE.Vector3(-0.75, 0.32, 0.3).normalize() }, uT: { value: 0 }, uLift: { value: 1 } };
   const geo = new THREE.PlaneGeometry(size, size, 600, 600); geo.rotateX(-Math.PI / 2);
   const mat = new THREE.ShaderMaterial({
     uniforms: U,
@@ -43,7 +43,8 @@ export function buildMap({ tex, img }) {
         float fine = fbm(vUv * 900.);
         n = normalize(n + vec3(fine - 0.5, 0., fbm(vUv * 900. + 7.) - 0.5) * 0.08);
         float dif = clamp(dot(n, uSun), 0., 1.);
-        vec3 snow = mix(vec3(0.62, 0.72, 0.86), vec3(0.97, 0.98, 1.0), smoothstep(0.0, 0.9, dif));
+        vec3 snow = mix(vec3(0.28, 0.4, 0.62), vec3(0.98, 0.97, 0.95), smoothstep(0.05, 0.75, dif));
+        snow = mix(snow, snow * vec3(0.9, 0.95, 1.08), smoothstep(0.2, 0.9, vHgt));
         snow *= 0.9 + 0.1 * st;
         // coasts: blue glacier ice and crevasses near the edge; the plateau slightly warmer white
         float coast = 1. - smoothstep(0.0, 0.08, s.g);
@@ -54,10 +55,11 @@ export function buildMap({ tex, img }) {
         vec3 sea = mix(vec3(0.01, 0.03, 0.07), vec3(0.03, 0.09, 0.16), s.b);
         sea = mix(sea, vec3(0.6, 0.7, 0.82) * 0.8, floe * 0.7);
         vec3 c = mix(sea, snow, land);
+        c *= 1. - smoothstep(0.36, 0.5, length(vUv - 0.5)) * (1. - land);
         // graticule: faint rings of latitude every 10 degrees
         float rr = length(vUv - 0.5);
         c += vec3(0.25, 0.4, 0.6) * 0.12 * (1. - land * 0.6) * smoothstep(0.0012, 0., abs(fract(rr * 7.85) - 0.5) / 7.85 - 0.0) * 0.;
-        gl_FragColor = vec4(c * 1.05, 1.);
+        gl_FragColor = vec4(c * 0.92, 1.);
       }`,
   });
   const mesh = new THREE.Mesh(geo, mat); g.add(mesh);
@@ -76,24 +78,24 @@ export function buildMap({ tex, img }) {
   const vostok = toWorld(vu, vv);
   // the route to the coast, draped on the surface
   const route = [];
-  for (let i = 0; i <= 80; i++) { const k = i / 80; const p = toWorld(vu + (best[0] - vu) * k, vv + (best[1] - vv) * k); p.y += 0.12; route.push(p); }
+  for (let i = 0; i <= 80; i++) { const k = i / 80; const p = toWorld(vu + (best[0] - vu) * k, vv + (best[1] - vv) * k); p.y += 0.5; route.push(p); }
   const routeGeo = new THREE.BufferGeometry().setFromPoints(route);
   const routeMat = new THREE.LineDashedMaterial({ color: '#FFB347', dashSize: 1.0, gapSize: 0.6, transparent: true });
   const routeLine = new THREE.Line(routeGeo, routeMat); routeLine.computeLineDistances(); g.add(routeLine);
-  const routeTube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(route), 120, 0.16, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.2, 0.35), transparent: true }));
+  const routeTube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(route), 120, 0.45, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.2, 0.35), transparent: true }));
   g.add(routeTube);
   // the pin: a glowing stalk and a head, and a ring on the ice
-  const pin = new THREE.Group(); pin.position.copy(vostok); g.add(pin);
+  const pin = new THREE.Group(); pin.position.copy(vostok); g.add(pin); const PS = 2.6;
   const pinMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 0.5, 0.25) });
-  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4, 10), pinMat); stalk.position.y = 2; pin.add(stalk);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 12), pinMat); head.position.y = 4.2; pin.add(head);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.6, 0.3), transparent: true, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; pin.add(ring);
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * PS, 0.08 * PS, 4 * PS, 10), pinMat); stalk.position.y = 2 * PS; pin.add(stalk);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.55 * PS, 24, 12), pinMat); head.position.y = 4.2 * PS; pin.add(head);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9 * PS, 1.15 * PS, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.6, 0.3), transparent: true, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; pin.add(ring);
   // the height bar (sea level to Vostok) beside the pin, shown in the tilted view
-  const bar = new THREE.Group(); bar.position.set(vostok.x + 2.2, 0, vostok.z); g.add(bar);
+  const bar = new THREE.Group(); bar.position.set(vostok.x + 5, 0, vostok.z + 2); g.add(bar);
   const barMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.6, 2.4), transparent: true });
-  const barLine = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 8), barMat); barLine.geometry.translate(0, 0.5, 0); bar.add(barLine);
-  const tickA = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.08), barMat); bar.add(tickA);
-  const tickB = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.08), barMat); bar.add(tickB);
+  const barLine = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 8), barMat); barLine.geometry.translate(0, 0.5, 0); bar.add(barLine);
+  const tickA = new THREE.Mesh(new THREE.BoxGeometry(3, 0.22, 0.22), barMat); bar.add(tickA);
+  const tickB = new THREE.Mesh(new THREE.BoxGeometry(3, 0.22, 0.22), barMat); bar.add(tickB);
   // sea-level plane glimpse under the bar (a glass sheet at y=0)
   // ---- air: warm streams from the sea and cold drainage back out
   const n = 900, rr = mulberry(21);
@@ -116,16 +118,16 @@ export function buildMap({ tex, img }) {
         vec3 p = uC + vec3(cos(ang) * r, 0., sin(ang) * r * 0.92);
         vec2 uv = vec2(p.x / 200. + 0.5, p.z / 200. + 0.5);
         vec4 s = texture2D(uTex, uv);
-        p.y = s.g * uH * smoothstep(0.02, 0.4, s.r) + (warm > 0.5 ? 1.2 + 2.2 * tt : 0.5);
+        p.y = s.g * uH * smoothstep(0.02, 0.4, s.r) + (warm > 0.5 ? 2.5 + 4. * tt : 1.2);
         vec4 mv = viewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
         vec3 hot = vec3(1.0, 0.45, 0.12), cool = vec3(0.35, 0.65, 1.0);
         vec3 c = warm > 0.5 ? mix(hot, cool, smoothstep(0.25, 0.8, tt)) : cool * 0.8;
         float a = warm > 0.5 ? smoothstep(0., 0.08, tt) * (1. - smoothstep(0.45, 0.85, tt)) : smoothstep(0., 0.15, tt) * (1. - smoothstep(0.7, 1., tt)) * 0.6;
         vC = vec4(c * 2.2, a * uK);
-        gl_PointSize = clamp(0.7 * uPx / -mv.z, 1., 18.);
+        gl_PointSize = clamp(1.4 * uPx / -mv.z, 1.5, 24.);
       }`,
-    fragmentShader: 'varying vec4 vC; void main(){ vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 12.) * vC.a; gl_FragColor = vec4(vC.rgb * a, a); }',
+    fragmentShader: 'varying vec4 vC; void main(){ vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 12.) * vC.a; gl_FragColor = vec4(vC.rgb, a); }',
   }));
   air.frustumCulled = false; g.add(air);
   return { group: g, U, AU, pin, head, ring, routeLine, routeTube, routeMat, bar, barLine, tickA, tickB, vostok, coast: toWorld(best[0], best[1]) };

@@ -86,7 +86,8 @@ export function buildSnow({ height, Rmax = 5000 }) {
           totalEmissiveRadiance += vec3(0.9, 0.95, 1.1) * sp * 2.2;
           // the warmth leaving the snow (radiate shot): a soft thermal glow that fades as the heat escapes
           float wq = fbm(vWp.xz * 0.9 + uWarmC.xy) * 0.7 + 0.3 * fbm(vWp.xz * 4.);
-          totalEmissiveRadiance += mix(vec3(1.0, 0.35, 0.08), vec3(1.0, 0.75, 0.3), wq) * uWarm * smoothstep(0.25, 0.75, wq) * 0.6;
+          totalEmissiveRadiance += mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.55, 0.12), smoothstep(0.4, 0.8, wq)) * uWarm * smoothstep(0.3, 0.7, wq) * 2.4 * smoothstep(40., 2., dcam);
+          diffuseColor.rgb *= 1. - 0.55 * uWarm;
         }`,
     },
   });

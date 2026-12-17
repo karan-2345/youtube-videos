@@ -1,7 +1,7 @@
 """
 tools/music.py -- a generated music bed (no samples, no licences) for the tardigrade Short: curious, glowing,
 a little cosmic. D major with a lifted fourth (Dmaj9 - Bm9 - Gmaj7(#11) - A6sus), 4/4: a warm detuned pad, a bell-like
-FM pluck playing arpeggios, a soft sub bass, a felt-piano motif in the hush, and a light beat (kick, rim, shaker) in
+FM pluck (icy bells) playing arpeggios, a soft sub bass, a felt-piano motif in the hush, and a light beat (kick, rim, shaker) in
 the middle of the film only, so the end flows back into the start.
 
 The tempo is set so a whole number of 4-bar phrases fills the video: the bed loops seamlessly with the picture.
@@ -24,13 +24,13 @@ def hz(name: str) -> float:
 
 
 # root (bass), pad voicing, arpeggio notes
-CHORDS = [
-    ("D2", ["A3", "C#4", "E4", "F#4"], ["D4", "A4", "C#5", "E5", "F#5", "E5", "C#5", "A4"]),
-    ("B1", ["A3", "C#4", "D4", "F#4"], ["B3", "F#4", "A4", "C#5", "D5", "C#5", "A4", "F#4"]),
-    ("G1", ["G3", "B3", "D4", "F#4"], ["G4", "B4", "D5", "F#5", "C#5", "D5", "B4", "F#4"]),
-    ("A1", ["G3", "A3", "D4", "F#4"], ["A3", "E4", "A4", "D5", "F#5", "E5", "D5", "A4"]),
+CHORDS = [                                                          # D minor, cold and wide: Dm9 - Bbmaj7 - Gm9 - Asus4
+    ("D2", ["F3", "A3", "C4", "E4"], ["D4", "A4", "E5", "F5", "A5", "F5", "E5", "A4"]),
+    ("A#1", ["F3", "A3", "D4", "A4"], ["A#3", "F4", "A4", "D5", "F5", "D5", "A4", "F4"]),
+    ("G1", ["F3", "A#3", "D4", "A4"], ["G4", "A#4", "D5", "F5", "A5", "F5", "D5", "A#4"]),
+    ("A1", ["E3", "A3", "D4", "E4"], ["A3", "E4", "A4", "D5", "E5", "D5", "A4", "E4"]),
 ]
-MOTIF = [("F#5", 0, 3), ("E5", 3, 1), ("D5", 4, 2), ("A4", 6, 2)]       # (note, start eighth, length in eighths)
+MOTIF = [("A5", 0, 3), ("F5", 3, 1), ("E5", 4, 2), ("D5", 6, 2)]       # (note, start eighth, length in eighths)
 
 
 def _lp(x, f, order=2):

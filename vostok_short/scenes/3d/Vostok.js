@@ -98,7 +98,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const sunL = new THREE.DirectionalLight(col('#FFB070'), 0); sunL.position.set(0, 20, -200); SETS.station.add(sunL);
   // heat leaving the snow: warm motes rising straight up (radiate shot)
   const heat = (() => {
-    const n = 1400, r = mulberryLocal(31), a = new Float32Array(n * 4);
+    const n = 2400, r = mulberryLocal(31), a = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { a[i * 4] = r(); a[i * 4 + 1] = r(); a[i * 4 + 2] = r(); a[i * 4 + 3] = r(); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('ra', new THREE.BufferAttribute(a, 4));
     const U = { uT: { value: 0 }, uK: { value: 0 }, uC: { value: new THREE.Vector3() }, uH: { value: 1080 * 1.5 / 2 / Math.tan(20 * Math.PI / 180) } };
@@ -112,10 +112,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
           vec4 mv = modelViewMatrix * vec4(p, 1.);
           gl_Position = projectionMatrix * mv;
           float a = smoothstep(0., 0.4, tt) * (1. - smoothstep(life * 0.5, life, tt)) * uK;
-          vC = vec4(mix(vec3(1., 0.45, 0.1), vec3(1., 0.75, 0.4), ra.z) * 2.2, a);
-          gl_PointSize = -mv.z < 0.15 ? 0. : clamp(0.05 * uH / -mv.z, 1., 22.);
+          vC = vec4(mix(vec3(1., 0.25, 0.04), vec3(1., 0.6, 0.2), ra.z) * 5., a * 0.8);
+          gl_PointSize = -mv.z < 0.15 ? 0. : clamp(0.1 * uH / -mv.z, 1.5, 40.);
         }`,
-      fragmentShader: 'varying vec4 vC; void main(){ vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 9.) * vC.a; gl_FragColor = vec4(vC.rgb * a, a); }' }));
+      fragmentShader: 'varying vec4 vC; void main(){ vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 9.) * vC.a; gl_FragColor = vec4(vC.rgb, a); }' }));
     pts.frustumCulled = false; return { pts, U };
   })();
   SETS.station.add(heat.pts);
@@ -129,12 +129,12 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const VOS = map.vostok.clone();
 
   // ---------------------------------------------------------------- the cut through the ice
-  const cut = buildCut(); SETS.cut.add(cut.group);
+  const cut = buildCut(); SETS.cut.add(cut.group); cut.U.uOrigin.value.copy(SETS.cut.position);
   const cutL = new THREE.DirectionalLight(col('#CFE4FF'), 1.4); cutL.position.set(-20, 40, 30); SETS.cut.add(cutL);
   const cutA = new THREE.HemisphereLight(col('#4A6A9A'), col('#0A0A10'), 0.6); SETS.cut.add(cutA);
   const cutW = (x, y, z) => V3(x, y, z).add(SETS.cut.position);
   cut.cubes.position.set(0, -CUT.ice - CUT.lake - 2, CUT.d / 2 + 16);
-  cut.cubeV.position.set(-11, 17.5 / 2, 0); cut.cubeO.position.set(11, 11.8 / 2, 0);
+  cut.cubeV.position.set(-5.2, 10.5 / 2, 0); cut.cubeO.position.set(5.6, 7.08 / 2, 0);
 
   // the thermometer's reading over the film
   const T0 = -52, RATE = 3.0;                                 // frame 0: -52 °C, falling 3 °C a second (Mars at ~2.7 s)
@@ -183,7 +183,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         const f = thermoCam(t), uu = clamp01((t - s) / (D - 0.25 - s)), kk = 1 - Math.pow(1 - uu, 2.8);
         const far = V3(10, 9, 30);
         const pos = L(far, f.pos, kk);
-        return { pos, tgt: L(V3(-3, 5, -40), f.tgt, Math.min(1, kk * 1.15)), fov: lerp(42, 36, kk) };
+        return { pos, tgt: L(V3(-3, 5, -40), f.tgt, Math.min(1, kk * 1.15)), fov: lerp(42, 30, kk) };
       }
     }
     const hS = (x, z) => height(x, z);
@@ -219,7 +219,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       case 'throw': {
         const kk = ease.inOut(k);
         const P0 = THROW_AT.clone(); P0.y = hS(P0.x, P0.z);
-        return { pos: P0.clone().add(V3(lerp(4.4, 5.6, kk), lerp(1.3, 1.6, kk), lerp(5.2, 6.4, kk))), tgt: P0.clone().add(V3(lerp(1.0, 2.4, kk), lerp(1.5, 2.2, kk), 0)), fov: 38 };
+        const w = ease.inOut(ramp(t, A.thrown - 0.2, A.icew));
+        return { pos: P0.clone().add(V3(lerp(0.9, 2.4, w), lerp(1.1, 1.5, w), lerp(5.6, 8.6, w))), tgt: P0.clone().add(V3(lerp(0.25, 2.0, w), lerp(1.35, 2.5, w), 0)), fov: 42 };
       }
       case 'diesel': {
         const tp = drum.tap.getWorldPosition(V3(0, 0, 0));
@@ -232,27 +233,26 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       case 'crew': {
         const kk = ease.inOut(ramp(t, s + 0.4, e));
         const w = V3(-8 - 17 + 4 * 4.3, hS(-8, -48) + 5.2, -48 + 6);
-        const pos = w.clone().add(V3(lerp(1.0, 14, kk), lerp(-0.2, 2.5, kk), lerp(2.6, 34, kk)));
+        const pos = w.clone().add(V3(lerp(1.4, 14, kk), lerp(-0.6, 2.5, kk), lerp(4.2, 34, kk)));
         return { pos, tgt: L(w, w.clone().add(V3(-4, 4, -6)), kk), fov: lerp(36, 42, kk) };
       }
       case 'dive': {
-        const st0 = cutW(-6, 0.6, 2);
         const kk = ease.inOut(ramp(t, A.underneath - 0.1, e + 0.2));
-        const y = lerp(2.5, -CUT.ice + 1.2, kk);
-        const pre = 1 - ease.inOut(ramp(t, s, A.underneath + 0.4));
-        const pos = L(cutW(-3.5, y, CUT.d / 2 + 13), st0.clone().add(V3(3.2, 2.2, 6)), pre);
-        const tgt = L(cutW(-4.5, y - 1.5, 0), st0.clone().add(V3(0, 0.2, 0)), pre);
+        const y = lerp(1.0, -CUT.ice + 1.2, kk);
+        const push = ease.out(ramp(t, s, A.underneath));
+        const pos = cutW(lerp(8, 6, push), y + lerp(5, 1.5, Math.max(push, kk)), CUT.d / 2 + lerp(22, 12, push));
+        const tgt = cutW(-6, y - lerp(0.5, 2, kk), CUT.d / 2 - 2);
         return { pos, tgt, fov: 40 };
       }
       case 'lakeset': {
         const kk = ease.inOut(ramp(t, s, A.ontario + 0.3));
         const yl = -CUT.ice - CUT.lake / 2;
-        const pos = cutW(lerp(-3, 2, kk), lerp(yl + 1.0, yl + 5, kk), lerp(CUT.d / 2 + 11, CUT.d / 2 + 62, kk));
-        return { pos, tgt: cutW(lerp(-4, 1, kk), lerp(yl - 0.5, yl + 2, kk), 0), fov: 40 };
+        const pos = cutW(lerp(-3, 1, kk), lerp(yl + 1.0, yl + 6, kk), lerp(CUT.d / 2 + 11, CUT.d / 2 + 52, kk));
+        return { pos, tgt: cutW(lerp(-4, 0.5, kk), lerp(yl - 0.5, yl - 1, kk), 0), fov: 40 };
       }
       case 'rise': {
         const kk = ease.inOut(k);
-        return { pos: cutW(lerp(2, -2, kk), lerp(-30, -12, kk), lerp(CUT.d / 2 + 62, CUT.d / 2 + 92, kk)), tgt: cutW(lerp(1, -3, kk), lerp(-34, -22, kk), 0), fov: 40 };
+        return { pos: cutW(lerp(10, 22, kk), lerp(-30, 6, kk), lerp(CUT.d / 2 + 55, CUT.d / 2 + 88, kk)), tgt: cutW(lerp(1, -4, kk), lerp(-34, -17, kk), 0), fov: 40 };
       }
     }
     return { pos: V3(14, 7, 30), tgt: V3(-6, 5, -45), fov: 40 };
@@ -274,7 +274,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       const s0 = startOf('night'), kSet = ramp(t, s0, A.risew + 0.3, ease.inOut);
       sunEl = lerp(3, -18, kSet);
       const kSpin = ramp(t, A.fourm - 0.9, endOf('night') + 0.2, ease.in);
-      rot = kSpin * 1.1; trail = Math.min(0.32, kSpin * 0.32);
+      rot = kSpin * 0.35; trail = 0;
       lit = ramp(t, s0 + 0.3, A.risew, ease.inOut);
     }
     sky.U.uSunEl.value = sunEl; sky.U.uSunAz.value = Math.PI / 2; sky.U.uPoleRot.value = rot; sky.U.uTrail.value = trail;
@@ -368,11 +368,11 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     const [shot] = shotAt(t);
     const setName = setOf(shot);
     for (const [k, g] of Object.entries(SETS)) g.visible = k === setName;
-    sky.mesh.visible = setName !== 'cut';
+    sky.mesh.visible = true;
     scene.fog = null; scene.background = col('#000000'); scene.environment = stationEnv; scene.environmentIntensity = 0.6;
     if (setName === 'map') { sky.U.uAurora.value = 0; sky.U.uSunEl.value = -30; sky.U.uTrail.value = 0; sky.U.uPoleRot.value = 0.4; sky.U.uMilky.value = 0.8; updateMap(t, shot); }
     else sky.U.uMilky.value = 1;
-    if (setName === 'cut') { scene.background = col('#03070D'); updateCut(t, shot); }
+    if (setName === 'cut') { scene.background = col('#03070D'); sky.U.uAurora.value = 0.55; sky.U.uSunEl.value = -30; sky.U.uTrail.value = 0; sky.U.uPoleRot.value = 0; updateCut(t, shot); }
     // the throw: remember where the pot was when the water left it
     if (shot === 'throw') {
       const rel = A.thrown + 0.02;
@@ -416,7 +416,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     km35: ov.el('3.5 km', 't xl cool'), km35l: ov.el('UP · HEIGHT EXAGGERATED', 't lab2'),
     sea: ov.el('1,260 km', 't xl amb'), seal: ov.el('TO THE NEAREST SEA', 't lab2'),
     warm: ov.el('WARM OCEAN AIR', 't mid2 amb'), never: ov.el('ALMOST NEVER<br>GETS THERE', 't mid2 cool'),
-    night: ov.el('POLAR NIGHT', 't big'), nightL: ov.el('NO SUNRISE FOR', 't lab2'), months: ov.el('≈ 4 MONTHS', 't xl cool'),
+    night: ov.el('POLAR NIGHT', 't big'), nightL: ov.el('NO SUNRISE FOR', 't lab2'), months: ov.el('≈ 4 MONTHS', 't big cool'),
     cal: ov.el('APRIL', 't lab2'),
     dry: ov.el('DRY, CLEAR AIR', 't mid2'), esc: ov.el('THE LAST WARMTH<br>ESCAPES TO SPACE', 't mid2 amb'),
     boil: ov.el('BOILING WATER', 't mid2 amb'), burst: ov.el('→ A CLOUD OF ICE', 't mid2 cool'),
@@ -469,7 +469,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.vname, 540, 380, fadeWin(t, A.vostokw - 0.2, A.top - 0.3), popScale(t, A.vostokw - 0.2));
     place(el.vsub, 540, 500, fadeWin(t, A.vostokw, A.top - 0.3));
     if (name === 'map' || name === 'wind') {
-      const p = toScreen(mapW(VOS).add(V3(0, 4.8, 0)), camera);
+      const p = toScreen(mapW(VOS).add(V3(0, 12.5, 0)), camera);
       const o = fadeWin(t, A.vostokw, endOf('wind'));
       place(el.pinLab, p.x + 110, p.y - 40, o * (name === 'map' && t < A.vostokw + 0.0 ? 0 : 1) * (t > A.top - 0.3 ? 1 : 0));
     } else el.pinLab.style.opacity = 0;
@@ -509,12 +509,12 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.nts, 540, 1610, name === 'dive' || name === 'lakeset' || name === 'rise' ? fadeWin(t, startOf('dive') + 0.3, endOf('rise')) * 0.8 : 0);
     place(el.hidden, 540, 330, fadeWin(t, A.hidden1 - 0.1, A.lies - 0.2));
     place(el.myr, 540, 420, fadeWin(t, A.millions - 0.2, A.lies - 0.2), popScale(t, A.millions - 0.2));
-    place(el.lakeN, 540, 400, fadeWin(t, A.lakew - 0.1, A.ontario - 0.3), popScale(t, A.lakew - 0.1));
+    place(el.lakeN, 540, 400, fadeWin(t, A.lakew - 0.1, A.ontario - 0.65), popScale(t, A.lakew - 0.1));
     place(el.more, 540, 330, fadeWin(t, A.ontario - 0.6, A.still1 - 0.2));
     if (name === 'lakeset' && t > A.lakew - 0.2) {
-      const a = toScreen(cut.cubeV.getWorldPosition(V3(0, 0, 0)).add(V3(0, 11, 0)), camera), b = toScreen(cut.cubeO.getWorldPosition(V3(0, 0, 0)).add(V3(0, 8, 0)), camera);
-      place(el.cubeVL, Math.max(200, Math.min(880, a.x)), Math.max(560, a.y), fadeWin(t, A.lakew + 0.1, A.still1 - 0.2));
-      place(el.cubeOL, Math.max(200, Math.min(880, b.x)), Math.max(560, b.y), fadeWin(t, A.ontario - 0.1, A.still1 - 0.2), popScale(t, A.ontario - 0.1));
+      const a = toScreen(cut.cubeV.getWorldPosition(V3(0, 0, 0)).add(V3(0, 7.2, 0)), camera), b = toScreen(cut.cubeO.getWorldPosition(V3(0, 0, 0)).add(V3(0, 5.2, 0)), camera);
+      place(el.cubeVL, Math.max(200, Math.min(880, a.x)), Math.max(700, a.y), fadeWin(t, A.lakew + 0.1, A.still1 - 0.2));
+      place(el.cubeOL, Math.max(200, Math.min(880, b.x)), Math.max(760, b.y), fadeWin(t, A.ontario - 0.1, A.still1 - 0.2), popScale(t, A.ontario - 0.1));
     } else { el.cubeVL.style.opacity = 0; el.cubeOL.style.opacity = 0; }
     place(el.liquid, 540, 380, fadeWin(t, A.still1 - 0.15, endOf('lakeset')), popScale(t, A.still1 - 0.15));
     place(el.liquidL, 540, 490, fadeWin(t, A.liquid, endOf('lakeset')));
@@ -531,6 +531,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   window.dbg = {
     cam: (t) => { const s = shotAt(t)[0]; const c = cameraFor(s, t); return { shot: s, pos: c.pos.toArray().map((v) => +v.toFixed(3)), tgt: c.tgt.toArray().map((v) => +v.toFixed(3)) }; },
     temp: (t) => tempAt(t),
+    heat: (t) => { update(t); return JSON.stringify({ k: heat.U.uK.value, vis: heat.pts.visible, c: heat.U.uC.value.toArray(), warm: snow.U.uWarm.value, par: heat.pts.parent && heat.pts.parent.visible }); },
+    cloud: (t) => { update(t); return { vis: cloud.pts.visible, o: cloud.U.uO.value.toArray().map((v) => +v.toFixed(2)), t: cloud.U.uT.value, man: man.group.position.toArray().map((v) => +v.toFixed(2)), rot: man.group.rotation.y, cam: camera.position.toArray().map((v) => +v.toFixed(2)), errs: window.shaderErrors() }; },
   };
   return {
     scene, camera, update,
