@@ -147,6 +147,24 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
+- `tunguska_short/scenes/3d/lib/` has: a taiga terrain (warped grid, sum-of-sines height shared by JS and GLSL, canopy /
+  fallen-trunk / charcoal / river / snow shading driven by blast uniforms), instanced conifers with branch cards that a
+  blast front bends, strips, snaps or flattens (with LOD), a meteor with plasma tail and smoke trail, a layered fireball,
+  shock bubble, dust wall, debris and dust puffs, a 1908 log trading post, London terraces at night, a cratered
+  asteroid that heats, cracks and breaks into fragments, a comet, a black hole and a flying saucer, and **`human.js`:
+  sculpted, textured people** (faces with eyes, lips, beards; hands with fingers; cloth folds) on the old figure rig.
+  The user does NOT want "stick and ball" figurines: use `human.js` for people from now on.
+- A light inside a hidden group lights nothing: keep lights on the scene, not inside a set group that gets hidden.
+- `LatheGeometry` faces point outward only when the profile runs bottom-up; a top-down profile gives inside-out limbs.
+- Grazing-angle specular (three's F90 = 1) turns forest and soil into a mirror of a bright sky (the land looks beige
+  from low angles): `MATTE` in `tunguska_short/scenes/3d/lib/world.js` lowers specularF90 and `specularColorBlended`.
+- A bright sky near white hides an HDR fireball (both end near 1.0 after ACES): keep the sky at about half value.
+- Thousands of separate meshes cost seconds of CPU per frame (draw calls, matrix updates): merge static set pieces
+  (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`). Instanced trees: ~1,000 triangles each x thousands x a
+  shadow pass made the hook 0.05 frames/s; narrow patches to the view, add a low-detail tree, no shadows from far trees.
+- `capture.js render` splits frames evenly, so one heavy shot holds the whole render back: run `capture.js range` in
+  hand-balanced ranges and concatenate (see `tunguska_short/HANDOFF.md`). `bench` timings include one-off shader
+  compiles the first time a set is drawn: bench a time twice before trusting it.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -163,8 +181,11 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-04)
+## Where we left off (2026-12-17)
 
+- The Tunguska Short (`tunguska_short/`, the user's own idea and caption) was delivered on 2026-12-17; see
+  `tunguska_short/HANDOFF.md`. This branch started from main, where only the tardigrade Short is merged: molasses,
+  sail, venice and pompeii live on their own branches (`origin/short/*`, `origin/pompeii-short`).
 - The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
   `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
@@ -194,3 +215,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
+| The Siberian blast with no crater (Tunguska, 1908) | `tunguska_short/` | 71.1 s | delivered 2026-12-17 |
