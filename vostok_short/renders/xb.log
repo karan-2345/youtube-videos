@@ -1,8 +1,0 @@
-    [page warning] [.WebGL-0x9bc00387e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-    [page warning] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
-    [page warning] [.WebGL-0x9bc00387e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-    [page warning] [.WebGL-0x9bc00387e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-    [page warning] [.WebGL-0x9bc00387e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
-    worker 700-1000: 100/300 (0.20 fps)
-    worker 700-1000: 200/300 (0.24 fps)
-    worker 700-1000: 300/300 (0.29 fps)
