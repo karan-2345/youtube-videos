@@ -416,7 +416,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     km35: ov.el('3.5 km', 't xl cool'), km35l: ov.el('UP · HEIGHT EXAGGERATED', 't lab2'),
     sea: ov.el('1,260 km', 't xl amb'), seal: ov.el('TO THE NEAREST SEA', 't lab2'),
     warm: ov.el('WARM OCEAN AIR', 't mid2 amb'), never: ov.el('ALMOST NEVER<br>GETS THERE', 't mid2 cool'),
-    night: ov.el('POLAR NIGHT', 't big'), nightL: ov.el('NO SUNRISE FOR', 't lab2'), months: ov.el('≈ 4 MONTHS', 't big cool'),
+    night: ov.el('POLAR NIGHT', 't mid'), nightL: ov.el('NO SUNRISE FOR', 't lab2'), months: ov.el('≈ 4 MONTHS', 't big cool'),
     cal: ov.el('APRIL', 't lab2'),
     dry: ov.el('DRY, CLEAR AIR', 't mid2'), esc: ov.el('THE LAST WARMTH<br>ESCAPES TO SPACE', 't mid2 amb'),
     boil: ov.el('BOILING WATER', 't mid2 amb'), burst: ov.el('→ A CLOUD OF ICE', 't mid2 cool'),
@@ -426,7 +426,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     depth: ov.el('0 m', 't xl cool'), depthL: ov.el('BELOW THE STATION', 't lab2'),
     nts: ov.el('NOT TO SCALE', 't lab2'),
     hidden: ov.el('HIDDEN FOR', 't lab2'), myr: ov.el('15+ MILLION YEARS', 't mid2 amb'),
-    lakeN: ov.el('LAKE VOSTOK', 't big cool'),
+    lakeN: ov.el('LAKE VOSTOK', 't mid cool'),
     cubeVL: ov.el('VOSTOK<br><span class="cool">5,400 km³</span>', 't small'), cubeOL: ov.el('LAKE ONTARIO<br><span class="dim">1,640 km³</span>', 't small'),
     more: ov.el('MORE WATER THAN', 't lab2'),
     liquid: ov.el('STILL LIQUID', 't big cool'), liquidL: ov.el('≈ −3 °C · CRUSHED AND WARMED FROM BELOW', 't lab2'),
@@ -513,8 +513,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     place(el.more, 540, 330, fadeWin(t, A.ontario - 0.6, A.still1 - 0.2));
     if (name === 'lakeset' && t > A.lakew - 0.2) {
       const a = toScreen(cut.cubeV.getWorldPosition(V3(0, 0, 0)).add(V3(0, 7.2, 0)), camera), b = toScreen(cut.cubeO.getWorldPosition(V3(0, 0, 0)).add(V3(0, 5.2, 0)), camera);
-      place(el.cubeVL, Math.max(200, Math.min(880, a.x)), Math.max(700, a.y), fadeWin(t, A.lakew + 0.1, A.still1 - 0.2));
-      place(el.cubeOL, Math.max(200, Math.min(880, b.x)), Math.max(760, b.y), fadeWin(t, A.ontario - 0.1, A.still1 - 0.2), popScale(t, A.ontario - 0.1));
+      place(el.cubeVL, Math.max(40 + el.cubeVL.offsetWidth / 2, Math.min(1040 - el.cubeVL.offsetWidth / 2, a.x)), Math.max(700, a.y), fadeWin(t, A.lakew + 0.1, A.still1 - 0.2));
+      place(el.cubeOL, Math.max(40 + el.cubeOL.offsetWidth / 2, Math.min(1040 - el.cubeOL.offsetWidth / 2, b.x)), Math.max(760, b.y), fadeWin(t, A.ontario - 0.1, A.still1 - 0.2), popScale(t, A.ontario - 0.1));
     } else { el.cubeVL.style.opacity = 0; el.cubeOL.style.opacity = 0; }
     place(el.liquid, 540, 380, fadeWin(t, A.still1 - 0.15, endOf('lakeset')), popScale(t, A.still1 - 0.15));
     place(el.liquidL, 540, 490, fadeWin(t, A.liquid, endOf('lakeset')));

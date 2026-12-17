@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 0.4                        # the hook: the water bear drifting over the Earth
-LINES = [("CAN'T", style.PALETTE["ink"]), ("DIE?", style.PALETTE["accent"])]
+T_FRAME = 2.7                        # the hook: the column passing the Mars mark
+LINES = [("COLDER THAN", style.PALETTE["ink"]), ("MARS", style.PALETTE["cool"])]
 
 
 def build() -> Path:
