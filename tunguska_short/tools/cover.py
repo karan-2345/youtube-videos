@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 0.4                        # the hook: the water bear drifting over the Earth
-LINES = [("CAN'T", style.PALETTE["ink"]), ("DIE?", style.PALETTE["accent"])]
+T_FRAME = 3.6                        # the hook: the fireball boiling over the taiga, the shock front on the horizon
+LINES = [("NO", style.PALETTE["ink"]), ("CRATER?", style.PALETTE["accent"])]
 
 
 def build() -> Path:
@@ -25,7 +25,7 @@ def build() -> Path:
     frame.parent.mkdir(parents=True, exist_ok=True)
     import os
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
-                   env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
+                   env={**os.environ, "Q": "cover=1&ss=2&blur=2"}, stdout=subprocess.DEVNULL)
     im = Image.open(frame).convert("RGB")
     font_path = ROOT / "assets" / "fonts" / "Inter-VariableFont_opsz,wght.ttf"
     y = 290

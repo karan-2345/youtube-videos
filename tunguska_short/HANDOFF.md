@@ -70,3 +70,11 @@ Q="ss=1&blur=1" node tools/capture.js preview 4 renders/preview/preview.mp4 4   
 for r in "0 600 0" "600 1350 1" "1350 2850 2" "2850 4264 3"; do set -- $r; Q="ss=1.5&blur=2" nohup node tools/capture.js range $1 $2 renders/frames2/seg0$3.mp4 > renders/render_$3.log 2>&1 & done
 python3 -m tools.assemble && python3 -m tools.cover
 ```
+
+## Measurements (final, 2026-12-17)
+
+`renders/final/tunguska_short.mp4`: 1080x1920, 60 fps, 4264 frames, 71.07 s, 74.3 MB; -13.9 LUFS integrated, true peak
+-3.2 dBTP (linear loudnorm); SRT text equals `narration.py` (201 words); loop seam (last frame -> first) mean difference
+2.07 levels against 1.33 for an ordinary frame step (`python3 -m tools.check`, contact sheet `renders/check/sheet.png`).
+Full render at ss=1.5 with 2-sample motion blur on the fast shots: about 47 min on 4 hand-balanced `range` workers
+(the hook ran at ~0.25 frames/s per worker, the rest 0.4-0.85). Cover: the boiling fireball at 3.6 s, "NO / CRATER?".

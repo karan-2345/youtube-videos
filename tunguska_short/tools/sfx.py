@@ -1206,7 +1206,9 @@ def render_track(total_s: float) -> np.ndarray:
             cache[key] = np.asarray(SOUNDS[name](seed, **kw), np.float32)
         snd = cache[key] * 10 ** (gain_db / 20)
         i = int(round(t0 * SR))
-        if i < 0:
+        if i < 0:                                   # a cue that starts before 0 begins at the end (the video loops)
+            head = snd[:-i]
+            out[n + i:n + i + len(head)] += head[: -i]
             snd, i = snd[-i:], 0
         out[i:i + len(snd)] += snd
     tail = out[n:].copy()
