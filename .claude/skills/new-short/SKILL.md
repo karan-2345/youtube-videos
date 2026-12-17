@@ -44,6 +44,9 @@ re-explain anything. Keep the user posted in a line or two as each stage finishe
   depth of field (`look(t).dof`). Start from `--from tardigrade_short` to get the DOF runtime.
   `sail_short/scenes/3d/lib/` has a relativistic night sky (Milky Way, stars, aberration), laser beams, a light sail,
   light streaks, force arrows, Earth from space with city lights, a laser array at night and a train at dusk.
+  `antikythera_short/scenes/3d/lib/` has a gear-train builder and hand-cut gears, the Antikythera Mechanism, a corroding /
+  restoring / x-ray bronze material, a concretion lump that turns to glass or splits, a shipwreck seabed with a diver,
+  a museum storeroom, a night-sky studio, an eclipse, a Kepler orbit and a Gothic astronomical clock.
 - Frame 0 must already move and show the promise; top text sits in y 240 to 700; captions use y 1330 to 1470;
   keep numbers inside the 3:4 crop (y 240 to 1680).
 - Check that every `A.xxx` in the scene exists in `scene.json` (else black frames), that no anchor shares a beat's
