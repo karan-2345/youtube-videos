@@ -72,6 +72,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   Always review stills, then a fast preview video, before the full render (1.5 to 2 h).
 - `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git; finals under 100 MB are committed.
+- A busy film (grain plus thousands of glowing threads) can pass 100 MB at crf 18 and GitHub then refuses the push:
+  `forest_short/tools/assemble.py` steps the crf up (18, 19, ...) until each final is under 95 MB. Copy it forward.
 - An anchor must never share a name with a beat (`mud`, `lab`, `end`...): `anchors()` writes the beats' start times
   into the same dict and silently overwrites it. A `ramp(t, a, b)` with a > b is 1 before a, not 0: check every ramp
   whose ends come from two different anchors.
@@ -147,6 +149,31 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
+- `forest_short/scenes/3d/lib/` has: a walker in jeans and leather boots (SDF-meshed boots with laces, cloth-tube legs
+  with folds, seams and topstitching, two-bone IK, a slow-motion gait clock) (`hiker.js`), Douglas-fir trunks with
+  corky bark, needle-spray crowns, root systems (`trees.js`), a cut-open soil block shaded as one medium with an
+  x-ray window through the floor (`soil.js`), a glowing fungal network grown per colony with travelling waves
+  (`web.js`), forest-floor life (ferns, moss, cones, twigs, leaves, mushrooms) (`floorlife.js`), a macro set of
+  hyphae, soil grains, a human hair and a root tip with its fungal mantle (`macro.js`), and a lab: seedlings (birch,
+  Douglas-fir, pine) with tracer/defence glows, a cut-open nursery pot, a greenhouse of instanced pots, a syringe and
+  bag, a shade cloth and caterpillars (`lab.js`). `tools/sfx.py` there has forest ambience with birds, footsteps on
+  litter, a network glow, a thread zip, counter ticks, node plings, a scan sweep, a syringe, caterpillar munching, a
+  defence power-up and a doubt flicker; `tools/music.py` is an E-dorian kalimba bed.
+- Cloth legs: build them as shaped tubes (calf, kneecap, flare, stacked folds at the hem) with a crease height map in
+  the shader. End the shin and thigh tubes at the knee and fill the joint with a sphere whose uv matches the tubes
+  (sphere u + 0.5 = tube u), or the tubes overlap and their side seams cross into an X. A rim-light term added to
+  `directDiffuse` must be multiplied by the albedo, or the cloth glows like glass.
+- A small metal prop (a spoon) under a sun of intensity ~5 blooms into a white "light beam" below roughness ~0.5.
+- An object that casts no shadow (a bench) lets the shadows of things on it fall onto the floor below, which reads as
+  missing objects.
+- Things under a forest floor seen from a low camera are hidden by the floor's top surface (only the cut face shows
+  them): open an x-ray window over them and raise the camera. Glow ribbons narrower than a pixel dim to nothing
+  (energy = width / pixel width): widen them for wide shots.
+- An aerial shot into a forest: cut the crowns in a capsule from the subject to the camera, not a circle round the
+  subject. A top-down map (trunks swept away by a glowing scan line, every tree a glowing node lit by a wave) reads
+  far better than tall trunks seen from above.
+- A macro shot through foliage: discard plant fragments within a few cm of the lens (`uNear` in
+  `forest_short/scenes/3d/lib/lab.js`).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -163,8 +190,14 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-04)
+## Where we left off (2026-12-18)
 
+- The forest Short ("The Forest's Secret Internet", the Wood Wide Web, `forest_short/`) was delivered on 2026-12-18
+  on branch `claude/loving-einstein-mqc13a`; see `forest_short/HANDOFF.md`. The topic came from an idea card the user
+  sent as a screenshot (not from `IDEAS.md`); they asked for the strongest possible first 2-3 seconds and called out
+  the walker's legs looking flat (now shaped cloth legs). That branch started from `main`, which only has the Shorts
+  up to the tardigrade: `venice_short/`, `sail_short/` and `molasses_short/` live on their own unmerged branches, so
+  a new chat on `main` won't see their folders (fetch the branch to reuse their `lib/`).
 - The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
   `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
@@ -194,3 +227,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
+| The forest's secret internet (the Wood Wide Web) | `forest_short/` | 68.6 s | delivered 2026-12-18 |
