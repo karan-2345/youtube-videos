@@ -53,7 +53,7 @@ See the delivery numbers below.
 
 - Done: full render (4147 frames, 69.12 s; joined from 5 pieces, the joins checked seamless), assemble (-14.0 LUFS,
   TP -2.0 dBTP), cover (t 9.75, "TESLA'S / EARTHQUAKE"), SRT == script (206 words), loop seam 3.4 vs 3.6 for a normal
-  step, no black frames. These files are only in the container (renders/ is mostly gitignored).
+  step, no black frames. The captioned and clean finals and the cover are committed (pre-fix); renders/scene.mp4 is only in the container.
 - Bug found on the contact sheets: in the `bridge` shot, around 55.45 s (frames ~3326-3333), the pull-back from the
   shaker to the wide view passes THROUGH the tester standing beside the shaker. Fix in `Tesla.js` (uncommitted until
   now): the camera follows a curve through `via = V3(-9, 10, -1)` (a crane up over the testers, out through the
@@ -61,8 +61,9 @@ See the delivery numbers below.
 - To finish: review stills 55.3-56.4 s (`PFX=br2_ Q="ss=1&blur=0" node tools/capture.js stills ...`), then
   `node tools/capture.js range 3316 3388 renders/fix/bridge.mp4`, splice into renders/scene.mp4 (trim + concat,
   crf 12), re-run `python3 -m tools.assemble`, re-check frames 3316-3388, fill in the numbers here, commit the
-  finals, send the mp4, cover.png and upload.md. If the container was reclaimed, renders/scene.mp4 is gone: render
-  it again in full (about 1.5 h; give the slow hook range to more workers).
+  finals, send the mp4, cover.png and upload.md. If the container was reclaimed, renders/scene.mp4 is gone, but the
+  pre-fix finals are committed: splice the re-rendered frames into renders/final/tesla_short_clean.mp4 (same trim +
+  concat) and use that as renders/scene.mp4 before assembling again (the audio is rebuilt from the stems' sources).
 
 ### Known weak spots (if it is ever revisited)
 
