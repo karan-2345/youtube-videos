@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 6.6                        # the wave of syrup towering over the first house (no type)
-LINES = [("A SYRUP", style.PALETTE["ink"]), ("TSUNAMI", style.PALETTE["amber"])]
+T_FRAME = 9.75                       # the first hammer blow on the machine, sparks flying (no type)
+LINES = [("TESLA'S", style.PALETTE["ink"]), ("EARTHQUAKE", style.PALETTE["amber"])]
 
 
 def build() -> Path:

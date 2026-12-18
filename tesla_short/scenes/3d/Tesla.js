@@ -87,7 +87,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     return pmrem.fromScene(s2, 0.03).texture; })();
   // lanterns of the police (and their lights)
   const lanterns = [0, 1].map(() => { const l = new THREE.PointLight('#FFB060', 0, 9, 1.5); scene.add(l); return l; });
-  const lanternMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#FFB860', emissiveIntensity: 7 }), 2);
+  const lanternMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#FFB860', emissiveIntensity: 3.2 }), 2);
   lanternMesh.frustumCulled = false; scene.add(lanternMesh);
 
   // ---------------------------------------------------------------- small sets
@@ -278,7 +278,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         const k = ramp(t, s0, s1 - 0.2, ease.inOut);
         return { pos: c.clone().add(V3(0.06 + 0.4 * k, 0.07 + 0.5 * k, 0.68 + 2.2 * k)), tgt: c.clone().add(V3(0.07 - 0.1 * k, 0.0 + 0.35 * k, -0.1 * k)), fov: lerp(38, 46, k) };
       }
-      case 'sway': return { pos: L(V3(5, 5.5, 13.5), V3(5, 6.2, 14.5)), tgt: L(V3(5, 11, -12), V3(5, 12, -12)), fov: 56 };
+      case 'sway': return { pos: L(V3(26, 6.5, 4.2), V3(24, 7.2, 3.6)), tgt: L(V3(-4, 10.5, -8.6), V3(-5, 11.5, -8.6)), fov: 52 };   // along the north row
       case 'swingS': { const g = SETS.park.position; return { pos: L(V3(6.2, 1.3, 0.2), V3(5.8, 1.35, 0.5)).add(g), tgt: L(V3(0, 1.3, -0.3), V3(0, 1.25, -0.25)).add(g), fov: 38 }; }
       case 'dial': {
         const c = MACH.clone().add(LP);
@@ -453,8 +453,8 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     } else {
       // watching the machine
       const lean = shot === 'hookA' ? 0.05 + 0.03 * Math.sin(tau(t) * 2) : 0.08;
-      poseTesla({ ...stand(2), arms: [0.15, 0.4, 0.2, 0.9, 0.1, 0.05], lean, headTilt: 0.2, headTurn: 0.0 }, V3(1.1, 0, 0.9), T_YAW, shot === 'hookA' || shot === 'hookC');
-      if (shot === 'hookA' || shot === 'hookC' || shot === 'ret') {
+      if (shot !== 'hookC') poseTesla({ ...stand(2), arms: [0.15, 0.4, 0.2, 0.9, 0.1, 0.05], lean, headTilt: 0.2, headTurn: 0.0 }, V3(1.1, 0, 0.9), T_YAW, shot === 'hookA');
+      if (shot === 'hookA' || shot === 'ret') {
         const tp = (Q.get('tp') || '-0.45,-0.22').split(',').map(Number);
         const p = swingPose(0); poseTesla({ ...p, headTilt: 0.25 + 0.04 * Math.sin(tau(t) * 1.3), lean: 0.06 }, V3(tp[0], 0, tp[1]), Math.atan2(-(MACH.z - tp[1]), MACH.x - tp[0]), true);
       }
@@ -580,9 +580,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     // every building has its own rhythm
     placeEl(el.own, 540, 380, fadeWin(t, A.sways - 0.2, A.each - 0.4), popScale(t, A.sways - 0.2));
     placeEl(el.own2, 540, 455, fadeWin(t, A.rhythm - 0.2, A.each - 0.4));
-    ov.place(el.exag, 1040, 1700, { anchor: 'r', opacity: ['sway', 'block', 'hookB'].includes(name) ? 0.75 : 0 });
-    ov.place(el.recon, 1040, 1700, { anchor: 'r', opacity: name === 'paper' ? 0.75 : 0 });
-    ov.place(el.therm, 1040, 1700, { anchor: 'r', opacity: name === 'heat' ? 0.75 * ramp(t, startOf('heat') + 0.2, startOf('heat') + 0.6) : 0 });
+    ov.place(el.exag, 1040, 1625, { anchor: 'r', opacity: ['sway', 'block', 'hookB'].includes(name) ? 0.75 : 0 });
+    ov.place(el.recon, 1040, 1625, { anchor: 'r', opacity: name === 'paper' ? 0.75 : 0 });
+    ov.place(el.therm, 1040, 1625, { anchor: 'r', opacity: name === 'heat' ? 0.75 * ramp(t, startOf('heat') + 0.2, startOf('heat') + 0.6) : 0 });
     // push in time (the swing)
     placeEl(el.push, 540, 380, fadeWin(t, A.each - 0.3, A.shake - 0.15), popScale(t, A.each - 0.3));
     placeEl(el.push2, 540, 455, fadeWin(t, A.adds - 0.2, A.shake - 0.15));

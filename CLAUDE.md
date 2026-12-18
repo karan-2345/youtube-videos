@@ -147,6 +147,26 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
+- `tesla_short/scenes/3d/lib/head.js` is a **sculpted hero head** for a figurine (made because the user said the
+  figurine face "looks so bad, without texture and details"): an SDF face (gaunt cheeks, brow ridge, eye sockets and
+  lids, nose wings and nostrils, nasolabial folds, lips, folded ears) meshed by surface nets with finer patches at the
+  eyes and the mouth, a skin shader (pores, warm cheeks/nose/ears, beard shadow, painted hairline and brows, wrap
+  light, baked AO), real eyes, and hair and moustache as shells whose edges fade into strands. Hide the figurine's
+  own head with `hero: true` in its dress and pose the head on `ppl.headMat[i]` every frame. For any named person
+  seen closer than a few metres, use it (reshape `face()`) instead of a figurine head. Review it with the URL params
+  `face=R,az,el,fov` (orbit the head) and `headdbg=face,hair,moust` (hide parts). It costs about 2 s a frame.
+- The figurines copied from `molasses_short` carry a molasses coat level `aMol` in world y: its default must be far
+  below every set (-5000), or people in a set below the sea (y = -1000) come out syrup-brown.
+- Window glass set back into a solid wall box vanishes inside it: put it just proud of the face (6 mm).
+- An additive glow (a Tesla coil's corona) far behind a character's head, lined up from the camera, reads as a
+  strange halo round the head: hide it in that shot rather than hunting for a "lampshade" bug.
+- Steam or smoke as plain soft sprites turns into a white smudge or a whiteout close up: break each sprite with
+  noise billows, keep them small, fade them fast and keep the alpha low (`tesla_short/scenes/3d/lib/fx.js`).
+- Bottom labels ("SWAY EXAGGERATED") sit at y 1625 at most, inside the 3:4 crop (which ends at 1680).
+- `tesla_short/scenes/3d/lib/` also has: an 1898 loft lab (bench of glassware, dynamo, Tesla coil, hanging lamp that
+  swings, everything rattles with one `shake`), a brass steam oscillator after the patent (cut-away, beating piston),
+  a night street of tenements that all sway in one GLSL function (`quakeMat`) with windows that wake and break, a
+  park swing, an Art Deco skyscraper at dusk, a 1935 newspaper on a desk, and a steel truss bridge with a shaker.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -163,10 +183,15 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-04)
+## Where we left off (2026-12-18)
 
+- Tesla's Earthquake Machine (`tesla_short/`, the user's topic; they asked above all for a hook that grabs in the
+  first 2-3 seconds, storytelling animation and top texture and detail) was delivered on 2026-12-18; see
+  `tesla_short/HANDOFF.md`. Midway the user said Tesla's face looked bad, so he got a sculpted head (`lib/head.js`).
 - The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
-  `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
+  `molasses_short/HANDOFF.md`. On the Tesla branch `molasses_short/` was present but untracked (listed in
+  `.git/info/exclude`) and `sail_short/` and `venice_short/` were absent: they live on other branches. Don't commit
+  another Short's folder from a branch that didn't make it. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
   (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21); each has a `HANDOFF.md`. The user hasn't said which are
   uploaded.
@@ -194,3 +219,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
+| Tesla shook New York with a pocket-sized machine (Tesla's earthquake machine) | `tesla_short/` | 69.1 s | delivered 2026-12-18 |

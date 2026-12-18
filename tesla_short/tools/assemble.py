@@ -2,10 +2,10 @@
 tools/assemble.py -- the final Short: rendered picture + voice + SFX + music + captions, mastered.
 
 Writes renders/final/
-  molasses_short.mp4          captions burned in (word captions, the spoken word in cinnabar)
-  molasses_short_clean.mp4    no captions
-  molasses_short_silent.mp4   no audio
-  captions/molasses_short.srt sentence cards for the upload
+  tesla_short.mp4          captions burned in (word captions, the spoken word in cinnabar)
+  tesla_short_clean.mp4    no captions
+  tesla_short_silent.mp4   no audio
+  captions/tesla_short.srt sentence cards for the upload
   stems/voice.wav, sfx.wav, music.wav, master.wav (48 kHz 24-bit, sample-aligned with the video)
 """
 
@@ -172,9 +172,11 @@ def mix(timing: dict) -> tuple[Path, dict]:
     fx = sfx.render_track(total)[:n]
     fx = np.pad(fx, (0, n - len(fx)))
     S = dict(json.loads((ROOT / "renders/cache/scene.json").read_text())["shots"]["cuts"])
-    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays
-    hush = []
-    mus = music.bed(total, drums_on=drums, hush=hush, pulse_on=pulse)[:n]
+    T_HIT2 = A["sledge2"] + 0.16                             # the smash (as in Tesla.js)
+    drums = [(A["shake"], T_HIT2)]                          # the beat builds from the shaking to the smash
+    hush = [(T_HIT2, A["claim"] + 0.3)]                     # then only the pad and a low swell until the claim
+    pulse = [(0, A["machine"] + 0.4), (A["shake"], T_HIT2), (A["end"] - 0.5, total)]   # the clockwork pulse; the end flows into the hook
+    mus = music.bed(total, drums_on=drums, hush=hush, pulse_on=pulse, swell_at=[(T_HIT2 - 0.2, 5.0)])[:n]
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     tmp = FINAL / "_lufs.wav"
     lv, ls, lm = lufs(voice, tmp), lufs(fx, tmp), lufs(mus, tmp)

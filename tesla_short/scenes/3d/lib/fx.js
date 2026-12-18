@@ -76,13 +76,21 @@ export function buildDebris(origin, floorY = 0) {
   bGeo.setAttribute('aB', new THREE.InstancedBufferAttribute(aB, 4));
   const bMat = new THREE.ShaderMaterial({
     uniforms: { uDt: { value: -1 }, uO: { value: origin.clone() } },
-    vertexShader: `attribute vec4 aB; uniform float uDt; uniform vec3 uO; varying float vA; varying vec2 vUv;
-      void main(){ vUv = uv; float t = max(uDt, 0.); vec3 dir = normalize(vec3(aB.x * 2., aB.y, aB.z + 0.3));
+    vertexShader: `attribute vec4 aB; uniform float uDt; uniform vec3 uO; varying float vA; varying vec2 vUv; varying vec2 vSeed;
+      void main(){ vUv = uv; vSeed = aB.zw * 17.3 + vec2(max(uDt, 0.) * 0.35); float t = max(uDt, 0.); vec3 dir = normalize(vec3(aB.x * 2., aB.y, aB.z + 0.3));
         float r = (1. - exp(-t * 3.)) * (0.4 + aB.w * 0.7);
         vec3 c = uO + dir * r + vec3(0., t * 0.25, 0.);
-        vec4 mv = modelViewMatrix * vec4(c, 1.); mv.xy += position.xy * (0.06 + r * 0.9);
-        vA = step(0., uDt) * exp(-t * 0.9) * smoothstep(0., 0.05, t); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying float vA; varying vec2 vUv; void main(){ float r = length(vUv - .5); float a = smoothstep(.5, 0., r); a *= a * vA * 0.5; gl_FragColor = vec4(vec3(0.95, 0.9, 0.85), a); }`,
+        vec4 mv = modelViewMatrix * vec4(c, 1.); mv.xy += position.xy * (0.05 + r * 0.7);
+        vA = step(0., uDt) * exp(-t * 1.5) * smoothstep(0., 0.05, t); gl_Position = projectionMatrix * mv; }`,
+    // billows: soft round puffs broken up by a little value noise, so the cloud doesn't read as a smudge on the lens
+    fragmentShader: `varying float vA; varying vec2 vUv; varying vec2 vSeed;
+      float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+      void main(){ float r = length(vUv - .5); float a = smoothstep(.5, 0.05, r);
+        float n = 0.6 * vn(vUv * 4. + vSeed) + 0.4 * vn(vUv * 9. - vSeed);
+        a *= smoothstep(0.25, 0.75, n + 0.35 * (1. - 2. * r));
+        a *= vA * 0.3; gl_FragColor = vec4(vec3(0.95, 0.9, 0.85), a); }`,
     transparent: true, depthWrite: false,
   });
   const burst = new THREE.Mesh(bGeo, bMat); burst.frustumCulled = false; group.add(burst);
