@@ -299,7 +299,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         const k = ramp(t, A.felt - 0.6, A.felt + 0.5, ease.inOut);
         const close = { pos: sh.clone().add(V3(-1.15, 0.62, -1.05)), tgt: sh.clone().add(V3(0.12, 0.02, 0.2)) };
         const wide = { pos: V3(-32, 9, 30), tgt: V3(6, 3, 0) };
-        return { pos: close.pos.clone().lerp(wide.pos, k).add(g), tgt: close.tgt.clone().lerp(wide.tgt, k).add(g), fov: lerp(40, 46, k) };
+        const via = V3(-9, 10, -1);                                         // crane up over the testers and out through the panel, not through them
+        const pos = close.pos.clone().multiplyScalar((1 - k) * (1 - k)).add(via.multiplyScalar(2 * k * (1 - k))).add(wide.pos.clone().multiplyScalar(k * k));
+        return { pos: pos.add(g), tgt: close.tgt.clone().lerp(wide.tgt, k).add(g), fov: lerp(40, 46, k) };
       }
       case 'hold': { const g = SETS.bridge.position; return { pos: L(V3(-32, 9, 30), V3(-34, 7, 26)).add(g), tgt: V3(4, 3, 0).add(g), fov: 46 }; }
       case 'heat': { const g = SETS.bridge.position; return { pos: L(V3(-3.5, 2.2, 15.5), V3(-2.6, 2.0, 13.5)).add(g), tgt: L(V3(0, 3.6, 4.2), V3(0, 3.2, 4.2)).add(g), fov: 40 }; }

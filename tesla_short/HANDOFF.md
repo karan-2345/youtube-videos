@@ -49,6 +49,21 @@ See the delivery numbers below.
 
 (filled in after the render)
 
+### PAUSED 2026-12-18 (user asked to stop; resume in the next session)
+
+- Done: full render (4147 frames, 69.12 s; joined from 5 pieces, the joins checked seamless), assemble (-14.0 LUFS,
+  TP -2.0 dBTP), cover (t 9.75, "TESLA'S / EARTHQUAKE"), SRT == script (206 words), loop seam 3.4 vs 3.6 for a normal
+  step, no black frames. These files are only in the container (renders/ is mostly gitignored).
+- Bug found on the contact sheets: in the `bridge` shot, around 55.45 s (frames ~3326-3333), the pull-back from the
+  shaker to the wide view passes THROUGH the tester standing beside the shaker. Fix in `Tesla.js` (uncommitted until
+  now): the camera follows a curve through `via = V3(-9, 10, -1)` (a crane up over the testers, out through the
+  middle of the truss panel). Its stills were not reviewed yet.
+- To finish: review stills 55.3-56.4 s (`PFX=br2_ Q="ss=1&blur=0" node tools/capture.js stills ...`), then
+  `node tools/capture.js range 3316 3388 renders/fix/bridge.mp4`, splice into renders/scene.mp4 (trim + concat,
+  crf 12), re-run `python3 -m tools.assemble`, re-check frames 3316-3388, fill in the numbers here, commit the
+  finals, send the mp4, cover.png and upload.md. If the container was reclaimed, renders/scene.mp4 is gone: render
+  it again in full (about 1.5 h; give the slow hook range to more workers).
+
 ### Known weak spots (if it is ever revisited)
 
 - The crowd and the police are stylised figurines; only Tesla has a sculpted face.
