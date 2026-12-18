@@ -47,26 +47,26 @@ See the delivery numbers below.
 
 ### Delivery numbers (2026-12-18)
 
-(filled in after the render)
-
-### PAUSED 2026-12-18 (user asked to stop; resume in the next session)
-
-- Done: full render (4147 frames, 69.12 s; joined from 5 pieces, the joins checked seamless), assemble (-14.0 LUFS,
-  TP -2.0 dBTP), cover (t 9.75, "TESLA'S / EARTHQUAKE"), SRT == script (206 words), loop seam 3.4 vs 3.6 for a normal
-  step, no black frames. The captioned and clean finals and the cover are committed (pre-fix); renders/scene.mp4 is only in the container.
-- Bug found on the contact sheets: in the `bridge` shot, around 55.45 s (frames ~3326-3333), the pull-back from the
-  shaker to the wide view passes THROUGH the tester standing beside the shaker. Fix in `Tesla.js` (uncommitted until
-  now): the camera follows a curve through `via = V3(-9, 10, -1)` (a crane up over the testers, out through the
-  middle of the truss panel). Its stills were not reviewed yet.
-- To finish: review stills 55.3-56.4 s (`PFX=br2_ Q="ss=1&blur=0" node tools/capture.js stills ...`), then
-  `node tools/capture.js range 3316 3388 renders/fix/bridge.mp4`, splice into renders/scene.mp4 (trim + concat,
-  crf 12), re-run `python3 -m tools.assemble`, re-check frames 3316-3388, fill in the numbers here, commit the
-  finals, send the mp4, cover.png and upload.md. If the container was reclaimed, renders/scene.mp4 is gone, but the
-  pre-fix finals are committed: splice the re-rendered frames into renders/final/tesla_short_clean.mp4 (same trim +
-  concat) and use that as renders/scene.mp4 before assembling again (the audio is rebuilt from the stems' sources).
+- Render: 4147 frames, 69.12 s, 1080x1920 at 60 fps, ss 1.5, about 1 h 35 min wall. The hook range (Tesla's head,
+  the street from above) ran at only 0.13-0.16 frames/s per worker, so it was split across helper workers by hand
+  (`capture.js range`) and the five pieces joined with ffmpeg trim + concat at crf 12; every join checked seamless.
+- Fix after review: in the `bridge` shot (55.3-56.4 s) the pull-back from the shaker went straight through a tester.
+  It is now a cubic curve (`c1`, `c2` in `cameraFor('bridge')`): a slide toward the deck's middle, out from under the
+  second tester's raised hand, then a crane up and out through the middle of a truss panel. Frames 3316-3388 were
+  re-rendered and spliced (joins 1.6 and 2.3 levels, like ordinary steps).
+- Audio: -14.0 LUFS integrated, true peak -2.0 dBTP (voice -22.1, sfx 8 LU under, music 12 LU under, both ducked).
+- Captions: the SRT equals the script word for word (206 words, 18 cards).
+- Loop seam: mean difference last frame -> frame 0 is 3.4 levels; an ordinary step (frame 0 -> 1) is 3.6.
+- No black or blown frames (darkest frame average 49/255; every brightness jump is a cut or the smash flash).
+- Cover: t = 9.75 s (the first hammer blow, sparks), "TESLA'S / EARTHQUAKE".
+- Audio was checked by measurement only, not by ear.
+- Lesson: before the full render, check every camera move that passes near people or girders for its whole length
+  (a strip of stills every 3-4 frames), not only its ends.
 
 ### Known weak spots (if it is ever revisited)
 
 - The crowd and the police are stylised figurines; only Tesla has a sculpted face.
 - The head costs about 2 s a frame at full quality; it is only visible in the lab shots.
 - The street is a reconstruction of East Houston Street, not a survey.
+- "TESLA'S CLAIM, 1935" is red on a red-brick tower for about a second (readable thanks to its shadow).
+- The bridge pull-back passes close in front of the red-jacket tester (a foreground pass, no clipping).

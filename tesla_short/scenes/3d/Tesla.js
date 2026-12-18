@@ -299,8 +299,10 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         const k = ramp(t, A.felt - 0.6, A.felt + 0.5, ease.inOut);
         const close = { pos: sh.clone().add(V3(-1.15, 0.62, -1.05)), tgt: sh.clone().add(V3(0.12, 0.02, 0.2)) };
         const wide = { pos: V3(-32, 9, 30), tgt: V3(6, 3, 0) };
-        const via = V3(-9, 10, -1);                                         // crane up over the testers and out through the panel, not through them
-        const pos = close.pos.clone().multiplyScalar((1 - k) * (1 - k)).add(via.multiplyScalar(2 * k * (1 - k))).add(wide.pos.clone().multiplyScalar(k * k));
+        // slide toward the deck's middle (out from under the tester's raised hand), then crane up and out through the
+        // middle of the truss panel: a cubic curve, never closer to the testers than at the start
+        const c1 = V3(-8.7, 1.2, 0.4), c2 = V3(-9.5, 12, 0), m = 1 - k;
+        const pos = close.pos.clone().multiplyScalar(m * m * m).add(c1.multiplyScalar(3 * k * m * m)).add(c2.multiplyScalar(3 * k * k * m)).add(wide.pos.clone().multiplyScalar(k * k * k));
         return { pos: pos.add(g), tgt: close.tgt.clone().lerp(wide.tgt, k).add(g), fov: lerp(40, 46, k) };
       }
       case 'hold': { const g = SETS.bridge.position; return { pos: L(V3(-32, 9, 30), V3(-34, 7, 26)).add(g), tgt: V3(4, 3, 0).add(g), fov: 46 }; }

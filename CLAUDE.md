@@ -167,6 +167,13 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   swings, everything rattles with one `shake`), a brass steam oscillator after the patent (cut-away, beating piston),
   a night street of tenements that all sway in one GLSL function (`quakeMat`) with windows that wake and break, a
   park swing, an Art Deco skyscraper at dusk, a 1935 newspaper on a desk, and a steel truss bridge with a shaker.
+- Workers split the frames evenly, not by cost: in the Tesla Short the hook range (hero head + street from above) ran
+  at 0.13 frames/s and the rest at 0.4-0.6, so one worker would have run 2 h longer than the others. A range can be
+  split mid-render: start `capture.js range K f1 other.mp4` on a free core, and once the slow worker's log passes K,
+  kill only its node process (its ffmpeg sees EOF and finalises the file), then join with trim + concat at crf 12.
+  The total throughput is CPU-bound (about 1 frame/s on 4 cores), so more workers than cores doesn't help.
+- Check every camera move that passes near people or girders over its whole length (stills every 3-4 frames), not
+  only its ends: the Tesla bridge pull-back went straight through a tester standing next to the camera's start.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
