@@ -149,6 +149,30 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
+- An `Inf` specular in the half-float target (a tiny curved highlight on a hilt) shows as a coloured dot with a bloom
+  halo, view-dependent. `damascus_short/scenes/3d/Damascus.js` clamps every material at the end of
+  `THREE.ShaderChunk.opaque_fragment` (NaN -> 0, max 48): patch the chunk once, before any material compiles.
+- A fragment patch that reads `vNormal` fails under `flatShading: true` (no `vNormal` varying): use `normal`. The coal
+  bed in the Damascus furnace was invisible through the whole first review because of it. `shaderErrors()` only sees
+  programs that have compiled, so run it at a time in *every* shot (and after objects appear), not one per set.
+- In sed, `&` in the replacement means "the whole match": a JS `&&` pasted through sed corrupts the line. Use Python.
+- Procedural wood on a flat top must be anisotropic (low frequency along the planks, high across), or it reads as
+  marble. `damascus_short/scenes/3d/lib/materials.js` `wood()` has the fixed version.
+- Polished steel lying flat reads black unless its mirror direction sees a light: put the camera on the side whose
+  reflection looks toward the window (Damascus etch: from the hilt end, the window beyond the tip). An edge-on blade
+  against black vanishes: a soft glowing card behind it makes the bend read as a silhouette.
+- A camera that dives into a set (a furnace) must not pass through its walls: clip the walls with the same moving
+  cut plane as the cutaway (`uCutZ` in `clay()` and the coal material), and hollow the bed where the hero stands.
+- `damascus_short/scenes/3d/lib/` has: a curved sword whose wootz pattern shader drains, washes in with a wet front,
+  ghosts, bends and gathers dust (`sword.js`), a falling silk scarf (cloth sim baked at setup, `clothsim.js` + `cloth.js`) that parts on the edge, a
+  South Indian crucible furnace with a cutaway (coals, flames, iron melting into a cake, `furnace.js`), a Persian
+  smithy (hearth, London-pattern anvil, ball-peen hammer struck on cue, deformable hot workpiece, sparks, copper ewer
+  pouring acid, an antique map with a self-drawing route and mines going dark, `forge.js`, map art from
+  `tools/mapart.py`), a micrograph set (pearlite colonies, carbide crystals that gather into bands, `micro.js`), a
+  1990s lab (microscope, CRT showing a micrograph, `lab.js`), a time-lapse desk, an ore that an x-ray scan turns to
+  glass with glowing specks, and a grain of rice (`props.js`). `tools/sfx.py` there has an anvil strike, a blade
+  "shing", silk, a fire bed, a blade twang, a scan sweep and a quill; `tools/music.py` is a Hijaz drone with a
+  Karplus-Strong oud line and a frame drum.
 
 ## Environment
 
@@ -163,10 +187,12 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-04)
+## Where we left off (2026-12-18)
 
-- The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
-  `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
+- The Damascus steel Short (`damascus_short/`, "the lost recipe", the user's topic) was delivered on 2026-12-18; see
+  `damascus_short/HANDOFF.md`. The user asked for the most attention on the hook (first 2-3 s) and on storytelling
+  animation, colour, texture and detail. (`molasses_short/`, `sail_short/` and `venice_short/` are not on every branch.)
+- Before it: the Great Molasses Flood (`molasses_short/`, 2026-12-04), the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
   (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21); each has a `HANDOFF.md`. The user hasn't said which are
   uploaded.
@@ -194,3 +220,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
+| Damascus steel: the lost recipe (vanadium in Indian ore) | `damascus_short/` | 71.5 s | delivered 2026-12-18 |

@@ -288,7 +288,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // ================================================================== per-set state
   function updateStudio(t, shot) {
     const u = tau(t);
-    backdrop.U.uPhase.value = PH(t);
+    backdrop.U.uPhase.value = PH(t); backdrop.U.uWrap.value = ramp(t, D - 3.0, D - 0.1, ease.inOut);
     embers.U.uT.value = t; dust.U.uT.value = t;
     scene.environmentRotation.set(0, PH(t) * 2 + 0.6 * Math.sin(PH(t) * 3), 0);
     resetBlade();

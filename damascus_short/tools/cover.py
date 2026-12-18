@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 2.6                        # the hook: the silk scarf parting on the watered blade
+T_FRAME = 3.0                        # the hook: the watered blade, the silk scarf falling away in two halves
 LINES = [("LOST", style.PALETTE["ink"]), ("RECIPE", style.PALETTE["accent"])]
 
 

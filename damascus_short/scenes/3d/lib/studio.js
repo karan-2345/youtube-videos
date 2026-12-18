@@ -6,17 +6,20 @@ import { NOISE } from '/scenes/3d/lib/common.js';
 
 export function studioBackdrop({ radius = 30, glowDir = [0, 0.05, -1], warm = '#3A1C08', cool = '#0E2236' } = {}) {
   const U = { uT: { value: 0 }, uGlowDir: { value: new THREE.Vector3(...glowDir).normalize() }, uWarm: { value: new THREE.Color(warm) },
-    uCool: { value: new THREE.Color(cool) }, uGlow: { value: 1 }, uPhase: { value: 0 } };
+    uCool: { value: new THREE.Color(cool) }, uGlow: { value: 1 }, uPhase: { value: 0 }, uWrap: { value: 0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: U, side: THREE.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
     fragmentShader: `${NOISE}
-      uniform vec3 uGlowDir, uWarm, uCool; uniform float uT, uGlow, uPhase; varying vec3 vD;
+      uniform vec3 uGlowDir, uWarm, uCool; uniform float uT, uGlow, uPhase, uWrap; varying vec3 vD;
       void main(){
         float g = max(dot(vD, uGlowDir), 0.);
         vec2 cp = vec2(cos(uPhase), sin(uPhase)) * 0.6;
         vec2 uv = vec2(atan(vD.x, -vD.z) * 1.4, vD.y * 2.2);
-        float smoke = fbm(uv * 2.2 + cp + vec2(0., uPhase * 0.08)) * 0.65 + fbm(uv * 5.1 - cp * 1.3) * 0.35;
+        // the slow drift is linear in the phase; uWrap crossfades to the drift one period back, so the end meets frame 0
+        float s1 = fbm(uv * 2.2 + cp + vec2(0., uPhase * 0.08));
+        if (uWrap > 0.) s1 = mix(s1, fbm(uv * 2.2 + cp + vec2(0., (uPhase - 6.2831853) * 0.08)), uWrap);
+        float smoke = s1 * 0.65 + fbm(uv * 5.1 - cp * 1.3) * 0.35;
         vec3 c = uCool * (0.12 + 1.1 * pow(g, 4.)) * (0.35 + 1.3 * smoke * smoke);
         c += uWarm * pow(g, 14.) * (0.4 + 1.2 * smoke) * 1.6;
         c *= uGlow * smoothstep(-0.7, 0.2, vD.y + 0.3);

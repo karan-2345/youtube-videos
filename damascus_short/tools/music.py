@@ -11,6 +11,8 @@ The tempo is set so a whole number of 4-bar phrases fills the video: the bed loo
 
 from __future__ import annotations
 
+import zlib
+
 import numpy as np
 from scipy.signal import butter, oaconvolve, sosfilt
 
@@ -136,7 +138,7 @@ def bed(total_s: float, drums_on: list = (), hush: list = (), seed: int = 11, **
                 continue
             key = ("pl", nm, k % 3)
             if key not in cache:
-                cache[key] = _pluck(hz(nm), 1.8, np.random.default_rng(hash((nm, k % 3)) % 2 ** 32))
+                cache[key] = _pluck(hz(nm), 1.8, np.random.default_rng(zlib.crc32(f"{nm}/{k % 3}".encode())))
             put(cache[key], t0 + k * e + rng.uniform(0, 0.012), (0.06 if k % 4 else 0.08) * (0.75 if sparse else 1), 0.35 + 0.3 * (k % 3) / 2)
         # the frame drum: the middle of the film only
         if drums:
