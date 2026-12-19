@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from config.narration import BEATS  # noqa: E402
 
 FINAL = ROOT / "renders" / "final"
-NAME = "tardigrade_short"
+NAME = "gecko_short"
 
 
 def frame(video: Path, n: int) -> np.ndarray:
