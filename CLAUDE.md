@@ -147,6 +147,22 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
+- `derinkuyu_short/scenes/3d/lib/` has: a cut-away underground city from one plan (`layout.js`: floors, rooms,
+  tunnels, stairs, shafts, rolling stone doors), SDF rock meshed with surface nets with baked per-floor lamp/sky/fire
+  light switched per floor (`uLvl`), 4 dynamic lights with soft shadows marched through a 3D texture of the field, a
+  cut-face section shader (`city.js`); a Cappadocian village at golden hour with fairy chimneys, a field plateau and a
+  snow-capped volcano (`village.js`); figurines with walk/run/swing/pick/bake/lantern/haul/ride poses, horses, sheep,
+  goats, a donkey; a light beam down a well, dust puffs and glow motes (`fx.js`). `tools/music.py` there is a D Hijaz
+  bed (Karplus-Strong oud, ney flute, drone, darbuka); `tools/sfx.py` has hooves, bleats, chisel, rubble, a rolling
+  stone door, rope and splash, dough slaps.
+- Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
+  on its own (keys may run past the cut). Cut instead of whip-panning through walls, or wherever a backdrop has to
+  change (the map's ground plane).
+- `ramp()` is eased; for constant speed write `clamp01((t - a) / (b - a))`. Call every particle buffer's `begin()` at
+  the top of `update`, or what was added earlier in the frame is wiped.
+- A prop held in a hand on a steep stair can end up inside the rock ceiling (its light then vanishes): hold it low.
+  A material that discards beyond a cut plane also discards anything meant to sit in front of it: give that its own
+  material.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -163,8 +179,14 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-04)
+## Where we left off (2026-12-20)
 
+- The Derinkuyu underground city Short (`derinkuyu_short/`, the user's own topic and hook) is being finished on
+  2026-12-20 (final render running); see `derinkuyu_short/HANDOFF.md`. The user stressed the first 2-3 seconds and joined-up animation.
+- `venice_short/`, `sail_short/` and `molasses_short/` are not on `main` (as of 2026-12-20): they live on the
+  branches `origin/short/venice`, `origin/short/sail` and `origin/short/molasses`. To borrow from them, fetch the
+  branch and use `git show origin/short/sail:sail_short/scenes/3d/lib/sky.js` (or `git checkout origin/short/sail --
+  sail_short/...`).
 - The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
   `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
@@ -194,3 +216,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
+| Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | rendering 2026-12-20 |
