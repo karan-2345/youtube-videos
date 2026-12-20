@@ -41,7 +41,8 @@ def main():
                         capture_output=True, text=True).stderr
     out["loudness"] = f"{re.findall(r'I:\s+(-?[\d.]+) LUFS', eb)[-1]} LUFS integrated, true peak {re.findall(r'Peak:\s+(-?[\d.]+) dBFS', eb)[-1]} dBTP"
     srt = (FINAL / "captions" / f"{NAME}.srt").read_text()
-    text = " ".join(l for l in srt.splitlines() if l and not l[0].isdigit())
+    # each block is: index, times, then text lines (a text line may start with a digit, like "20,000")
+    text = " ".join(" ".join(b.splitlines()[2:]) for b in srt.strip().split("\n\n"))
     script = " ".join(t for _, t in BEATS)
     out["captions"] = "SRT text equals the script" if text.split() == script.split() else "SRT DIFFERS from the script"
     n = int(st["nb_read_frames"])

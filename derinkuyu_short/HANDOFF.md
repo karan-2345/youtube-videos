@@ -2,7 +2,13 @@
 
 ## Status
 
-**In progress (2026-12-20):** the full render is running; assemble, checks and delivery follow. MEASUREMENTS
+**Delivered 2026-12-20** (captioned mp4, `cover.png`, `upload.md` sent; the user hasn't said it is uploaded).
+
+Measured on the final (`python3 -m tools.check`): 1080x1920 at 60 fps, 4181 frames, 69.683 s, 90.0 MB; -13.9 LUFS
+integrated, true peak -3.3 dBTP after AAC; SRT text equals the script (198 words); loop seam last -> first frame
+3.30 levels mean difference against 1.75 for an ordinary step (0 -> 1). Full render: 3 workers at ss=1.5, 6918 s wall
+(1 h 55 min, 0.60 frames/s in all); the stretches with many lit floors and figures ran slowest (0.18 to 0.25 fps
+per worker).
 
 The user gave the topic ("Derinkuyu – the underground city that could hide 20,000 people"), the hook word for word
 ("Imagine discovering an entire city hidden beneath your feet.") and the angle (ventilation shafts, kitchens, escape

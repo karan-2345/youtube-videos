@@ -95,6 +95,8 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   band (y 1330 to 1470) onto the review stills: in the sail Short a 3D-anchored label (PULL) sat in the band and a
   side label ran off the frame edge, which meant a re-render and splice. Clamp side labels by `el.offsetWidth`.
 - The sail Short rendered in 35 min (3 workers, ss=1.5, 2.0 frames/s in all), so the speed varies a lot by session.
+  The Derinkuyu Short took 1 h 55 min (3 workers, ss=1.5, 0.60 frames/s): a lit cut-away city with dozens of figures
+  and soft-shadowed dynamic lights is about 3x slower than a space scene.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
 - `venice_short/scenes/3d/lib/` has: a cut-open "glass tank" medium (water over mud, everything under the water line
   shaded through one analytic Beer-Lambert pass, `withMedium(mat)`), an instanced forest of posts that are also trees
@@ -181,8 +183,9 @@ pull request unless asked. No model names or IDs in commits or files.
 
 ## Where we left off (2026-12-20)
 
-- The Derinkuyu underground city Short (`derinkuyu_short/`, the user's own topic and hook) is being finished on
-  2026-12-20 (final render running); see `derinkuyu_short/HANDOFF.md`. The user stressed the first 2-3 seconds and joined-up animation.
+- The Derinkuyu underground city Short (`derinkuyu_short/`, the user's own topic and hook) was delivered on
+  2026-12-20 (69.7 s); see `derinkuyu_short/HANDOFF.md`. The user stressed the first 2-3 seconds and joined-up
+  animation, so the hook moves from frame 0 and the shots are joined by camera moves or clean hard cuts.
 - `venice_short/`, `sail_short/` and `molasses_short/` are not on `main` (as of 2026-12-20): they live on the
   branches `origin/short/venice`, `origin/short/sail` and `origin/short/molasses`. To borrow from them, fetch the
   branch and use `git show origin/short/sail:sail_short/scenes/3d/lib/sky.js` (or `git checkout origin/short/sail --
@@ -216,4 +219,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
-| Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | rendering 2026-12-20 |
+| Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | delivered 2026-12-20 |
