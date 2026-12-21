@@ -147,21 +147,22 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
-- With additive blending (`THREE.AdditiveBlending`) a point shader must write `vec4(rgb, a)`: three.js multiplies by
-  alpha again, so `vec4(rgb * a, a)` squares a small alpha and the particles vanish (the Vostok ice cloud).
-- A set moved far from the origin (y = -3000) must shade with positions relative to the set (pass `uOrigin`), or
-  every height-based effect (depth layers, water depth) clamps to one value.
-- A shader that `patch()`es the VERTEX stage with noise must add `NOISE` to `vHead` too (`patch` only puts it in the
-  fragment shader); otherwise "program not valid" and the mesh disappears.
-- The finale's camera must land on frame 0's lens as well as its position: a 36° vs 30° fov made the loop seam 21
-  levels (3.6 once fixed, equal to an ordinary frame step).
-- `vostok_short/scenes/3d/lib/` has: a frosted alcohol thermometer with an enamel scale and hoar-frost needles, a
-  polar station (main building with lit windows and moving silhouettes, buried huts, red-white lattice masts,
-  floodlights, a tracked tractor, a louvered thermometer screen), a polar-night sky (stars round the celestial pole,
-  Milky Way, ray-marched aurora, twilight; star trails available), a snow field with sastrugi, glitter and a thermal
-  glow, drifting diamond dust, a rigged polar worker in a quilted suit (torch and throw poses), a boiling-water-to-ice
-  cloud, a fuel drum oozing gel, a steel pipe that snaps, an Antarctica relief map from land-50m (`tools/antmap.py`),
-  and an ice-sheet cut-away with a subglacial lake and volume cubes.
+- `antikythera_short/scenes/3d/lib/` has: a full gear-train builder with meshing phases (`train.js`, checkable in
+  Node), hand-cut gear geometry with spokes and slots, the Antikythera Mechanism reconstruction with engraved Greek
+  plates, dials, pointers and a crank (`machine.js`), a bronze material with corrosion / restoration edge / x-ray scan /
+  dust dissolve (`bronze.js`), a concretion lump that turns to glass or splits into clipped pieces (`lump.js`), a
+  shipwreck seabed with looping caustics, god rays, snow, bubbles and a hard-hat diver (`sea.js`), a museum storeroom,
+  a night-sky studio, an eclipse and a Kepler orbit (`cosmos.js`), a Gothic astronomical clock (`clock.js`).
+- A `THREE.Path` (hole) that starts with `lineTo` starts at (0, 0): the hole then includes the origin and earcut fills
+  wedges across the shape. Start every hole with `moveTo`.
+- A shader test against a world coordinate (a scan plane at y) must add the set's offset (sets sit at y = -1000).
+- An additive light cone (a lamp beam) washes the whole frame when the camera is inside it: draw front faces only
+  and fade by distance to the camera. Check frame 0 against the last frame: this was the loop-seam bug here.
+- Each Short's own branch: on `main` only the Shorts up to the tardigrade exist; `short/venice`, `short/sail` and
+  `short/molasses` hold those folders. `git archive origin/short/molasses molasses_short | tar -x -C <dir>` gets one
+  for reference without touching the working branch.
+- The Antikythera render ran at only ~0.6 frames/s in all (3 workers, ss=1.5, DOF and 3-sample blur in places):
+  plan 2 h for a 70 s film when there are several heavy sets.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -180,9 +181,9 @@ pull request unless asked. No model names or IDs in commits or files.
 
 ## Where we left off (2026-12-17)
 
-- The Vostok Short (`vostok_short/`, "the coldest place on Earth", the user's topic) was delivered on 2026-12-17; see
-  `vostok_short/HANDOFF.md`. Note: that session's checkout only had the Shorts up to the tardigrade one (venice, sail
-  and molasses were not on its branch), so it was built from `tardigrade_short`.
+- The Antikythera Mechanism Short (`antikythera_short/`, the user's topic, my hook) was delivered on 2026-12-17; see
+  `antikythera_short/HANDOFF.md`. The user stressed: the hook (first 2-3 s) matters most, then storytelling
+  animation and top quality colour, texture and detail.
 - The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
   `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
@@ -212,4 +213,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
-| This place on Earth once got colder than Mars (Vostok) | `vostok_short/` | 68.5 s | delivered 2026-12-17 |
+| Divers found a 2,000-year-old computer (the Antikythera Mechanism) | `antikythera_short/` | 70.7 s | delivered 2026-12-17 |
