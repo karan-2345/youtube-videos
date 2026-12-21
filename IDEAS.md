@@ -1,7 +1,8 @@
 # IDEAS.md: Shorts not made yet
 
-Proposed to the user on 2026-11-21 (made since: Pisa, the fat one, and the Ice King as `ice_short/`). Each has a flowing storytelling hook in the
-house style; check every fact before writing the full script.
+Ideas not made yet. Each has a flowing storytelling hook in the house style; check every fact before writing the full
+script. (Already made and archived: Pisa, fat, Ice King, the pyramid ones, Venice, the Opera House roof; a Statue of
+Liberty version is on `draft/liberty-v2`.)
 
 **The box that made everything cheap**
 > "Almost everything you own crossed an ocean inside a plain metal box, and before a trucking man named Malcolm McLean
@@ -18,8 +19,7 @@ house style; check every fact before writing the full script.
 > brand-new jets broke apart in the sky, and the cracks started at a corner."
 - 3D: pressure building on a square window until a crack spreads from the corner; the same test on a round window holds.
 
-**Landmark ideas, "like the Leaning Tower of Pisa"** (proposed 2026-11-23; made so far: the pyramid water one as
-`pyramid_short/`, Venice as `venice_short/`). Facts not checked yet:
+**Landmark ideas, "like the Leaning Tower of Pisa"**. Facts not checked yet:
 
 **The Eiffel Tower was meant to come down**
 > "The Eiffel Tower was only meant to stand for twenty years, and Paris was ready to take it down, until Gustave
@@ -30,12 +30,6 @@ house style; check every fact before writing the full script.
 > "The Statue of Liberty wasn't always green, because when she arrived in New York she was the shiny brown of a
 > brand-new penny, and the green that covers her now is the very thing that keeps her standing."
 - 3D: the copper statue turning green over a decades-long time-lapse of rain and sea air.
-
-**The Sydney Opera House roof nobody could build**
-> "The Sydney Opera House was meant to take four years and cost seven million dollars, but it took fourteen years and
-> cost over a hundred million, because nobody on Earth knew how to build its roof."
-- Surprise: every shell is cut from the same sphere (like peeling an orange); the architect quit and never saw it.
-- 3D: the sails slicing out of one glowing sphere.
 
 **Big Ben is kept on time with pennies**
 > "The clock in Big Ben's tower is kept on time by a little stack of old pennies, because adding just one coin to its
