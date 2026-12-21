@@ -147,28 +147,33 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
-- `flat` is a reserved word in GLSL ES 3.00 too (like `half`): "syntax error" and nothing else in the log.
-- `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex shader that needs noise adds
-  `${NOISE}` to `vHead`, and an `fHead` that adds it again fails ("function already has a body").
-- To hide some instances in a shader, multiply the vertex's final local offset by a keep factor (collapse to a point).
-  Zeroing a size parameter is not enough: the gecko setae with length 0 still drew floor-to-ceiling stalks.
-- Micro, nano and molecular shots in a portrait frame read best as a **cutaway**: clamp the surface planes at a cut and
-  add a section face, then look at the cut from the side (`gecko_short` micro 'tilt', nano). A horizontal object seen in
-  profile only fills ~10 units at distance 34 (fov 34, 9:16), so frame its working end, not all of it.
-- Additive "electron clouds" on many atoms wash out into white haze: use alpha-blended rim shells tinted by charge,
-  plus additive point sprites for the electrons themselves (`gecko_short/scenes/3d/lib/mol.js`).
-- A black dot inside a bright bloom halo is a non-finite pixel from physical shading (iridescence/sheen at grazing
-  angles). `gecko_short/scenes/3d/lib/common.js` `patch()` replaces any NaN or absurd pixel with a plain highlight;
-  copy it forward.
-- A dark title "plate" that fades out between two overlays dips the frame's brightness for a few frames: overlap
-  the plate's windows. Overlay widths: `title` (132 px) fits ~12 capitals, `mid` (100 px) ~16.
-- `gecko_short/scenes/3d/lib/` has: a posable SDF gecko (88 bones, FK/IK, toe curl and flex, glowing toe pads), a gait
-  (`gait.js`: walk with peel, and a damped pendulum hang from one toe), a night room with a plaster ceiling, two
-  bulbs and moths, a cartoon "130 kg" iron weight (`room.js`); a micro forest of instanced Bezier setae that release
-  past 30° with a protractor and a cutaway (`micro.js`); a nano tree of instanced Hermite tubes ending in spatula pads
-  that drape over Gaussian bumps (`nano.js`); an atom lattice over keratin chains with electron clouds, electrons and
-  pull threads (`mol.js`); a space-station module (octagonal racks, a ray-traced Earth window, a cube robot with a
-  gecko gripper and a cargo bag, `iss.js`). `tools/sfx.py` there adds a sticker `peel`, foot `pat` and gecko `chirp`.
+- `tesla_short/scenes/3d/lib/head.js` is a **sculpted hero head** for a figurine (made because the user said the
+  figurine face "looks so bad, without texture and details"): an SDF face (gaunt cheeks, brow ridge, eye sockets and
+  lids, nose wings and nostrils, nasolabial folds, lips, folded ears) meshed by surface nets with finer patches at the
+  eyes and the mouth, a skin shader (pores, warm cheeks/nose/ears, beard shadow, painted hairline and brows, wrap
+  light, baked AO), real eyes, and hair and moustache as shells whose edges fade into strands. Hide the figurine's
+  own head with `hero: true` in its dress and pose the head on `ppl.headMat[i]` every frame. For any named person
+  seen closer than a few metres, use it (reshape `face()`) instead of a figurine head. Review it with the URL params
+  `face=R,az,el,fov` (orbit the head) and `headdbg=face,hair,moust` (hide parts). It costs about 2 s a frame.
+- The figurines copied from `molasses_short` carry a molasses coat level `aMol` in world y: its default must be far
+  below every set (-5000), or people in a set below the sea (y = -1000) come out syrup-brown.
+- Window glass set back into a solid wall box vanishes inside it: put it just proud of the face (6 mm).
+- An additive glow (a Tesla coil's corona) far behind a character's head, lined up from the camera, reads as a
+  strange halo round the head: hide it in that shot rather than hunting for a "lampshade" bug.
+- Steam or smoke as plain soft sprites turns into a white smudge or a whiteout close up: break each sprite with
+  noise billows, keep them small, fade them fast and keep the alpha low (`tesla_short/scenes/3d/lib/fx.js`).
+- Bottom labels ("SWAY EXAGGERATED") sit at y 1625 at most, inside the 3:4 crop (which ends at 1680).
+- `tesla_short/scenes/3d/lib/` also has: an 1898 loft lab (bench of glassware, dynamo, Tesla coil, hanging lamp that
+  swings, everything rattles with one `shake`), a brass steam oscillator after the patent (cut-away, beating piston),
+  a night street of tenements that all sway in one GLSL function (`quakeMat`) with windows that wake and break, a
+  park swing, an Art Deco skyscraper at dusk, a 1935 newspaper on a desk, and a steel truss bridge with a shaker.
+- Workers split the frames evenly, not by cost: in the Tesla Short the hook range (hero head + street from above) ran
+  at 0.13 frames/s and the rest at 0.4-0.6, so one worker would have run 2 h longer than the others. A range can be
+  split mid-render: start `capture.js range K f1 other.mp4` on a free core, and once the slow worker's log passes K,
+  kill only its node process (its ffmpeg sees EOF and finalises the file), then join with trim + concat at crf 12.
+  The total throughput is CPU-bound (about 1 frame/s on 4 cores), so more workers than cores doesn't help.
+- Check every camera move that passes near people or girders over its whole length (stills every 3-4 frames), not
+  only its ends: the Tesla bridge pull-back went straight through a tester standing next to the camera's start.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -185,11 +190,15 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-19)
+## Where we left off (2026-12-18)
 
-- The gecko Short (`gecko_short/`, "how geckos walk upside down without glue", the user's topic and hook idea) was
-  delivered on 2026-12-19; see `gecko_short/HANDOFF.md`. Before it: the Great Molasses Flood (`molasses_short/`,
-  2026-12-04), the light sail (`sail_short/`, 2026-12-03), the tardigrade
+- Tesla's Earthquake Machine (`tesla_short/`, the user's topic; they asked above all for a hook that grabs in the
+  first 2-3 seconds, storytelling animation and top texture and detail) was delivered on 2026-12-18; see
+  `tesla_short/HANDOFF.md`. Midway the user said Tesla's face looked bad, so he got a sculpted head (`lib/head.js`).
+- The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
+  `molasses_short/HANDOFF.md`. On the Tesla branch `molasses_short/` was present but untracked (listed in
+  `.git/info/exclude`) and `sail_short/` and `venice_short/` were absent: they live on other branches. Don't commit
+  another Short's folder from a branch that didn't make it. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
   (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21); each has a `HANDOFF.md`. The user hasn't said which are
   uploaded.
@@ -217,4 +226,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
-| This tiny lizard hangs from a ceiling by one toe, with no glue (gecko feet, van der Waals) | `gecko_short/` | 70.3 s | delivered 2026-12-19 |
+| Tesla shook New York with a pocket-sized machine (Tesla's earthquake machine) | `tesla_short/` | 69.1 s | delivered 2026-12-18 |

@@ -1,0 +1,87 @@
+1
+00:00:00,300 --> 00:00:05,947
+Nikola Tesla once shook a whole New York
+neighborhood with a machine small enough
+to fit in his pocket,
+
+2
+00:00:05,947 --> 00:00:09,949
+and when the police came running, he was
+smashing it with a sledgehammer.
+
+3
+00:00:10,399 --> 00:00:14,594
+It was 1898, and the machine was a steam
+oscillator,
+
+4
+00:00:14,594 --> 00:00:18,606
+a little piston beating back and forth at
+a perfectly steady pace,
+
+5
+00:00:18,606 --> 00:00:20,673
+bolted to an iron beam in his lab.
+
+6
+00:00:21,123 --> 00:00:25,500
+And every building sways at a rhythm of
+its own, so if you push it in time,
+
+7
+00:00:25,500 --> 00:00:28,710
+each small push adds to the last, like
+pushing a swing.
+
+8
+00:00:29,160 --> 00:00:33,062
+So as Tesla sped the piston up, its beat
+crept toward the building's,
+
+9
+00:00:33,062 --> 00:00:36,624
+until the whole block shook and people ran
+out into the street.
+
+10
+00:00:37,074 --> 00:00:38,996
+That's when he grabbed the sledgehammer,
+
+11
+00:00:38,996 --> 00:00:41,638
+and he told the police it must have been
+an earthquake.
+
+12
+00:00:42,088 --> 00:00:42,748
+Years later,
+
+13
+00:00:42,748 --> 00:00:46,984
+he even claimed a machine like it could
+bring down the Empire State Building.
+
+14
+00:00:47,434 --> 00:00:50,783
+But that story comes only from Tesla,
+decades later,
+
+15
+00:00:50,783 --> 00:00:56,902
+and when the MythBusters tuned a copy to a
+bridge in 2006, people felt it far away,
+
+16
+00:00:56,902 --> 00:01:01,733
+yet the bridge never cracked, because each
+push mostly turns into friction.
+
+17
+00:01:02,183 --> 00:01:04,999
+So the machine was real, and resonance is
+real,
+
+18
+00:01:04,999 --> 00:01:08,114
+but the earthquake may only live in the
+story of how

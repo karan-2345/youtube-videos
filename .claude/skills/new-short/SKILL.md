@@ -44,6 +44,10 @@ re-explain anything. Keep the user posted in a line or two as each stage finishe
   depth of field (`look(t).dof`). Start from `--from tardigrade_short` to get the DOF runtime.
   `sail_short/scenes/3d/lib/` has a relativistic night sky (Milky Way, stars, aberration), laser beams, a light sail,
   light streaks, force arrows, Earth from space with city lights, a laser array at night and a train at dusk.
+  `tesla_short/scenes/3d/lib/` has a sculpted hero head with skin, eyes, hair and moustache (`head.js`: use it for
+  any named person seen up close, never a bare figurine face), an 1898 lab with a Tesla coil, a brass steam
+  oscillator, a night street of swaying tenements, a park swing, an Art Deco skyscraper, a 1935 newspaper and a
+  steel truss bridge.
 - Frame 0 must already move and show the promise; top text sits in y 240 to 700; captions use y 1330 to 1470;
   keep numbers inside the 3:4 crop (y 240 to 1680).
 - Check that every `A.xxx` in the scene exists in `scene.json` (else black frames), that no anchor shares a beat's
