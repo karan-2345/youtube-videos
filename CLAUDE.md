@@ -6,7 +6,8 @@ pipeline: script, facts, voice, a three.js 3D scene captured frame by frame, syn
 master, captions, cover and upload notes.
 
 This file is the **one source of context**. It was rebuilt on 2026-12-22 from the 8 newest Shorts (Derinkuyu, gecko,
-Tesla, forest, Damascus, Tunguska, Vostok, Antikythera). Older Shorts are archived (see "The archive") and their old
+Tesla, forest, Damascus, Tunguska, Vostok, Antikythera); the Pisa Short was brought back onto `main` afterwards as
+an older reference. Other older Shorts are archived (see "The archive") and their old
 notes no longer apply. Don't ask the user to re-explain any of this. To make a new Short, follow the `/new-short`
 skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md`.
 
@@ -197,13 +198,14 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 | `damascus_short` | curved sword with a living wootz pattern (`sword.js`), baked cloth sim of a falling silk scarf (`clothsim.js`, `cloth.js`), crucible furnace with cutaway (`furnace.js`), Persian smithy with anvil, hammer, sparks, acid ewer, self-drawing map (`forge.js`, `tools/mapart.py`), micrograph set (`micro.js`), 1990s lab with CRT (`lab.js`), anisotropic wood (`materials.js`). Music: Hijaz drone, oud, frame drum. SFX: anvil, blade shing, silk, fire |
 | `tunguska_short` | **sculpted textured people** (`human.js`: faces, hands with fingers, cloth folds; use for all people), taiga terrain with blast-driven shading (`world.js`, `MATTE`), instanced conifers that bend, snap and flatten (`trees.js`), meteor, fireball, shock bubble, dust wall (`blast.js`), 1908 trading post, London terraces at night (`london.js`), asteroid, comet, black hole (`rocks.js`, `stars.js`), Earth (`earth.js`), `freeze()` mesh merging |
 | `vostok_short` | frosted thermometer, polar station with lit windows, masts, tractor (`station.js`), polar-night sky with ray-marched aurora (`sky.js`), snow with sastrugi, glitter and diamond dust (`snow.js`), rigged polar worker, boiling-water-to-ice cloud, snapping pipe (`life.js`), Antarctica relief map (`map.js`, `tools/antmap.py`), ice-sheet cutaway with subglacial lake (`cut.js`) |
+| `pisa_short` (older, from 2026-11; check its code against the lessons above before reusing) | a diorama world with soil cross-sections (`world.js`) and a procedural Leaning Tower (`tower.js`) |
 | `antikythera_short` | gear-train builder checkable in Node (`train.js`), the Antikythera Mechanism with engraved plates and dials (`machine.js`), bronze with corrosion / restoration / x-ray / dust dissolve (`bronze.js`), concretion lump (`lump.js`), shipwreck seabed with caustics, god rays and a diver (`sea.js`), museum storeroom, night-sky studio, eclipse, Kepler orbit (`cosmos.js`), Gothic astronomical clock (`clock.js`), STILLS/PFX in `capture.js` |
 
 ## The archive (older Shorts)
 
-The older Shorts (Buffon, Pisa, fat, pyramid x3, Ice King, Venice, tardigrade, light sail, molasses, Pompeii, Lake
+The older Shorts (Buffon, fat, pyramid x3, Ice King, Venice, tardigrade, light sail, molasses, Pompeii, Lake
 Nyos, Opera House, ants, bees, termite, eye, kinesin, flytrap, Pantheon, banana, brain, CUDA, GPU, pistol shrimp,
-tattoo, wrinkly fingers, rolling shutter, paper folding, chess, Starlink) are not on `main`. They are kept as git
+tattoo, wrinkly fingers, rolling shutter, paper folding, chess, Starlink) are not on `main` (Pisa is: see below). They are kept as git
 tags `archive/<name>` (list them with `git tag -l 'archive/*'`; `archive/main-before-cleanup` is `main` as it was).
 Their old notes are retired: don't follow them. To borrow one file without touching your branch:
 `git show archive/sail:sail_short/scenes/3d/lib/sky.js > sky.js`. Unfinished ideas live on `draft/*` branches.
@@ -240,6 +242,7 @@ work. Say so in `facts.py` when a source was read only through search.
 | The Siberian blast with no crater (Tunguska, 1908) | `tunguska_short/` | 71.1 s | delivered 2026-12-17 |
 | This place on Earth once got colder than Mars (Vostok) | `vostok_short/` | 68.5 s | delivered 2026-12-17 |
 | Divers found a 2,000-year-old computer (the Antikythera Mechanism) | `antikythera_short/` | 70.7 s | delivered 2026-12-17 |
+| The Leaning Tower of Pisa should have fallen over (older, kept for reference) | `pisa_short/` | 69 s | delivered 2026-11-21 |
 
 Each folder's `HANDOFF.md` has that Short's measurements and decisions. The user hasn't said which are uploaded.
 
