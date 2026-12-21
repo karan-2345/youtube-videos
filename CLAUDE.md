@@ -95,8 +95,6 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   band (y 1330 to 1470) onto the review stills: in the sail Short a 3D-anchored label (PULL) sat in the band and a
   side label ran off the frame edge, which meant a re-render and splice. Clamp side labels by `el.offsetWidth`.
 - The sail Short rendered in 35 min (3 workers, ss=1.5, 2.0 frames/s in all), so the speed varies a lot by session.
-  The Derinkuyu Short took 1 h 55 min (3 workers, ss=1.5, 0.60 frames/s): a lit cut-away city with dozens of figures
-  and soft-shadowed dynamic lights is about 3x slower than a space scene.
 - `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
 - `venice_short/scenes/3d/lib/` has: a cut-open "glass tank" medium (water over mud, everything under the water line
   shaded through one analytic Beer-Lambert pass, `withMedium(mat)`), an instanced forest of posts that are also trees
@@ -149,22 +147,28 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
   camera on `t`, and hide the jump back at the unfreeze in a flash.
 - From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
   looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
-- `derinkuyu_short/scenes/3d/lib/` has: a cut-away underground city from one plan (`layout.js`: floors, rooms,
-  tunnels, stairs, shafts, rolling stone doors), SDF rock meshed with surface nets with baked per-floor lamp/sky/fire
-  light switched per floor (`uLvl`), 4 dynamic lights with soft shadows marched through a 3D texture of the field, a
-  cut-face section shader (`city.js`); a Cappadocian village at golden hour with fairy chimneys, a field plateau and a
-  snow-capped volcano (`village.js`); figurines with walk/run/swing/pick/bake/lantern/haul/ride poses, horses, sheep,
-  goats, a donkey; a light beam down a well, dust puffs and glow motes (`fx.js`). `tools/music.py` there is a D Hijaz
-  bed (Karplus-Strong oud, ney flute, drone, darbuka); `tools/sfx.py` has hooves, bleats, chisel, rubble, a rolling
-  stone door, rope and splash, dough slaps.
-- Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
-  on its own (keys may run past the cut). Cut instead of whip-panning through walls, or wherever a backdrop has to
-  change (the map's ground plane).
-- `ramp()` is eased; for constant speed write `clamp01((t - a) / (b - a))`. Call every particle buffer's `begin()` at
-  the top of `update`, or what was added earlier in the frame is wiped.
-- A prop held in a hand on a steep stair can end up inside the rock ceiling (its light then vanishes): hold it low.
-  A material that discards beyond a cut plane also discards anything meant to sit in front of it: give that its own
-  material.
+- `flat` is a reserved word in GLSL ES 3.00 too (like `half`): "syntax error" and nothing else in the log.
+- `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex shader that needs noise adds
+  `${NOISE}` to `vHead`, and an `fHead` that adds it again fails ("function already has a body").
+- To hide some instances in a shader, multiply the vertex's final local offset by a keep factor (collapse to a point).
+  Zeroing a size parameter is not enough: the gecko setae with length 0 still drew floor-to-ceiling stalks.
+- Micro, nano and molecular shots in a portrait frame read best as a **cutaway**: clamp the surface planes at a cut and
+  add a section face, then look at the cut from the side (`gecko_short` micro 'tilt', nano). A horizontal object seen in
+  profile only fills ~10 units at distance 34 (fov 34, 9:16), so frame its working end, not all of it.
+- Additive "electron clouds" on many atoms wash out into white haze: use alpha-blended rim shells tinted by charge,
+  plus additive point sprites for the electrons themselves (`gecko_short/scenes/3d/lib/mol.js`).
+- A black dot inside a bright bloom halo is a non-finite pixel from physical shading (iridescence/sheen at grazing
+  angles). `gecko_short/scenes/3d/lib/common.js` `patch()` replaces any NaN or absurd pixel with a plain highlight;
+  copy it forward.
+- A dark title "plate" that fades out between two overlays dips the frame's brightness for a few frames: overlap
+  the plate's windows. Overlay widths: `title` (132 px) fits ~12 capitals, `mid` (100 px) ~16.
+- `gecko_short/scenes/3d/lib/` has: a posable SDF gecko (88 bones, FK/IK, toe curl and flex, glowing toe pads), a gait
+  (`gait.js`: walk with peel, and a damped pendulum hang from one toe), a night room with a plaster ceiling, two
+  bulbs and moths, a cartoon "130 kg" iron weight (`room.js`); a micro forest of instanced Bezier setae that release
+  past 30° with a protractor and a cutaway (`micro.js`); a nano tree of instanced Hermite tubes ending in spatula pads
+  that drape over Gaussian bumps (`nano.js`); an atom lattice over keratin chains with electron clouds, electrons and
+  pull threads (`mol.js`); a space-station module (octagonal racks, a ray-traced Earth window, a cube robot with a
+  gecko gripper and a cargo bag, `iss.js`). `tools/sfx.py` there adds a sticker `peel`, foot `pat` and gecko `chirp`.
 - The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
   Windows-era project. Leave it alone.
 
@@ -181,17 +185,11 @@ missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
 pull request unless asked. No model names or IDs in commits or files.
 
-## Where we left off (2026-12-20)
+## Where we left off (2026-12-19)
 
-- The Derinkuyu underground city Short (`derinkuyu_short/`, the user's own topic and hook) was delivered on
-  2026-12-20 (69.7 s); see `derinkuyu_short/HANDOFF.md`. The user stressed the first 2-3 seconds and joined-up
-  animation, so the hook moves from frame 0 and the shots are joined by camera moves or clean hard cuts.
-- `venice_short/`, `sail_short/` and `molasses_short/` are not on `main` (as of 2026-12-20): they live on the
-  branches `origin/short/venice`, `origin/short/sail` and `origin/short/molasses`. To borrow from them, fetch the
-  branch and use `git show origin/short/sail:sail_short/scenes/3d/lib/sky.js` (or `git checkout origin/short/sail --
-  sail_short/...`).
-- The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
-  `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
+- The gecko Short (`gecko_short/`, "how geckos walk upside down without glue", the user's topic and hook idea) was
+  delivered on 2026-12-19; see `gecko_short/HANDOFF.md`. Before it: the Great Molasses Flood (`molasses_short/`,
+  2026-12-04), the light sail (`sail_short/`, 2026-12-03), the tardigrade
   (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
   (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21); each has a `HANDOFF.md`. The user hasn't said which are
   uploaded.
@@ -219,4 +217,4 @@ pull request unless asked. No model names or IDs in commits or files.
 | The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
 | This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
 | A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
-| Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | delivered 2026-12-20 |
+| This tiny lizard hangs from a ceiling by one toe, with no glue (gecko feet, van der Waals) | `gecko_short/` | 70.3 s | delivered 2026-12-19 |
