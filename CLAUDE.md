@@ -1,41 +1,54 @@
 # CLAUDE.md: read this first in every new chat
 
-This repo is a small studio for **vertical science/history Shorts** (YouTube Shorts and Instagram Reels). Each Short
-lives in its own folder (`<topic>_short/`) with a complete, reproducible pipeline: script, facts, voice, a three.js 3D
-scene captured frame by frame, synthesized sound and music, mix and master, captions, cover and upload notes.
+This repo is a small studio for **vertical science/history Shorts** (YouTube Shorts and Instagram Reels) for the
+channel **"Visual Curve"**. Each Short lives in its own folder (`<topic>_short/`) with a complete, reproducible
+pipeline: script, facts, voice, a three.js 3D scene captured frame by frame, synthesized sound and music, mix and
+master, captions, cover and upload notes.
 
-You don't need to ask the user to explain any of this again. To make a new Short, follow the `/new-short` skill
-(`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md`.
+This file is the **one source of context**. It was rebuilt on 2026-12-22 from the 8 newest Shorts (Derinkuyu, gecko,
+Tesla, forest, Damascus, Tunguska, Vostok, Antikythera). Older Shorts are archived (see "The archive") and their old
+notes no longer apply. Don't ask the user to re-explain any of this. To make a new Short, follow the `/new-short`
+skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md`.
 
 ## What the user wants (standing preferences, in their words where possible)
 
+- **The hook is everything:** "we only have the first seconds to catch people's attention, so put everything on the
+  hook". The first **2-3 seconds** get the most attention of anything in the film. The first sentence carries the
+  whole promise, and something is already moving in frame 0.
+- **Storytelling, in words and pictures:** "don't break the line suddenly, use prepositions and conjunctions" (so,
+  and, because, when, until...). No fragments, no mic-drop kickers. The animation is joined up too: shots flow into
+  each other by camera moves or clean hard cuts, never jumps that feel random.
+- **Quality:** "don't compromise with animations... give me the best video possible". Detailed, finished 3D with top
+  colour, texture and detail, motion blur, a glow pass, film grain and careful lighting. Every visual beat lands on
+  its word.
+- **People:** never "stick and ball" figurines. Use the sculpted, textured people in `tunguska_short/scenes/3d/lib/human.js`,
+  and for any named person seen closer than a few metres, the hero head in `tesla_short/scenes/3d/lib/head.js`.
 - **Voice:** Kokoro **`af_heart`** ("kokoro heart female voice"), speed 0.95, en-us. Never another voice unless asked.
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
-- **Hook:** "we only have the first seconds to catch people's attention, so put everything on the hook". The first
-  sentence carries the whole promise, and something is already moving in frame 0. The hook is **storytelling**:
-  "don't break the line suddenly, use prepositions and conjunctions" (so, and, because, when, until...). No fragments,
-  no mic-drop kickers.
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
-- **Animation:** "don't compromise with animations... give me the best video possible". Detailed, finished 3D
-  (three.js), with motion blur, a glow pass, film grain and careful lighting. Every visual beat lands on its word.
 - **Truth:** every claim is sourced and checked in `config/facts.py` -> `facts.md` (ALL PASS) before anything is built.
   Say plainly in the delivery message what is simplified or exaggerated, and label exaggerations on screen.
+- **Topic and hook:** if the user gives a hook, use it word for word. Topics come from the user (sometimes as a
+  screenshot of an idea card), from `IDEAS.md`, or from ideas you offer when asked.
+- **Caption line:** "Follow Visual Curve for bite-sized science!" in the Reels caption.
 - **Delivery:** send the captioned `.mp4`, `cover.png` and `upload.md` (titles, description with sources, Reels
-  caption, pinned comment) with SendUserFile, then commit the finals and push.
+  caption, pinned comment) with SendUserFile, then commit, push and open a pull request into `main` (see "Git").
 - The user has their own copy once they've downloaded it; they say when it's uploaded.
 
 ## The pipeline (same in every `*_short/` folder)
 
 ```
+python3 kit/new_short.py <topic>_short     # new folder from the best current pipeline (see kit/new_short.py BEST)
 python3 build.py facts     # config/facts.py -> facts.md, must say ALL PASS
 python3 build.py tts       # Kokoro af_heart -> audio/voice.wav + renders/cache/timings.json (word times)
-python3 build.py export    # word anchors, breath/event clocks, cues -> renders/cache/scene.json
-python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones)
-OUT=renders/preview/preview.mp4 Q="ss=1&blur=0" node tools/capture.js render --workers 2   # fast motion check
-nohup node tools/capture.js render --workers 2 > renders/render.log 2>&1 &                  # the real render
-python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/
+python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.json
+python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
+node tools/capture.js preview 5 renders/preview/preview.mp4 3   # every 5th frame with the voice: cheapest whole-film check
+nohup node tools/capture.js render --workers 3 > renders/render.log 2>&1 &   # the real render
+python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
+node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that failed to compile
 ```
 
 | File | What |
@@ -45,110 +58,155 @@ node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time 
 | `config/style.py` | palette, voice, caption band, safe areas |
 | `tools/tts.py` | Kokoro synthesis; `IPA_FIXES` (pronunciation) and `SAY` (how numbers are spoken; captions keep digits) |
 | `tools/align.py` | word times without a recogniser: phoneme share, commas pinned to pauses in the audio (about +-0.1 s) |
-| `tools/export.py` | `ANCHORS` (named word times the scene and sound sync to), event clocks, cue list |
+| `tools/export.py` | `ANCHORS` (named word times the scene and sound sync to), `shots()` (named cuts), cue list |
 | `scenes/3d/<Scene>.js` + `lib/` | the scene: `setup(ctx)` returns `{scene, camera, update(t), post, look, blurSamples}` |
-| `scenes/web/runtime.js` | deterministic `setTime(t)`, supersampling, motion blur, HDR bloom, ACES, grain, vignette |
-| `tools/capture.js` | headless Chromium (SwiftShader) capture: stills, render, range, eval |
+| `scenes/web/runtime.js` | deterministic `setTime(t)`, supersampling, motion blur, HDR bloom, ACES, grain, vignette, depth of field (`look(t).dof`), cross-dissolve between two cameras (`look(t).mix`, `camera2`, `select`) |
+| `tools/capture.js` | headless Chromium (SwiftShader) capture: stills, preview, render, range, eval |
 | `tools/sfx.py`, `tools/music.py` | synthesized effects and music (no samples, no licences) |
 | `tools/assemble.py` | stems, ducking, two-pass loudnorm, ASS word captions + SRT, encodes |
 
+## Safe areas and framing
+
+- Top text in y 240 to 700; captions in y 1330 to 1470; bottom labels ("SWAY EXAGGERATED") at y 1625 at most;
+  keep numbers inside the 3:4 crop (y 240 to 1680).
+- Captions are burnt in only by `tools.assemble`, so stills never show them: draw the caption band onto review stills,
+  and clamp side labels by `el.offsetWidth` so none run off the frame.
+- Overlay widths: `title` (132 px) fits ~12 capitals, `mid` (100 px) ~16. A dark title plate that fades out between
+  two overlays dips the frame's brightness: overlap the plates' windows.
+
 ## Lessons learned (don't relearn these)
 
+### Voice, timing and anchors
 - Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress
   with `IPA_FIXES` (check with `python3 -m tools.tts --phonemes`).
-- A missing anchor in JS gives `NaN` and a **black frame** with only the overlay visible. After editing the scene,
-  check every `A.xxx` used exists in `scene.json` (a 5-line Python check).
-- three.js draws opaque materials before transparent ones whatever the `renderOrder`: a depth pre-pass that must
-  come after transparent objects needs `transparent: true`.
-- `Math.hypot` is slow in V8 hot loops; write `Math.sqrt(dx*dx+...)`.
-- Anything that moves must be periodic over the video length (or end where it started) for a seamless loop.
-- Never switch a big backdrop piece (a floor, a sky) on or off with `.visible` mid-shot: it pops. Fade it, and fade it
-  back out before the loop point. Before the full render, compare a still at the last frame with one at t = 0
-  (mean pixel difference should be a few levels, not 10+).
-- To fix a few seconds of a finished render, re-render only those frames (`node tools/capture.js range f0 f1 out.mp4`,
-  end exclusive) and splice them into `renders/scene.mp4` with ffmpeg trim + concat at crf 12, then re-run assemble.
-- Keep effects under the voice: SFX are normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
-- The render is slow (SwiftShader on 4 CPUs): about 0.8 frames/s per worker at ss=1, roughly half that at ss=1.5.
-  Always review stills, then a fast preview video, before the full render (1.5 to 2 h).
-- `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
-- `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git; finals under 100 MB are committed.
+- A missing anchor in JS gives `NaN` and a **black frame**. After editing the scene, check every `A.xxx` used exists in
+  `scene.json` (a 5-line Python check). Shot names are not anchors: use `startOf(shot)`, never `A.<shot>`.
 - An anchor must never share a name with a beat (`mud`, `lab`, `end`...): `anchors()` writes the beats' start times
-  into the same dict and silently overwrites it. A `ramp(t, a, b)` with a > b is 1 before a, not 0: check every ramp
-  whose ends come from two different anchors.
-- In GLSL `pow(x, 2.)` with x < 0 is undefined (NaN on SwiftShader): write `x * x`. A shader that fails to compile
-  does NOT print an error in the capture log (only "program not valid"); `window.shaderErrors()` in
-  `pyramid_short/scenes/3d/Pyramid.js` lists every failed program: run it with `capture.js eval <t>` after a change.
-- `node tools/capture.js preview 5 renders/preview/preview.mp4 3` (pyramid_short) renders every 5th frame with the
-  voice, about 20 minutes: the cheapest whole-film motion check.
-- Keep the music in whole phrases over the video: lock the tempo to a scene clock that is a whole number of bars
-  (pyramid_short: 8 strides = 4 bars), and wrap the reverb tail and the SFX tail round onto the start.
-- Keep every set within a few km of the origin. Sets 40 km out (pyramid-style offsets) broke all shader noise in the
-  ice Short (float precision: the pond went blank white, sawdust lost its grain). Put interiors below the sea instead
-  (y = -1000), since only one set is visible at a time.
+  into the same dict and silently overwrites it.
+- `ramp()` is eased; for constant speed write `clamp01((t - a) / (b - a))`. A `ramp(t, a, b)` with a > b is 1 before
+  a, not 0: check every ramp whose ends come from two different anchors.
+
+### Camera, shots and the loop
+- Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
+  on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
+- Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames),
+  not only its ends. A camera that dives into a set must not pass through its walls: clip them with the same moving
+  cut plane as the cutaway (`uCutZ`, `damascus_short`).
+- Anything that moves must be periodic over the video length (or end where it started). The finale's camera must land
+  on frame 0's position **and lens** (a 36° vs 30° fov made a 21-level seam).
+- Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof`; compare it with an
+  ordinary frame step (frames 0 -> 1). A few levels is right, 10+ is a bug.
+- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
+  A hero shared between sets: reset `.visible`, pose and materials whenever it moves set.
+- Micro, nano and molecular shots in portrait read best as a **cutaway** looked at from the side (`gecko_short`).
+  A horizontal object seen in profile fills only ~10 units at distance 34 (fov 34): frame its working end.
+- Aerial shot into a forest: cut the crowns in a capsule from subject to camera. A top-down map (trees as glowing
+  nodes lit by a scan line) reads far better than tall trunks from above (`forest_short`).
+- From a craft above Earth in portrait, put the camera above the craft looking down ~50° and let Earth's limb fill the
+  bottom third.
+- A freeze-frame: hold a separate "light clock" for everything that moves, keep the camera on `t`, hide the jump back
+  in a flash.
+
+### Sets and coordinates
+- Keep every set within a few km of the origin (far sets break shader noise). Put interiors below the sea
+  (y = -1000), since only one set is visible at a time. A set moved far down must shade with positions relative to
+  the set (`uOrigin`), and any shader test against a world coordinate (a scan plane) must add the set's offset.
+- Figurines carry a coat level `aMol` in world y: its default must be far below every set (-5000).
+- A light inside a hidden group lights nothing: keep lights on the scene.
 - A mesh moved in `onBeforeRender` (a sky dome following the camera) must update its own matrixWorld and
-  modelViewMatrix there, or it lags a frame and far sets see past it (a black sky). Compute cameras after the objects
-  they follow are posed, and call `scene.updateMatrixWorld(true)` before `localToWorld`.
-- Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof -0.05`: that lands about 3
-  frames early and reads 2-3x too high. Compare it with an ordinary frame step (frames 0 -> 1).
-- 3 capture workers at ss=1.5 worked in the ice Short (1.15 frames/s, a 69 s film in 1 h) with no lost contexts.
-- Captions are burnt in only by `tools.assemble`, so stills never show them. Before the full render, draw the caption
-  band (y 1330 to 1470) onto the review stills: in the sail Short a 3D-anchored label (PULL) sat in the band and a
-  side label ran off the frame edge, which meant a re-render and splice. Clamp side labels by `el.offsetWidth`.
-- The sail Short rendered in 35 min (3 workers, ss=1.5, 2.0 frames/s in all), so the speed varies a lot by session.
-- `half` is a reserved word in GLSL ES (shader fails, only "program not valid" in the log).
-- `venice_short/scenes/3d/lib/` has: a cut-open "glass tank" medium (water over mud, everything under the water line
-  shaded through one analytic Beer-Lambert pass, `withMedium(mat)`), an instanced forest of posts that are also trees
-  and ghost crowns, a procedural Santa Maria della Salute with a rising "build seam", Venetian palazzi, a gondola with
-  a rowing gondolier, a pile-driving raft, a rotting garden fence post, and a microscope set of wood cells and bacteria.
-  Lesson: 2,600 instanced trees with crowns + 3-sample motion blur render at ~0.15 frames/s per worker: put heavy
-  stretches across several workers' ranges, or fewer instances.
-- `ice_short/scenes/3d/lib/` has: a Gerstner sea with a ship's wake and shore foam, a sailing ship with a cutaway
-  hold, 1800s figurine people (top hats, turbans, laugh/amazed poses), a harbour town, melting ice blocks, an antique
-  globe with real coastlines (`tools/landmap.py`), and formant-synth crowd laughter / "ooh" in `tools/sfx.py`.
-- Dark glossy liquids (molasses, oil) read as grey-blue water because three.js reflects the sky at grazing angles with
-  a white F90. `molasses_short/scenes/3d/lib/common.js` `syrupGloss(mat)` / `SYRUP_SPEC` patches
-  `lights_physical_fragment` to lower `specularF90` and tint `specularColor` **and `specularColorBlended`** (r186
-  reads the blended one; tinting only `specularColor` does nothing).
-- Normal-map noise sampled in world xz smears into vertical "hair" on steep faces (a wave's wall): fade it by slope and
-  give the face its own noise in (horizontal, height).
-- `molasses_short/scenes/3d/lib/` has: a shallow-water "virtual pipes" flood simulation run at setup (deterministic,
-  snapshots, debris paths, building hit times, high-water stain maps), a displaced flood surface with flow-advected
-  folds, a riveted steel tank that leaks, pops its rivets with syrup jets and bursts, a 1919 street with an elevated
-  railway (with a bend shader), clapboard houses and a firehouse, 1919 figurines (overcoats, flat caps, cloche hats,
-  molasses coating), a 1925 desk with a gavel and a blueprint that gets signed and stamped, and a pouring-syrup room.
-  `tools/sfx.py` there has rivet pops, a tank burst, a wave roar, house crashes, steel screech, a bell, a gavel.
-- A transparent object with `depthTest: false` (a backdrop shell, a glare sprite) draws over everything, because
-  three.js draws transparent objects after opaque ones: give backdrops `depthTest: true` and push them far away.
-- Shot names are not anchors: `A.<shot>` is `undefined` -> NaN uniforms -> black objects and white bloom. Use
-  `startOf(shot)`. The 5-line anchor check catches it only if the name is missing from `scene.json`, so run it.
-- Point sprites near or behind the camera blow up into screen-filling squares: clamp `gl_PointSize` (0 when
-  `mv.z > -0.3`, and a maximum).
-- `pow(1. - ndv, k)` is NaN when `ndv` rounds a hair above 1: always write `pow(max(1. - ndv, 0.), k)`.
-- A hero shared between sets: reset `.visible` (and pose, materials) whenever it moves set.
-- `tardigrade_short/scenes/web/runtime.js` has a depth-of-field pass: `look(t)` returns `{ dof: { focus, range, max } }`
-  (half-res bokeh gather; `range` is in scene units, so scale it with the set: ~1 for a 1-unit animal, ~0.35*focus for
-  a set in centimetres). Copy it forward for macro work.
-- `tardigrade_short/scenes/3d/lib/` has: a posable SDF water bear (walk, tun, poke) with a translucent cuticle shader,
-  an orbit Earth backdrop with real coastlines and a ray-marched atmosphere (placed by lat/lon under the camera; keep
-  the sun high or the sea glint fills the frame), a FOTON capsule and re-entry plasma, a darkfield microscope slide,
-  a moss forest at micro scale (leaf cells, dew lenses, curling when dry), a real doorstep with moss cushions, a cell
-  interior that turns to glass, and a test chamber (heat coils, frost, piston, radiation streaks).
-- `sail_short/scenes/3d/lib/` has: a night sky at infinity (baked Milky Way + 14,000 blackbody point stars) with
-  relativistic aberration and Doppler in the shaders and `aim()` per shot (`sky.js`), a CIE wavelength-to-RGB fit
-  (`SPECTRUM`), a camera-facing laser column with moving crests and a glow sprite (`beam.js`), a light sail with hex
-  panels, a rainbow metagrating and a chip (`sail.js`), instanced light streaks with aberration and dust (`photons.js`),
-  glossy force arrows (`arrows.js`), Earth from space with real coastlines, clouds and city lights (`earth.js`), a laser
-  array on a night plateau (`array.js`) and a train at dusk with a tossed ball (`train.js`). `tools/sfx.py` there has a
-  gliding hum, metal groans, a tape-stop freeze, an ignition, a train pass and counter ticks; `tools/music.py` is a
-  synth bed (pad, pluck arpeggio with ping-pong echo, electronic drums).
-- A custom `ShaderMaterial` (or an instanced one) inside a group that is moved must use `modelMatrix` in its vertex
-  shader (`projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * ...`), or it draws at the world origin.
-- A freeze-frame: hold a separate "light clock" (`lightT(t)` in `sail_short`) for everything that moves, keep the
-  camera on `t`, and hide the jump back at the unfreeze in a flash.
-- From a craft above Earth in a portrait frame, Earth is always almost straight down: put the camera above the craft
-  looking down about 50 degrees, and let Earth's limb fill the bottom third (R 900 at 1700 below the origin).
-- The root of the repo (chess Short, `config/`, `scenes/`, `tools/`, `HANDOFF.md`, `ENVIRONMENT.md`) is an older
-  Windows-era project. Leave it alone.
+  modelViewMatrix there. Compute cameras after the objects they follow are posed; `scene.updateMatrixWorld(true)`
+  before `localToWorld`.
+- A custom `ShaderMaterial` inside a moved group must use `modelMatrix` in its vertex shader.
+
+### Shaders (GLSL on SwiftShader)
+- A shader that fails to compile prints only "program not valid": run `shaderErrors()` at a time in **every** shot
+  (and after objects appear), since it only sees programs that have compiled.
+- Reserved words in GLSL ES: `half`, `flat`. `pow(x, 2.)` with x < 0 is NaN: write `x * x`. Always
+  `pow(max(1. - ndv, 0.), k)`.
+- `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs noise adds it
+  to `vHead` (and an `fHead` that adds it again fails with "function already has a body").
+- A fragment patch that reads `vNormal` fails under `flatShading: true`: use `normal`.
+- A black dot in a bloom halo, or a coloured dot on a tiny highlight, is a NaN/Inf pixel: `gecko_short` `patch()` and
+  `damascus_short/scenes/3d/Damascus.js` (clamp in `opaque_fragment`, NaN -> 0, max 48, patched before any material
+  compiles) fix it. Copy both forward.
+- Grazing-angle specular (F90 = 1) turns land and dark liquids into a mirror of the sky: lower `specularF90` and tint
+  `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
+- Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
+  (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
+- Additive "electron clouds" wash out to white: use alpha-blended rim shells plus additive points (`gecko_short` `mol.js`).
+- An additive light cone washes the frame when the camera is inside it: front faces only, fade by distance to camera.
+- An additive glow far behind a head, lined up from the camera, reads as a halo: hide it in that shot.
+- To hide instances in a shader, collapse the vertex's final local offset to a point (zeroing a size isn't enough).
+- Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
+- Procedural wood on a flat top must be anisotropic, or it reads as marble (`damascus_short` `materials.js` `wood()`).
+
+### three.js scene building
+- three.js draws opaque before transparent whatever the `renderOrder`; a transparent object with `depthTest: false`
+  draws over everything: give backdrops `depthTest: true` and push them far away.
+- Window glass inside a solid wall box vanishes: put it 6 mm proud of the face.
+- `LatheGeometry` faces point outward only when the profile runs bottom-up.
+- A `THREE.Path` hole that starts with `lineTo` starts at (0, 0): start every hole with `moveTo`.
+- Cloth legs: shaped tubes with a crease height map; end shin and thigh tubes at the knee and fill it with a sphere
+  whose uv matches (sphere u + 0.5 = tube u). A rim term added to `directDiffuse` must be multiplied by the albedo.
+- Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
+  vanishes: put a soft glowing card behind it.
+- A small metal prop under a strong sun blooms into a white beam below roughness ~0.5. An object that casts no shadow
+  lets shadows of things on it fall through to the floor.
+- A bright sky near white hides an HDR fireball: keep the sky at about half value.
+- Steam or smoke as soft sprites turns into a white smudge close up: noise billows, small, fast fade, low alpha
+  (`tesla_short/scenes/3d/lib/fx.js`).
+- Things under a floor seen from a low camera are hidden by its top: open an x-ray window. Glow ribbons narrower than a
+  pixel vanish: widen them for wide shots. Macro through foliage: discard fragments near the lens (`uNear`).
+- A prop held in a hand on a steep stair can end up inside the ceiling: hold it low. A material that discards beyond a
+  cut plane also discards anything meant to sit in front of it: give that its own material.
+- Call every particle buffer's `begin()` at the top of `update`.
+- `Math.hypot` is slow in V8 hot loops: write `Math.sqrt(dx*dx+...)`. Thousands of separate meshes cost seconds per
+  frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`); narrow instanced trees to the
+  view, add low-detail versions, no shadows from far trees.
+
+### Rendering
+- Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film with heavy sets
+  (3 workers, ss=1.5: 0.6-1 frames/s in all; space scenes faster, lit cities with many figures ~3x slower).
+  Throughput is CPU-bound (~1 frame/s on 4 cores): more workers than cores doesn't help.
+- `capture.js render` splits frames evenly, not by cost: one heavy shot holds everything back. Run `capture.js range`
+  in hand-balanced ranges and concatenate, or split a slow worker mid-render: start `range K f1 other.mp4` on a free
+  core, then once the slow log passes K kill only its node process, and join with trim + concat at crf 12.
+- `bench` timings include one-off shader compiles: bench a time twice before trusting it.
+- To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
+  `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
+- `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
+
+### Sound
+- Effects under the voice: SFX normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
+- Keep music in whole phrases: lock the tempo to a scene clock that is a whole number of bars, and wrap the reverb
+  and SFX tails round onto the start.
+
+### Files and Git
+- `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
+  refuses files over 100 MB: `tools/assemble.py` steps the crf up until each final is under 95 MB.
+- In sed, `&` in the replacement means "the whole match" (a JS `&&` gets corrupted): edit code with Python.
+
+## The library: what each Short built (reuse it)
+
+| Folder | What's in `scenes/3d/lib/` and `tools/` |
+|---|---|
+| `derinkuyu_short` | cut-away underground city from one plan (`layout.js`), SDF rock with baked per-floor light and 4 soft-shadow dynamic lights (`city.js`), Cappadocian village at golden hour (`village.js`), figurines with walk/run/pick/bake/lantern/haul/ride poses, horses, sheep, goats, donkey (`figures.js`, `animals.js`), light beam down a well, dust and motes (`fx.js`). Music: D Hijaz (oud, ney, darbuka). SFX: hooves, bleats, chisel, rolling stone door, splash |
+| `gecko_short` | posable SDF gecko (88 bones, FK/IK, toe pads), gait with peel and a one-toe pendulum hang (`gait.js`), night room with bulbs and moths (`room.js`), micro forest of setae with a cutaway (`micro.js`), nano spatulae (`nano.js`), atom lattice with electron clouds (`mol.js`), space-station module with a robot gripper (`iss.js`), the NaN-safe `patch()`. SFX: peel, pat, chirp |
+| `tesla_short` | sculpted hero head with skin, eyes, hair and moustache (`head.js`: hide the figurine head with `hero: true`, pose on `ppl.headMat[i]`; review with `face=R,az,el,fov` and `headdbg=`), 1898 loft lab with a Tesla coil, brass steam oscillator, night street of swaying tenements (`quakeMat`), park swing, Art Deco skyscraper, 1935 newspaper, steel truss bridge |
+| `forest_short` | walker in jeans and laced boots with cloth legs and IK (`hiker.js`), Douglas-firs with roots (`trees.js`), cut-open soil with x-ray window (`soil.js`), glowing fungal network (`web.js`), forest-floor life (`floorlife.js`), macro hyphae and root tip (`macro.js`), seedling lab and greenhouse (`lab.js`), the under-95-MB `assemble.py`. Music: E-dorian kalimba. SFX: forest ambience, footsteps, plings, scan sweep |
+| `damascus_short` | curved sword with a living wootz pattern (`sword.js`), baked cloth sim of a falling silk scarf (`clothsim.js`, `cloth.js`), crucible furnace with cutaway (`furnace.js`), Persian smithy with anvil, hammer, sparks, acid ewer, self-drawing map (`forge.js`, `tools/mapart.py`), micrograph set (`micro.js`), 1990s lab with CRT (`lab.js`), anisotropic wood (`materials.js`). Music: Hijaz drone, oud, frame drum. SFX: anvil, blade shing, silk, fire |
+| `tunguska_short` | **sculpted textured people** (`human.js`: faces, hands with fingers, cloth folds; use for all people), taiga terrain with blast-driven shading (`world.js`, `MATTE`), instanced conifers that bend, snap and flatten (`trees.js`), meteor, fireball, shock bubble, dust wall (`blast.js`), 1908 trading post, London terraces at night (`london.js`), asteroid, comet, black hole (`rocks.js`, `stars.js`), Earth (`earth.js`), `freeze()` mesh merging |
+| `vostok_short` | frosted thermometer, polar station with lit windows, masts, tractor (`station.js`), polar-night sky with ray-marched aurora (`sky.js`), snow with sastrugi, glitter and diamond dust (`snow.js`), rigged polar worker, boiling-water-to-ice cloud, snapping pipe (`life.js`), Antarctica relief map (`map.js`, `tools/antmap.py`), ice-sheet cutaway with subglacial lake (`cut.js`) |
+| `antikythera_short` | gear-train builder checkable in Node (`train.js`), the Antikythera Mechanism with engraved plates and dials (`machine.js`), bronze with corrosion / restoration / x-ray / dust dissolve (`bronze.js`), concretion lump (`lump.js`), shipwreck seabed with caustics, god rays and a diver (`sea.js`), museum storeroom, night-sky studio, eclipse, Kepler orbit (`cosmos.js`), Gothic astronomical clock (`clock.js`), STILLS/PFX in `capture.js` |
+
+## The archive (older Shorts)
+
+The older Shorts (Buffon, Pisa, fat, pyramid x3, Ice King, Venice, tardigrade, light sail, molasses, Pompeii, Lake
+Nyos, Opera House, ants, bees, termite, eye, kinesin, flytrap, Pantheon, banana, brain, CUDA, GPU, pistol shrimp,
+tattoo, wrinkly fingers, rolling shutter, paper folding, chess, Starlink) are not on `main`. They are kept as git
+tags `archive/<name>` (list them with `git tag -l 'archive/*'`; `archive/main-before-cleanup` is `main` as it was).
+Their old notes are retired: don't follow them. To borrow one file without touching your branch:
+`git show archive/sail:sail_short/scenes/3d/lib/sky.js > sky.js`. Unfinished ideas live on `draft/*` branches.
 
 ## Environment
 
@@ -158,39 +216,39 @@ Node 22 with Playwright (preinstalled) and `npm ci` in each `scenes/web` for thr
 cloud sessions on the personal environment **"youtube-videos"**: its setup script installs these. If something is
 missing anyway, `bash kit/setup.sh` does it by hand (about a minute).
 
+Web pages (Wikipedia, phys.org, university sites) often can't be fetched from cloud sessions; WebSearch summaries
+work. Say so in `facts.py` when a source was read only through search.
+
 ## Git
 
-Work on the branch the session names, commit with the attribution lines the session gives, push, and never open a
-pull request unless asked. No model names or IDs in commits or files.
+- Work on the branch the session names, commit with the attribution lines the session gives, and push.
+- **When a Short is delivered, open a pull request from that branch into `main`** (title: the Short's name), so it
+  lands on `main` and the next session starts from it. Don't merge it yourself; the user merges.
+- Commit only your own Short's folder plus shared files you deliberately changed (`CLAUDE.md`, `IDEAS.md`, `kit/`,
+  the skill). Never commit another Short's folder.
+- No model names or IDs in commits or files.
 
-## Where we left off (2026-12-04)
-
-- The Great Molasses Flood Short (`molasses_short/`, the user's own hook) was delivered on 2026-12-04; see
-  `molasses_short/HANDOFF.md`. Before it: the light sail (`sail_short/`, 2026-12-03), the tardigrade
-  (`tardigrade_short/`, 2026-12-01), Venice (`venice_short/`, 2026-11-28), Ice King (2026-11-27), Pyramid
-  (2026-11-23), fat (2026-11-22) and Pisa (2026-11-21); each has a `HANDOFF.md`. The user hasn't said which are
-  uploaded.
-- The user's channel is "Visual Curve" (they asked for "Follow Visual Curve for bite-sized science!" in the caption).
-- Next: whichever idea the user picks from `IDEAS.md` (three older ideas and four landmarks), or the user's own hook,
-  used word for word. If the user's message still has a template placeholder instead
-  of a hook, ask which idea (offer the list).
-- Web pages (Wikipedia, phys.org, university sites) could not be fetched from the cloud sessions (DNS blocked);
-  WebSearch summaries worked. Say so in facts.py when a source was read only through search.
-- The user wants every new chat to carry on from here without re-explaining. If something in a new chat needs
-  explaining anyway, write it into this file before finishing.
-
-## Shorts made so far
+## Shorts on `main`
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| How fast chess explodes | repo root | 2:42 | done (2026-11) |
-| How fast are you moving right now? | (deleted, see git history) | | done |
-| You can calculate pi without a single circle (Buffon's needle) | `buffon_short/` | 69 s | uploaded |
-| The Leaning Tower of Pisa should have fallen over | `pisa_short/` | 69 s | delivered 2026-11-21 |
-| Where does the fat go when you lose weight? | `fat_short/` | 64.5 s | delivered 2026-11-22 |
-| How the Egyptians moved stones heavier than a car (water on the sand) | `pyramid_short/` | 69.3 s | delivered 2026-11-23 |
-| The man who sold ice to the tropics (the Ice King) | `ice_short/` | 69.0 s | delivered 2026-11-27 |
-| Venice stands on a forest (the Salute's million posts) | `venice_short/` | 65.3 s | delivered 2026-11-28 |
-| The animal that can't die (tardigrades in space) | `tardigrade_short/` | 69.0 s | delivered 2026-12-01 |
-| This light is secretly braking a spaceship at 75% light speed (light sail) | `sail_short/` | 69.8 s | delivered 2026-12-03 |
-| A wave of syrup through Boston (the Great Molasses Flood) | `molasses_short/` | 69.3 s | delivered 2026-12-04 |
+| Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | delivered 2026-12-20 |
+| This tiny lizard hangs from a ceiling by one toe, with no glue (gecko feet, van der Waals) | `gecko_short/` | 70.3 s | delivered 2026-12-19 |
+| Tesla shook New York with a pocket-sized machine (Tesla's earthquake machine) | `tesla_short/` | 69.1 s | delivered 2026-12-18 |
+| The forest's secret internet (the Wood Wide Web) | `forest_short/` | 68.6 s | delivered 2026-12-18 |
+| Damascus steel: the lost recipe (vanadium in Indian ore) | `damascus_short/` | 71.5 s | delivered 2026-12-18 |
+| The Siberian blast with no crater (Tunguska, 1908) | `tunguska_short/` | 71.1 s | delivered 2026-12-17 |
+| This place on Earth once got colder than Mars (Vostok) | `vostok_short/` | 68.5 s | delivered 2026-12-17 |
+| Divers found a 2,000-year-old computer (the Antikythera Mechanism) | `antikythera_short/` | 70.7 s | delivered 2026-12-17 |
+
+Each folder's `HANDOFF.md` has that Short's measurements and decisions. The user hasn't said which are uploaded.
+
+## Keeping this file up to date
+
+This is the user's one context, so keep it tidy rather than letting it grow:
+- A new lesson goes as **one bullet in the right section above**, not as a new section or a dated log.
+- A new reusable piece goes in **the library table** (one row per Short, a few lines).
+- When a Short improves a shared pipeline file (`assemble.py`, `runtime.js`, `capture.js`...), point that file's
+  entry in `BEST` in `kit/new_short.py` at the new Short, so every new Short starts with the improvement.
+- Add the delivered Short to "Shorts on `main`". If something had to be explained in a chat, write it here.
+- If this file passes ~250 lines, merge or drop lessons rather than adding more.

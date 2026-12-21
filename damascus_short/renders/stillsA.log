@@ -1,0 +1,61 @@
+    [page warning] [.WebGL-0x3f2c00390a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+    [page warning] [.WebGL-0x3f2c00390a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  renderer: WebKit WebGL
+    [page warning] [.WebGL-0x3f2c00390a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  renders/stills/t009.50.png  (1904 ms)
+    [page warning] [.WebGL-0x3f2c00390a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+  renders/stills/t011.00.png  (860 ms)
+    [page error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: 
+Material Type: MeshStandardMaterial
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:1728: 'vNormal' : undeclared identifier
+ERROR: 0:1728: 'y' :  field selection requires structure, vector, or interface block on left hand side
+
+  1723: 	totalEmissiveRadiance *= emissiveColor.rgb;
+  1724: #endif
+  1725:       float n = vnoise3(vLoc * 70. + vec3(0., uT * 0.3, 0.)) * 0.6 + vnoise3(vLoc * 200.) * 0.4;
+  1726:       float pulse = 0.75 + 0.25 * sin(uT * (1.5 + vR * 2.) + vR * 30.);
+  1727:       float cr = smoothstep(0.45, 0.8, n);
+> 1728:       float up = smoothstep(-0.3, 0.6, vNormal.y);
+  1729:       vec3 hot = mix(vec3(1.2, 0.18, 0.02), vec3(4.5, 1.5, 0.25), cr);
+  1730:       totalEmissiveRadiance += hot * uGlow * pulse * (0.25 + 0.75 * cr) * (0.55 + 0.45 * (1. - up)) * (0.6 + 0.8 * vR);
+  1731: PhysicalMaterial material;
+  1732: material.diffuseColor = diffuseColor.rgb;
+  1733: material.diffuseContribution = diffuseColor.rgb * ( 1.0 - metalnessFactor );
+  1734: material.metalness = metalnessFactor;
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t012.50.png  (1775 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t014.70.png  (1137 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t015.40.png  (1134 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t016.00.png  (1040 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t016.80.png  (1240 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t017.90.png  (1224 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t018.60.png  (1002 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t019.60.png  (1286 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t020.40.png  (1087 ms)
+    [page warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+  renders/stills/t021.00.png  (986 ms)
+  renders/stills/t021.60.png  (2625 ms)
+  renders/stills/t022.40.png  (1571 ms)
+  renders/stills/t023.30.png  (1982 ms)
+  renders/stills/t023.59.png  (1191 ms)
+  renders/stills/t024.20.png  (1045 ms)
+  renders/stills/t026.00.png  (1832 ms)
+  renders/stills/t027.00.png  (1349 ms)
+  renders/stills/t028.40.png  (1207 ms)
+  renders/stills/t029.60.png  (1184 ms)
+  renders/stills/t030.10.png  (1057 ms)

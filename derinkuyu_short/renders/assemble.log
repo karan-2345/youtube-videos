@@ -1,0 +1,6 @@
+    stems: voice -22.4 LUFS, sfx -29.9 -> x0.944, music -20.0 -> x0.191
+    master: -20.01 -> -13.92 LUFS, TP -4.45 dBTP (linear)
+    captioned  renders/final/derinkuyu_short.mp4
+    _clean     renders/final/derinkuyu_short_clean.mp4
+    silent     renders/final/derinkuyu_short_silent.mp4
+    srt        renders/final/captions/derinkuyu_short.srt

@@ -1,7 +1,7 @@
 """
 kit/new_short.py -- start a new Short from the latest one's pipeline.
 
-    python3 kit/new_short.py <name>_short [--from fat_short] [--scene Name]
+    python3 kit/new_short.py <name>_short [--from derinkuyu_short] [--scene Name]
 
 Copies the shared machinery (runtime with bloom and motion blur, capture, TTS, word alignment, assemble, cover, contact
 sheets, fonts, .gitignore) and writes clean starting points for what every Short writes itself: the script, the facts,
@@ -20,6 +20,13 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
           "tools/assemble.py", "tools/capture.js", "tools/cover.py", "tools/sheet.py", "tools/music.py", "tools/sfx.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
+# the best version of a shared file, where one Short improved it (everything else comes from --from):
+#   assemble.py  forest_short       steps the crf up until each final is under 95 MB (GitHub's 100 MB limit)
+#   runtime.js   gecko_short        cross-dissolve between two cameras/sets (look.mix, sc.camera2, sc.select)
+#   capture.js   antikythera_short  STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
+# When a new Short improves a shared file, point its entry here at that Short.
+BEST = {"tools/assemble.py": "forest_short", "scenes/web/runtime.js": "gecko_short",
+        "tools/capture.js": "antikythera_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
@@ -81,7 +88,7 @@ export async function setup(ctx) {{
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
-    ap.add_argument("--from", dest="src", default="fat_short")
+    ap.add_argument("--from", dest="src", default="derinkuyu_short")
     ap.add_argument("--scene", default=None)
     ap.add_argument("--dest", default=str(REPO))
     a = ap.parse_args()
@@ -92,7 +99,8 @@ def main():
         raise SystemExit(f"{dst} already exists")
     for rel in SHARED:
         (dst / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src / rel, dst / rel)
+        best = REPO / BEST[rel] if rel in BEST and (REPO / BEST[rel] / rel).exists() else src
+        shutil.copy2(best / rel, dst / rel)
     shutil.copytree(src / "assets" / "fonts", dst / "assets" / "fonts")
     (dst / ".gitignore").write_text((src / ".gitignore").read_text().replace(a.src, name))
     for d in ("scenes/3d/lib", "renders/final", "audio"):
@@ -103,8 +111,8 @@ def main():
     # names and per-Short settings back to neutral
     sub = lambda rel, pat, rep: (dst / rel).write_text(re.sub(pat, rep, (dst / rel).read_text(), flags=re.S))
     sub("tools/assemble.py", r'NAME = "[a-z_]+"', f'NAME = "{name}"')
-    sub("tools/assemble.py", r"fat_short", name)
-    sub("tools/assemble.py", r"    drums = \[.*?\n    hush = \[.*?\n",
+    sub("tools/assemble.py", r"\b[a-z]+_short(?![a-z])", name)
+    sub("tools/assemble.py", r"    (?:cuts = [^\n]*\n    )?drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
     sub("config/style.py", r'SCENE = "[A-Za-z]+"', f'SCENE = "{scene}"')
     sub("tools/tts.py", r"IPA_FIXES: dict\[str, str\] = \{.*?\}\n", "IPA_FIXES: dict[str, str] = {}\n")
@@ -115,6 +123,8 @@ def main():
     ex = re.sub(r"def regular\(.*?(?=def cues)", "", ex, flags=re.S)
     ex = ex.replace('        "breath": breath_cycles(A, tm["duration"]), "jog": jog(A),\n', "")
     ex = re.sub(r'        "facts": \{.*?\},\n', '        "facts": {},\n', ex, flags=re.S)
+    ex = re.sub(r"(def shots\(.*?\n    \"\"\".*?\"\"\"\n)    cut = \[.*?\]\]\n", r'\1    cut = [["hook", 0.0]]                # TODO: one [name, start] per shot, e.g. ["map", A["across"] - 0.3]\n',
+                ex, flags=re.S)
     (dst / "tools" / "export.py").write_text(ex)
     # three.js: link the first installed copy
     nm = dst / "scenes" / "web" / "node_modules"
