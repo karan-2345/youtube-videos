@@ -25,7 +25,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   runtime.js   gecko_short        cross-dissolve between two cameras/sets (look.mix, sc.camera2, sc.select)
 #   capture.js   antikythera_short  STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "forest_short", "scenes/web/runtime.js": "gecko_short",
+BEST = {"tools/assemble.py": "forest_short", "scenes/web/runtime.js": "tacoma_short",
         "tools/capture.js": "antikythera_short"}
 
 NARRATION = '''"""

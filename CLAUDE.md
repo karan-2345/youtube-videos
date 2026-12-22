@@ -23,7 +23,11 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   colour, texture and detail, motion blur, a glow pass, film grain and careful lighting. Every visual beat lands on
   its word.
 - **People:** never "stick and ball" figurines. Use the sculpted, textured people in `tunguska_short/scenes/3d/lib/human.js`,
-  and for any named person seen closer than a few metres, the hero head in `tesla_short/scenes/3d/lib/head.js`.
+  and for anyone seen closer than a few metres, the hero head (`tacoma_short/scenes/3d/lib/head.js`: the man's face,
+  or `girl: true` for a girl's own face with long hair). **Never mix male and female faces**: a woman or girl must not
+  get the man's face, stubble or moustache paint.
+- **Type:** bold serif, Georgia-like (Gelasio Bold, `tacoma_short/assets/fonts`), ivory text, colour used sparingly
+  (muted brass for dates, red only for a busted myth). Bright yellow/cyan sans titles read as "AI slop" to the user.
 - **Voice:** Kokoro **`af_heart`** ("kokoro heart female voice"), speed 0.95, en-us. Never another voice unless asked.
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
@@ -105,6 +109,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   nodes lit by a scan line) reads far better than tall trunks from above (`forest_short`).
 - From a craft above Earth in portrait, put the camera above the craft looking down ~50° and let Earth's limb fill the
   bottom third.
+- A promo Short for a long video: on-screen "FULL STORY ON THE CHANNEL →" in the last 2 s (not spoken, out of the
+  caption band), and the long video's link line in the description and pinned comment (`tacoma_short`).
 - A freeze-frame: hold a separate "light clock" for everything that moves, keep the camera on `t`, hide the jump back
   in a flash.
 
@@ -134,9 +140,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
-- Additive "electron clouds" wash out to white: use alpha-blended rim shells plus additive points (`gecko_short` `mol.js`).
-- An additive light cone washes the frame when the camera is inside it: front faces only, fade by distance to camera.
-- An additive glow far behind a head, lined up from the camera, reads as a halo: hide it in that shot.
+- Additive washes: "electron clouds" go white (alpha-blended rim shells plus additive points, `gecko_short` `mol.js`); a
+  light cone with the camera inside fills the frame (front faces only, fade by distance); a glow behind a head reads as a halo.
 - To hide instances in a shader, collapse the vertex's final local offset to a point (zeroing a size isn't enough).
 - Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
 - Procedural wood on a flat top must be anisotropic, or it reads as marble (`damascus_short` `materials.js` `wood()`).
@@ -179,6 +184,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 ### Sound
 - Effects under the voice: SFX normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
+- A bed longer than the 8 s wrap buffer broke `render_track` (`tacoma_short` `sfx.py` wraps any length).
 - Keep music in whole phrases: lock the tempo to a scene clock that is a whole number of bars, and wrap the reverb
   and SFX tails round onto the start.
 
@@ -199,6 +205,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 | `tunguska_short` | **sculpted textured people** (`human.js`: faces, hands with fingers, cloth folds; use for all people), taiga terrain with blast-driven shading (`world.js`, `MATTE`), instanced conifers that bend, snap and flatten (`trees.js`), meteor, fireball, shock bubble, dust wall (`blast.js`), 1908 trading post, London terraces at night (`london.js`), asteroid, comet, black hole (`rocks.js`, `stars.js`), Earth (`earth.js`), `freeze()` mesh merging |
 | `vostok_short` | frosted thermometer, polar station with lit windows, masts, tractor (`station.js`), polar-night sky with ray-marched aurora (`sky.js`), snow with sastrugi, glitter and diamond dust (`snow.js`), rigged polar worker, boiling-water-to-ice cloud, snapping pipe (`life.js`), Antarctica relief map (`map.js`, `tools/antmap.py`), ice-sheet cutaway with subglacial lake (`cut.js`) |
 | `pisa_short` (older, from 2026-11; check its code against the lessons above before reusing) | a diorama world with soil cross-sections (`world.js`) and a procedural Leaning Tower (`tower.js`) |
+| `tacoma_short` | 1940 suspension bridge with GLSL bounce/torsion and per-panel collapse, mirrored in JS (`bridge.js`), 1950 open-truss bridge, 1930s sedan, splashes, Narrows land with bluffs and firs (`land.js`), studio cutaway with stream-function streamlines and a vortex street (`section.js`), 1940 park swing with father and daughter, `head.js` with `girl: true`, sepia archive grade in `runtime.js` (`look.sepia`), Gelasio Bold. SFX: steel groan, cable snap, big splash, gale with cable whistles, projector, swing chain. Music: D minor bed locked to the twist clock |
 | `antikythera_short` | gear-train builder checkable in Node (`train.js`), the Antikythera Mechanism with engraved plates and dials (`machine.js`), bronze with corrosion / restoration / x-ray / dust dissolve (`bronze.js`), concretion lump (`lump.js`), shipwreck seabed with caustics, god rays and a diver (`sea.js`), museum storeroom, night-sky studio, eclipse, Kepler orbit (`cosmos.js`), Gothic astronomical clock (`clock.js`), STILLS/PFX in `capture.js` |
 
 ## The archive (older Shorts)
@@ -234,6 +241,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| It wasn't resonance that tore this bridge apart (Tacoma Narrows, 1940; promotes the long video) | `tacoma_short/` | 70.6 s | delivered 2026-12-22 |
 | Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | delivered 2026-12-20 |
 | This tiny lizard hangs from a ceiling by one toe, with no glue (gecko feet, van der Waals) | `gecko_short/` | 70.3 s | delivered 2026-12-19 |
 | Tesla shook New York with a pocket-sized machine (Tesla's earthquake machine) | `tesla_short/` | 69.1 s | delivered 2026-12-18 |
