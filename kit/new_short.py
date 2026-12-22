@@ -17,15 +17,17 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.py", "tools/tts.py", "tools/align.py",
-          "tools/assemble.py", "tools/capture.js", "tools/cover.py", "tools/sheet.py", "tools/music.py", "tools/sfx.py",
+          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/cover.py", "tools/sheet.py", "tools/music.py", "tools/sfx.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
 #   assemble.py  forest_short       steps the crf up until each final is under 95 MB (GitHub's 100 MB limit)
-#   runtime.js   gecko_short        cross-dissolve between two cameras/sets (look.mix, sc.camera2, sc.select)
+#   runtime.js   taj_short          a stencil buffer in the scene pass (solid section faces), on top of the cross-dissolve,
+#                                   depth of field and sepia grade of gecko_short and tacoma_short
+#   render.sh    taj_short          the full render as a queue of short ranges (balanced, restartable chunk by chunk)
 #   capture.js   antikythera_short  STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "forest_short", "scenes/web/runtime.js": "tacoma_short",
+BEST = {"tools/assemble.py": "forest_short", "scenes/web/runtime.js": "taj_short", "tools/render.sh": "taj_short",
         "tools/capture.js": "antikythera_short"}
 
 NARRATION = '''"""
