@@ -97,6 +97,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   cut plane as the cutaway (`uCutZ`, `damascus_short`).
 - Anything that moves must be periodic over the video length (or end where it started). The finale's camera must land
   on frame 0's position **and lens** (a 36° vs 30° fov made a 21-level seam).
+- Water, clouds and other noise clocks jump at the loop unless the last shot runs them on `t - D`, so they reach 0 at
+  frame 0 (`tw` in `taj_short/scenes/3d/Taj.js`: seam 7.8 levels -> 1.1). A hard cut before that shot hides the switch.
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof`; compare it with an
   ordinary frame step (frames 0 -> 1). A few levels is right, 10+ is a bug.
 - Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.

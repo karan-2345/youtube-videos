@@ -210,8 +210,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     camera.position.copy(cam.pos); camera.fov = cam.fov; const macro = ['clamp', 'sand', 'bank', 'haul', 'night'].includes(shot); camera.near = shot === 'clamp' ? 0.05 : macro ? 0.3 : 3; camera.far = shot === 'clamp' ? 60 : 6500; camera.up.set(0, 1, 0); camera.lookAt(cam.tgt); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     let skyK = 'day', foc = V3(0, 14, 0), R = 96, mir = false; for (const p of pts) p.intensity = 0;
     TU.uBuild.value = 1e4; TU.uSkin.value = 1; TU.uCut.value = 1e6; TU.uCapL.value = 1; TU.uWet.value = -1e4; TU.uWarm.value = 0;
-    WU.uT.value = t; WU.uTerr.value = 1; WU.uGarden.value = 1; WU.uSoil.value = 1e6; WU.uSink.value.set(0, 0); WU.uFaceL.value = 1; WU.uShafts.value = 0; WU.uShore.value = 0; WU.uDamp.value = shot === 'sand' ? 1 : 0;
-    river.material.uniforms.uT.value = t; river.material.uniforms.uTime.value = t; sky.material.uniforms.uTime.value = t; river.material.uniforms.uRefK.value = 0; river.material.uniforms.uChurn.value.set(0, 0, 0, 0);
+    const tw = shot === 'end' ? t - D : t;                    // water and clouds run into frame 0: no jump at the loop
+    WU.uT.value = tw; WU.uTerr.value = 1; WU.uGarden.value = 1; WU.uSoil.value = 1e6; WU.uSink.value.set(0, 0); WU.uFaceL.value = 1; WU.uShafts.value = 0; WU.uShore.value = 0; WU.uDamp.value = shot === 'sand' ? 1 : 0;
+    river.material.uniforms.uT.value = tw; river.material.uniforms.uTime.value = tw; sky.material.uniforms.uTime.value = tw; river.material.uniforms.uRefK.value = 0; river.material.uniforms.uChurn.value.set(0, 0, 0, 0);
     taj.group.position.set(0, 0, 0); taj.group.rotation.set(0, 0, 0); let pose = {};
     dust.begin(); glow.begin(); ppl.begin(); let wellS = { t, half: false, legs: false, dig: arr(() => -1), line: arr(() => 0), fill: arr(() => -99) };
     trees.userData.garden.visible = true; trees.userData.wild.position.z = shot === 'wells' ? -330 : 0;
