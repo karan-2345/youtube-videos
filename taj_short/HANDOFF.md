@@ -31,3 +31,11 @@ its reason is "probably"; the solid brick round the inner chamber leaves out the
 Burhanpur. Every source was read through search summaries, since the pages could not be opened from the cloud session.
 
 ## Measurements
+- 4292 frames, 71.533 s, 1080 x 1920, 60 fps. Render: 24 chunks on 4 workers (`tools/render.sh`), about 65 min at
+  ss 1.5, then the falling tower (frames 3576-3934) and the end shot (3794-4292) again.
+- Master -14.0 LUFS integrated, true peak -3.5 dBTP. SRT text = the script (212 words).
+- Loop seam (last frame vs frame 0) 2.5 levels vs 4.9 for the frame step 0 -> 1, after running the water and clouds on
+  `t - D` in the end shot.
+- Finals at crf 20: captioned 81.1 MB, clean 81.2 MB. Sound was checked by measurement only.
+- `renders/frames/` holds the first render's chunks; the two fixed ranges were spliced into `renders/scene.mp4` by hand,
+  so a new `tools/render.sh` run should start from an empty `renders/frames/`.
