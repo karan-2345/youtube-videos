@@ -29,3 +29,7 @@ flood is a sped-up simulation and its published size and speed are model estimat
 summaries, since the pages could not be opened from the cloud session.
 
 ## Measurements
+- 4134 frames, 68.9 s, 1080 x 1920, 60 fps. Render: 24 chunks on 4 workers, about 55 min at ss 1.5.
+- Master -13.9 LUFS integrated, true peak -3.3 dBTP. SRT text = the script (219 words).
+- Loop seam (last frame vs frame 0) 2.2 levels vs 1.8 for the frame step 0 -> 1.
+- Finals at crf 18: captioned 72.6 MB, clean 71.3 MB. Sound was checked by measurement only.
