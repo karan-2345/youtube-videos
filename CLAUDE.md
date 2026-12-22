@@ -24,8 +24,9 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   and for anyone seen closer than a few metres, the hero head (`tacoma_short/scenes/3d/lib/head.js`: the man's face,
   or `girl: true` for a girl's own face with long hair). **Never mix male and female faces**: a woman or girl must not
   get the man's face, stubble or moustache paint.
-- **Type:** bold serif, Georgia-like (Gelasio Bold, `tacoma_short/assets/fonts`), ivory text, colour used sparingly
-  (muted brass for dates, red only for a busted myth). Bright yellow/cyan sans titles read as "AI slop" to the user.
+- **Type and colour:** "no AI slop fonts and colour like Inter font and indigo and cyan... instead use Georgia bold":
+  Gelasio Bold (Georgia's metrics, free to bundle; `mediterranean_short/assets/fonts`), ivory text, muted brass for dates,
+  red only for a busted myth. Water is deep natural blue, never turquoise.
 - **Voice:** Kokoro **`af_heart`** ("kokoro heart female voice"), speed 0.95, en-us. Never another voice unless asked.
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
@@ -105,19 +106,17 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   A hero shared between sets: reset `.visible`, pose and materials whenever it moves set.
 - Micro, nano and molecular shots in portrait read best as a **cutaway** looked at from the side (`gecko_short`).
   A horizontal object seen in profile fills only ~10 units at distance 34 (fov 34): frame its working end.
-- Aerial shot into a forest: cut the crowns in a capsule from subject to camera. A top-down map (trees as glowing
-  nodes lit by a scan line) reads far better than tall trunks from above (`forest_short`).
-- From a craft above Earth in portrait, put the camera above the craft looking down ~50° and let Earth's limb fill the
-  bottom third.
 - A promo Short for a long video: on-screen "FULL STORY ON THE CHANNEL →" in the last 2 s (not spoken, out of the
   caption band), and the long video's link line in the description and pinned comment (`tacoma_short`).
+- A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
+- A loop with a sea or a sun that changes: run both the camera and the level on one clock through the loop point
+  (`drain(u)`, `push(u)` with u = t in the hook and t - D in the end shot, `mediterranean_short`).
 
 ### Sets and coordinates
 - Keep every set within a few km of the origin (far sets break shader noise). Put interiors below the sea
   (y = -1000), since only one set is visible at a time. A set moved far down must shade with positions relative to
   the set (`uOrigin`), and any shader test against a world coordinate (a scan plane) must add the set's offset.
 - Figurines carry a coat level `aMol` in world y: its default must be far below every set (-5000).
-- A light inside a hidden group lights nothing: keep lights on the scene.
 - A mesh moved in `onBeforeRender` (a sky dome following the camera) must update its own matrixWorld and
   modelViewMatrix there. Compute cameras after the objects they follow are posed; `scene.updateMatrixWorld(true)`
   before `localToWorld`.
@@ -138,11 +137,10 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
-- Additive washes: "electron clouds" go white (alpha-blended rim shells plus additive points, `gecko_short` `mol.js`); a
-  light cone with the camera inside fills the frame (front faces only, fade by distance); a glow behind a head reads as a halo.
 - To hide instances in a shader, collapse the vertex's final local offset to a point (zeroing a size isn't enough).
 - Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
-- Procedural wood on a flat top must be anisotropic, or it reads as marble (`damascus_short` `materials.js` `wood()`).
+- Flowing foam: blend a few fixed directions by the local flow; rotating the texture by the flow direction makes marble
+  swirls. A simulated water edge needs soft alpha and a blurred depth lookup, or it shows the grid as teeth.
 
 ### three.js scene building
 - three.js draws opaque before transparent whatever the `renderOrder`; a transparent object with `depthTest: false`
@@ -154,22 +152,16 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   whose uv matches (sphere u + 0.5 = tube u). A rim term added to `directDiffuse` must be multiplied by the albedo.
 - Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
   vanishes: put a soft glowing card behind it.
-- A small metal prop under a strong sun blooms into a white beam below roughness ~0.5. An object that casts no shadow
-  lets shadows of things on it fall through to the floor.
-- A bright sky near white hides an HDR fireball: keep the sky at about half value.
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
-- Columns shown in cut-away ground look like they hang in the air: give them a floor to stand on that takes shadows.
 - `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
 - The figurines' long skirt reads as a Victorian lady from behind: put a robe or shawl over it (`cloak`, `taj_short`).
 - Steam or smoke as soft sprites turns into a white smudge close up: noise billows, small, fast fade, low alpha
   (`tesla_short/scenes/3d/lib/fx.js`).
 - Things under a floor seen from a low camera are hidden by its top: open an x-ray window. Glow ribbons narrower than a
   pixel vanish: widen them for wide shots. Macro through foliage: discard fragments near the lens (`uNear`).
-- A material that discards beyond a cut plane also discards anything meant to sit in front of it: give that its own.
-- Call every particle buffer's `begin()` at the top of `update`.
 - `Math.hypot` is slow in V8 hot loops: write `Math.sqrt(dx*dx+...)`. Thousands of separate meshes cost seconds per
   frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`); narrow instanced trees to the
   view, add low-detail versions, no shadows from far trees.
@@ -182,23 +174,21 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   delete its `renders/frames/cNN.mp4` and run it again (`capture.js render` splits evenly, not by cost).
 - To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
   `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
-- `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
 
 ### Sound
 - Effects under the voice: SFX normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
-- A bed longer than the 8 s wrap buffer broke `render_track` (`tacoma_short` `sfx.py` wraps any length).
 - Keep music in whole phrases: lock the tempo to a scene clock that is a whole number of bars, and wrap the reverb
   and SFX tails round onto the start.
 
 ### Files and Git
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
   refuses files over 100 MB: `tools/assemble.py` steps the crf up until each final is under 95 MB.
-- In sed, `&` in the replacement means "the whole match" (a JS `&&` gets corrupted): edit code with Python.
 
 ## The library: what each Short built (reuse it)
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `mediterranean_short` | the real Mediterranean from orbit with a movable sea level, salt and a closing strait (`globe.js`; relief from AWS Terrain Tiles baked with sun shadow by `tools/relief.py`, `tools/bake.py`), a shallow-water flood simulated on real relief and played back in 3D (`tools/flood.py`, `breach.js`), salt desert with an island cliff (`desert.js`), river canyon that cuts, fills and gets a city (`nile.js`), 1970 drill ship and sea-floor section (`drill.js`), robed walker (`robe.js`). Music: D minor, oud, flute. SFX: `torrent`, `saltstep` |
 | `derinkuyu_short` | cut-away underground city from one plan (`layout.js`), SDF rock with baked per-floor light and 4 soft-shadow dynamic lights (`city.js`), Cappadocian village at golden hour (`village.js`), figurines with walk/run/pick/bake/lantern/haul/ride poses, horses, sheep, goats, donkey (`figures.js`, `animals.js`), light beam down a well, dust and motes (`fx.js`). Music: D Hijaz (oud, ney, darbuka). SFX: hooves, bleats, chisel, rolling stone door, splash |
 | `gecko_short` | posable SDF gecko (88 bones, FK/IK, toe pads), gait with peel and a one-toe pendulum hang (`gait.js`), night room with bulbs and moths (`room.js`), micro forest of setae with a cutaway (`micro.js`), nano spatulae (`nano.js`), atom lattice with electron clouds (`mol.js`), space-station module with a robot gripper (`iss.js`), the NaN-safe `patch()`. SFX: peel, pat, chirp |
 | `tesla_short` | sculpted hero head with skin, eyes, hair and moustache (`head.js`: hide the figurine head with `hero: true`, pose on `ppl.headMat[i]`; review with `face=R,az,el,fov` and `headdbg=`), 1898 loft lab with a Tesla coil, brass steam oscillator, night street of swaying tenements (`quakeMat`), park swing, Art Deco skyscraper, 1935 newspaper, steel truss bridge |
@@ -244,6 +234,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| The Mediterranean Sea dried up into a desert of salt (Messinian salinity crisis, the Gibraltar flood) | `mediterranean_short/` | 68.9 s | delivered 2026-12-22 |
 | The Taj Mahal should have sunk into the ground (how it was built: wells, brick core, double dome) | `taj_short/` | 71.5 s | delivered 2026-12-22 |
 | It wasn't resonance that tore this bridge apart (Tacoma Narrows, 1940; promotes the long video) | `tacoma_short/` | 70.6 s | delivered 2026-12-22 |
 | Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | delivered 2026-12-20 |
