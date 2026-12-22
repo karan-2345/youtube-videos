@@ -1,8 +1,0 @@
-    stems: voice -22.3 LUFS, sfx -27.7 -> x0.741, music -20.2 -> x0.197
-    master: -19.97 -> -13.92 LUFS, TP -4.52 dBTP (linear)
-    mediterranean_short.mp4: crf 18, 72.6 MB
-    mediterranean_short_clean.mp4: crf 18, 71.3 MB
-    captioned  renders/final/mediterranean_short.mp4
-    _clean     renders/final/mediterranean_short_clean.mp4
-    silent     renders/final/mediterranean_short_silent.mp4
-    srt        renders/final/captions/mediterranean_short.srt
