@@ -132,7 +132,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       case 'scaf': return keys(t, [[a - 0.3, C(-112, 10, 214, 0, 32, 0, 43)], [b + 0.3, C(-70, 22, 214, 0, 34, 0, 42)]]);
       case 'night': return keys(t, [[a - 0.2, C(-25, 1.75, 93, -8, 13.5, 40, 47)], [b + 0.3, C(-19, 2.7, 87, -5, 16, 40, 47)]]);
       case 'dawn': case 'dome': { const s = startOf('dawn'); return keys(t, [[s - 0.2, C(-66, 26, 176, 0, 35, 0, 40)], [A.dome + 0.1, C(-22, 37, 158, 0, 39, 0, 37)], [A.twodomes + 0.35, C(0, 39, 146, 0, 39, 0, 34)], [A.inside + 0.15, C(2.5, 21, 92, 0, 21.5, 0, 33)], [A.skyline, C(-2, 42, 146, 0, 41, 0, 35)], [A.between + 0.5, C(-1, 41, 116, 0, 42, 0, 34)]]); }
-      case 'towers': return keys(t, [[a - 0.3, C(14, 34, 240, 0, 25, 0, 52)], [A.probably, C(-6, 38, 232, -3, 23, 0, 52)], [b + 0.4, C(-34, 47, 216, -24, 15, 16, 52)]]);
+      case 'towers': return keys(t, [[a - 0.3, C(14, 34, 240, 0, 25, 0, 52)], [A.probably, C(-6, 38, 232, -3, 23, 0, 52)], [A.miss + 0.1, C(-41, 56, 284, -38, 20, 30, 52)], [b + 0.4, C(-45, 57, 276, -41, 19, 30, 52)]]);
       default: { const c = camEnd(t), o = c, u = ramp(t, A.legs2 + 0.35, OUT0 + 0.25, ease.inOut); if (u >= 1) return o;
         return mixCam(keys(t, [[a - 0.2, C(-24, 30, 158, 0, 33, 0, 43)], [A.rests - 0.1, C(-12, 12, 168, 0, 14, 0, 43)], [A.legs2 + 0.2, C(-7, -9, 132, 0, -11, 0, 43)], [OUT0 + 0.4, C(3, -10, 122, 0, -12, 0, 43)]]), o, u); }
     }
@@ -285,7 +285,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     } else pts.forEach((p) => p.color.set('#FF9A48'));
     if (shot === 'towers') {
       pose.lean = 0.075 * ramp(t, A.leanw - 0.15, A.outwards + 0.3); const f0 = A.ifone, f1 = A.miss + 0.1, u = lin(t, f0, f1); let an = 0.1 * soft(clamp01(u * 2)) * 0 + 1.47 * (u ** 2.6); const age = t - f1; if (age > 0) an = 1.47 - 0.03 * Math.exp(-age * 5) * Math.abs(Math.sin(age * 14)); pose.fall = [0, an];
-      const dir = V3(-1, 0, 1).normalize(), base = V3(-MINX, 0, MINX); if (age > -0.05 && age < 3) for (let i = 0; i < 260; i++) { const q = DS[i], s = q[0] * 0.18, ag = age - s; if (ag < 0) continue; const u2 = Math.min(1, ag / 2.4), p = base.clone().addScaledVector(dir, 6 + q[1] * 38), sd = q[2] < 0.5 ? -1 : 1, o = sd * (3 + 13 * (1 - Math.exp(-ag * 1.8)) * q[3]); dust.add(p.x + o * 0.707, 0.8 + 7 * q[4] * (1 - Math.exp(-ag * 1.4)), p.z + o * 0.707, 3.5 + 10 * (1 - Math.exp(-ag * 1.3)), 0.80, 0.72, 0.62, 0.30 * (1 - u2) * Math.min(1, ag * 10), q[3] * 6 + ag * 0.2, q[2]); }
+      const dir = V3(-1, 0, 1).normalize(), base = V3(-MINX, 0, MINX); if (age > -0.05 && age < 3) for (let i = 0; i < 260; i++) { const q = DS[i], s = q[0] * 0.18, ag = age - s; if (ag < 0) continue; const u2 = Math.min(1, ag / 2.4), p = base.clone().addScaledVector(dir, 6 + q[1] * 38), sd = q[2] < 0.5 ? -1 : 1, o = sd * (3 + 13 * (1 - Math.exp(-ag * 1.8)) * q[3]); dust.add(p.x + o * 0.707, 0.8 + 7 * q[4] * (1 - Math.exp(-ag * 1.4)), p.z + o * 0.707, 3.5 + 10 * (1 - Math.exp(-ag * 1.3)), 0.74, 0.62, 0.48, 0.17 * (1 - u2) * Math.min(1, ag * 10), q[3] * 6 + ag * 0.2, q[2]); }
     }
     ppl.commit();
     // loads on heads
