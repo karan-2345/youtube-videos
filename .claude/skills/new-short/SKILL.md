@@ -6,7 +6,13 @@ description: Make a new vertical Short for the user's channel end to end (idea o
 # Making a new Short
 
 Read `CLAUDE.md` first: it is the one source of context (preferences, pipeline, lessons, the library of what each
-Short built). Then work through these steps without asking the user to re-explain anything. Keep the user posted in a
+Short built). Then work through these steps without asking the user to re-explain anything.
+
+**A topic alone is enough.** If the user gives only a topic (or just says "make a Short"), don't stop to ask: pick
+the angle yourself, write ten hooks in the house style, choose the strongest, and build the whole Short end to end.
+Name the hook you chose and two runners-up in the delivery message. Stop to ask only if the user asked to pick the
+hook first, or if the topic can't be told truthfully in 60-70 s (then offer two narrower angles). With no topic at
+all, take the best idea from `IDEAS.md`. Keep the user posted in a
 line or two as each stage finishes; send files only when they're final.
 
 ## 1. Set up
