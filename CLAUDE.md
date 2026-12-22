@@ -5,10 +5,8 @@ channel **"Visual Curve"**. Each Short lives in its own folder (`<topic>_short/`
 pipeline: script, facts, voice, a three.js 3D scene captured frame by frame, synthesized sound and music, mix and
 master, captions, cover and upload notes.
 
-This file is the **one source of context**. It was rebuilt on 2026-12-22 from the 8 newest Shorts (Derinkuyu, gecko,
-Tesla, forest, Damascus, Tunguska, Vostok, Antikythera); the Pisa Short was brought back onto `main` afterwards as
-an older reference. Other older Shorts are archived (see "The archive") and their old
-notes no longer apply. Don't ask the user to re-explain any of this. To make a new Short, follow the `/new-short`
+This file is the **one source of context**. Older Shorts are archived (see "The archive") and
+their old notes no longer apply. Don't ask the user to re-explain any of this. To make a new Short, follow the `/new-short`
 skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md`.
 
 ## What the user wants (standing preferences, in their words where possible)
@@ -49,7 +47,7 @@ python3 build.py tts       # Kokoro af_heart -> audio/voice.wav + renders/cache/
 python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.json
 python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
 node tools/capture.js preview 5 renders/preview/preview.mp4 3   # every 5th frame with the voice: cheapest whole-film check
-nohup node tools/capture.js render --workers 3 > renders/render.log 2>&1 &   # the real render
+nohup bash tools/render.sh 24 4 > renders/render.log 2>&1 &   # the real render, as a queue of short chunks
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
@@ -99,6 +97,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   cut plane as the cutaway (`uCutZ`, `damascus_short`).
 - Anything that moves must be periodic over the video length (or end where it started). The finale's camera must land
   on frame 0's position **and lens** (a 36° vs 30° fov made a 21-level seam).
+- Water, clouds and other noise clocks jump at the loop unless the last shot runs them on `t - D`, so they reach 0 at
+  frame 0 (`tw` in `taj_short/scenes/3d/Taj.js`: seam 7.8 levels -> 1.1). A hard cut before that shot hides the switch.
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof`; compare it with an
   ordinary frame step (frames 0 -> 1). A few levels is right, 10+ is a bug.
 - Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
@@ -111,8 +111,6 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   bottom third.
 - A promo Short for a long video: on-screen "FULL STORY ON THE CHANNEL →" in the last 2 s (not spoken, out of the
   caption band), and the long video's link line in the description and pinned comment (`tacoma_short`).
-- A freeze-frame: hold a separate "light clock" for everything that moves, keep the camera on `t`, hide the jump back
-  in a flash.
 
 ### Sets and coordinates
 - Keep every set within a few km of the origin (far sets break shader noise). Put interiors below the sea
@@ -159,12 +157,18 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - A small metal prop under a strong sun blooms into a white beam below roughness ~0.5. An object that casts no shadow
   lets shadows of things on it fall through to the floor.
 - A bright sky near white hides an HDR fireball: keep the sky at about half value.
+- Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
+  where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
+- A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
+  first frame's reflection comes out wrong, and frame 0 is the loop seam.
+- Columns shown in cut-away ground look like they hang in the air: give them a floor to stand on that takes shadows.
+- `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
+- The figurines' long skirt reads as a Victorian lady from behind: put a robe or shawl over it (`cloak`, `taj_short`).
 - Steam or smoke as soft sprites turns into a white smudge close up: noise billows, small, fast fade, low alpha
   (`tesla_short/scenes/3d/lib/fx.js`).
 - Things under a floor seen from a low camera are hidden by its top: open an x-ray window. Glow ribbons narrower than a
   pixel vanish: widen them for wide shots. Macro through foliage: discard fragments near the lens (`uNear`).
-- A prop held in a hand on a steep stair can end up inside the ceiling: hold it low. A material that discards beyond a
-  cut plane also discards anything meant to sit in front of it: give that its own material.
+- A material that discards beyond a cut plane also discards anything meant to sit in front of it: give that its own.
 - Call every particle buffer's `begin()` at the top of `update`.
 - `Math.hypot` is slow in V8 hot loops: write `Math.sqrt(dx*dx+...)`. Thousands of separate meshes cost seconds per
   frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`); narrow instanced trees to the
@@ -174,10 +178,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film with heavy sets
   (3 workers, ss=1.5: 0.6-1 frames/s in all; space scenes faster, lit cities with many figures ~3x slower).
   Throughput is CPU-bound (~1 frame/s on 4 cores): more workers than cores doesn't help.
-- `capture.js render` splits frames evenly, not by cost: one heavy shot holds everything back. Run `capture.js range`
-  in hand-balanced ranges and concatenate, or split a slow worker mid-render: start `range K f1 other.mp4` on a free
-  core, then once the slow log passes K kill only its node process, and join with trim + concat at crf 12.
-- `bench` timings include one-off shader compiles: bench a time twice before trusting it.
+- `tools/render.sh <chunks> <workers>` queues short ranges, so a heavy shot can't hold a worker back. To redo a shot,
+  delete its `renders/frames/cNN.mp4` and run it again (`capture.js render` splits evenly, not by cost).
 - To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
   `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
 - `rm` with wildcards on renders can be blocked by the sandbox: write to a fresh directory instead.
@@ -204,6 +206,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 | `damascus_short` | curved sword with a living wootz pattern (`sword.js`), baked cloth sim of a falling silk scarf (`clothsim.js`, `cloth.js`), crucible furnace with cutaway (`furnace.js`), Persian smithy with anvil, hammer, sparks, acid ewer, self-drawing map (`forge.js`, `tools/mapart.py`), micrograph set (`micro.js`), 1990s lab with CRT (`lab.js`), anisotropic wood (`materials.js`). Music: Hijaz drone, oud, frame drum. SFX: anvil, blade shing, silk, fire |
 | `tunguska_short` | **sculpted textured people** (`human.js`: faces, hands with fingers, cloth folds; use for all people), taiga terrain with blast-driven shading (`world.js`, `MATTE`), instanced conifers that bend, snap and flatten (`trees.js`), meteor, fireball, shock bubble, dust wall (`blast.js`), 1908 trading post, London terraces at night (`london.js`), asteroid, comet, black hole (`rocks.js`, `stars.js`), Earth (`earth.js`), `freeze()` mesh merging |
 | `vostok_short` | frosted thermometer, polar station with lit windows, masts, tractor (`station.js`), polar-night sky with ray-marched aurora (`sky.js`), snow with sastrugi, glitter and diamond dust (`snow.js`), rigged polar worker, boiling-water-to-ice cloud, snapping pipe (`life.js`), Antarctica relief map (`map.js`, `tools/antmap.py`), ice-sheet cutaway with subglacial lake (`cut.js`) |
+| `taj_short` | the Taj Mahal as closed solids that rise in brick, take their marble skin and can be cut open (`taj.js`: double dome, leaning or falling minarets, stencil section face), river bank with cut-away soil, terrace and river wall that sink and topple, river with a mirror pass, trees (`world.js`), wells with timber lining and rubble, brick scaffold, elephant and wagon, iron clamp and sinking block close-ups, flying bricks, a building as points of light (`props.js`), wound turban and mourning shawl. Music: D Charukeshi (tanpura, sitar, flute, tabla). SFX: elephant, bricks, anvil, collapse, birds |
 | `pisa_short` (older, from 2026-11; check its code against the lessons above before reusing) | a diorama world with soil cross-sections (`world.js`) and a procedural Leaning Tower (`tower.js`) |
 | `tacoma_short` | 1940 suspension bridge with GLSL bounce/torsion and per-panel collapse, mirrored in JS (`bridge.js`), 1950 open-truss bridge, 1930s sedan, splashes, Narrows land with bluffs and firs (`land.js`), studio cutaway with stream-function streamlines and a vortex street (`section.js`), 1940 park swing with father and daughter, `head.js` with `girl: true`, sepia archive grade in `runtime.js` (`look.sepia`), Gelasio Bold. SFX: steel groan, cable snap, big splash, gale with cable whistles, projector, swing chain. Music: D minor bed locked to the twist clock |
 | `antikythera_short` | gear-train builder checkable in Node (`train.js`), the Antikythera Mechanism with engraved plates and dials (`machine.js`), bronze with corrosion / restoration / x-ray / dust dissolve (`bronze.js`), concretion lump (`lump.js`), shipwreck seabed with caustics, god rays and a diver (`sea.js`), museum storeroom, night-sky studio, eclipse, Kepler orbit (`cosmos.js`), Gothic astronomical clock (`clock.js`), STILLS/PFX in `capture.js` |
@@ -241,6 +244,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| The Taj Mahal should have sunk into the ground (how it was built: wells, brick core, double dome) | `taj_short/` | 71.5 s | delivered 2026-12-22 |
 | It wasn't resonance that tore this bridge apart (Tacoma Narrows, 1940; promotes the long video) | `tacoma_short/` | 70.6 s | delivered 2026-12-22 |
 | Imagine discovering an entire city hidden beneath your feet (Derinkuyu) | `derinkuyu_short/` | 69.7 s | delivered 2026-12-20 |
 | This tiny lizard hangs from a ceiling by one toe, with no glue (gecko feet, van der Waals) | `gecko_short/` | 70.3 s | delivered 2026-12-19 |

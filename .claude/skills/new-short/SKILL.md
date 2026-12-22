@@ -63,8 +63,7 @@ line or two as each stage finishes; send files only when they're final.
 
 ## 5. Render, finish, check
 
-- Bench the heaviest shots first; if one shot is much slower, render in hand-balanced `capture.js range` pieces.
-  Otherwise `nohup node tools/capture.js render --workers 3 > renders/render.log 2>&1 &`, then watch with a background
+- `nohup bash tools/render.sh 24 4 > renders/render.log 2>&1 &` (a queue of short chunks, balanced by itself), then watch with a background
   `until` loop; plan about 2 h.
 - `python3 -m tools.assemble` and `python3 -m tools.cover` (cover = the hook frame with a two-word title).
 - Check: ffprobe frame count and duration; ebur128 says -14 LUFS and true peak below -1 dBTP; SRT text equals the
