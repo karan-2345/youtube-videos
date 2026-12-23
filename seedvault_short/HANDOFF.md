@@ -31,3 +31,11 @@ Tunnel shortened from about 100 m (said on screen); relief stretched 1.35 times;
 one sample; survival times are untested estimates (said on screen); arcs on the globe show the idea, not single
 shipments; sea ice, the box labels and the Aleppo buildings are drawn, not copied; the rock is frozen all year but is
 slowly warming. Every source was read through search summaries, since the pages couldn't be opened from the session.
+
+## Measurements
+- 4260 frames, 71.0 s, 1080 x 1920, 60 fps. Render: 47 pieces, about 1 h 45 min on 4 workers with a few shots redone
+  (2 x supersampling; 1.5 x for the opening flight, the falling seeds and the closing flight, which have up to 8 blur samples).
+- The captioned file measures -14.0 LUFS integrated, true peak -3.4 dBTP. SRT text = the script (210 words).
+- Loop seam (last frame vs frame 0) 5.95 levels vs 5.89 for the frame step 0 -> 1: the camera is moving, so it is invisible.
+- `tools/scan.py`: no frozen frames, no pops, nearly black only at 14.43-14.65 s (the last embers).
+- Finals in two passes at about 10 Mbit/s: 94 MB each (crf 18 gave 200 MB). Sound was checked by measurement only.
