@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 2.3                        # the hook: the tomb going down into the river sand
-LINES = [("IT SHOULD", style.PALETTE["ink"]), ("HAVE SUNK", style.PALETTE["ink"])]
+T_FRAME = 70.5                       # half a second before the loop point: the glowing entrance under the mountain
+LINES = [("DOOMSDAY", style.PALETTE["ink"]), ("VAULT", style.PALETTE["ink"])]
 
 
 def build() -> Path:
@@ -28,9 +28,9 @@ def build() -> Path:
                    env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
     im = Image.open(frame).convert("RGB")
     font_path = ROOT / "assets" / "fonts" / "Gelasio-Bold.ttf"
-    y = 290
+    y = 262
     for text, color in LINES:
-        size = 150
+        size = 168
         while True:
             f = ImageFont.truetype(str(font_path), size)
             w = f.getbbox(text)[2]

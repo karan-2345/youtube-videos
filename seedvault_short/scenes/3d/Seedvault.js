@@ -87,7 +87,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       case 'once': return keys(t, [[a - 0.2, C(0.98, 1.95, -66.75, -1.12, 1.28, -68.80, 50)], [b + 0.2, C(0.92, 1.82, -67.05, -0.92, 1.26, -68.72, 47), ease.linear]]);
       case 'fetch': { const z = tz(t); return keys(t, [[a - 0.2, C(0.62, 1.62, z + 3.7, -0.02, 1.02, z - 0.6, 46)], [b + 0.2, C(0.34, 1.42, z + 3.0, 0, 1.0, z - 0.6, 46), ease.linear]]); }
       case 'backin': return keys(t, [[a - 0.2, C(-1.02, 1.98, -68.55, 1.08, 1.28, -70.66, 50)], [b + 0.2, C(-0.90, 1.80, -68.95, 1.20, 1.27, -70.60, 46), ease.linear]]);
-      case 'aleppo': return keys(t, [[a - 0.2, C(-2.2, 2.6, 2.0, 3, 9, -80, 44)], [b + 0.2, C(0.8, 1.9, 0.2, 5, 10, -80, 42), ease.linear]]);
+      case 'aleppo': return keys(t, [[a - 0.2, C(-2.6, 2.7, 2.4, 1, 9, -80, 46)], [b + 0.2, C(1.4, 1.75, -0.6, 7, 9.5, -80, 34), ease.linear]]);
       case 'regrow': return keys(t, [[a - 0.2, C(0.0, 0.62, 0.55, 0, 0.55, -8, 50)], [b + 0.2, C(0.0, 1.22, 0.25, 0, 0.98, -8, 50)]]);
       case 'storm': return keys(t, [[a - 0.2, C(-0.5, 1.25, 0.9, 0, 1.9, -12, 50)], [b + 0.2, C(-0.15, 0.55, 0.45, 0, 0.75, -12, 50)]]);
       case 'harvest1': return keys(t, [[a - 0.2, C(-0.15, 0.48, 0.45, 0, 0.62, -12, 50)], [b + 0.2, C(0.15, 1.35, 0.1, 0, 1.3, -12, 52)]]);
@@ -102,7 +102,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const el = {
     doom: ov.el('DOOMSDAY<br>VAULT', 't xl2'), svk: ov.el('SVALBARD, NORWAY', 't sub'), mil: ov.el('1.4 MILLION', 't title brn'), pk: ov.el('PACKETS OF SEEDS', 't mid2 brn'),
     tho: ov.el('OVER 1,000', 't title'), thos: ov.el('OTHER SEED BANKS', 't mid2'), war: ov.el('WAR', 't xl2'), flo: ov.el('FLOOD', 't xl2'), fir: ov.el('FIRE', 't xl2'),
-    y08: ov.el('2008', 't xl2'), nor: ov.el('NORWAY', 't sub ink'), svl: ov.el('SVALBARD', 't sub ink'), svl2: ov.el('SVALBARD', 't small'), nor2: ov.el('NORWAY', 't sub ink'), npl: ov.el('NORTH POLE', 't sub ink'), bkp: ov.el('A BACKUP FOR<br>THE WHOLE WORLD', 't mid2'), hlf: ov.el('HALFWAY TO<br>THE POLE', 't mid2'),
+    y08: ov.el('2008', 't xl2'), nor: ov.el('NORWAY', 't pill'), svl: ov.el('SVALBARD', 't pill'), svl2: ov.el('SVALBARD', 't pill'), nor2: ov.el('NORWAY', 't pill'), npl: ov.el('NORTH POLE', 't pill'), wrm: ov.el('WARMING ALMOST<br>4 TIMES FASTER<i>THAN THE WORLD AVERAGE</i>', 't mid2 plq'), bkp: ov.el('A BACKUP FOR<br>THE WHOLE WORLD', 't mid2'), hlf: ov.el('HALFWAY TO<br>THE POLE', 't mid2 plq'),
     dry: ov.el('DRIED', 't title plq'), sea: ov.el('SEALED IN FOIL', 't mid2 plq'), deg: ov.el('20 \u00b0C', 't xl2 plq'), emb: ov.el('THE LIVING PART', 't sub ink'), slo: ov.el('LIFE SLOWS DOWN', 't mid2'), yr: ov.el('0 YEARS', 't title'), est: ov.el('ESTIMATE FOR SOME CROPS', 't pill'),
     fr: ov.el('FROZEN ROCK<i>\u22123 to \u22124 \u00b0C ALL YEAR</i>', 't mid plq'), frt: ov.el('\u22123 to \u22124 \u00b0C ALL YEAR', 't sub'), pf: ov.el('POWER FAILURE', 't mid plq'), cutp: ov.el('CUTAWAY, TUNNEL SHORTENED', 't pill'),
     y15: ov.el('2015<i>FIRST SEEDS TAKEN OUT</i>', 't title plq'), y15s: ov.el('FIRST SEEDS TAKEN OUT', 't small brn'), syr: ov.el('SYRIA', 't title'), syrs: ov.el('SEED BANK NEAR ALEPPO', 't sub'), leb: ov.el('LEBANON<br>AND MOROCCO', 't mid2 brn'), y17: ov.el('FRESH SEEDS<i>SENT BACK FROM 2017</i>', 't mid plq'),
@@ -130,6 +130,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     if (s === 'aleppo') { T('syr', A.warcut, endOf(s) - 0.02, 540, 380); T('syrs', A.warcut + 0.3, endOf(s) - 0.02, 540, 480); }
     if (s === 'regrow') T('leb', A.grew, endOf(s) + 0.1, 540, 400, 0.2);
     if (s === 'backin') T('y17', A.sent + 0.2, endOf(s) - 0.02, 540, 410);
+    if (s === 'thaw') T('wrm', A.warming - 0.45, endOf(s) - 0.02, 540, 390);
     if (s === 'leak') { T('y16', A.y2016 - 0.1, A.ran + 0.75, 540, 400); T('y16s', A.ran + 0.8, endOf(s) - 0.02, 540, 420); }
     if (s === 'lining') T('reb', A.rebuilt - 0.1, endOf(s) - 0.02, 540, 410);
     if (s === 'harvest1') T('fh', A.firsth, endOf(s) - 0.02, 540, 400);
@@ -147,7 +148,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       IU.uCut.value = s === 'cutaway' ? 0 : 1e3; ex.face.visible = s === 'cutaway'; ex.group.visible = !only; v.inner.visible = s !== 'wide' && s !== 'thaw'; OU.uFace.value = 1; OU.uVein.value = 0; OU.uSnowAdd.value = 0; OU.uGlow.value = 1; OU.uOpen.value = (s === 'dive' && t > 0.8) || s === 'cutaway' || s === 'leak' ? 1 : 0; IU.uTime.value = t; IU.uDark.value = -1e3; IU.uDim.value = 0.1; IU.uGain.value = 1; IU.uFrost.value = 1; IU.uHaze.value = 0.010; v.lining.visible = false; ex.flakes.visible = !only && inside < 0.9;
       ex.FU.uH.value = HH * SS / 2 / Math.tan(c.fov * Math.PI / 360); ex.FU.uAmt.value = 1;
       const u = s === 'home' ? t - D : t; ex.setOuter(s === 'dive' ? ramp(t, 0.72, 1.5, ease.inOut) : s === 'leak' ? 1 : 0); v.setDoor(s === 'dive' ? ramp(t, 2.86, 3.30, ease.out) : s === 'cutaway' ? 0 : 1); v.update(t);
-      if (s === 'dive' || s === 'home') { mood('dusk'); LK.exposure = lerp(1.25, 0.34, soft(inside)); OU.uGlow.value = 1.9; } else if (s === 'wide') { mood('dusk'); LK.exposure = 1.25; OU.uGlow.value = 2.4; } else if (s === 'thaw') { mood('noon'); LK.exposure = 1.0; OU.uSnowAdd.value = -1.1 * soft(lin(t, a + 0.1, b + 0.2)); ex.FU.uAmt.value = 0; } else if (s === 'cutaway') { mood('dusk'); LK.exposure = lerp(0.42, 0.85, ramp(t, A.failed, A.frozen1 + 0.6)); } else LK.exposure = 0.33; if (s === 'leak') mood('noon');
+      if (s === 'dive' || s === 'home') { mood('dusk'); LK.exposure = lerp(1.25, 0.34, soft(inside)); OU.uGlow.value = 1.9; } else if (s === 'wide') { mood('dusk'); LK.exposure = 1.25; OU.uGlow.value = 2.4; } else if (s === 'thaw') { mood('noon'); LK.exposure = 1.0; OU.uSnowAdd.value = -1.7 * lin(t, a - 0.1, b + 0.1); ex.FU.uAmt.value = 0; } else if (s === 'cutaway') { mood('dusk'); LK.exposure = lerp(0.42, 0.85, ramp(t, A.failed, A.frozen1 + 0.6)); } else LK.exposure = 0.33; if (s === 'leak') { mood('noon'); LK.exposure = 0.43; }
       if (s === 'cutaway') { IU.uDark.value = lerp(-4, 95, lin(t, A.failed, A.frozen1 + 0.35)); IU.uDim.value = 0.10; OU.uFace.value = 1 - ramp(t, A.failed, A.frozen1 + 0.3); OU.uVein.value = 1.15 * ramp(t, A.frozen1, A.mountain2 + 0.6); OU.uGlow.value = 1 - 0.95 * ramp(t, A.failed - 0.05, A.failed + 0.15); }
       if (s === 'lining') { v.lining.visible = true; IU.uRing.value = lerp(8, 34, soft(lin(t, a + 0.1, A.keep + 0.1))); }
       const { wk, tr, wat } = X, B = X.L.boxes; ex.group.visible = !only || s === 'leak'; v.endWall.visible = s === 'leak' || s === 'thaw'; wk.group.visible = ['once', 'fetch', 'backin'].includes(s); tr.visible = s === 'fetch'; wat.visible = s === 'leak'; for (const i of MOVED) v.setBox(i, v.boxHome(i));
@@ -161,28 +162,28 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         const px = 0.58 - o * 0.84 - off * 0.04, st = (x0, u0, u1) => { const u = lin(1 - o / 0.5, u0, u1); return { x: x0 - 0.42 * (1 - soft(u)) - px, y: 0.05 * Math.sin(Math.PI * u), pitch: -0.25 * Math.sin(Math.PI * u) }; };
         wk.pose({ pos: V3(px, 0, z), yaw: 0, hips: [0.95, 0], lean: 0.24 - o * 0.30 - off * 0.08, elbow: 0.35, hands: [V3(x - 0.225 - off * 0.20, y + 0.01 - off * 0.16, z - 0.222 - off * 0.02), V3(x - 0.225 - off * 0.20, y + 0.01 - off * 0.16, z + 0.222 + off * 0.02)], palm: [f, f], grip: [V3(0, 1, 0), V3(0, 1, 0)], look: [0, -0.32], feet: [st(0.70, 0.40, 0.95), st(0.40, 0.0, 0.55)] }); }
       if (s === 'leak') { const k = lin(t, a - 0.5, A.ran + 1.0), fz = lin(t, A.ran + 0.55, b + 0.1); WU.uF.value = 2 + 14.9 * (1 - (1 - k) ** 1.7); WU.uIceF.value = lerp(19, 3, soft(fz)); WU.uWt.value = t < A.ran + 0.55 ? t : A.ran + 0.55 + 0.5 * (1 - Math.exp(-(t - A.ran - 0.55) / 0.5)); }
-      LK.ao = inside > 0.5 && !(s === 'dive' && t > 1.7 && t < 3.0) ? { radius: 0.35, strength: 1 } : s === 'dive' ? null : { radius: 0.9, strength: 0.9 };
+      LK.ao = inside > 0.5 && !(s === 'dive' && t > 1.7 && t < 3.0) ? { radius: 0.35, strength: 1 } : s === 'cutaway' ? { radius: 0.9, strength: 0.9 } : null;   // outdoors the depth buffer is too coarse for it (bands)
     }
     if (n === 'arctic') { camera.near = 0.1; camera.far = 1500; AU.uAH.value = HH * SS / Math.tan(c.fov * Math.PI / 360) / 2; AU.uLand.value = ramp(t, A.norway - 0.2, A.backup); AU.uThin.value = 1 - 0.80 * ramp(t, A.whole + 0.3, A.island + 0.1); X.g.update(t, 1.15 * lin(t, A.norway, A.whole + 0.9), c.pos); LK.exposure = 1.0; LK.bloom = 0.16; }
     if (n === 'seeds') { const { d } = X; camera.near = 0.3; camera.far = 220; SU.uT.value = t; LK.ao = { radius: 0.5, strength: 1.1 };
-      if (s === 'spill') { d.spillS.set(24 + (t - a) * 66); LK.exposure = 1.0; LK.dof = { focus: c.pos.distanceTo(V3(0, 1.8, 0.8)), range: 9, max: 10 }; }
-      if (s === 'pouch') { cur = d.B; const f = 22 + (t - a) * 84, seal = ramp(t, A.sealed - 0.45, A.sealed + 0.02); d.pourS.set(f, (q) => q[1] < 6.4 || (q[1] < 10.6 && (Math.abs(q[2]) > 1.25 || Math.abs(q[0]) > 2.9))); d.pourS.group.visible = seal < 0.98; d.setPouch(seal); SU.uCold.value = lin(t, A.minus - 0.55, b + 0.2); const bk = ramp(t, A.sealed - 0.55, A.sealed) * (1 - ramp(t, A.sealed + 0.16, A.sealed + 0.6)); for (const m of d.bars) { m.position.set(0, 9.75, m.userData.s * lerp(3.4, 0.40, bk)); m.visible = bk > 0.01 && (m.userData.s < 0 || bk > 0.5); } LK.exposure = 1.0; LK.dof = { focus: c.pos.distanceTo(V3(0, 7, 1.2)), range: 16, max: 7 }; }
+      if (s === 'spill') { d.spillS.set(30 + (t - a) * 40); LK.exposure = 1.0; LK.dof = { focus: c.pos.distanceTo(V3(0, 1.8, 0.8)), range: 9, max: 10 }; }
+      if (s === 'pouch') { cur = d.B; const f = 48 + (t - a) * 56, seal = ramp(t, A.sealed - 0.45, A.sealed + 0.02); d.pourS.set(f, (q) => q[1] < 6.4 || (q[1] < 10.6 && (Math.abs(q[2]) > 1.25 || Math.abs(q[0]) > 2.9))); d.pourS.group.visible = seal < 0.98; d.setPouch(seal); SU.uCold.value = lin(t, A.minus - 0.55, b + 0.2); const bk = ramp(t, A.sealed - 0.55, A.sealed) * (1 - ramp(t, A.sealed + 0.16, A.sealed + 0.6)); for (const m of d.bars) { m.position.set(0, 9.75, m.userData.s * lerp(3.4, 0.40, bk)); m.visible = bk > 0.01 && (m.userData.s < 0 || bk > 0.5); } LK.exposure = 1.0; LK.dof = { focus: c.pos.distanceTo(V3(0, 7, 1.2)), range: 16, max: 7 }; }
       if (s === 'grain') { cur = d.G; const sp = lin(t, A.sprout - 0.15, b + 0.1), cold = soft(lin(t, A.slows - 0.1, A.life + 1.0)) * (1 - soft(lin(t, A.sprout - 0.5, A.sprout + 0.2))); SU.uCold.value = cold; SU.uSnow.value = cold; const w = 6.5, t0 = A.slows - 0.1, tau = 0.55; SU.uPh.value = t < t0 ? w * (t - a) : w * (t0 - a) + w * tau * (1 - Math.exp(-(t - t0) / tau)) + 7 * Math.max(0, t - A.sprout + 0.4); SU.uLive.value = lerp(1, 0.10, soft(lin(t, t0, t0 + 1.6))) + 0.9 * soft(lin(t, A.sprout - 0.5, A.sprout + 0.1)); d.setSprout(ease.out(sp)); LK.exposure = 1.0; LK.ao = { radius: 0.6, strength: 0.8 }; }
     }
     if (n === 'room') {
       const { rm } = X; camera.near = 0.05; camera.far = 30; IU.uTime.value = t; IU.uDark.value = -1e3; IU.uFrost.value = 0; IU.uHaze.value = 0.012; IU.uGain.value = 1; RU.uFT.value = t; RU.uSun.value = 1; RU.uFlash.value = 0; RU.uFire.value = 0; RU.uDustA.value = 0; RU.uRH.value = HH * SS / 2 / Math.tan(c.fov * Math.PI / 360);
       rm.water.visible = s === 'drown'; rm.flames.visible = rm.sparks.visible = s === 'burn'; rm.grit.visible = s === 'shell'; LK.exposure = 1.75; LK.ao = { radius: 0.16, strength: 1 };
-      if (s === 'banks') rm.pose('rest', 0);
+      if (s === 'banks') { rm.pose('rest', 0); LK.exposure = 2.15; }
       if (s === 'shell') { const u = Math.max(0, t - A.war + 0.02); rm.pose('shell', u * 0.9); rm.grit.material.uniforms.uK.value = u; RU.uFlash.value = u > 0 ? Math.exp(-u * 7) * 1.6 : 0; RU.uDustA.value = 1 - Math.exp(-u * 4); IU.uHaze.value = 0.012 + 0.022 * (1 - Math.exp(-u * 3)); RU.uSun.value = 0.55; IU.uGain.value = 0.8; LK.exposure = 1.5; }
       if (s === 'drown') { const wy = lerp(0.70, 1.42, lin(t, a - 0.1, b + 0.1)); rm.water.position.y = wy; rm.pose('drown', 1, t, wy); IU.uGain.value = 0.8; RU.uSun.value = 0.5; LK.exposure = 1.75; }
       if (s === 'burn') { RU.uFire.value = lerp(0.45, 1.0, lin(t, a, b)); IU.uGain.value = 0.16; RU.uSun.value = 0.05; rm.pose('rest', 0); LK.exposure = 0.62; LK.bloom = 0.20; IU.uHaze.value = 0.02; }
     }
     if (n === 'field') {
-      const { f } = X; OU.uOpen.value = 0; OU.uFace.value = 1; OU.uVein.value = 0; OU.uSnowAdd.value = 0; camera.near = 0.05; camera.far = 40000; FI.uGrey.value = 0; FI.uBurn.value = 0; FI.uFire.value = 0; FI.uWind.value = 1; FI.uLit.value = 1; OU.uGlow.value = 0; f.bank.visible = f.smoke.visible = s === 'aleppo'; f.peaks.visible = s === 'regrow' || s === 'harvest1'; f.hills.visible = s !== 'storm'; f.stubble.visible = s === 'storm'; LK.bloom = 0.16; LK.ao = { radius: 0.12, strength: 0.8 };
-      if (s === 'wither') { cur = X.hs; mood('macro'); FI.uDust.value = lin(t, A.croplost - 0.30, b + 0.35); f.hero.userData.pts.material.uniforms.uH.value = HH * SS / 2 / Math.tan(c.fov * Math.PI / 360); LK.exposure = 1.15; LK.ao = { radius: 0.10, strength: 1 }; LK.dof = { focus: c.pos.distanceTo(V3(0.1, 1.05, 0)), range: 0.8, max: 9 }; }
+      const { f } = X; OU.uOpen.value = 0; OU.uFace.value = 1; OU.uVein.value = 0; OU.uSnowAdd.value = 0; camera.near = 0.05; camera.far = 40000; FI.uGrey.value = 0; FI.uBurn.value = 0; FI.uFire.value = 0; FI.uWind.value = 1; FI.uLit.value = 1; OU.uGlow.value = 0; f.bank.visible = s === 'aleppo'; f.smoke.visible = s === 'aleppo' || s === 'storm'; f.peaks.visible = s === 'regrow' || s === 'harvest1'; f.hills.visible = s !== 'storm'; f.stubble.visible = s === 'storm'; LK.bloom = 0.16; LK.ao = { radius: 0.12, strength: 0.8 };
+      if (s === 'wither') { cur = X.hs; mood('macro'); FI.uDust.value = lin(t, A.croplost - 0.30, b + 0.95); f.hero.userData.pts.material.uniforms.uH.value = HH * SS / 2 / Math.tan(c.fov * Math.PI / 360); LK.exposure = 1.15; LK.ao = { radius: 0.10, strength: 1 }; LK.dof = { focus: c.pos.distanceTo(V3(0.1, 1.05, 0)), range: 0.8, max: 9 }; }
       if (s === 'aleppo') { mood('smoke'); FI.uGrow.value = 0.94; FI.uGrey.value = 0.35; FI.uW.value = 1 - ramp(t, A.warcut + 0.1, A.warcut + 0.9); FI.uFire.value = 1; LK.exposure = 1.25; }
       if (s === 'regrow') { mood('harvest'); FI.uGrow.value = lerp(0.08, 1, lin(t, a - 0.05, b - 0.1) ** 0.9); LK.exposure = 1.0; }
-      if (s === 'storm') { mood('storm'); FI.uGrow.value = 0; FI.uBurn.value = 1; FI.uFire.value = 0.8; LK.exposure = 1.7; }
+      if (s === 'storm') { mood('storm'); FI.uGrow.value = 0; FI.uBurn.value = 1; FI.uFire.value = 1.0; LK.exposure = 2.3; }
       if (s === 'harvest1') { mood('harvest'); const g = lin(t, a, b - 0.15); FI.uGrow.value = lerp(0.03, 1, g ** 0.85); FI.uBurn.value = 1 - ramp(t, a, a + 0.9); LK.exposure = lerp(0.8, 1.0, g); }
       const gn = FI.uGrow.value > 0.01; for (const m of [...f.near, ...f.mid, f.far]) m.visible = gn;
     }
@@ -194,7 +195,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   return {
     get scene() { return cur; }, camera, update,
     post: { ss: SS, msaa: 0, samples: 1, shutter: 0.5, grain: 0.020, vignette: 0.30, exposure: 1, bloom: 0.14, bloomThreshold: 1.05, bg: P.bg },
-    blurSamples(t) { if (Q.has('blur')) return Number(Q.get('blur')); const s = shotAt(t); if (s === 'dive') return t < 0.9 ? 2 : t < 1.5 ? 4 : t < 3.3 ? 8 : 4; return 1; },
+    blurSamples(t) { if (Q.has('blur')) return Number(Q.get('blur')); const s = shotAt(t); if (s === 'dive') return t < 0.9 ? 2 : t < 1.5 ? 4 : t < 3.3 ? 8 : 4; if (s === 'spill') return 8; if (s === 'shell') return 4; if (s === 'pouch') return t < A.sealed ? 6 : 1; return ['drown', 'burn', 'globe', 'fetch', 'regrow', 'harvest1', 'home', 'hall', 'lining'].includes(s) ? 2 : 1; },
     look: () => LK,
   };
 }

@@ -59,7 +59,7 @@ export function giMat(gi, { surf, head = '', vhead = '', vert = '', uniforms = {
         ${after}
         // cold air: a little of the lamplight hangs in it
         c = mix(c, vec3(.60, .565, .53) * onAt(cameraPosition.z * .3 + vP.z * .7) * uGain, 1. - exp(-dist * uHaze));
-        c *= vec3(1.03, .995, .955); gl_FragColor = vec4(min(c, vec3(40.)), S.alpha); if (!(dot(gl_FragColor.rgb, vec3(1.)) < 3e3)) gl_FragColor.rgb = vec3(.5);
+        c *= vec3(1.035, .985, .950); gl_FragColor = vec4(min(c, vec3(40.)), S.alpha); if (!(dot(gl_FragColor.rgb, vec3(1.)) < 3e3)) gl_FragColor.rgb = vec3(.5);
       }`,
   });
   return m;

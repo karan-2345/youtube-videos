@@ -172,9 +172,11 @@ def mix(timing: dict) -> tuple[Path, dict]:
     fx = sfx.render_track(total)[:n]
     fx = np.pad(fx, (0, n - len(fx)))
     D = json.loads((ROOT / "renders/cache/scene.json").read_text())
-    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays
-    hush = []
-    mus = music.bed(total, drums_on=drums, hush=hush)[:n]
+    drums = [(A["where"], A["seal"]), (A["syria"], A["water"]), (A["rebuilt"], A["grow"])]
+    hush = [(A["crop"], A["lost"]), (A["which"], A["syria"])]
+    box = [(A["foil"], A["power"])]                         # the music box: the frozen seeds
+    full = [(A["y2008"], A["seal"]), (A["took"], A["water"]), (A["keep"], A["grow"])]
+    mus = music.bed(total, drums_on=drums, hush=hush, box=box, full=full)[:n]
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     tmp = FINAL / "_lufs.wav"
     lv, ls, lm = lufs(voice, tmp), lufs(fx, tmp), lufs(mus, tmp)

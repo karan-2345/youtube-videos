@@ -99,7 +99,7 @@ export async function buildVault(L, giT, giH) {
   // floor: slabs, tyre marks, ice film
   const floorS = (hall_) => `float sl = min(abs(mod(vP.z, 3.) - 1.5) - 1.488, 0.); float j = smoothstep(.014, .004, 1.5 - abs(mod(vP.z, 3.) - 1.5));
         float n = vnoise(vP.xz * 2.1) * .6 + vnoise(vP.xz * 11.) * .4; S.alb = ${hall_ ? 'vec3(.325, .310, .290)' : 'vec3(.285, .285, .280)'} * (.66 + .56 * n + .12 * vnoise(vP.xz * 47.)); float tr = smoothstep(.20, .05, abs(abs(vP.x) - .62)) * (.4 + .6 * vnoise(vec2(vP.x * 9., vP.z * .6))); S.alb *= 1. - .34 * tr;
-        S.rough = .55 - .22 * n; { float ck = abs(vnoise(vP.xz * 1.35 + 4.) + .22 * vnoise(vP.xz * 7.) - .61); S.alb *= 1. - .55 * smoothstep(.007, .0, ck) * smoothstep(.45, .6, vnoise(vP.xz * .7 + 9.)); S.alb *= 1. - .16 * smoothstep(.62, .8, vnoise(vP.xz * 23.)); } S.alb *= 1. - j * .6; S.n = bump(S.n, vnoise(vP.xz * 60.) * .0012 - j * .004);
+        S.rough = .55 - .22 * n; { float ck = abs(vnoise(vP.xz * 1.35 + 4.) + .22 * vnoise(vP.xz * 7.) - .61); S.alb *= 1. - .34 * smoothstep(.006, .0, ck) * smoothstep(.55, .7, vnoise(vP.xz * .7 + 9.)); S.alb *= 1. - .16 * smoothstep(.62, .8, vnoise(vP.xz * 23.)); } S.alb *= 1. - j * .6; S.n = bump(S.n, vnoise(vP.xz * 60.) * .0012 - j * .004);
         float ed = ${hall_ ? 'smoothstep(1.2, 2.3, abs(vP.x)) * .4 + .24' : 'smoothstep(.7, 1.7, abs(vP.x)) * (.25 + .55 * smoothstep(-10., -50., vP.z))'}; float fr = hoar(vec3(vP.xz, 1.) * 1.1, ed) * uFrost; S.alb = mix(S.alb, vec3(.83, .83, .84), fr * .92); S.rough = mix(S.rough, .92, fr);`;
   add(tunnel, new THREE.PlaneGeometry(3.6, 64).rotateX(-Math.PI / 2).translate(0, 0.004, -26.4), giMat(giT, { rows: rowsT, surf: floorS(false) }));
 

@@ -1188,114 +1188,189 @@ def birds(seed=1, dur=3.0):
     return _norm(_fade(x, 0.1), 0.35)
 
 
+def _rng(seed):
+    return np.random.default_rng(seed * 7919 + 13)
+
+
+def seeds(seed=1, dur=2.0, rate=260.0, size=1.0, onto="seeds"):
+    """Dry seeds pouring: thousands of small hard taps, each a short ring; onto wood they are lower and duller."""
+    r = _rng(seed); n = int(dur * SR); x = np.zeros(n + SR // 4)
+    env = lambda u: min(1.0, u / 0.12) * min(1.0, (1 - u) / 0.25)
+    for _ in range(int(rate * dur)):
+        u = r.uniform(0, 1)
+        if r.uniform() > env(u):
+            continue
+        f = r.lognormal(np.log((2600 if onto == "seeds" else 1500) / size), 0.38); m = int(SR * r.uniform(0.004, 0.014)); t = np.arange(m) / SR
+        g = r.uniform(0.15, 1.0) ** 2 * np.exp(-t / (m / SR / 4))
+        i = int(u * (n - m)); x[i:i + m] += g * (np.sin(2 * np.pi * f * t + r.uniform(0, 6)) + 0.7 * r.normal(0, 1, m))
+    bed = _bp(r.normal(0, 1, len(x)), 1200 / size, 7000) * 0.05 * np.interp(np.arange(len(x)) / len(x), [0, 0.1, 0.75, 1], [0, 1, 1, 0])
+    return _norm(_bp(x + bed, 350 / size, 11000), 0.5)
+
+
+def vaultdoor(seed=1, dur=1.8):
+    """A steel door on cold hinges: a latch, a low moan, and the air that comes out."""
+    r = _rng(seed); n = int(dur * SR); t = np.arange(n) / SR
+    f = 62 + 22 * np.sin(2 * np.pi * 0.55 * t) + 6 * np.sin(2 * np.pi * 7 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+    moan = (np.tanh(3 * np.sin(ph)) + 0.5 * np.sin(2.01 * ph) + 0.3 * np.sin(5.03 * ph)) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.8
+    air = _bp(r.normal(0, 1, n), 200, 1800) * np.clip((t - 0.25) / 0.4, 0, 1) * np.exp(-np.clip(t - 0.7, 0, None) / 0.5)
+    x = 0.45 * _lp(moan, 900) + 0.5 * air
+    for t0, g in ((0.0, 1.0), (0.07, 0.6)):
+        i = int(t0 * SR); m = n - i; tt = np.arange(m) / SR
+        x[i:] += g * (np.sin(2 * np.pi * 118 * tt) * np.exp(-tt / 0.16) + 0.6 * _bp(r.normal(0, 1, m), 500, 3200) * np.exp(-tt / 0.03) + 0.3 * np.sin(2 * np.pi * 743 * tt) * np.exp(-tt / 0.09))
+    return _norm(x, 0.5)
+
+
+def powerdown(seed=1, dur=2.4):
+    """The coolers and lamps die: a hum that sinks in pitch, with relays dropping out one by one."""
+    r = _rng(seed); n = int(dur * SR); t = np.arange(n) / SR
+    f = 100 * np.exp(-np.clip(t - 0.15, 0, None) / 0.9) + 12; ph = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.4 * np.sin(3 * ph) + 0.25 * np.sin(7 * ph)) * np.exp(-t / 1.1) * 0.6
+    x += _bp(r.normal(0, 1, n), 120, 900) * np.exp(-t / 0.6) * 0.5
+    for k in range(7):
+        i = int((0.05 + 0.23 * k) * SR); m = min(int(0.3 * SR), n - i); tt = np.arange(m) / SR
+        x[i:i + m] += (0.9 - 0.09 * k) * (np.sin(2 * np.pi * (150 - 6 * k) * tt) * np.exp(-tt / 0.05) + 0.7 * _bp(r.normal(0, 1, m), 900, 4000) * np.exp(-tt / 0.012))
+    return _norm(x, 0.5)
+
+
+def slowheart(seed=1, dur=3.0, r0=2.0, tau=1.1):
+    """A soft double beat that gets slower and fainter: life slowing down."""
+    n = int(dur * SR); x = np.zeros(n + SR); t0 = 0.0; k = 0
+    while t0 < dur:
+        for d, g, f in ((0.0, 1.0, 58), (0.17, 0.65, 72)):
+            i = int((t0 + d) * SR); m = min(int(0.35 * SR), len(x) - i)
+            if m > 0:
+                tt = np.arange(m) / SR; x[i:i + m] += g * 0.82 ** k * np.sin(2 * np.pi * np.cumsum(f + 30 * np.exp(-tt / 0.03)) / SR) * np.exp(-tt / 0.09)
+        t0 += 1 / r0 * np.exp(t0 / tau * 0.55); k += 1
+    return _norm(x, 0.5)
+
+
+def trolley(seed=1, dur=2.0):
+    """Four small wheels on concrete, a loose rattle of crates, a joint in the floor now and then."""
+    r = _rng(seed); n = int(dur * SR); t = np.arange(n) / SR
+    roll = _bp(r.normal(0, 1, n), 90, 700) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.9 * t)) + 0.35 * _bp(r.normal(0, 1, n), 1200, 4200) * (0.5 + 0.5 * np.sin(2 * np.pi * 11.8 * t)) ** 3
+    x = 0.6 * roll
+    for k in range(int(dur * 3.2)):
+        i = int(r.uniform(0, max(0.05, dur - 0.2)) * SR); m = min(int(0.15 * SR), n - i); tt = np.arange(m) / SR
+        x[i:i + m] += r.uniform(0.2, 0.7) * (np.sin(2 * np.pi * r.uniform(260, 620) * tt) * np.exp(-tt / 0.02) + 0.6 * _bp(r.normal(0, 1, m), 700, 3500) * np.exp(-tt / 0.01))
+    return _norm(_fade(x, 0.12), 0.5)
+
+
+def shutter(seed=1):
+    """Heat-seal bars closing on foil: a servo, a press, a hiss, crackling foil."""
+    r = _rng(seed); n = int(1.3 * SR); t = np.arange(n) / SR
+    x = 0.8 * np.sin(2 * np.pi * 88 * t) * np.exp(-t / 0.09) + 0.6 * _bp(r.normal(0, 1, n), 300, 2500) * np.exp(-t / 0.02)
+    x += 0.35 * _hp(r.normal(0, 1, n), 3500) * np.clip((t - 0.06) / 0.05, 0, 1) * np.exp(-np.clip(t - 0.1, 0, None) / 0.18)
+    for _ in range(70):
+        i = int(min(1.2, abs(r.normal(0, 0.3))) * SR); m = min(int(0.02 * SR), n - i); tt = np.arange(m) / SR; x[i:i + m] += r.uniform(0.1, 0.5) * _hp(r.normal(0, 1, m), 2500) * np.exp(-tt / 0.004)
+    return _norm(x, 0.5)
+
+
 SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name not in
           ("butter", "sosfilt", "render_track", "cue_sheet", "Path")}
 
 
 def cue_sheet() -> list:
-    """[t, sound, dB, seed, kwargs] for every effect (Taj Mahal)."""
+    """[t, sound, dB, seed, kwargs] for every effect (Seed Vault)."""
     d = json.loads(SCENE.read_text())
     A, D = d["anchors"], d["duration"]
     S = {n: t for n, t in d["shots"]["cuts"]}
     C = []
     add = lambda t, name, db=0.0, seed=1, **kw: C.append([t, name, db, seed, kw])
-    # ---- beds. Whatever runs past the end wraps onto the start (the film loops).
-    add(S["end"] + 3.0, "lap", -19, 1, dur=D - S["end"] - 3.0 + S["bank"] + 0.3)                 # the river
-    add(S["bank"] - 0.2, "waves", -21, 2, dur=S["wells"] - S["bank"] + 0.3, big=0.5)
-    add(S["bank"] - 0.2, "wind", -18, 3, dur=S["wells"] - S["bank"] + 0.4)
-    add(S["wells"] - 0.2, "outdoors", -25, 4, dur=S["night"] - S["wells"] + 0.4)
-    add(S["dawn"] - 0.1, "outdoors", -25, 5, dur=S["end"] + 3.4 - S["dawn"])
-    # ---- the hook: it goes down, the river wall topples, and then it all runs backwards
-    rew = A["whatsaved"] - 0.15
-    add(0.0, "collapse", -10, 1, dur=5.6)
-    add(0.35, "groan", -9, 1, dur=2.6, f=36.0)
-    add(0.9, "rubble", -9, 1, dur=2.4)
-    add(A["sunk"] - 0.05, "boom", -11, 1)
-    add(1.7, "bigsplash", -12, 1, big=0.9)
-    add(2.7, "bigsplash", -13, 2, big=1.0)
-    add(2.9, "rubble", -12, 2, dur=2.2)
-    add(3.4, "groan", -12, 2, dur=2.4, f=42.0)
-    add(4.4, "bubbles", -18, 1, dur=2.0, count=22)
-    add(A["wetsand"] - 0.05, "squelch", -14, 1)
-    add(rew - 0.15, "inhale", -9, 1, dur=1.3)
-    add(rew, "whoosh", -9, 1, dur=1.2, lo=140, hi=2600)
-    add(rew + 1.1, "thud", -10, 1)
-    add(A["hidden"] - 0.35, "drag", -15, 1, dur=1.3)                                             # the ground opens
-    add(A["hidden"] + 0.35, "boom", -10, 2)
-    # ---- the river bank at dusk, and what he imagined
-    add(S["bank"] - 0.2, "whoosh", -15, 2, dur=0.9)
-    add(A["mumtaz"] - 0.05, "thud", -14, 2)
-    add(A["chose"], "shimmer", -10, 1, dur=2.6)
-    # ---- a block in wet sand
-    add(S["sand"] - 0.02, "thud", -10, 3)
-    for j, k in enumerate((0.25, 1.0, 1.8, 2.4)):
-        add(S["sand"] + k, "squelch", -9 - j, 3 + j)
-    add(A["cantcarry"] - 0.3, "drag", -16, 2, dur=1.8)
-    # ---- the wells: dig, line, fill
-    add(S["wells"] - 0.15, "whoosh", -14, 3, dur=0.9)
-    t = S["wells"] + 0.35; j = 0
-    while t < A["lined"]:
-        add(t, "chisel", -12 - (j % 3), 10 + j % 6); add(t + 0.11, "footstep_sand", -13, 20 + j % 5); t += 0.27; j += 1
-    add(A["sank"] - 0.05, "ropewhir", -14, 1, dur=1.5)
-    add(A["sank"] + 0.55, "splash", -15, 1)
+    # ---- the hook: over the snow to the door, in through the mountain, through the frozen door. The wind of the last
+    #      shot runs on into the first (whatever passes the end wraps onto the start).
+    add(S["home"] - 0.2, "gale", -8, 1, dur=D - S["home"] + 1.9, whistle=0.6)
+    add(0.05, "whoosh", -10, 1, dur=1.4, lo=120, hi=1900)
+    add(0.72, "vaultdoor", -7, 1, dur=1.5)
+    add(1.45, "hum", -15, 1, dur=2.6)
+    add(1.55, "whoosh", -8, 2, dur=1.7, lo=90, hi=1500)
+    add(2.35, "rise", -13, 1, dur=1.0)
+    add(2.80, "vaultdoor", -4, 2, dur=1.3)
+    add(2.84, "boom", -9, 1)
+    add(3.05, "freeze", -13, 1, dur=1.2)
+    add(S["spill"] - 0.08, "seeds", -5, 1, dur=1.45, rate=340.0, size=1.2)
+    add(S["spill"], "thud", -12, 1)
+    # ---- the vault from outside, and its hall
+    add(S["wide"] - 0.1, "gale", -10, 2, dur=2.4, whistle=0.8)
+    add(A["doomsday"] - 0.30, "boom", -8, 2)
+    add(A["vaultw"] - 0.05, "lampon", -16, 1)
+    add(S["hall"] - 0.2, "whoosh", -12, 3, dur=1.1)
+    add(S["hall"], "hum", -14, 2, dur=S["wither"] - S["hall"])
+    add(A["million"] - 0.1, "thud", -9, 2)
+    add(A["million"], "shimmer", -15, 1, dur=2.0)
+    # ---- the ear that turns to dust
+    add(S["wither"] - 0.05, "wind", -15, 1, dur=S["banks"] - S["wither"] + 0.3)
+    add(A["croplost"] - 0.35, "crackle", -12, 1, dur=2.4)
+    add(A["croplost"] - 0.25, "exhale", -12, 1, dur=2.4)
+    add(A["nobody"] - 0.05, "dim", -12, 1, dur=1.3)
+    # ---- a seed bank: war, flood, fire
+    add(S["banks"] - 0.15, "whoosh", -14, 4, dur=0.9)
+    add(S["banks"] + 0.2, "outdoors", -24, 1, dur=S["shell"] - S["banks"])
+    add(A["thousand"] - 0.1, "clink", -14, 1); add(A["banks"] - 0.3, "clink", -16, 2)
+    add(A["war"] - 0.55, "inhale", -11, 1, dur=0.6)
+    add(A["war"] - 0.02, "boom", -2, 3); add(A["war"], "burst", -5, 1); add(A["war"] + 0.05, "rubble", -8, 1, dur=1.4)
     for j in range(7):
-        add(A["lined"] - 0.05 + j * 0.20, "clunk", -13 - (j % 2) * 2, 30 + j)
-    add(A["timber"], "hammer", -17, 1, dur=0.9, count=8)
-    add(A["packed"], "rubble", -10, 3, dur=2.6)
-    for j, w in enumerate(("rubble", "iron", "mortar")):
-        add(A[w] - 0.03, ("stone", "clang", "squelch")[j], (-9, -15, -12)[j], 40 + j)
-    add(A["untilfull"], "drag", -13, 3, dur=1.5)
-    add(A["untilfull"] + 0.05, "whoosh", -11, 4, dur=1.2, lo=120, hi=1800)
-    add(A["full"] - 0.05, "boom", -8, 3)
-    # ---- brick, then the skin
-    add(S["brick"], "bricks", -7, 1, dur=A["whitemarble"] - S["brick"], rate=20.0)
-    add(A["brickw"] - 0.05, "thud", -11, 4)
-    add(A["whitemarble"] - 0.1, "bricks", -9, 2, dur=S["haul"] - A["whitemarble"], rate=13.0, pitch=2.1)
-    add(A["whitemarble"] + 0.25, "whoosh", -14, 5, dur=0.9)
-    # ---- the elephant and the wagon
-    add(S["haul"] + 0.45, "trumpet", -13, 1)
-    add(S["haul"], "rollstone", -15, 1, dur=S["clamp"] - S["haul"])
-    k = 0
-    while S["haul"] + 0.1 + k * 0.52 < S["clamp"]:
-        add(S["haul"] + 0.1 + k * 0.52, "bigstep", -11, 50 + k % 5); add(S["haul"] + 0.35 + k * 0.52, "creak", -24, 60 + k % 4); k += 1
-    add(A["km"] - 0.05, "thud", -13, 5)
-    # ---- the clamp
-    add(S["clamp"], "scrape", -14, 1, dur=0.55)
-    add(A["ironclamps"] - 0.23, "anvil", -8, 1)
-    # ---- the legend: brick scaffold, the night, the morning after
-    add(S["scaf"], "bricks", -6, 3, dur=A["bricktoo"] + 0.3 - S["scaf"], rate=22.0, pitch=0.9)
-    add(A["legend"] - 0.05, "thud", -12, 6)
-    add(A["years"] - 0.1, "dim", -12, 1, dur=0.9)
-    add(S["night"] - 0.25, "whoosh", -13, 6, dur=0.8, lo=120, hi=1500)
-    add(S["night"], "murmur", -9, 1, dur=S["dawn"] - S["night"] + 0.2)
-    add(S["night"], "crackle", -13, 1, dur=S["dawn"] - S["night"])
-    t = S["night"] + 0.1; j = 0
-    while t < S["dawn"] - 0.15:
-        add(t, "footstep_sand", -11, 70 + j % 7); t += 0.17 + 0.05 * (j % 3); j += 1
-    add(A["anybrick"], "bricks", -13, 4, dur=1.5, rate=6.0)
-    add(S["dawn"] - 0.1, "whoosh", -8, 7, dur=1.1, lo=200, hi=3200)
-    add(S["dawn"] + 0.5, "birds", -20, 1, dur=3.4)
-    add(A["gone"] + 0.15, "shimmer", -17, 2, dur=1.4)
-    # ---- the domes
-    add(A["domew"] + 0.05, "rollstone", -12, 2, dur=1.0)
-    add(A["twodomes"] - 0.05, "boom", -11, 4)
-    add(A["lowone"] - 0.35, "whoosh", -14, 8, dur=1.0)
-    add(A["inside"], "murmur", -15, 2, dur=1.6)
-    add(A["giant"] - 0.3, "whoosh", -13, 9, dur=1.1, lo=150, hi=2600)
-    add(A["giant"] + 0.1, "thud", -11, 7)
-    add(A["empty"] - 0.3, "shimmer", -10, 3, dur=2.0)
-    # ---- the towers
-    add(S["towers"] - 0.1, "whoosh", -14, 10, dur=0.8)
-    add(A["leanw"] - 0.1, "groan", -11, 5, dur=1.8, f=50.0)
-    add(A["ifone"], "groan", -9, 6, dur=1.2, f=38.0)
-    add(A["fell"] - 0.1, "whoosh", -10, 11, dur=1.1, lo=100, hi=1400)
-    hit = A["miss"] + 0.1
-    add(hit, "boom", -9, 5); add(hit, "rubble", -10, 6, dur=2.4); add(hit, "collapse", -13, 3, dur=1.8, tau=1.2)
-    # ---- the legs again, and round to the start
-    add(S["end"] - 0.15, "whoosh", -14, 12, dur=1.0)
-    add(A["legs2"] - 0.05, "boom", -13, 6)
-    add(A["verysand"] - 0.2, "drag", -16, 4, dur=2.2)
-    add(D - 1.3, "whoosh", -14, 13, dur=1.2, lo=140, hi=1800)
+        add(A["war"] + 0.06 + 0.075 * j, "clink", -9 - j % 3, 10 + j)
+    add(S["drown"] - 0.03, "bigsplash", -5, 1, big=1.0); add(S["drown"], "waves", -6, 1, dur=1.2)
+    add(S["burn"] - 0.03, "whoomp", -7, 1); add(S["burn"], "crackle", -8, 2, dur=1.0); add(S["burn"], "roar", -11, 1, dur=1.0)
+    # ---- the globe: a breath of silence, then the seeds fly in from everywhere
+    add(S["globe"] - 0.05, "boom", -9, 4)
+    add(S["globe"], "space", -16, 1, dur=S["pouch"] - S["globe"])
+    add(A["y2008"] - 0.1, "thud", -11, 3)
+    add(A["norway"] - 0.05, "blip", -16, 1, f=587.3)
+    for j in range(16):
+        add(A["backup"] - 0.3 + 0.16 * j, "blip", -20 + (j % 3), 20 + j, f=[587.3, 698.5, 880.0, 1046.5, 1174.7][(j * 3) % 5])
+    add(A["backup"] - 0.2, "whoosh", -10, 5, dur=2.0, lo=160, hi=2400)
+    add(A["island"] + 0.1, "chime", -11, 1, f0=880.0)
+    add(A["halfway"] - 0.1, "rise", -14, 2, dur=1.2)
+    add(A["pole"] + 0.05, "chime", -11, 2, f0=1174.7)
+    # ---- dried, sealed, frozen
+    add(S["pouch"] - 0.1, "hum", -24, 5, dur=S["grain"] - S["pouch"] + 0.2); add(S["grain"] - 0.1, "wind", -23, 6, dur=S["cutaway"] - S["grain"] + 0.2)
+    add(S["pouch"] - 0.05, "seeds", -5, 2, dur=1.45, rate=260.0, size=0.85)
+    add(A["sealed"] - 0.42, "motor", -16, 1, dur=0.45)
+    add(A["sealed"] - 0.02, "shutter", -4, 1)
+    add(A["foil"] - 0.02, "rustle", -14, 1, dur=0.6)
+    add(A["minus"] - 0.45, "freeze", -5, 2, dur=2.0)
+    add(A["minus"] - 0.1, "crystal", -12, 1, dur=2.2)
+    add(S["grain"] - 0.1, "slowheart", -5, 1, dur=2.9)
+    add(A["slows"], "icecrack", -13, 1)
+    add(A["life"] + 0.3, "freeze", -11, 3, dur=1.4)
+    for j in range(12):
+        add(A["life"] + 1.1 + 0.155 * j, "tick", -15 + 0.3 * j, 30 + j % 4)
+    add(A["sprout"] - 0.15, "stretch", -8, 1, dur=1.3); add(A["sprout"] - 0.05, "shimmer", -11, 2, dur=2.0); add(A["thousandy"] - 0.05, "chime", -11, 3, f0=1174.7)
+    # ---- the power fails; the rock keeps the cold
+    add(S["cutaway"] - 0.1, "hum", -11, 3, dur=A["failed"] - S["cutaway"] + 0.15)
+    add(A["failed"] - 0.05, "powerdown", -2, 1, dur=2.4)
+    add(A["frozen1"] - 0.05, "wind", -15, 2, dur=S["once"] - A["frozen1"])
+    for j, w in enumerate(("frozen1", "mountain2", "frozen2")):
+        add(A[w] - 0.05, "icecrack", -9 - j, 5 + j)
+    add(A["mountain2"] - 0.1, "groan", -12, 1, dur=2.4, f=34.0)
+    add(A["mountain2"], "crystal", -13, 2, dur=2.4)
+    # ---- it has worked once
+    add(S["once"], "hum", -17, 4, dur=S["aleppo"] - S["once"])
+    add(A["worked"] - 0.1, "drag", -14, 1, dur=1.1); add(A["worked"] - 0.12, "clunk", -13, 1)
+    add(S["aleppo"] - 0.05, "boom", -7, 5); add(S["aleppo"], "wind", -13, 3, dur=S["fetch"] - S["aleppo"])
+    add(A["warcut"] + 0.55, "boom", -13, 6); add(A["warcut"] + 1.5, "boom", -15, 7); add(S["aleppo"], "crackle", -14, 3, dur=3.6)
+    add(S["fetch"] - 0.03, "trolley", -4, 1, dur=S["regrow"] - S["fetch"] + 0.05)
+    for j in range(4):
+        add(S["fetch"] + 0.20 + 0.48 * j, "step", -11, 40 + j)
+    add(S["regrow"] - 0.1, "stretch", -8, 2, dur=1.5); add(S["regrow"], "rustle", -10, 2, dur=1.4); add(S["regrow"], "rise", -10, 3, dur=1.4); add(S["regrow"] + 0.3, "birds", -19, 1, dur=1.3)
+    add(S["fetch"] - 0.1, "hum", -17, 6, dur=S["thaw"] - S["fetch"] + 0.2); add(S["backin"] + 0.05, "drag", -10, 2, dur=A["back"] + 0.15 - S["backin"]); add(A["back"] + 0.24, "clunk", -7, 2); add(A["back"] + 0.25, "thud", -11, 4)
+    # ---- the thaw and the water
+    add(S["thaw"] - 0.05, "outdoors", -19, 2, dur=S["leak"] - S["thaw"])
+    for j in range(9):
+        add(S["thaw"] + 0.25 + 0.23 * j + 0.05 * (j % 3), "drip", -13 - j % 4, 50 + j)
+    add(S["leak"] - 0.05, "slosh", -8, 1, dur=1.6); add(S["leak"], "waves", -7, 3, dur=2.3, big=0.7); add(A["ran"] - 0.1, "bigsplash", -12, 2, big=0.6); add(A["ran"] + 0.4, "slosh", -11, 2, dur=1.3)
+    add(A["ran"] + 0.75, "freeze", -5, 4, dur=1.4); add(A["tunnelw"] - 0.05, "icecrack", -10, 9)
+    # ---- the new lining, ring by ring
+    t = S["lining"] + 0.12; j = 0
+    while t < A["keep"] + 0.15:
+        add(t, "clunk", -9 - (j % 2) * 2, 60 + j % 6); add(t, "clang", -21, 60 + j % 5); t += 0.145; j += 1
+    add(A["keep"] + 0.2, "boom", -7, 8)
+    # ---- the worst day, and the first harvest after it
+    add(S["storm"] - 0.05, "gale", -11, 3, dur=S["harvest1"] - S["storm"] + 0.2, whistle=0.9)
+    add(S["storm"] + 0.25, "boom", -12, 9); add(S["storm"], "crackle", -13, 4, dur=2.0)
+    add(S["harvest1"] - 0.1, "stretch", -7, 3, dur=1.7); add(S["harvest1"], "rustle", -9, 3, dur=1.6); add(S["harvest1"] - 0.05, "rise", -9, 4, dur=1.6); add(A["harvest"] - 0.1, "shimmer", -11, 3, dur=1.9); add(S["harvest1"] + 0.4, "birds", -18, 2, dur=1.6)
+    add(S["home"] - 0.25, "whoosh", -16, 6, dur=1.1, lo=140, hi=2000)
     return C
 
 
