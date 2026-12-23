@@ -48,7 +48,8 @@ python3 build.py tts       # Kokoro af_heart -> audio/voice.wav + renders/cache/
 python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.json
 python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
 node tools/capture.js preview 5 renders/preview/preview.mp4 3   # every 5th frame with the voice: cheapest whole-film check
-nohup bash tools/render.sh 24 4 > renders/render.log 2>&1 &   # the real render, as a queue of short chunks
+nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
+python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
@@ -75,8 +76,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   keep numbers inside the 3:4 crop (y 240 to 1680).
 - Captions are burnt in only by `tools.assemble`, so stills never show them: draw the caption band onto review stills,
   and clamp side labels by `el.offsetWidth` so none run off the frame.
-- Overlay widths: `title` (132 px) fits ~12 capitals, `mid` (100 px) ~16. A dark title plate that fades out between
-  two overlays dips the frame's brightness: overlap the plates' windows.
+- Overlay widths: `title` (132 px) fits ~12 capitals, `mid` (100 px) ~16. Overlap the windows of two dark title plates.
 
 ## Lessons learned (don't relearn these)
 
@@ -100,12 +100,11 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   on frame 0's position **and lens** (a 36° vs 30° fov made a 21-level seam).
 - Water, clouds and other noise clocks jump at the loop unless the last shot runs them on `t - D`, so they reach 0 at
   frame 0 (`tw` in `taj_short/scenes/3d/Taj.js`: seam 7.8 levels -> 1.1). A hard cut before that shot hides the switch.
-- Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof`; compare it with an
-  ordinary frame step (frames 0 -> 1). A few levels is right, 10+ is a bug.
+- Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), against an ordinary step (frames 0 -> 1).
 - Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
-  A hero shared between sets: reset `.visible`, pose and materials whenever it moves set.
-- Micro, nano and molecular shots in portrait read best as a **cutaway** looked at from the side (`gecko_short`).
-  A horizontal object seen in profile fills only ~10 units at distance 34 (fov 34): frame its working end.
+  A hero or a uniform shared between sets: reset pose, `.visible` and every value whenever the set changes (a door-cut
+  uniform left on cut a field in half in `seedvault_short`).
+- Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
 - A promo Short for a long video: on-screen "FULL STORY ON THE CHANNEL →" in the last 2 s (not spoken, out of the
   caption band), and the long video's link line in the description and pinned comment (`tacoma_short`).
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
@@ -125,8 +124,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 ### Shaders (GLSL on SwiftShader)
 - A shader that fails to compile prints only "program not valid": run `shaderErrors()` at a time in **every** shot
   (and after objects appear), since it only sees programs that have compiled.
-- Reserved words in GLSL ES: `half`, `flat`. `pow(x, 2.)` with x < 0 is NaN: write `x * x`. Always
-  `pow(max(1. - ndv, 0.), k)`.
+- Reserved words in GLSL ES: `half`, `flat`. `pow` of a negative is NaN: write `x * x`, `pow(max(1. - ndv, 0.), k)`.
 - `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs noise adds it
   to `vHead` (and an `fHead` that adds it again fails with "function already has a body").
 - A fragment patch that reads `vNormal` fails under `flatShading: true`: use `normal`.
@@ -137,7 +135,10 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
-- To hide instances in a shader, collapse the vertex's final local offset to a point (zeroing a size isn't enough).
+- Fade every noise octave by its own wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or low sun turns it
+  into shimmer. Glitter from `h21(floor(p))` falls into rows and squares: use a better hash and a round falloff.
+- Screen-space AO (`look.ao`) needs near/far tight around the set: outdoors its depth is too coarse and shows bands (off there).
+- Baked bounced light (`gi.js`) holds a mean colour and a **direction**: never add the direction vector as a colour.
 - Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
 - Flowing foam: blend a few fixed directions by the local flow; rotating the texture by the flow direction makes marble
   swirls. A simulated water edge needs soft alpha and a blurred depth lookup, or it shows the grid as teeth.
@@ -145,9 +146,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 ### three.js scene building
 - three.js draws opaque before transparent whatever the `renderOrder`; a transparent object with `depthTest: false`
   draws over everything: give backdrops `depthTest: true` and push them far away.
-- Window glass inside a solid wall box vanishes: put it 6 mm proud of the face.
-- `LatheGeometry` faces point outward only when the profile runs bottom-up.
-- A `THREE.Path` hole that starts with `lineTo` starts at (0, 0): start every hole with `moveTo`.
+- `LatheGeometry` faces point outward only when the profile runs bottom-up. Start every `THREE.Path` hole with `moveTo`.
 - Cloth legs: shaped tubes with a crease height map; end shin and thigh tubes at the knee and fill it with a sphere
   whose uv matches (sphere u + 0.5 = tube u). A rim term added to `directDiffuse` must be multiplied by the albedo.
 - Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
@@ -158,20 +157,22 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
 - `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
 - The figurines' long skirt reads as a Victorian lady from behind: put a robe or shawl over it (`cloak`, `taj_short`).
-- Steam or smoke as soft sprites turns into a white smudge close up: noise billows, small, fast fade, low alpha
-  (`tesla_short/scenes/3d/lib/fx.js`).
+- Steam and smoke: noise billows, small, fast fade, low alpha (`tesla_short/scenes/3d/lib/fx.js`), not soft white sprites.
 - Things under a floor seen from a low camera are hidden by its top: open an x-ray window. Glow ribbons narrower than a
   pixel vanish: widen them for wide shots. Macro through foliage: discard fragments near the lens (`uNear`).
+- Build each set the first time a shot needs it (`update(t)` may be async, `seedvault_short`): stills and chunks start faster.
 - `Math.hypot` is slow in V8 hot loops: write `Math.sqrt(dx*dx+...)`. Thousands of separate meshes cost seconds per
   frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`); narrow instanced trees to the
   view, add low-detail versions, no shadows from far trees.
 
 ### Rendering
-- Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film with heavy sets
-  (3 workers, ss=1.5: 0.6-1 frames/s in all; space scenes faster, lit cities with many figures ~3x slower).
-  Throughput is CPU-bound (~1 frame/s on 4 cores): more workers than cores doesn't help.
-- `tools/render.sh <chunks> <workers>` queues short ranges, so a heavy shot can't hold a worker back. To redo a shot,
-  delete its `renders/frames/cNN.mp4` and run it again (`capture.js render` splits evenly, not by cost).
+- Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film: it is CPU-bound
+  (0.6-1 frames/s on 4 cores in all; lit cities ~3x slower), so more workers than cores doesn't help.
+- `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with
+  heavy motion blur that need less supersampling. (`tools/render.sh` queues even ranges, the older way.)
+- Before the full render, look at one still per shot **at full size (ss=2, 1:1 crops)**: contact sheets hide dotted
+  lines, bands and square sparkles. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot).
+- Titles over a busy or pale picture go on the brown plaque (`.plq` in `seedvault_short/scenes/web/overlay.css`).
 - To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
   `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
 
@@ -182,12 +183,13 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 ### Files and Git
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
-  refuses files over 100 MB: `tools/assemble.py` steps the crf up until each final is under 95 MB.
+  refuses files over 100 MB: `tools/assemble.py` uses crf 18, or two passes aimed at 92 MB when that is too big. Never `git add -A` while it runs.
 
 ## The library: what each Short built (reuse it)
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `seedvault_short` | baked bounced light for interiors (`tools/gi.py` path tracer -> `gi.js`), the Seed Vault: tunnel, cold hall with labelled boxes, doors (`vault.js`, one plan in `tools/layout.py`), entrance and Platafjellet from real relief with a frozen-rock cutaway (`outside.js`, `tools/relief.py`), wheat field that grows, ripens, burns, and an ear that turns to dust (`field.js`), genebank room that is shelled, drowned, burnt (`room.js`), polar globe with seed arcs (`arctic.js`), rigid-body seeds (`tools/seedsim.py`, `seeds.js`: spill, foil pouch, cut grain that sprouts), padded polar worker with trolley, and meltwater (`life.js`). Music: D minor felt piano, strings, cello. SFX: seeds, vault door, power down, trolley, shutter |
 | `mediterranean_short` | the real Mediterranean from orbit with a movable sea level, salt and a closing strait (`globe.js`; relief from AWS Terrain Tiles baked with sun shadow by `tools/relief.py`, `tools/bake.py`), a shallow-water flood simulated on real relief and played back in 3D (`tools/flood.py`, `breach.js`), salt desert with an island cliff (`desert.js`), river canyon that cuts, fills and gets a city (`nile.js`), 1970 drill ship and sea-floor section (`drill.js`), robed walker (`robe.js`). Music: D minor, oud, flute. SFX: `torrent`, `saltstep` |
 | `derinkuyu_short` | cut-away underground city from one plan (`layout.js`), SDF rock with baked per-floor light and 4 soft-shadow dynamic lights (`city.js`), Cappadocian village at golden hour (`village.js`), figurines with walk/run/pick/bake/lantern/haul/ride poses, horses, sheep, goats, donkey (`figures.js`, `animals.js`), light beam down a well, dust and motes (`fx.js`). Music: D Hijaz (oud, ney, darbuka). SFX: hooves, bleats, chisel, rolling stone door, splash |
 | `gecko_short` | posable SDF gecko (88 bones, FK/IK, toe pads), gait with peel and a one-toe pendulum hang (`gait.js`), night room with bulbs and moths (`room.js`), micro forest of setae with a cutaway (`micro.js`), nano spatulae (`nano.js`), atom lattice with electron clouds (`mol.js`), space-station module with a robot gripper (`iss.js`), the NaN-safe `patch()`. SFX: peel, pat, chirp |
@@ -212,7 +214,7 @@ Their old notes are retired: don't follow them. To borrow one file without touch
 
 ## Environment
 
-Python 3 with numpy, scipy, soundfile, pillow, kokoro-onnx; Kokoro model files in `/home/user/models`
+Python 3 with numpy, scipy, numba, soundfile, pillow, kokoro-onnx; Kokoro model files in `/home/user/models`
 (`kokoro-v1.0.onnx`, `voices-v1.0.bin`, from github.com/thewh1teagle/kokoro-onnx/releases/model-files-v1.0);
 Node 22 with Playwright (preinstalled) and `npm ci` in each `scenes/web` for three.js; ffmpeg with libass. Start
 cloud sessions on the personal environment **"youtube-videos"**: its setup script installs these. If something is
@@ -234,6 +236,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| Deep inside an Arctic mountain, humanity is storing the future of food (Svalbard Global Seed Vault) | `seedvault_short/` | 71.0 s | delivered 2026-12-23 |
 | The Mediterranean Sea dried up into a desert of salt (Messinian salinity crisis, the Gibraltar flood) | `mediterranean_short/` | 68.9 s | delivered 2026-12-22 |
 | The Taj Mahal should have sunk into the ground (how it was built: wells, brick core, double dome) | `taj_short/` | 71.5 s | delivered 2026-12-22 |
 | It wasn't resonance that tore this bridge apart (Tacoma Narrows, 1940; promotes the long video) | `tacoma_short/` | 70.6 s | delivered 2026-12-22 |
