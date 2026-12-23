@@ -20,8 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
-FAST = {"dive", "home", "spill"}                      # heavy motion blur (up to 8 samples): 1.5 x supersampling is enough
-PIECE, SPLIT = 110, {"home": 3, "pouch": 8}                       # frames in a piece; shots that need more pieces than that gives
+FAST = {"turn", "home", "stalk1", "copy", "sink", "wild1"}     # soft backgrounds and motion blur: 1.5 x supersampling is enough
+PIECE, SPLIT = 90, {}                                  # frames in a piece; shots that need more pieces than that gives
 
 
 def pieces() -> list:

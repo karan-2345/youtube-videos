@@ -10,6 +10,9 @@ crop = [int(v) for v in os.environ["CROP"].split(",")] if os.environ.get("CROP")
 ims = []
 for f in files:
     im = Image.open(f).convert("RGB")
+    if os.environ.get("BAND"):                      # where the captions will sit, and the lowest line for labels
+        d = ImageDraw.Draw(im, "RGBA"); k = im.width / 1080
+        d.rectangle([90 * k, 1330 * k, 990 * k, 1470 * k], fill=(20, 12, 8, 120), outline=(255, 255, 255, 160)); d.line([0, 1625 * k, 1080 * k, 1625 * k], fill=(255, 255, 255, 90))
     if crop:
         im = im.crop((crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3]))
     ims.append(im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS))

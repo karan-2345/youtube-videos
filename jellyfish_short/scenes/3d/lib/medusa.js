@@ -101,7 +101,7 @@ class Grid {
 let order = 0;
 export class Medusa {
   constructor({ nt = 84, hi = true, seed = 1, R = 1.95, H = 3.9, tl = 4.6, eggs = false } = {}) {
-    Object.assign(this, { nt, seed, R, H, tl, hi }); const r = this.rand = mulberry(seed * 97 + 5); this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body);
+    Object.assign(this, { nt, seed, R, H, tl, hi }); const r = this.rand = mulberry(seed * 97 + 5); this.group = new THREE.Group(); this.group.userData.med = this; this.body = new THREE.Group(); this.group.add(this.body);
     this.U = { uDens: { value: 1 }, uMilk: { value: 0 }, uC: { value: 0 }, uAlpha: { value: 1 }, uWound: { value: 0 }, uStarve: { value: 0 }, uBallK: { value: 0 }, uWarmK: { value: 1 }, uSeed: { value: seed } };
     const nu = hi ? 72 : 30, np = hi ? 144 : 56, NV = hi ? 8 : 4; this.NV = NV; const o = this.order = (order += 10) % 40;
     this.outer = new Grid(nu, np, [bellMaterial(this.U, false, THREE.BackSide), bellMaterial(this.U, false, THREE.FrontSide)], [o + 1, o + 5]);
@@ -157,7 +157,7 @@ export class Medusa {
     const U = this.U; U.uDens.value = S.dens; U.uMilk.value = S.milk; U.uC.value = S.c; U.uWound.value = S.wound; U.uStarve.value = S.starve; U.uBallK.value = S.ball; U.uWarmK.value = S.man * (1 - S.starve); void q2;
   }
   /** simulate the tentacles for pose(t) on [t0, t1] (a second or two of run-in before it); opts: floor(x, z), pre, stiff, drag, sink */
-  clip(pose, t0, t1, { pre = 1.6, floor = null, stiff = 1, drag = 0.90, sink = 0.5, flow = null, jet = 1 } = {}) {
+  clip(pose, t0, t1, { pre = 1.6, floor = null, stiff = 1, drag = 0.93, sink = 0.5, flow = null, jet = 1, ftl = 0.9 } = {}) {
     const { nt, nodes: n, TT } = this, FS = 60, SUB = 4, dt = 1 / (FS * SUB), N = Math.ceil((t1 - t0) * FS) + 2, buf = new Float32Array(N * nt * n * 3), p = new Float32Array(nt * n * 3), o = new Float32Array(nt * n * 3);
     const M = new THREE.Matrix4(), a = [0, 0, 0], b = [0, 0, 0], v = new THREE.Vector3(), d = new THREE.Vector3(), ax = new THREE.Vector3(), ce = new THREE.Vector3(); let first = true, cp = 0;
     const steps0 = -Math.round(pre * FS * SUB), steps1 = N * SUB;
@@ -174,11 +174,12 @@ export class Medusa {
           const j = base + k * 3; let vx = (p[j] - o[j]) * drag, vy = (p[j + 1] - o[j + 1]) * drag, vz = (p[j + 2] - o[j + 2]) * drag; o[j] = p[j]; o[j + 1] = p[j + 1]; o[j + 2] = p[j + 2]; vy -= sink * sc * dt * dt * 12; if (fl) { vx += fl.x * dt * 0.1; vy += fl.y * dt * 0.1; vz += fl.z * dt * 0.1; }
           if (cd > 0 && jet) { const qx = p[j] - ce.x, qy = p[j + 1] - ce.y, qz = p[j + 2] - ce.z, al = -(qx * ax.x + qy * ax.y + qz * ax.z), rr = qx * qx + qy * qy + qz * qz - al * al, f = al > 0 ? cd * dt * 0.10 * sc * jet * Math.exp(-rr / (sc * sc * 3.2)) * Math.exp(-al / (sc * 5)) : 0; vx -= ax.x * f; vy -= ax.y * f; vz -= ax.z * f; }
           vx += 0.00014 * sc * Math.sin(t * 1.3 + k * 0.6 + T.o); vz += 0.00014 * sc * Math.cos(t * 1.1 + k * 0.5 + T.o * 2);
-          let ex = p[j] + vx - px, ey = p[j + 1] + vy - py, ez = p[j + 2] + vz - pz, e = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6; ex /= e; ey /= e; ez /= e;
+          const gx = p[j] + vx, gy = p[j + 1] + vy, gz = p[j + 2] + vz; let ex = gx - px, ey = gy - py, ez = gz - pz, e = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6; ex /= e; ey /= e; ez /= e;
           // stiffness towards the last segment's direction, turned a little by the tentacle's own curl
           const cv = Math.cos(cs), sv = Math.sin(cs), kx = d.y * dz - d.z * dy, ky = d.z * dx - d.x * dz, kz = d.x * dy - d.y * dx; const wx = dx * cv + kx * sv, wy = dy * cv + ky * sv, wz = dz * cv + kz * sv, ks = stiff * (0.19 + 0.34 * Math.exp(-(k - 1) / 2));
           ex += (wx - ex) * ks; ey += (wy - ey) * ks; ez += (wz - ez) * ks; e = 1 / Math.sqrt(ex * ex + ey * ey + ez * ez); ex *= e; ey *= e; ez *= e;
           px += ex * l; py += ey * l; pz += ez * l; if (floor) { const h = floor(px, pz) + 0.05 * sc; if (py < h) py = h; }
+          if (k > 1) { o[j - 3] += ftl * (px - gx); o[j - 2] += ftl * (py - gy); o[j - 1] += ftl * (pz - gz); }
           p[j] = px; p[j + 1] = py; p[j + 2] = pz; dx = ex; dy = ey; dz = ez;
         }
       }
@@ -195,13 +196,13 @@ export class Medusa {
         const T = TT[i]; for (let k = 0; k < n * 3; k++) X[k + 3] = B[b0 + i * n * 3 + k] * (1 - fr) + B[b1 + i * n * 3 + k] * fr;
         for (let ps2 = 0; ps2 < 3; ps2++) for (let k = 6; k < n * 3; k++) X[k] += 0.25 * (X[k - 3] - 2 * X[k] + X[k + 3]);
         for (let c = 0; c < 3; c++) { X[c] = 2 * X[3 + c] - X[6 + c]; X[(n + 1) * 3 + c] = 2 * X[n * 3 + c] - X[(n - 1) * 3 + c]; }
-        let nx = Math.cos(T.ph), ny = 0, nz = Math.sin(T.ph); const cut = S.wound > 0.5 && Math.abs(((T.ph - 5.35 + Math.PI + TAU) % TAU) - Math.PI) < 0.56 ? 0.02 : 1;
+        let nx = Math.cos(T.ph), ny = 0, nz = Math.sin(T.ph); const cut = S.wound > 0.5 && Math.abs(((T.ph - 5.35 + Math.PI + TAU) % TAU) - Math.PI) < 0.56 ? 0.02 : 1, yg = S.young ? (i % Math.round(nt / 8) === 0 ? 1 : Math.max(0.001, ss(0.10 + 0.7 * ((i * 0.618) % 1), 0.30 + 0.7 * ((i * 0.618) % 1), 1 - S.young))) : 1;
         for (let a = 0; a <= SG; a++) {
           const s = a / SG, sl = s < 0.34 ? s / 0.34 * 0.085 : 0.085 + (s - 0.34) * (1 - 0.085) / 0.66, g = sl * (n - 1), k = Math.min(n - 2, Math.floor(g)), u = g - k, u2 = u * u, u3 = u2 * u, q = k * 3; const w0 = -0.5 * u3 + u2 - 0.5 * u, w1 = 1.5 * u3 - 2.5 * u2 + 1, w2 = -1.5 * u3 + 2 * u2 + 0.5 * u, w3 = 0.5 * u3 - 0.5 * u2, d0 = -1.5 * u2 + 2 * u - 0.5, d1 = 4.5 * u2 - 5 * u, d2 = -4.5 * u2 + 4 * u + 0.5, d3 = 1.5 * u2 - u;
           const x = X[q] * w0 + X[q + 3] * w1 + X[q + 6] * w2 + X[q + 9] * w3, y = X[q + 1] * w0 + X[q + 4] * w1 + X[q + 7] * w2 + X[q + 10] * w3, z = X[q + 2] * w0 + X[q + 5] * w1 + X[q + 8] * w2 + X[q + 11] * w3;
           let tx = X[q] * d0 + X[q + 3] * d1 + X[q + 6] * d2 + X[q + 9] * d3, ty = X[q + 1] * d0 + X[q + 4] * d1 + X[q + 7] * d2 + X[q + 10] * d3, tz = X[q + 2] * d0 + X[q + 5] * d1 + X[q + 8] * d2 + X[q + 11] * d3, l = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1); tx *= l; ty *= l; tz *= l;
           const dn = nx * tx + ny * ty + nz * tz; nx -= dn * tx; ny -= dn * ty; nz -= dn * tz; l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l; const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
-          const rad = r0 * T.rad * cut * ((0.62 + 1.35 * Math.exp(-(((sl - 0.030) / 0.024) ** 2))) * (1 - 0.62 * sl) + (this.hi ? 0.10 * Math.sin(sl * 150 + i) * (sl > 0.08 ? 1 : 0) : 0) + 0.22 * Math.exp(-(((sl - 0.975) / 0.02) ** 2))) * (a === SG ? 0.05 : a === 0 ? 0.6 : 1);
+          const rad = r0 * T.rad * cut * yg * ((0.62 + 1.35 * Math.exp(-(((sl - 0.030) / 0.024) ** 2))) * (1 - 0.62 * sl) + (this.hi ? 0.10 * Math.sin(sl * 150 + i) * (sl > 0.08 ? 1 : 0) : 0) + 0.22 * Math.exp(-(((sl - 0.975) / 0.02) ** 2))) * (a === SG ? 0.05 : a === 0 ? 0.6 : 1);
           for (let b = 0; b <= K; b++) { const an = b / K * TAU, ca = Math.cos(an), sa = Math.sin(an), j = ((i * (SG + 1) + a) * (K + 1) + b) * 3, ox = nx * ca + bx * sa, oy = ny * ca + by * sa, oz = nz * ca + bz * sa; P[j] = x + ox * rad; P[j + 1] = y + oy * rad; P[j + 2] = z + oz * rad; Nn[j] = ox; Nn[j + 1] = oy; Nn[j + 2] = oz; }
         }
       }

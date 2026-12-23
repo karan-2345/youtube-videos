@@ -71,3 +71,8 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 .ink { color: var(--ink); }
 .plq { padding: 14px 34px 18px; border-radius: 4px; background: rgba(58, 35, 20, 0.90); color: var(--ink); text-shadow: none; border-top: 3px solid rgba(236, 226, 210, 0.85); border-bottom: 3px solid rgba(236, 226, 210, 0.85); }
 .plq i { font-style: normal; display: block; font-size: 46px; line-height: 1.1; letter-spacing: 0.02em; margin-top: 8px; color: #E6D7C3; }
+
+/* the Jellyfish Short */
+.tdf { font-size: 68px; letter-spacing: -0.01em; padding: 12px 24px 16px; }
+.tdf i { font-size: 38px; }
+.hk { font-size: 118px; }

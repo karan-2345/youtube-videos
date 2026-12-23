@@ -1,8 +1,8 @@
 """
-tools/sfx.py -- synthesized sound effects (numpy/scipy only, no samples) and the cue sheet that places them (Taj Mahal).
+tools/sfx.py -- synthesized sound effects (numpy/scipy only, no samples) and the cue sheet that places them (Jellyfish).
 
 Everything is placed on the measured word times (renders/cache/scene.json "anchors") and on the cut list ("shots").
-Beds (the river, open air, the building site, the night crowd) follow the shots; events land on their words.
+Beds (the sea from inside, the garden, the lab) follow the shots; events land on their words.
 
     render_track(total_s) -> mono float32 at SR
 """
@@ -1265,112 +1265,143 @@ def shutter(seed=1):
     return _norm(x, 0.5)
 
 
+# ---------------------------------------------------------------- the Jellyfish Short
+def under(seed=1, dur=6.0, deep=1.0):
+    """Inside the sea: a dark slow rumble that breathes, and far-off small bubbles."""
+    r = np.random.default_rng(seed); n, t = _t(dur)
+    x = _norm(_bp(r.normal(0, 1, n), 38, 190 * deep), 0.4)
+    x *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.21 * t + r.uniform(0, 6)); x += 0.10 * _norm(_bp(r.normal(0, 1, n), 420, 1200), 1) * (0.4 + 0.6 * np.sin(np.pi * 0.13 * t + 1) ** 2)
+    for _ in range(int(dur * 0.8)):
+        i = int(r.uniform(0, max(0.05, dur - 0.3)) * SR); m = min(int(0.22 * SR), n - i); tt = np.arange(m) / SR; f = r.uniform(280, 620)
+        x[i:i + m] += 0.07 * np.sin(_glide(f, f * 1.7, tt, 0.07)) * np.minimum(1, tt / 0.01) * np.exp(-tt / 0.05)
+    k = int(min(0.25, dur / 4) * SR); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k)
+    return _norm(x, 0.5)
+
+
+def stroke(seed=1, big=1.0):
+    """One beat of the bell: water squeezed out, softly, and the bell filling again."""
+    r = np.random.default_rng(seed); n, t = _t(1.0)
+    w = _bp(r.normal(0, 1, n), 90, 640 / big); x = _norm(w, 1) * (np.exp(-((t - 0.16) / 0.085) ** 2) + 0.28 * np.exp(-((t - 0.58) / 0.16) ** 2))
+    x += 0.7 * np.sin(_glide(92 / big, 48 / big, t, 0.12)) * np.exp(-((t - 0.17) / 0.10) ** 2)
+    return _fade(_norm(x, 0.5))
+
+
+def turnback(seed=1, dur=1.0):
+    """Time running backwards: glassy notes that swell and stop, falling in pitch, over a pulled-in breath."""
+    r = np.random.default_rng(seed); n, t = _t(dur); x = np.zeros(n)
+    for k, f in enumerate((1318.5, 987.8, 784.0, 659.3, 493.9)):
+        a = dur * (0.10 + 0.20 * k); m = int(min(0.42 * dur, 0.6) * SR); e0 = int(a * SR); i = max(0, e0 - m); tt = np.arange(e0 - i) / SR; u = tt / max(tt[-1], 1e-3)
+        x[i:e0] += (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt)) * u ** 3 * np.minimum(1, (tt[-1] - tt) / 0.006)
+    u = t / dur; x = _norm(x, 0.35) + 0.5 * _norm(_bp(r.normal(0, 1, n), 240, 1800), 1) * u ** 2.2 * np.minimum(1, (dur - t) / 0.03)
+    return _fade(_norm(x, 0.5), 0.01)
+
+
+def gulp(seed=1):
+    """A fish strikes: a rush of water, the snap of the jaws, a deep swallow."""
+    r = np.random.default_rng(seed); n, t = _t(1.1)
+    x = _norm(_bp(r.normal(0, 1, n), 160, 2100), 1) * np.exp(-((t - 0.20) / 0.075) ** 2) * 0.8
+    c = np.clip(t - 0.27, 0, None); on = t >= 0.27
+    x += on * (_hp(r.normal(0, 1, n), 900) * np.exp(-c / 0.006) * 0.30 + np.sin(2 * np.pi * 210 * c) * np.exp(-c / 0.03) * 0.8)
+    x += on * np.sin(_glide(150, 44, c, 0.09)) * np.exp(-c / 0.20) * 1.1
+    return _fade(_norm(x, 0.55))
+
+
+def signal(seed=1, dur=1.4, rate=1.15):
+    """A nerve at work: quick soft ticks that run outwards, each with a small glassy tail."""
+    r = np.random.default_rng(seed); n, t = _t(dur); x = np.zeros(n); k = 0
+    while k / rate < dur - 0.2:
+        for j in range(7):
+            i = int((k / rate + 0.055 * j) * SR); m = min(int(0.16 * SR), n - i)
+            if m <= 0:
+                continue
+            tt = np.arange(m) / SR; f = 520 * 1.17 ** j; x[i:i + m] += (np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.028) + 0.25 * _hp(r.normal(0, 1, m), 3000) * np.exp(-tt / 0.003)) * (1 - 0.10 * j)
+        k += 1
+    return _fade(_norm(x, 0.45))
+
+
 SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name not in
           ("butter", "sosfilt", "render_track", "cue_sheet", "Path")}
 
 
 def cue_sheet() -> list:
-    """[t, sound, dB, seed, kwargs] for every effect (Seed Vault)."""
+    """[t, sound, dB, seed, kwargs] for every effect (Jellyfish)."""
     d = json.loads(SCENE.read_text())
     A, D = d["anchors"], d["duration"]
     S = {n: t for n, t in d["shots"]["cuts"]}
     C = []
     add = lambda t, name, db=0.0, seed=1, **kw: C.append([t, name, db, seed, kw])
-    # ---- the hook: over the snow to the door, in through the mountain, through the frozen door. The wind of the last
-    #      shot runs on into the first (whatever passes the end wraps onto the start).
-    add(S["home"] - 0.2, "gale", -8, 1, dur=D - S["home"] + 1.9, whistle=0.6)
-    add(0.05, "whoosh", -10, 1, dur=1.4, lo=120, hi=1900)
-    add(0.72, "vaultdoor", -7, 1, dur=1.5)
-    add(1.45, "hum", -15, 1, dur=2.6)
-    add(1.55, "whoosh", -8, 2, dur=1.7, lo=90, hi=1500)
-    add(2.35, "rise", -13, 1, dur=1.0)
-    add(2.80, "vaultdoor", -4, 2, dur=1.3)
-    add(2.84, "boom", -9, 1)
-    add(3.05, "freeze", -13, 1, dur=1.2)
-    add(S["spill"] - 0.08, "seeds", -5, 1, dur=1.45, rate=340.0, size=1.2)
-    add(S["spill"], "thud", -12, 1)
-    # ---- the vault from outside, and its hall
-    add(S["wide"] - 0.1, "gale", -10, 2, dur=2.4, whistle=0.8)
-    add(A["doomsday"] - 0.30, "boom", -8, 2)
-    add(A["vaultw"] - 0.05, "lampon", -16, 1)
-    add(S["hall"] - 0.2, "whoosh", -12, 3, dur=1.1)
-    add(S["hall"], "hum", -14, 2, dur=S["wither"] - S["hall"])
-    add(A["million"] - 0.1, "thud", -9, 2)
-    add(A["million"], "shimmer", -15, 1, dur=2.0)
-    # ---- the ear that turns to dust
-    add(S["wither"] - 0.05, "wind", -15, 1, dur=S["banks"] - S["wither"] + 0.3)
-    add(A["croplost"] - 0.35, "crackle", -12, 1, dur=2.4)
-    add(A["croplost"] - 0.25, "exhale", -12, 1, dur=2.4)
-    add(A["nobody"] - 0.05, "dim", -12, 1, dur=1.3)
-    # ---- a seed bank: war, flood, fire
-    add(S["banks"] - 0.15, "whoosh", -14, 4, dur=0.9)
-    add(S["banks"] + 0.2, "outdoors", -24, 1, dur=S["shell"] - S["banks"])
-    add(A["thousand"] - 0.1, "clink", -14, 1); add(A["banks"] - 0.3, "clink", -16, 2)
-    add(A["war"] - 0.55, "inhale", -11, 1, dur=0.6)
-    add(A["war"] - 0.02, "boom", -2, 3); add(A["war"], "burst", -5, 1); add(A["war"] + 0.05, "rubble", -8, 1, dur=1.4)
-    for j in range(7):
-        add(A["war"] + 0.06 + 0.075 * j, "clink", -9 - j % 3, 10 + j)
-    add(S["drown"] - 0.03, "bigsplash", -5, 1, big=1.0); add(S["drown"], "waves", -6, 1, dur=1.2)
-    add(S["burn"] - 0.03, "whoomp", -7, 1); add(S["burn"], "crackle", -8, 2, dur=1.0); add(S["burn"], "roar", -11, 1, dur=1.0)
-    # ---- the globe: a breath of silence, then the seeds fly in from everywhere
-    add(S["globe"] - 0.05, "boom", -9, 4)
-    add(S["globe"], "space", -16, 1, dur=S["pouch"] - S["globe"])
-    add(A["y2008"] - 0.1, "thud", -11, 3)
-    add(A["norway"] - 0.05, "blip", -16, 1, f=587.3)
-    for j in range(16):
-        add(A["backup"] - 0.3 + 0.16 * j, "blip", -20 + (j % 3), 20 + j, f=[587.3, 698.5, 880.0, 1046.5, 1174.7][(j * 3) % 5])
-    add(A["backup"] - 0.2, "whoosh", -10, 5, dur=2.0, lo=160, hi=2400)
-    add(A["island"] + 0.1, "chime", -11, 1, f0=880.0)
-    add(A["halfway"] - 0.1, "rise", -14, 2, dur=1.2)
-    add(A["pole"] + 0.05, "chime", -11, 2, f0=1174.7)
-    # ---- dried, sealed, frozen
-    add(S["pouch"] - 0.1, "hum", -24, 5, dur=S["grain"] - S["pouch"] + 0.2); add(S["grain"] - 0.1, "wind", -23, 6, dur=S["cutaway"] - S["grain"] + 0.2)
-    add(S["pouch"] - 0.05, "seeds", -5, 2, dur=1.45, rate=260.0, size=0.85)
-    add(A["sealed"] - 0.42, "motor", -16, 1, dur=0.45)
-    add(A["sealed"] - 0.02, "shutter", -4, 1)
-    add(A["foil"] - 0.02, "rustle", -14, 1, dur=0.6)
-    add(A["minus"] - 0.45, "freeze", -5, 2, dur=2.0)
-    add(A["minus"] - 0.1, "crystal", -12, 1, dur=2.2)
-    add(S["grain"] - 0.1, "slowheart", -5, 1, dur=2.9)
-    add(A["slows"], "icecrack", -13, 1)
-    add(A["life"] + 0.3, "freeze", -11, 3, dur=1.4)
-    for j in range(12):
-        add(A["life"] + 1.1 + 0.155 * j, "tick", -15 + 0.3 * j, 30 + j % 4)
-    add(A["sprout"] - 0.15, "stretch", -8, 1, dur=1.3); add(A["sprout"] - 0.05, "shimmer", -11, 2, dur=2.0); add(A["thousandy"] - 0.05, "chime", -11, 3, f0=1174.7)
-    # ---- the power fails; the rock keeps the cold
-    add(S["cutaway"] - 0.1, "hum", -11, 3, dur=A["failed"] - S["cutaway"] + 0.15)
-    add(A["failed"] - 0.05, "powerdown", -2, 1, dur=2.4)
-    add(A["frozen1"] - 0.05, "wind", -15, 2, dur=S["once"] - A["frozen1"])
-    for j, w in enumerate(("frozen1", "mountain2", "frozen2")):
-        add(A[w] - 0.05, "icecrack", -9 - j, 5 + j)
-    add(A["mountain2"] - 0.1, "groan", -12, 1, dur=2.4, f=34.0)
-    add(A["mountain2"], "crystal", -13, 2, dur=2.4)
-    # ---- it has worked once
-    add(S["once"], "hum", -17, 4, dur=S["aleppo"] - S["once"])
-    add(A["worked"] - 0.1, "drag", -14, 1, dur=1.1); add(A["worked"] - 0.12, "clunk", -13, 1)
-    add(S["aleppo"] - 0.05, "boom", -7, 5); add(S["aleppo"], "wind", -13, 3, dur=S["fetch"] - S["aleppo"])
-    add(A["warcut"] + 0.55, "boom", -13, 6); add(A["warcut"] + 1.5, "boom", -15, 7); add(S["aleppo"], "crackle", -14, 3, dur=3.6)
-    add(S["fetch"] - 0.03, "trolley", -4, 1, dur=S["regrow"] - S["fetch"] + 0.05)
-    for j in range(4):
-        add(S["fetch"] + 0.20 + 0.48 * j, "step", -11, 40 + j)
-    add(S["regrow"] - 0.1, "stretch", -8, 2, dur=1.5); add(S["regrow"], "rustle", -10, 2, dur=1.4); add(S["regrow"], "rise", -10, 3, dur=1.4); add(S["regrow"] + 0.3, "birds", -19, 1, dur=1.3)
-    add(S["fetch"] - 0.1, "hum", -17, 6, dur=S["thaw"] - S["fetch"] + 0.2); add(S["backin"] + 0.05, "drag", -10, 2, dur=A["back"] + 0.15 - S["backin"]); add(A["back"] + 0.24, "clunk", -7, 2); add(A["back"] + 0.25, "thud", -11, 4)
-    # ---- the thaw and the water
-    add(S["thaw"] - 0.05, "outdoors", -19, 2, dur=S["leak"] - S["thaw"])
-    for j in range(9):
-        add(S["thaw"] + 0.25 + 0.23 * j + 0.05 * (j % 3), "drip", -13 - j % 4, 50 + j)
-    add(S["leak"] - 0.05, "slosh", -8, 1, dur=1.6); add(S["leak"], "waves", -7, 3, dur=2.3, big=0.7); add(A["ran"] - 0.1, "bigsplash", -12, 2, big=0.6); add(A["ran"] + 0.4, "slosh", -11, 2, dur=1.3)
-    add(A["ran"] + 0.75, "freeze", -5, 4, dur=1.4); add(A["tunnelw"] - 0.05, "icecrack", -10, 9)
-    # ---- the new lining, ring by ring
-    t = S["lining"] + 0.12; j = 0
-    while t < A["keep"] + 0.15:
-        add(t, "clunk", -9 - (j % 2) * 2, 60 + j % 6); add(t, "clang", -21, 60 + j % 5); t += 0.145; j += 1
-    add(A["keep"] + 0.2, "boom", -7, 8)
-    # ---- the worst day, and the first harvest after it
-    add(S["storm"] - 0.05, "gale", -11, 3, dur=S["harvest1"] - S["storm"] + 0.2, whistle=0.9)
-    add(S["storm"] + 0.25, "boom", -12, 9); add(S["storm"], "crackle", -13, 4, dur=2.0)
-    add(S["harvest1"] - 0.1, "stretch", -7, 3, dur=1.7); add(S["harvest1"], "rustle", -9, 3, dur=1.6); add(S["harvest1"] - 0.05, "rise", -9, 4, dur=1.6); add(A["harvest"] - 0.1, "shimmer", -11, 3, dur=1.9); add(S["harvest1"] + 0.4, "birds", -18, 2, dur=1.6)
-    add(S["home"] - 0.25, "whoosh", -16, 6, dur=1.1, lo=140, hi=2000)
+    PT = 1.15
+    # ---- the last shot runs on into the first: one bed of sea under both (what passes the end wraps onto the start)
+    add(S["home"] - 0.1, "under", -9, 1, dur=D - S["home"] + S["nailcu"] + 0.2)
+    for k in range(-3, 2):                                          # the hero's own strokes, on its own clock
+        add((D if k < 0 else 0) + k * PT - 0.02 + (0.02 if k == 0 else 0), "stroke", -6, 1 + (k + 3) % 3)
+    add(A["ret"] - 0.18, "turnback", -4, 1, dur=1.0); add(A["ret"] + 0.05, "squelch", -9, 1, dur=0.7); add(A["ret"] + 0.25, "whoosh", -12, 1, dur=0.9, lo=90, hi=1100)
+    add(A["earlier"] + 0.10, "thud", -9, 1); add(A["earlier"] + 0.10, "blorp", -10, 1)
+    add(A["stage"] - 0.10, "stretch", -7, 1, dur=1.1); add(A["life"] - 0.10, "shimmer", -11, 1, dur=1.4); add(A["life"], "chime", -13, 1, f0=987.8)
+    # ---- the drop on the nail
+    add(S["nailcu"] - 0.02, "drip", -4, 1); add(S["nailcu"] + 0.30, "drip", -12, 2); add(A["nail"] - 0.05, "glass", -16, 1, f=784.0, dur=2.0); add(A["finger"], "drip", -13, 3)
+    # ---- hurt, starving, old
+    add(S["three"] - 0.1, "under", -10, 2, dur=S["flutter"] - S["three"] + 0.2)
+    add(A["hurt"] - 0.05, "thud", -8, 2); add(A["hurt"] - 0.02, "slap", -14, 1); add(A["starving"] - 0.05, "exhale", -10, 1, dur=1.1); add(A["old"] - 0.05, "groan", -13, 1, dur=1.4, f=62.0)
+    for k in range(3):
+        add(S["three"] + 0.35 + 0.95 * k, "stroke", -14, 4 + k)
+    add(A["doesnt"] - 0.1, "dim", -9, 1, dur=1.5)
+    add(A["because1"] - 0.15, "turnback", -7, 2, dur=0.9)
+    for t, f in ((A["because1"] + 0.30, 659.3), (A["start"] + 0.15, 784.0), (A["start"] + 0.62, 987.8), (A["again1"] - 0.10, 1318.5)):
+        add(t, "pop", -12, 1); add(t, "chime", -10, 3, f0=f)
+    # ---- the butterfly
+    add(S["flutter"] - 0.1, "outdoors", -17, 1, dur=S["stalk1"] - S["flutter"] + 0.1); add(S["flutter"], "birds", -21, 1, dur=2.6)
+    for k in range(4):
+        add(S["flutter"] + 0.10 + 0.42 * k, "flap", -14, 1 + k)
+    add(A["torn"] - 0.05, "rustle", -9, 1, dur=0.6)
+    add(A["fold"] - 0.15, "rustle", -7, 2, dur=1.1); add(A["fold"] - 0.05, "turnback", -7, 3, dur=1.2); add(A["fold"] + 0.75, "squelch", -10, 2, dur=0.6)
+    add(A["turnb"] - 0.05, "squelch", -8, 3, dur=0.9); add(A["turnb"], "rise", -13, 1, dur=1.0)
+    for k in range(6):
+        add(A["cater"] + 0.02 + 0.11 * k, "step", -18, 10 + k)
+    # ---- most jellyfish: polyp, bud, young, grown, eggs, the end
+    add(S["stalk1"] - 0.1, "under", -9, 3, dur=S["inball"] - S["stalk1"] + 0.1)
+    add(A["polyp1"] - 0.1, "chime", -13, 5, f0=493.9); add(A["buds1"] - 0.35, "stretch", -10, 2, dur=0.9); add(A["buds1"] - 0.02, "blip", -15, 1, f=587.3)
+    add(A["young"] - 0.12, "pop", -4, 2); add(A["young"] - 0.10, "bubbles", -11, 1, dur=1.0, count=10); add(A["young"], "chime", -12, 6, f0=659.3)
+    for k in range(3):
+        add(A["young"] + 0.45 + 0.62 * k, "stroke", -12, 7 + k, big=0.7)
+    add(A["growup"] - 0.30, "rise", -9, 2, dur=1.1); add(A["growup"] + 0.05, "chime", -12, 7, f0=784.0)
+    add(A["breed"] - 0.10, "bubbles", -8, 2, dur=1.3, count=26); add(A["breed"], "shimmer", -14, 2, dur=1.2)
+    add(A["die2"] - 0.12, "dim", -5, 2, dur=1.2); add(A["die2"], "boom", -13, 1)
+    # ---- this one, backwards
+    add(A["thisone"] - 0.10, "chime", -10, 8, f0=784.0); add(A["back"] - 0.25, "turnback", -4, 4, dur=1.3)
+    add(A["sinks"] - 0.10, "whoosh", -11, 3, dur=1.2, lo=80, hi=900); add(A["floor2"] - 0.12, "thud", -9, 3); add(A["floor2"] - 0.05, "brush", -14, 1, dur=0.4)
+    add(A["pulls"] - 0.05, "turnback", -7, 5, dur=1.0); add(A["pulls"], "squelch", -8, 4, dur=0.8); add(A["tent"], "slide", -13, 1, dur=0.8)
+    add(A["shrinks"] - 0.05, "squelch", -7, 5, dur=0.9); add(A["shrinks"] + 0.2, "melt", -10, 1, dur=1.2); add(A["ball"] - 0.05, "blorp", -6, 2)
+    for t in (S["root"] + 0.10, A["days"], A["roots"] - 0.10):       # day 1, 2, 3
+        add(t, "tick", -4, 1); add(t, "thud", -14, 4)
+    add(S["root"], "tlapse", -17, 1, dur=S["inball"] - S["root"], rate=5.0)
+    add(A["roots"] - 0.35, "stretch", -7, 3, dur=1.3); add(A["roots"], "crackle", -17, 1, dur=1.0); add(A["becomes"], "rise", -8, 3, dur=1.0); add(A["polyp2"] - 0.05, "chime", -8, 9, f0=987.8); add(A["polyp2"], "shimmer", -12, 3, dur=1.2)
+    # ---- inside the ball
+    add(S["inball"] - 0.05, "inhale", -9, 1, dur=1.0); add(S["inball"] + 0.80, "whoomp", -6, 1); add(S["inball"] + 0.5, "hum", -15, 1, dur=S["copy"] - S["inball"] - 0.6)
+    add(A["change"] - 0.15, "shimmer", -9, 4, dur=1.6); add(A["change"] - 0.1, "swirl", -12, 1, dur=1.6)
+    for k in range(3):                                              # the muscle twitches at 5.2 rad/s
+        add(A["acell"] + 0.30 + 1.2083 / 2 * k, "pulse", -9, 1)
+    add(A["could"] - 0.05, "melt", -7, 2, dur=0.9); add(A["nerve"] - 0.15, "stretch", -6, 4, dur=1.1)
+    add(A["scient"] - 0.12, "signal", -7, 1, dur=S["copy"] - A["scient"] + 0.1); add(A["trans"] - 0.20, "boom", -9, 2); add(A["trans"], "glass", -13, 2, f=659.3, dur=1.8)
+    # ---- copies
+    add(S["copy"] - 0.1, "under", -10, 4, dur=S["dish"] - S["copy"] + 0.2)
+    for k in range(14):
+        add(A["buds2"] - 0.05 + 0.13 * k, "pop", -7 - k % 3, 20 + k); add(A["buds2"] - 0.05 + 0.13 * k, "blip", -18, 1, f=[659.3, 784.0, 987.8, 1174.7, 1318.5][(k * 2) % 5])
+    add(A["buds2"] + 0.3, "bubbles", -11, 3, dur=2.0, count=30)
+    # ---- the lab: ten brush strokes on the card
+    add(S["dish"] - 0.05, "outdoors", -22, 2, dur=S["wild1"] - S["dish"]); add(S["dish"], "clink", -14, 1); add(S["dish"] + 0.35, "drip", -13, 4); add(A["labw"], "glass", -17, 3, f=587.3, dur=1.6)
+    a, b = A["japan"] + 0.05, A["twoy"] + 0.30
+    for k in range(10):                                             # cyc(t) = 10 u^1.30
+        t = a + (b - a) * (k / 10) ** (1 / 1.30); add(t + 0.02, "brush", -3 - (k % 2), 30 + k, dur=0.26); add(t + 0.02, "tick", -13, 1)
+    add(A["japan"], "tlapse", -17, 2, dur=b - a, rate=7.0); add(b, "chime", -9, 10, f0=1174.7)
+    # ---- not immortal
+    add(S["wild1"] - 0.1, "under", -7, 5, dur=S["home"] - S["wild1"] + 0.2, deep=0.8); add(A["doesnt2"] - 0.05, "boom", -9, 3)
+    for k in range(3):
+        add(S["wild1"] + 0.4 + PT * k, "stroke", -11, 1 + k)
+    add(A["wild"] - 0.55, "groan", -10, 2, dur=1.6, f=38.0); add(A["eaten"] - 0.95, "whoosh", -6, 4, dur=1.0, lo=60, hi=1300); add(A["eaten"] - 0.28, "gulp", 1, 1); add(A["eaten"] + 0.05, "bubbles", -8, 4, dur=0.9, count=22)
+    add(S["sick"] - 0.02, "dim", -8, 3, dur=1.6); add(A["ill"], "exhale", -13, 2, dur=1.5)
+    # ---- home: the others drift by
+    add(S["home"] - 0.15, "whoosh", -13, 5, dur=1.6, lo=70, hi=900); add(A["older"] - 0.2, "shimmer", -17, 5, dur=1.4)
     return C
 
 
