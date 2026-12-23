@@ -183,7 +183,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 ### Files and Git
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
-  refuses files over 100 MB: `tools/assemble.py` steps the crf up until each final is under 95 MB.
+  refuses files over 100 MB: `tools/assemble.py` uses crf 18, or two passes aimed at 92 MB when that is too big. Never `git add -A` while it runs.
 
 ## The library: what each Short built (reuse it)
 

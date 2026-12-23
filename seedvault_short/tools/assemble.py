@@ -12,6 +12,7 @@ Writes renders/final/
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -240,23 +241,31 @@ def assemble() -> dict:
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
     total = timing["frames"] / style.FPS
-    def enc(crf):
-        return ["-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-colorspace", "bt709",
-                "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", str(SR),
-                "-movflags", "+faststart"]
+    def enc(*rate):
+        return ["-c:v", "libx264", "-preset", "slow", *rate, "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+                "-color_primaries", "bt709", "-color_trc", "bt709"]
+    aud = ["-c:a", "aac", "-b:a", "256k", "-ar", str(SR), "-movflags", "+faststart"]
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
     outs = {}
-    # finals are committed, and GitHub refuses files over 100 MB: step the crf up until the file is under 95 MB
-    # (grain and dense glowing threads made this Short 106 MB at crf 18)
+    # finals are committed, and GitHub refuses files over 100 MB: crf 18 if that fits in 95 MB, else two passes at the
+    # bitrate that gives 92 MB (snow and grain: this Short is 200 MB at crf 18). TWO_PASS=1 skips the crf try.
     for suffix, vf in (("", f"subtitles={ass.relative_to(ROOT).as_posix()}:fontsdir=assets/fonts,{tag}"), ("_clean", tag)):
         out = FINAL / f"{NAME}{suffix}.mp4"
-        for crf in (18, 19, 20, 21, 22):
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), "-vf", vf,
-                            "-map", "0:v", "-map", "1:a", *enc(crf), "-t", f"{total:.4f}", str(out)], check=True, cwd=ROOT)
-            mb = out.stat().st_size / 1e6
-            print(f"    {out.name}: crf {crf}, {mb:.1f} MB")
-            if mb < 95:
-                break
+        tmp = ROOT / "renders" / f"_enc{suffix}.mp4"          # finished files only ever appear in renders/final
+        ff = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), "-vf", vf, "-t", f"{total:.4f}"]
+        maps, mb, how = ["-map", "0:v", "-map", "1:a"], 1e9, "crf 18"
+        if not os.environ.get("TWO_PASS"):
+            subprocess.run([*ff, *maps, *enc("-crf", "18"), *aud, "-fs", "95M", str(tmp)], check=True, cwd=ROOT)
+            mb = tmp.stat().st_size / 1e6
+        if mb > 94:                                           # -fs stopped it: too big
+            log, how = str(ROOT / "renders" / "_2pass"), "two passes"
+            rate = enc("-b:v", f"{int(92e6 * 8 / total - 262_000)}", "-passlogfile", log)
+            subprocess.run([*ff, "-map", "0:v", *rate, "-pass", "1", "-an", "-f", "null", "-"], check=True, cwd=ROOT)
+            subprocess.run([*ff, *maps, *rate, "-pass", "2", *aud, str(tmp)], check=True, cwd=ROOT)
+            for f in (ROOT / "renders").glob("_2pass*"):
+                f.unlink()
+        tmp.replace(out)
+        print(f"    {out.name}: {how}, {out.stat().st_size / 1e6:.1f} MB", flush=True)
         outs[suffix or "captioned"] = out
     silent = FINAL / f"{NAME}_silent.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(outs["_clean"]), "-map", "0:v", "-c", "copy", "-an",

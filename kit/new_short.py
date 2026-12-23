@@ -21,7 +21,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
-#   assemble.py  forest_short       steps the crf up until each final is under 95 MB (GitHub's 100 MB limit)
+#   assemble.py  seedvault_short    crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
 #   runtime.js   seedvault_short    ambient occlusion (look.ao) and async update(t), on top of taj_short's stencil buffer,
 #                                   gecko_short's cross-dissolve and depth of field, and tacoma_short's sepia grade
 #   render_shots.py  seedvault_short  the full render shot by shot (redo / skip / only a shot), each at its own quality
@@ -31,7 +31,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   overlay.css  seedvault_short    Gelasio Bold only (no Inter, no Archivo), with the brown title plaque (.plq)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "forest_short", "scenes/web/overlay.css": "seedvault_short", "scenes/web/runtime.js": "seedvault_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "seedvault_short", "tools/scan.py": "seedvault_short",
+BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "seedvault_short", "scenes/web/runtime.js": "seedvault_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "seedvault_short", "tools/scan.py": "seedvault_short",
         "tools/capture.js": "antikythera_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
@@ -121,6 +121,8 @@ def main():
     sub("tools/assemble.py", r"\b[a-z]+_short(?![a-z])", name)
     sub("tools/assemble.py", r"    (?:cuts = [^\n]*\n    )?drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
+    sub("tools/assemble.py", r"    (?:box|full) = \[[^\n]*\n", "")          # seedvault_short's extra music spans
+    sub("tools/assemble.py", r", box=box, full=full", "")
     sub("config/style.py", r'SCENE = "[A-Za-z]+"', f'SCENE = "{scene}"')
     sub("tools/tts.py", r"IPA_FIXES: dict\[str, str\] = \{.*?\}\n", "IPA_FIXES: dict[str, str] = {}\n")
     sub("tools/tts.py", r"SAY(?:: dict\[str, str\])? = \{.*?\}\n", "SAY: dict[str, str] = {}     # e.g. {\"1990\": \"nineteen ninety\"}\n")
