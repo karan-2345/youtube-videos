@@ -43,8 +43,8 @@ line or two as each stage finishes; send files only when they're final.
 - Plan the film as one joined-up story: each shot flows into the next by a camera move or a clean hard cut
   (`'cut@T'` in the camera keys), and frame 0 already moves and shows the promise.
 - Build the scene in `scenes/3d/<Scene>.js` (+ `lib/`). Reuse what the earlier Shorts built: see the library table in
-  `CLAUDE.md`. People always come from `tunguska_short/scenes/3d/lib/human.js` (never ball-and-stick figurines);
-  a named person up close gets `tesla_short/scenes/3d/lib/head.js`. Copy the NaN-safe `patch()` (`gecko_short`) and
+  `CLAUDE.md`. People (never ball-and-stick figurines) come from `quiet_short/scenes/3d/lib/person.js` in modern
+  dress, `tunguska_short/scenes/3d/lib/human.js` in period dress; faces up close from `quiet_short/.../head.js`. Copy the NaN-safe `patch()` (`gecko_short`) and
   the `opaque_fragment` clamp (`damascus_short`). For something only an archived Short has,
   `git show archive/<name>:<path>` (see "The archive" in `CLAUDE.md`).
 - Respect the safe areas in `CLAUDE.md` (top text, caption band, bottom labels, 3:4 crop).
