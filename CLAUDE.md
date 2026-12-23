@@ -49,6 +49,7 @@ python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.js
 python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
 node tools/capture.js preview 5 renders/preview/preview.mp4 3   # every 5th frame with the voice: cheapest whole-film check
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
+python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
@@ -170,7 +171,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with
   heavy motion blur that need less supersampling. (`tools/render.sh` queues even ranges, the older way.)
 - Before the full render, look at one still per shot **at full size (ss=2, 1:1 crops)**: contact sheets hide dotted
-  lines, bands and square sparkles.
+  lines, bands and square sparkles. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot).
+- Titles over a busy or pale picture go on the brown plaque (`.plq` in `seedvault_short/scenes/web/overlay.css`).
 - To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
   `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
 
