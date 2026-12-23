@@ -53,13 +53,13 @@ export function giMat(gi, { surf, head = '', vhead = '', vert = '', uniforms = {
         vec3 N = S.n, A, B; giL(vP, normalize(vN) * (gl_FrontFacing ? 1. : -1.), A, B); float on = onAt(vP.z) * uGain; A *= on; B *= on;
         vec3 E = giE(A, B, N) * S.ao;
         float ndv = max(dot(N, V), 0.), F = S.f0 + (max(1. - S.rough, S.f0) - S.f0) * pow(max(1. - ndv, 0.), 5.);
-        vec3 R = reflect(-V, N); vec3 sp = max(A + B * dot(normalize(B + 1e-5), R) * .33 * min(1., 3. * A.g / (length(B) + 1e-4)), vec3(0.));
+        vec3 R = reflect(-V, N); vec3 sp = A * (1. + clamp(dot(B, R) / max(3. * A.g, 1e-4), -1., 1.));   // B is a direction, not a colour
         float lampS = 0.; ${rows.map((r) => `lampS += tube(vP, R, vec4(${r.slice(0, 4).map((x) => x.toFixed(3)).join(',')}), ${r[4].toFixed(3)}, S.rough * .55);`).join(' ')}
         vec3 c = S.alb * E * (1. - F) + F * (sp + vec3(1., .95, .87) * lampS * 26. * on) * S.ao + S.em;
         ${after}
         // cold air: a little of the lamplight hangs in it
         c = mix(c, vec3(.60, .565, .53) * onAt(cameraPosition.z * .3 + vP.z * .7) * uGain, 1. - exp(-dist * uHaze));
-        c *= vec3(1.035, .985, .985); gl_FragColor = vec4(min(c, vec3(40.)), S.alpha); if (!(dot(gl_FragColor.rgb, vec3(1.)) < 3e3)) gl_FragColor.rgb = vec3(.5);
+        c *= vec3(1.03, .995, .955); gl_FragColor = vec4(min(c, vec3(40.)), S.alpha); if (!(dot(gl_FragColor.rgb, vec3(1.)) < 3e3)) gl_FragColor.rgb = vec3(.5);
       }`,
   });
   return m;

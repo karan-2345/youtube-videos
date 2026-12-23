@@ -36,7 +36,7 @@ export async function labelAtlas(list) {
   const cv = document.createElement('canvas'), cw = 512, ch = 300; cv.width = cw * 4; cv.height = ch * 6; const g = cv.getContext('2d'), r = mulberry(5);
   const crops = ['WHEAT', 'RICE', 'BARLEY', 'MAIZE', 'BEANS', 'SORGHUM', 'CHICKPEA', 'POTATO', 'LENTIL', 'MILLET', 'PEA', 'OATS'];
   list.forEach((c, i) => { const x = (i % 4) * cw, y = Math.floor(i / 4) * ch; g.save(); g.translate(x, y); g.fillStyle = '#EFE8DB'; g.fillRect(0, 0, cw, ch); g.fillStyle = '#4A2C18'; g.fillRect(0, 0, cw, 26);
-    g.fillStyle = '#22150D'; g.textAlign = 'left'; g.font = '700 72px Gelasio'; const w = g.measureText(c).width; if (w > 440) g.font = `700 ${Math.floor(72 * 440 / w)}px Gelasio`; g.fillText(c, 34, 112); g.font = '700 40px Gelasio'; g.fillStyle = '#5A4230'; g.fillText(crops[i % crops.length], 34, 164);
+    g.fillStyle = '#22150D'; g.textAlign = 'left'; g.font = '700 72px Gelasio'; const w = g.measureText(c).width; if (w > 440) g.font = `700 ${Math.floor(72 * 440 / w)}px Gelasio`; g.fillText(c, 34, 112); g.font = '700 40px Gelasio'; g.fillStyle = '#5A4230'; g.fillText({ SYRIA: 'CHICKPEA', LEBANON: 'LENTIL', MOROCCO: 'BARLEY' }[c] || crops[i % crops.length], 34, 164);
     g.fillStyle = '#17100B'; let bx = 34; while (bx < 330) { const bw = 2 + Math.floor(r() * 7); g.fillRect(bx, 190, bw, 76); bx += bw + 2 + Math.floor(r() * 6); } g.font = '700 34px Gelasio'; g.fillText(String(100 + Math.floor(r() * 890)), 390, 258);
     g.strokeStyle = 'rgba(60,40,25,.35)'; g.lineWidth = 4; g.strokeRect(2, 2, cw - 4, ch - 4); g.restore(); });
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
@@ -72,7 +72,7 @@ export async function buildVault(L, giT, giH) {
   const FR = 'float deep = smoothstep(-14., -56., vP.z);';
 
   // ---------------------------------------------------------------- the entrance passage and the tunnel
-  const conc = `float h = vnoise3(vP * vec3(1.3, 1.3, 1.3)) * .5 + vnoise3(vP * 6.) * .25; float brd = smoothstep(.02, .0, abs(fract(vP.y * 3.4) - .5) - .485); S.alb = vec3(.47, .44, .405) * (.72 + .5 * h); S.alb *= 1. - .3 * smoothstep(.55, .8, vnoise(vec2(vP.z * 1.7, vP.y * .35)));
+  let endWall; const conc = `float h = vnoise3(vP * vec3(1.3, 1.3, 1.3)) * .5 + vnoise3(vP * 6.) * .25; float brd = smoothstep(.02, .0, abs(fract(vP.y * 3.4) - .5) - .485); S.alb = vec3(.47, .44, .405) * (.72 + .5 * h); S.alb *= 1. - .3 * smoothstep(.55, .8, vnoise(vec2(vP.z * 1.7, vP.y * .35)));
         S.n = bump(S.n, vnoise3(vP * 40.) * .0016 - brd * .004 + h * .006); S.alb *= 1. - brd * .3; S.rough = .85;`;
   const passGeo = sweep(range(Pt.z1, Pt.z0, 0.7), 3, (u, z) => [[-Pt.hw, 0], [-Pt.hw, Pt.h], [Pt.hw, Pt.h], [Pt.hw, 0]][Math.round(u * 3)]);
   add(tunnel, passGeo.toNonIndexed(), giMat(giT, { surf: conc, side: THREE.DoubleSide, rows: rowsT })).geometry.computeVertexNormals();
@@ -98,8 +98,8 @@ export async function buildVault(L, giT, giH) {
   lining.visible = false;
   // floor: slabs, tyre marks, ice film
   const floorS = (hall_) => `float sl = min(abs(mod(vP.z, 3.) - 1.5) - 1.488, 0.); float j = smoothstep(.014, .004, 1.5 - abs(mod(vP.z, 3.) - 1.5));
-        float n = vnoise(vP.xz * 2.1) * .6 + vnoise(vP.xz * 11.) * .4; S.alb = vec3(.34, .305, .27) * (.68 + .62 * n); float tr = smoothstep(.20, .05, abs(abs(vP.x) - .62)) * (.4 + .6 * vnoise(vec2(vP.x * 9., vP.z * .6))); S.alb *= 1. - .34 * tr;
-        S.rough = .55 - .22 * n; S.alb *= 1. - j * .6; S.n = bump(S.n, vnoise(vP.xz * 60.) * .0012 - j * .004);
+        float n = vnoise(vP.xz * 2.1) * .6 + vnoise(vP.xz * 11.) * .4; S.alb = ${hall_ ? 'vec3(.325, .310, .290)' : 'vec3(.285, .285, .280)'} * (.66 + .56 * n + .12 * vnoise(vP.xz * 47.)); float tr = smoothstep(.20, .05, abs(abs(vP.x) - .62)) * (.4 + .6 * vnoise(vec2(vP.x * 9., vP.z * .6))); S.alb *= 1. - .34 * tr;
+        S.rough = .55 - .22 * n; { float ck = abs(vnoise(vP.xz * 1.35 + 4.) + .22 * vnoise(vP.xz * 7.) - .61); S.alb *= 1. - .55 * smoothstep(.007, .0, ck) * smoothstep(.45, .6, vnoise(vP.xz * .7 + 9.)); S.alb *= 1. - .16 * smoothstep(.62, .8, vnoise(vP.xz * 23.)); } S.alb *= 1. - j * .6; S.n = bump(S.n, vnoise(vP.xz * 60.) * .0012 - j * .004);
         float ed = ${hall_ ? 'smoothstep(1.2, 2.3, abs(vP.x)) * .4 + .24' : 'smoothstep(.7, 1.7, abs(vP.x)) * (.25 + .55 * smoothstep(-10., -50., vP.z))'}; float fr = hoar(vec3(vP.xz, 1.) * 1.1, ed) * uFrost; S.alb = mix(S.alb, vec3(.83, .83, .84), fr * .92); S.rough = mix(S.rough, .92, fr);`;
   add(tunnel, new THREE.PlaneGeometry(3.6, 64).rotateX(-Math.PI / 2).translate(0, 0.004, -26.4), giMat(giT, { rows: rowsT, surf: floorS(false) }));
 
@@ -122,6 +122,8 @@ export async function buildVault(L, giT, giH) {
   const dz = L.door.z, wallS = (gi, z, flip) => { const s = new THREE.Shape(); if (flip) { s.moveTo(-H.hw, 0); s.lineTo(H.hw, 0); for (let i = 0; i <= 40; i++) { const x = H.hw - 2 * H.hw * i / 40; s.lineTo(x, H.wall + H.crown * Math.sqrt(Math.max(0, 1 - (x / H.hw) ** 2))); } } else { s.absarc(0, T.cy, T.r + 0.3, a0, Math.PI - a0, false); }
     const h = new THREE.Path(); h.moveTo(-L.door.hw, 0.001); h.lineTo(-L.door.hw, L.door.h); h.lineTo(L.door.hw, L.door.h); h.lineTo(L.door.hw, 0.001); h.lineTo(-L.door.hw, 0.001); s.holes.push(h); const g = new THREE.ShapeGeometry(s, 24); g.translate(0, 0, z); return g; };
   const iceWall = `float n1 = vnoise3(vP * 4.) * .6 + vnoise3(vP * 21.) * .4; S.alb = mix(vec3(.46, .43, .39), vec3(.64, .61, .57), n1); S.n = bump(S.n, n1 * .02); float dd = length(max(abs(vP.xy - vec2(0., 1.25)) - vec2(1.25, 1.25), 0.)); float fr = hoar(vP, .45 + .55 * exp(-dd * 2.2)) * uFrost; S.alb = mix(S.alb, vec3(.90, .90, .91), fr); S.n = bump(S.n, fr * (vnoise3(vP * 45.) * .012 + vnoise3(vP * 13.) * .02));`;
+  // the end wall round the entrance passage, seen from inside
+  { const s = new THREE.Shape(); s.absarc(0, T.cy, T.r + 0.12, 0, Math.PI * 2, false); const h = new THREE.Path(); h.moveTo(-Pt.hw, -0.2); h.lineTo(-Pt.hw, Pt.h); h.lineTo(Pt.hw, Pt.h); h.lineTo(Pt.hw, -0.2); h.lineTo(-Pt.hw, -0.2); s.holes.push(h); const g = new THREE.ShapeGeometry(s, 48); g.rotateY(Math.PI); g.translate(0, 0, T.z1 + 0.02); endWall = add(tunnel, g, giMat(giT, { rows: rowsT, surf: conc, side: THREE.DoubleSide })); }
   add(tunnel, wallS(giT, dz, false), giMat(giT, { rows: rowsT, surf: iceWall }));
   const jamb = sweep([dz, H.z1], 3, (u) => [[-L.door.hw, 0], [-L.door.hw, L.door.h], [L.door.hw, L.door.h], [L.door.hw, 0]][Math.round(u * 3)]).toNonIndexed(); jamb.computeVertexNormals();
   add(tunnel, jamb, giMat(giH, { surf: iceWall, side: THREE.DoubleSide }));
@@ -169,5 +171,5 @@ export async function buildVault(L, giT, giH) {
       d.x += (r() - 0.5) * 0.5; d.z += (r() - 0.5) * 0.5; const w = 0.008 + 0.012 * r(); m4.compose(p, new THREE.Quaternion().setFromUnitVectors(V3(0, -1, 0), d.normalize()), V3(w, len, w)); mi.setMatrixAt(i, m4); }
     mi.frustumCulled = false; hall.add(mi); }
   function update(t) { fans.forEach((f, i) => { f.rotation.z = t * 21 * (i ? 1 : -1); }); }
-  return { inner, tunnel, hall, lining, setDoor, boxes: mB, setBox, boxHome, update, lab, arch };
+  return { endWall, rowsT, rowsH, inner, tunnel, hall, lining, setDoor, boxes: mB, setBox, boxHome, update, lab, arch };
 }

@@ -25,7 +25,7 @@ RZ, BAYS, BAY = -61.6, 8, 2.8
 LEVELS = [0.12 + 0.72 * k for k in range(6)]
 TUN_LAMPS = [round(-11 - 5 * k, 2) for k in range(10)]
 HALL_LAMPS = [round(-62.2 - 3.05 * k, 2) for k in range(8)]
-COUNTRIES = ["PERU", "KENYA", "INDIA", "MEXICO", "NIGER", "JAPAN", "BRAZIL", "TURKIYE", "SUDAN", "NORWAY", "PHILIPPINES", "ETHIOPIA",
+COUNTRIES = ["PERU", "KENYA", "INDIA", "MEXICO", "SYRIA", "JAPAN", "BRAZIL", "TURKIYE", "SUDAN", "NORWAY", "PHILIPPINES", "ETHIOPIA",
              "MOROCCO", "LEBANON", "COLOMBIA", "GERMANY", "NIGERIA", "TAIWAN", "CANADA", "UKRAINE", "PAKISTAN", "GEORGIA", "ZAMBIA", "THAILAND"]
 ROOM = {"x": 2.8, "h": 3.3, "z0": -2.0, "z1": 3.6, "shelfz": -1.60, "levels": [0.30, 0.80, 1.30, 1.80, 2.30, 2.80],
         "win": [-1.25, 0.65, 0.95, 2.55], "table": [-1.7, 0.9, 0.45, 1.25, 0.78], "sun": [-0.80, 0.52, 0.30], "jarR": 0.083, "jarH": 0.30, "pitch": 0.205}
