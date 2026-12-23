@@ -1,0 +1,6 @@
+numpy
+scipy
+soundfile
+pillow
+kokoro-onnx
+moderngl==5.13.0
