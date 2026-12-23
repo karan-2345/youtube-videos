@@ -223,6 +223,7 @@ export function glassMaterials(P) {
 
 // ---------------------------------------------------------------- skin weights from the parts
 /** split: garments whose legs are separate below the crotch follow only their own side's leg bones there */
+const ARM = /^(upperArm|foreArm|hand)/;
 export function skinWeights(geo, split = false) {
   const pos = geo.attributes.position, n = pos.count;
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
@@ -235,6 +236,10 @@ export function skinWeights(geo, split = false) {
     if (split && y < 0.98) {
       const w = 0.002 + 0.07 * Math.min(1, Math.max(0, (y - 0.79) / 0.13)), k = Math.min(1, Math.max(0, (x + w) / (2 * w))), l = k * k * (3 - 2 * k);
       for (const b of ['thigh', 'shin', 'foot']) { acc[bi[b + 'L']] *= l; acc[bi[b + 'R']] *= 1 - l; }
+    }
+    if (split && y < 1.16) {                    // below the armpit a sleeve follows its arm only, and the waist never does
+      let dA = 1, dT = 1; for (const p of PARTS) { const f = p.f(x, y, z); if (ARM.test(p.bone)) dA = Math.min(dA, f); else dT = Math.min(dT, f); }
+      const k = 1 - Math.min(1, (1.16 - y) / 0.05); for (const b of BONES) if (ARM.test(b) !== dA < dT) acc[bi[b]] *= k;
     }
     const order = [...acc.keys()].sort((a, b) => acc[b] - acc[a]).slice(0, 4);
     let tot = 0;

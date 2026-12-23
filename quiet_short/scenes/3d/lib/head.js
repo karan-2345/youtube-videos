@@ -318,6 +318,7 @@ function skinMaterial(skinHex, hairHex, brow, girl = 0, stubble = 0.35) {
           c = mix(c, c * vec3(0.82, 0.84, 0.9), ${girl ? '0.0' : stubble.toFixed(3)} * clamp(beard, 0., 1.));   // stubble (not on the girl)
           c = mix(c, c * vec3(0.78, 0.66, 0.65), clamp(0.45 * lid + 0.2 * under, 0., 1.));
           c = mix(c, ${girl ? 'c * vec3(0.95, 0.62, 0.6)' : 'vec3(0.26, 0.075, 0.065)'}, clamp(lipsK * ${girl ? '0.7' : '0.9'}, 0., 1.));
+          c *= 1. - 0.62 * gss(q, vec3(0.106, 0.0862, 0.), vec3(0.016, 0.0021, 0.0165));      // the shadow in the line of the mouth
           float fwp = length(fwidth(p));
           float spk = ss(0.78, 0.95, vnoise3(p * 700.)) * (1. - ss(0.5, 1.2, fwp * 700.));
           c *= 1. - 0.1 * spk;
@@ -345,7 +346,7 @@ function skinMaterial(skinHex, hairHex, brow, girl = 0, stubble = 0.35) {
           c = mix(c, vec3(0.012, 0.009, 0.008), lash * 0.9);
           diffuseColor.rgb = c * mix(1., vAO, 0.55); }`,
       '#include <roughnessmap_fragment>': `#include <roughnessmap_fragment>
-        roughnessFactor = mix(0.56, 0.4, tzone) + 0.04 * lipsK + 0.08 * (vnoise3(vOP * 300.) - 0.5);
+        roughnessFactor = mix(0.56, 0.4, tzone) + 0.3 * lipsK + 0.08 * (vnoise3(vOP * 300.) - 0.5);
         roughnessFactor = mix(roughnessFactor, 0.62, hairK);`,
       '#include <normal_fragment_maps>': `#include <normal_fragment_maps>
         { vec3 p = vOP;

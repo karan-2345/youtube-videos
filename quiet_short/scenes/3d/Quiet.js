@@ -86,7 +86,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   const man = kit.make({ sweater: '#DCCDB8', trousers: '#5C4232', shoe: '#3A2417', skin: '#D2A88C', hair: '#2A1A11' });
   const ppl4 = [man, kit.make({ sweater: '#8F674B', trousers: '#CDBDA6', shoe: '#3A2416', skin: '#8C6149', hair: '#17100C', iris: '#3A2416' }),
     kit.make({ woman: true, sweater: '#E9DECD', trousers: '#6B4B36', shoe: '#4A3022', skin: '#E0BDA4', hair: '#6A432A' }), kit.make({ woman: true, sweater: '#7A5239', trousers: '#C6B49B', shoe: '#2A1A11', skin: '#BC917A', hair: '#1E130D', bob: 0.02 })];
-  const rep = kit.make({ woman: true, sweater: '#B9977A', trousers: '#4E372A', shoe: '#2A1A11', skin: '#DDB79E', hair: '#4A2E1E', bob: 0.06 });
+  const rep = kit.make({ woman: true, sweater: '#B9977A', trousers: '#4E372A', shoe: '#2A1A11', skin: '#DDB79E', hair: '#4A2E1E', bob: 0.06, narrow: 0.76 });
   for (const p of [...ppl4, rep]) scene.add(p.root);
   const book = buildNotebook(); rep.bones.pelvis.add(book);
   const phantoms = [0, 1, 2].map((i) => { const p = buildPhantom(); p.U.uSeed.value = 3.7 * i + 1; scene.add(p.mesh); return p; });
@@ -200,11 +200,12 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     key.position.copy(LAMP); key.target.position.set(LAMP.x - 0.22, 0, LAMP.z); key.angle = 1.35; fill.position.copy(LAMP).add(V3(0, 0.1, 0)); rim.position.set(-1.4, 1.9, -1.9); net.U.uLamp.value.copy(LAMP); key.color.set('#FFE6C8'); key.shadow.camera.far = 9; key.decay = 1.15;
     if (on > 0.003) { heartL.position.set(-0.7, 1.75, 1.7); heartL.intensity = 2.6 * on * dimK; }        // the light the pale nets and people throw back onto a face
   }
-  let shot = 'hook', dofNow = null;
+  const shadowRes = (n, nb) => { key.shadow.normalBias = nb; if (key.shadow.mapSize.x === n) return; key.shadow.mapSize.set(n, n); key.shadow.map?.dispose(); key.shadow.map = null; };   // finer for the one close portrait
+  let shot = 'hook', dofNow = null, dissolve = null;
   const opac = (p, o) => p.fade(o);
 
   function update(t, { frameT = t } = {}) {
-    shot = shotAt(frameT); const s = shot;
+    shot = shotAt(frameT); const s = shot; dissolve = null; if (s !== 'myth') shadowRes(2048, 0.012);
     const chamberShot = ['hook', 'room', 'grow', 'body', 'head', 'four', 'myth', 'end'].includes(s);
     wedges.group.visible = chamberShot; net.mesh.visible = chamberShot; lamp.group.visible = chamberShot || s === 'float'; plain.visible = s === 'grow'; wedges.faces.front.visible = false; wedges.U.uGrow.value = 1; wedges.U.uAmb.value = 1;
     room.group.visible = s === 'echo'; slit.group.visible = s === 'slit'; fibres.group.visible = s === 'fiber'; flo.group.visible = s === 'float'; knob.group.visible = false;
@@ -243,7 +244,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       for (const [m, sd, k] of planks) { const u = ramp(t, A.walls + 0.05 + k * 0.022, A.walls + 1.0 + k * 0.022, ease.inOut); m.position.x = sd * (1.5 + 3.1 * u); m.visible = u < 0.999; }
       net.U.uA.value = ramp(t, A.covered - 0.1, A.covered + 0.6);
     } else if (s === 'slit') { key.decay = 1.6;
-      const f = frameT; slit.sim.to(lerp(0, 490, lin(f, startOf('slit') + 0.1, endOf('slit')))); slit.U.uAmp.value = 1.2 + 3.2 * lin(t, A.bounces - 0.4, endOf('slit')); slit.U.uHeat.value = 1;
+      slit.sim.to(lerp(0, 490, lin(t, startOf('slit') + 0.1, endOf('slit')))); slit.U.uAmp.value = 1.2 + 3.2 * lin(t, A.bounces - 0.4, endOf('slit')); slit.U.uHeat.value = 1;
       key.position.set(-5, 14, 9); key.target.position.set(0.5, 4.5, -1); key.angle = 0.7; key.intensity = 900; key.shadow.camera.far = 30; fill.position.set(4, 7, 9); fill.intensity = 16; hemi.intensity = 0.16; rim.position.set(0, 12, -3); rim.intensity = 60;
     } else if (s === 'fiber') {
       const u = lin(t, startOf('fiber') - 0.1, endOf('fiber')); fibres.U.uT.value = t; fibres.U.uFront.value = ramp(t, startOf('fiber') - 0.2, A.heat + 0.1, ease.linear) * 0.95; fibres.U.uShake.value = 1.25 * (1 - ramp(t, A.heat - 0.5, A.heat + 0.35)); fibres.U.uWarm.value = ramp(t, startOf('fiber') + 0.3, A.heat + 0.25); void u;
@@ -264,13 +265,14 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
         sitPose(p, t, { breath: 0.5 - 0.5 * Math.cos(TAU * (t * 0.24 + i * 0.3)), look: 0.1 * Math.sin(t * 0.7 + i * 2) + h * 0.55 * Math.sin((t - A.heard) * 1.9 + i * 1.7), nod: 0.05 - 0.1 * h * Math.sin(t * 1.1 + i) });
         if (j >= 0) { const ph = phantoms[j]; ph.mesh.visible = h > 0.01; ph.U.uA.value = h * 1.25; ph.U.uT.value = t; p.bones.head.getWorldPosition(ph.mesh.position); ph.mesh.position.y += 0.09; } });
     } else if (s === 'myth') {
-      const m = myClock(t), k = m / 9; lightRoom(1, 0.8); heartL.position.set(0.35, 1.5, 1.9); heartL.intensity = 5.5; opac(rep, 1); rep.root.position.set(0, 0, 0); rep.root.rotation.y = 0;
+      const m = myClock(t), k = m / 9; lightRoom(1, 0.8); shadowRes(4096, 0.03); heartL.position.set(0.35, 1.5, 1.9); heartL.intensity = 5.5; opac(rep, 1); rep.root.position.set(0, 0, 0); rep.root.rotation.y = 0;
       const w = (n) => Math.sin(k * n) * 0.5 + 0.5, fid = Math.sin(k * 1.3) * Math.sin(k * 0.71), hp = (sd, wr) => { const x = 0.12 * sd; return { p: [x - 0.03 * sd * w(1.1), 0.668 + 0.05 * wr, 0.21 + 0.05 * w(0.9)], f: [-0.35 * sd, -0.12, 0.93], n: [0.1 * sd, -1, -0.1] }; };
       sitPose(rep, t, { breath, lean: 0.1 + 0.16 * fid, look: 0.42 * Math.sin(k * 0.83), nod: 0.12 + 0.12 * Math.sin(k * 1.17), sway: 0.05 * Math.sin(k * 0.6), hands: [hp(1, 0), { p: [-0.05 + 0.02 * Math.sin(k * 6), 0.70, 0.25], f: [0.25, -0.35, 0.9], n: [0.3, -0.9, -0.2] }] });
       book.position.set(0.02, 0.118, 0.33); book.rotation.set(0.1, 0.12, 0);
     } else if (s === 'end') {
-      const on = 1 - ramp(t, A.light - 0.02, A.light + 0.1, ease.linear), gl = ramp(t, A.light + 0.05, A.light + 0.95); lightRoom(on);
-      glass(gl); shells(t, gl); opac(man, 1 - ramp(t, A.light + 0.1, A.light + 0.8));
+      const on = 1 - ramp(t, A.light - 0.02, A.light + 0.1, ease.linear), gl = ramp(t, A.light + 0.1, A.light + 0.95); lightRoom(on);
+      // the man dissolves into the glass figure as two whole pictures (runtime's look.mix): faded as a see-through mesh he hid the glass body behind him, and it popped in when he was gone
+      if (gl > 0.002) { glass(1); heartL.intensity *= gl; } shells(t, gl); opac(man, 1); man.root.visible = gl < 0.998; if (gl > 0.002 && gl < 0.998) dissolve = { m: gl };
       const sd = ramp(t, A.sitd - 0.55, A.sitd + 0.5, (x) => x * x * (3 - 2 * x)); man.root.position.set(0, 0, 0); man.root.rotation.y = 0;
       sitDown(man, sd, t, breath);
     }
@@ -297,9 +299,9 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
 
   window.shaderErrors = () => { const out = []; scene.traverse((o) => { if (!o.material) return; for (const m of [].concat(o.material)) { const p = renderer.properties.get(m).currentProgram; if (p && p.diagnostics && !p.diagnostics.runnable) out.push((o.name || o.parent?.name || m.type) + ': ' + (p.diagnostics.fragmentShader.log || p.diagnostics.vertexShader.log || p.diagnostics.programLog).slice(0, 600)); } }); return out; };
   window.dbg = { cam: (t) => { const s = shotAt(t), c = cameraFor(s, t); return { shot: s, pos: c.pos.toArray(), tgt: c.tgt.toArray(), fov: c.fov }; }, info: () => renderer.info.render };
-  const samples = { slit: 1, fiber: 2 };
-  return { scene, camera, update, blurSamples: () => (Q.has('ss') && !Q.has('mb') ? 1 : samples[shot] ?? 2),
+  const select = (i) => { if (dissolve) { man.root.visible = i !== 1; B.root.visible = i !== 0; } };
+  return { scene, camera, camera2: camera, select, update, blurSamples: () => (Q.has('ss') && !Q.has('mb') ? 1 : 2),
     post: { ss: SS, msaa: 0, grain: 0.022, vignette: 0.34, bloom: 0.16, bloomThreshold: 1.0, samples: 2, bg: 0x0b0705 },
-    look: () => ({ dof: dofNow || undefined, exposure: { echo: 0.92, float: 1.05, room: 1.1, myth: 1.1, four: 1.15, grow: 1.05 }[shot] ?? 1.0 }) };
+    look: () => ({ mix: dissolve ? { m: dissolve.m, dof: dofNow || undefined } : undefined, dof: dofNow || undefined, exposure: { echo: 0.92, float: 1.05, room: 1.1, myth: 1.1, four: 1.15, grow: 1.05 }[shot] ?? 1.0 }) };
 }
 void BOX; void F; void ROOM;

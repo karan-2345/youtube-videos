@@ -127,7 +127,7 @@ void ST; void smax;
 
 const GUT_V = `varying vec3 vN, vV, vP; uniform float uChurn, uPh; ${NOISE}
   void main(){ vec3 p = position; vP = p;
-    float w = sin(p.y * 95. + uPh * 6.2832) * 0.5 + sin(p.x * 120. - uPh * 6.2832 * 2.) * 0.3 + (vnoise3(p * 45. + uPh * 3.) - 0.5) * 0.9;
+    float w = sin(p.y * 95. + uPh * 6.2832) * 0.5 + sin(p.x * 120. - uPh * 6.2832 * 2.) * 0.3 + (vnoise3(p * 45. + 0.6 * vec3(sin(uPh * 6.2832), 1. - cos(uPh * 6.2832), sin(uPh * 12.5664))) - 0.5) * 0.9;
     p += normal * uChurn * 0.0042 * w;
     vec4 q = modelMatrix * vec4(p, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = cameraPosition - q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }`;
 const GUT_F = `varying vec3 vN, vV, vP; uniform vec3 uCol, uDeep; uniform float uA, uGlow; ${NOISE}
@@ -144,7 +144,7 @@ export function buildGut() {
   for (let i = 0; i <= 60; i++) { const u = i / 60, row = Math.floor(u * 7), v = u * 7 - row, s = row % 2 ? 1 - v : v; pts.push(V3((s - 0.5) * 0.15 * (1 - 0.35 * Math.abs(u - 0.4)), 1.035 - u * 0.12 + 0.012 * Math.sin(v * 9 + row), 0.03 + 0.022 * Math.sin(v * 7 + row * 2.1) + 0.006 * (r() - 0.5))); }
   const U2 = { ...U, uGlow: { value: 0.3 } };
   const gut = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 420, 0.0098, 12), new THREE.ShaderMaterial({ uniforms: U2, vertexShader: GUT_V, fragmentShader: GUT_F, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  // bubbles rising in the stomach
+  // bubbles rising in the stomach; t runs 0..78 over the film, so every rate is a whole number of turns in 78 (the loop)
   const N = 46, bub = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { uA: { value: 0 } },
     vertexShader: 'varying vec3 vN, vV; void main(){ vec4 q = modelMatrix * instanceMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vV = cameraPosition - q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
     fragmentShader: 'varying vec3 vN, vV; uniform float uA; void main(){ vec3 N = normalize(vN), V = normalize(vV); float f = pow(1. - max(dot(N, V), 0.), 2.2); float s = pow(max(dot(N, normalize(vec3(-0.4, 0.8, 0.5) + V)), 0.), 60.); gl_FragColor = vec4(vec3(1., 0.88, 0.74) * (0.95 * f + 1.6 * s + 0.03) * uA, 1.); }' }), N);
@@ -155,9 +155,9 @@ export function buildGut() {
     bub.material.uniforms.uA.value = amt; bub.visible = amt > 0.01;
     if (!bub.visible) return;
     seeds.forEach(([a, b, c, d], i) => {
-      const sp = 0.55 + 0.7 * d, u = (t * sp + a * 7) % 1, y = 1.045 + u * 0.115, R = 0.0022 + 0.0052 * c * c;
+      const sp = Math.round(78 * (0.55 + 0.7 * d)) / 78, u = (t * sp + a * 7) % 1, y = 1.045 + u * 0.115, R = 0.0022 + 0.0052 * c * c;
       const cx = 0.03 + 0.036 * Math.min(1, (y - 1.045) / 0.05), cz = 0.03 - 0.01 * u, w = 0.026 * Math.sin(Math.PI * Math.min(1, 0.2 + u * 0.8));
-      const an = b * 6.28 + Math.sin(t * 5 + i) * 0.4, k = Math.min(1, u * 8, (1 - u) * 8);
+      const an = b * 6.28 + Math.sin(t * 2 * Math.PI * 62 / 78 + i) * 0.4, k = Math.min(1, u * 8, (1 - u) * 8);
       M.makeScale(R * k + 1e-6, R * k + 1e-6, R * k + 1e-6).setPosition(cx + Math.cos(an) * w * (0.3 + 0.7 * c), y, cz + Math.sin(an) * w * 0.7); bub.setMatrixAt(i, M);
     });
     bub.instanceMatrix.needsUpdate = true;

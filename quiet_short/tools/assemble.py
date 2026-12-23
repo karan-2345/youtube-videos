@@ -12,6 +12,8 @@ Writes renders/final/
 from __future__ import annotations
 
 import json
+import math
+import os
 import re
 import subprocess
 import sys
@@ -245,16 +247,19 @@ def assemble() -> dict:
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
     outs = {}
     # finals are committed, and GitHub refuses files over 100 MB: step the crf up until the file is under 95 MB
-    # (grain and dense glowing threads made this Short 106 MB at crf 18)
+    # (dense fine detail made quiet_short 137 MB at crf 18; a step takes off about 14 %, so jump by the overshoot, and
+    # start the clean version where the captioned one ended). CRF=21 in the environment starts at 21.
+    crf = int(os.environ.get("CRF", 18))
     for suffix, vf in (("", f"subtitles={ass.relative_to(ROOT).as_posix()}:fontsdir=assets/fonts,{tag}"), ("_clean", tag)):
         out = FINAL / f"{NAME}{suffix}.mp4"
-        for crf in (18, 19, 20, 21, 22):
+        while True:
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), "-vf", vf,
                             "-map", "0:v", "-map", "1:a", *enc(crf), "-t", f"{total:.4f}", str(out)], check=True, cwd=ROOT)
             mb = out.stat().st_size / 1e6
             print(f"    {out.name}: crf {crf}, {mb:.1f} MB")
-            if mb < 95:
+            if mb < 95 or crf >= 26:
                 break
+            crf += max(1, math.ceil(math.log(mb / 93) / math.log(1.165)))
         outs[suffix or "captioned"] = out
     silent = FINAL / f"{NAME}_silent.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(outs["_clean"]), "-map", "0:v", "-c", "copy", "-an",

@@ -22,6 +22,12 @@ HOURS) -> end.
   Inter, indigo, cyan or yellow, at the user's request.
 - People are new (`person.js`): one skinned body with separate garment meshes and hero heads; the reporter has a woman's
   own face. Nobody is a likeness: the reporter is not named.
+- The last shot turns the man into the glass figure by dissolving two whole pictures (`dissolve`, `select` in
+  `Quiet.js`), with the heart's glow coming through the sweater first.
+- After the first full render, `tools/pops.py` showed a pop in that dissolve and a shudder in the sound wave, so the
+  wave shot (frames 1417-1772), the reporter's shot (3453-3884) and the whole last shot (3885-4193) were rendered again after fixes in
+  `slit.js`, `organs.js`, `person.js` and `head.js`. The other shots come from the first render, so a full render today
+  would differ from it in tiny ways (smoother wool, cleaner elbows, the paths of the stomach bubbles).
 - In the quiet moments the effects track is really silent, and only a thin pad is left of the music.
 
 ## Simplified or disputed (also in upload.md and the delivery message)
@@ -33,5 +39,12 @@ Every source was read through search summaries, since the pages could not be ope
 ## Tools worth knowing
 `?cam=px,py,pz,tx,ty,tz,fov` on the scene (via `Q=`) looks at any moment from close up.
 
-## Measurements
-TODO
+## Measurements (2026-12-23)
+- 4194 frames, 69.90 s, 1080 x 1920 at 60 fps. Captioned final 87.4 MB, clean 86.7 MB (both crf 21; 137 MB at crf 18).
+- Captioned final: -14.0 LUFS integrated, true peak -3.7 dBTP. Stems before the mix: voice -22.3, effects -27.1, music -18.8 LUFS.
+- Captions: 208 words, identical to the script. `facts.md`: ALL PASS (12 claims). `shaderErrors()` empty in every shot.
+- Loop, last frame to frame 0 in `scene.mp4`: 4.0 levels outside the title (an ordinary step is 2.7); the title is on
+  screen from frame 0, so it appears at the loop, as a cut would.
+- `tools/pops.py`: only cuts, changing digits and titles, moving light and the growing wedges are left.
+- Render: about 90 min for the 24 chunks at ss=1.5 on 4 cores, then about 30 min for the three shots rendered again.
+- The sound was checked by measurement only; nobody has listened to it.

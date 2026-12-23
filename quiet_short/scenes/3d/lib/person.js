@@ -15,7 +15,7 @@ const NECK = 1.478;
 const has = (names) => PARTS.filter((p) => names.some((n) => p.bone.startsWith(n)));
 const trunk = has(['chest', 'spine', 'pelvis', 'upperArm', 'thigh']), arms = has(['upperArm', 'foreArm']), legs = has(['pelvis', 'thigh', 'shin', 'spine']), hands = has(['hand', 'foreArm']), feet = has(['foot']);
 const U = (L, soft = 1) => (x, y, z) => { let d = 1e9; for (const p of L) d = smin(d, p.f(x, y, z), Math.max(p.k * soft, 0.012)); return d; };
-const trunkF = U(trunk, 1.15), armF = U(arms, 1.15), legF = U(legs, 1.4), handF = U(hands), footF = U(feet, 1.3);
+const waistF = U(has(['chest', 'spine', 'pelvis', 'thigh']), 1.15), trunkF = U(trunk, 1.15), armF = U(arms, 1.15), legF = U(legs, 1.4), handF = U(hands), footF = U(feet, 1.3);
 const n2 = (a, b) => vnoise(a + 50, b + 50) - 0.5, bell = (y, c, w) => Math.exp(-(((y - c) / w) ** 2));
 /** a sharp-topped, soft-bottomed fold: broken, wandering ridges rather than regular rings */
 const fold = (u, v) => { const w = vnoise(u + 50 + 0.8 * n2(v * 1.7, u * 0.6), v + 31), r = 1 - Math.abs(2 * w - 1); return r * r - 0.33; };
@@ -24,11 +24,11 @@ const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
 function sweater(x, y, z) {
   const b0 = trunkF(x, y, z), b1 = armF(x, y, z), base = smin(b0, b1, 0.002 + 0.045 * sst(1.16, 1.3, y));      // sleeves join the body only at the armpit
   if (base > 0.05) return base;
-  const ax = Math.abs(x), s = Math.sign(x), edge = 0.165 + 0.045 * sst(1.15, 1.0, y), wa = y < 1.16 ? (b1 < b0 ? 1 : 0) : sst(edge - 0.012, edge + 0.018, ax) * sst(1.42, 1.3, y);
+  const ax = Math.abs(x), s = Math.sign(x), edge = 0.165 + 0.045 * sst(1.15, 1.0, y), onArm = y < 1.16 && b1 < waistF(x, y, z), wa = y < 1.16 ? (onArm ? 1 : 0) : sst(edge - 0.012, edge + 0.018, ax) * sst(1.42, 1.3, y);
   let ta = 0, tb = 0;
   if (wa > 0) { const ang = Math.atan2(z, ax - 0.235);
     ta = 0.0115 + 0.0075 * fold(y * 30 + ang * 0.7 * s, ang * 0.55 + 3 * s) * (bell(y, 1.11, 0.075) + 0.75 * bell(y, 0.97, 0.05)) + 0.004 * n2(y * 18, ang * 1.4 + s);
-    ta -= 0.0095 * sst(1.12, 1.27, y); const cuff = sst(0.947, 0.935, y); ta = ta * (1 - cuff) + 0.0085 * cuff; }
+    ta -= 0.0095 * sst(1.12, 1.27, y); ta -= (ta - 0.002) * 0.9 * bell(y, 1.11, 0.045) * sst(0.1, 0.8, Math.sin(ang)); const cuff = sst(0.947, 0.935, y); ta = ta * (1 - cuff) + 0.0085 * cuff; }
   if (wa < 1) { const ang = Math.atan2(x, z);
     tb = 0.0125 + 0.008 * n2(x * 11 + y * 7, y * 13 - x * 5) * sst(1.42, 1.25, y);
     tb += 0.008 * fold(y * 19 + ax * 7 + n2(x * 6, 3), ang * 0.8) * bell(y, 0.985, 0.06);                // bunched above the hem
@@ -37,7 +37,7 @@ function sweater(x, y, z) {
     tb -= 0.0035 * sst(1.32, 1.42, y); }
   let d = base - (ta * wa + tb * (1 - wa));
   d = smax(d, y - (NECK - 0.018 + 0.25 * Math.max(0, -z) - 0.12 * Math.max(0, z)), 0.006);
-  return smax(d, (b1 < b0 && y < 1.1 ? 0.892 : 0.872) - y, 0.007);
+  return smax(d, (onArm && y < 1.1 ? 0.892 : 0.872) - y, 0.007);
 }
 const collar = (x, y, z) => { const q = Math.sqrt((x / 0.059) ** 2 + ((z + 0.014) / 0.063) ** 2) - 1, yy = y - (NECK - 0.016 + 0.25 * Math.max(0, -z) - 0.2 * Math.max(0, z)); return Math.sqrt((q * 0.058) ** 2 + (yy * 0.75) ** 2) - 0.0105; };
 const nape = ellipsoid([0, NECK - 0.045, -0.052], [0.072, 0.05, 0.042]);
@@ -78,7 +78,7 @@ function cloth(cols) {
             bool arm = abs(p.x) > 0.17 + 0.045 * smoothstep(1.15, 1., p.y) && p.y < 1.36; float a = atan(p.x - (arm ? sign(p.x) * 0.235 : 0.), p.z); float rad = arm ? 20. : 58.;
             float u = a * rad, v = p.y * 215. + abs(fract(u) - .5) * 1.4; float st = smoothstep(0.05, 0.5, abs(fract(v) - .5)) * smoothstep(0.02, 0.35, 0.5 - abs(fract(u) - .5));
             float rib = max(1. - smoothstep(arm ? 0.936 : 0.917, arm ? 0.94 : 0.922, p.y), smoothstep(1.449, 1.453, p.y + 0.25 * min(p.z, 0.) + 0.15 * max(p.z, 0.))); st = mix(st, smoothstep(0.08, 0.45, abs(fract(u * 1.15) - .5)), rib);
-            float k = 1. - smoothstep(0.0006, 0.0017, fw); st = mix(0.55, st, k); gH = st * 0.0006 * k + 0.0016 * vnoise3(p * 55.);
+            float k = 1. - smoothstep(0.0003, 0.0009, fw); st = mix(0.55, st, k); gH = st * 0.0006 * k * k + 0.0016 * vnoise3(p * 55.);
             c = uC[1] * (0.74 + 0.34 * st) * (0.92 + 0.16 * vnoise3(p * 24.)); gR = 0.95;
           } else if (r < 2.5) { float k = 1. - smoothstep(0.0009, 0.002, fw); float tw = mix(0.5, 0.5 + 0.5 * sin((p.x + p.y * 0.9 + p.z) * 1700.), k); gH = 0.0018 * vnoise3(p * vec3(40., 60., 40.)); c = uC[2] * (0.86 + 0.12 * tw) * (0.86 + 0.28 * vnoise3(p * 30.)); gR = 0.88; }
           else if (r < 3.5) { c = uC[3] * (0.8 + 0.35 * vnoise3(p * 60.)); gR = 0.36; float w = abs(p.y - 0.03); c *= 0.75 + 0.25 * smoothstep(0., 0.003, w); } else { c = uC[4]; gR = 0.8; }

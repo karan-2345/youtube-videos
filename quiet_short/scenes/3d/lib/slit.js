@@ -17,7 +17,7 @@ export class SlitSim {
   }
   /** wedge cross-section: x from the middle of the gap, y up from the base plane; tips at y = 0.9 */
   solid(x, y) { const u = Math.abs(((x / 0.2 + 1000) % 1) - 0.5) * 0.2; const h = Math.max(0, (y - 0.16) / 0.74); if (h >= 1) return false; return u < 0.0955 * (1 - h) + 0.007 * h ? true : y < 0.16; }
-  reset() { const n = this.nx * this.ny; this.p = new Float32Array(n); this.u = new Float32Array(n); this.v = new Float32Array(n); this.heat = new Float32Array(n); this.n = 0; this.source(); this.written = -1; }
+  reset() { const n = this.nx * this.ny; this.p = new Float32Array(n); this.u = new Float32Array(n); this.v = new Float32Array(n); this.heat = new Float32Array(n); this.n = 0; this.source(); this.written = -1; this.snaps = [{ n: 0, p: this.p.slice(), heat: this.heat.slice() }]; }
   source() {                 // a packet above the gap, aimed a little to the side (20 kHz, a few crests)
     const { nx, ny, dx, W } = this, lam = 0.017, th = 0.33, kx = Math.sin(th), ky = -Math.cos(th), x0 = -0.045, y0 = 1.03;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -39,12 +39,16 @@ export class SlitSim {
     for (let e = 0; e < 24; e++) { const g = 1 - 0.03 * (24 - e) / 24, r = (ny - 1 - e) * nx; for (let i = 0; i < nx; i++) p[i + r] *= g; }
     this.n++;
   }
-  /** advance to step n (deterministic: the same picture whatever was asked before) */
-  to(n) {
-    n = Math.max(0, Math.round(n)); if (n < this.n) this.reset(); while (this.n < n) this.step();
-    if (this.written === n) return; this.written = n;
-    const { p, heat, data } = this;
-    for (let k = 0; k < p.length; k++) { const a = p[k], m = Math.sqrt(Math.min(1, Math.abs(a))); data[k * 4] = 127.5 + 127.5 * (a < 0 ? -m : m); data[k * 4 + 1] = 255 * Math.sqrt(Math.min(1, heat[k] * 0.42)); data[k * 4 + 2] = 0; data[k * 4 + 3] = 255; }
+  /** the field at step x, which may fall between two steps: whole steps gave 1 or 2 per frame, and the wave shuddered.
+      Deterministic: the same picture whatever was asked before. The last few steps are kept for the motion-blur samples. */
+  to(x) {
+    x = Math.max(0, x); const a = Math.floor(x), f = x - a; if (a < this.snaps[0].n) this.reset();
+    while (this.n < a + 1) { this.step(); this.snaps.push({ n: this.n, p: this.p.slice(), heat: this.heat.slice() }); if (this.snaps.length > 5) this.snaps.shift(); }
+    if (this.written === x) return; this.written = x;
+    // the crests turn by TH in phase per step: these weights keep their height between two steps (a plain mix would dip)
+    const TH = 0.61, wa = Math.sin((1 - f) * TH) / Math.sin(TH), wb = Math.sin(f * TH) / Math.sin(TH);
+    const A = this.snaps.find((q) => q.n === a), B = this.snaps.find((q) => q.n === a + 1), { data } = this, pa = A.p, pb = B.p, ha = A.heat, hb = B.heat;
+    for (let k = 0; k < pa.length; k++) { const q = pa[k] * wa + pb[k] * wb, m = Math.sqrt(Math.min(1, Math.abs(q))), h = ha[k] + (hb[k] - ha[k]) * f; data[k * 4] = 127.5 + 127.5 * (q < 0 ? -m : m); data[k * 4 + 1] = 255 * Math.sqrt(Math.min(1, h * 0.42)); data[k * 4 + 2] = 0; data[k * 4 + 3] = 255; }
     this.tex.needsUpdate = true;
   }
 }

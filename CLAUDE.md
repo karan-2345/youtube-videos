@@ -52,6 +52,7 @@ nohup bash tools/render.sh 24 4 > renders/render.log 2>&1 &   # the real render,
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
+python3 tools/pops.py      # after the render: everything that jumps in a single frame (cuts, digits, bugs)
 node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that failed to compile
 ```
 
@@ -103,6 +104,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), not with `-sseof`; compare it with an
   ordinary frame step (frames 0 -> 1). A few levels is right, 10+ is a bug.
 - Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
+  To turn one body into another, dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`,
+  `quiet_short`): a see-through mesh still hides what is behind it, and the new body pops in when the old one is gone.
   A hero shared between sets: reset `.visible`, pose and materials whenever it moves set.
 - Micro, nano and molecular shots in portrait read best as a **cutaway** looked at from the side (`gecko_short`).
   A horizontal object seen in profile fills only ~10 units at distance 34 (fov 34): frame its working end.
@@ -169,6 +172,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   CPU-bound: more workers than cores doesn't help).
 - `tools/render.sh <chunks> <workers>` queues short ranges, so a heavy shot can't hold a worker back. To redo a shot,
   delete its `renders/frames/cNN.mp4` and run it again (`capture.js render` splits evenly, not by cost).
+- After the render run `python3 tools/pops.py`: it lists every single-frame jump (the preview is too coarse to show
+  them), so check that each one is a cut or meant. Slow-motion simulations must be interpolated between their steps.
 - To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
   `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
 
@@ -179,7 +184,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 ### Files and Git
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
-  refuses files over 100 MB: `tools/assemble.py` steps the crf up until each final is under 95 MB.
+  refuses files over 100 MB: `tools/assemble.py` raises the crf until each final is under 95 MB (`CRF=21` starts there).
 
 ## The library: what each Short built (reuse it)
 
