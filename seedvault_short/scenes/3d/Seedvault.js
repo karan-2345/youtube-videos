@@ -100,13 +100,13 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
 
   // ================================================================== overlays
   const el = {
-    doom: ov.el('DOOMSDAY<br>VAULT', 't xl2'), svk: ov.el('SVALBARD, NORWAY', 't sub'), mil: ov.el('1.4 MILLION', 't title brn'), pk: ov.el('PACKETS OF SEEDS', 't mid2 brn'),
+    doom: ov.el('DOOMSDAY<br>VAULT', 't xl2'), svk: ov.el('SVALBARD, NORWAY', 't sub'), mil: ov.el('1.4 MILLION<i>PACKETS OF SEEDS</i>', 't mid plq'),
     tho: ov.el('OVER 1,000', 't title'), thos: ov.el('OTHER SEED BANKS', 't mid2'), war: ov.el('WAR', 't xl2'), flo: ov.el('FLOOD', 't xl2'), fir: ov.el('FIRE', 't xl2'),
     y08: ov.el('2008', 't xl2'), nor: ov.el('NORWAY', 't pill'), svl: ov.el('SVALBARD', 't pill'), svl2: ov.el('SVALBARD', 't pill'), nor2: ov.el('NORWAY', 't pill'), npl: ov.el('NORTH POLE', 't pill'), wrm: ov.el('WARMING ALMOST<br>4 TIMES FASTER<i>THAN THE WORLD AVERAGE</i>', 't mid2 plq'), bkp: ov.el('A BACKUP FOR<br>THE WHOLE WORLD', 't mid2'), hlf: ov.el('HALFWAY TO<br>THE POLE', 't mid2 plq'),
     dry: ov.el('DRIED', 't title plq'), sea: ov.el('SEALED IN FOIL', 't mid2 plq'), deg: ov.el('20 \u00b0C', 't xl2 plq'), emb: ov.el('THE LIVING PART', 't sub ink'), slo: ov.el('LIFE SLOWS DOWN', 't mid2'), yr: ov.el('0 YEARS', 't title'), est: ov.el('ESTIMATE FOR SOME CROPS', 't pill'),
     fr: ov.el('FROZEN ROCK<i>\u22123 to \u22124 \u00b0C ALL YEAR</i>', 't mid plq'), frt: ov.el('\u22123 to \u22124 \u00b0C ALL YEAR', 't sub'), pf: ov.el('POWER FAILURE', 't mid plq'), cutp: ov.el('CUTAWAY, TUNNEL SHORTENED', 't pill'),
     y15: ov.el('2015<i>FIRST SEEDS TAKEN OUT</i>', 't title plq'), y15s: ov.el('FIRST SEEDS TAKEN OUT', 't small brn'), syr: ov.el('SYRIA', 't title'), syrs: ov.el('SEED BANK NEAR ALEPPO', 't sub'), leb: ov.el('LEBANON<br>AND MOROCCO', 't mid2 brn'), y17: ov.el('FRESH SEEDS<i>SENT BACK FROM 2017</i>', 't mid plq'),
-    y16: ov.el('2016', 't title brn'), y16s: ov.el('THE WATER NEVER<br>REACHED THE SEEDS', 't mid2 brn'), reb: ov.el('REBUILT<br>WATERTIGHT', 't mid brn'), fh: ov.el('THE FIRST HARVEST', 't mid2 brn'),
+    y16: ov.el('2016', 't title plq'), y16s: ov.el('IT NEVER REACHED<br>THE SEEDS', 't mid2 plq'), reb: ov.el('REBUILT<br>WATERTIGHT', 't mid plq'), fh: ov.el('THE FIRST HARVEST', 't mid2 brn'),
   };
   const way = ov.line('#F8F3EA', 5), dots = [0, 1, 2].map((i) => ov.dot(i === 1 ? '#CB9468' : '#F8F3EA', i === 1 ? 15 : 11)); way.setAttribute('stroke-dasharray', '2 14'); const lead = ov.line('#F8F3EA', 4), X_emb = V3(-0.34 * 11.5 * 0.60, -0.165 * 11.5 * 0.24, 0);
   const put = (k, x, y, o, anchor = 'c', dy = 0) => { ov.place(el[k], x, y, { anchor, opacity: o, dy }); };
@@ -114,7 +114,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     const s = shotAt(t), rise = (o) => 26 * (1 - o); for (const k in el) el[k].style.opacity = 0; way.setAttribute('opacity', 0); lead.setAttribute('opacity', 0); for (const d of dots) d.setAttribute('opacity', 0);
     const T = (k, a, b, x, y, f) => { const o = fadeWin(t, a, b, f); if (o > 0) put(k, x, y, o, 'c', rise(o)); return o; };
     if (s === 'wide') { T('doom', A.doomsday - 0.3, endOf(s) - 0.02, 540, 420, 0.22); T('svk', A.vaultw, endOf(s) - 0.02, 540, 590); }
-    if (s === 'hall') { T('mil', A.million - 0.15, endOf(s) - 0.05, 540, 400, 0.2); T('pk', A.packets - 0.1, endOf(s) - 0.05, 540, 515); }
+    if (s === 'hall') { T('mil', A.million - 0.15, endOf(s) - 0.05, 540, 420, 0.2); }
     if (s === 'banks') { T('tho', A.thousand - 0.15, A.some + 0.5, 540, 400); T('thos', A.banks - 0.35, A.some + 0.5, 540, 510); }
     if (s === 'shell') T('war', A.war - 0.02, endOf(s) + 1, 540, 420, 0.08); if (s === 'drown') T('flo', A.floods - 0.02, endOf(s) + 1, 540, 420, 0.08); if (s === 'burn') T('fir', A.fire - 0.02, endOf(s) + 1, 540, 420, 0.08);
     if (s === 'globe') { T('y08', A.y2008 - 0.1, A.backup - 0.25, 540, 400, 0.18); T('bkp', A.backup - 0.15, A.island - 0.35, 540, 410); T('hlf', A.halfway - 0.1, endOf(s) - 0.02, 540, 410);

@@ -10,7 +10,7 @@ hook (dive: entrance, tunnel, cold hall; spill: seeds pour) -> vault (wide: DOOM
 wither: an ear of wheat turns to dust) -> lost (banks: OVER 1,000 OTHER SEED BANKS; shell, drown, burn: WAR, FLOODS,
 FIRE) -> where (globe: 2008, A BACKUP FOR THE WHOLE WORLD, HALFWAY TO THE POLE) -> seal (pouch: DRIED, SEALED IN FOIL,
 -18 °C; grain: a cut grain through 1,000 years) -> power (cutaway: POWER FAILURE, FROZEN ROCK) -> syria (once, aleppo,
-fetch, regrow, backin) -> water (thaw, leak: 2016, THE WATER NEVER REACHED THE SEEDS; lining) -> end (storm, harvest1,
+fetch, regrow, backin) -> water (thaw, leak: 2016, IT NEVER REACHED THE SEEDS; lining) -> end (storm, harvest1,
 home).
 
 ## How to rebuild the baked data (all committed in `assets/`)
