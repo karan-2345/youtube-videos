@@ -1,0 +1,24 @@
+// scenes/3d/lib/robe.js -- a long hooded travelling robe for a figure seen from behind, falling in folds and swinging
+// with the walk. Local space: x forward, y up, metres.
+import * as THREE from 'three';
+import { patch } from './common.js';
+export const RBU = { uPh: { value: 0 }, uWind: { value: 0 } };
+export function buildRobe() {
+  const nu = 180, nv = 100, P = [], UV = [], ix = [], prof = [[1.60, 0.066, 0.070], [1.555, 0.085, 0.115], [1.515, 0.118, 0.205], [1.45, 0.150, 0.258], [1.34, 0.172, 0.285], [1.05, 0.190, 0.272], [0.75, 0.225, 0.290], [0.4, 0.275, 0.330], [0.09, 0.325, 0.385]];
+  const at = (v) => { const u = v * (prof.length - 1), i = Math.min(prof.length - 2, Math.floor(u)), f = u - i; const g = (k) => { const p0 = prof[Math.max(i - 1, 0)][k], p1 = prof[i][k], p2 = prof[i + 1][k], p3 = prof[Math.min(i + 2, prof.length - 1)][k]; return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))); }; return [g(0), g(1), g(2)]; };
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = j / nv, ph = i / nu * Math.PI * 2, [y, rx, rz] = at(v), dn = Math.max(0, 1.42 - y), k = Math.min(1, dn * 1.5); const fo = 1 + k * (0.085 * (1 - 2 * Math.abs(Math.sin(ph * 5 + 0.8 * Math.sin(y * 2.1)))) + 0.028 * Math.sin(ph * 17 + y * 2.7)) + 0.012 * Math.sin(y * 19 + ph * 3) * (1 - k); P.push(rx * fo * Math.cos(ph) - 0.02, y, rz * fo * Math.sin(ph)); UV.push(i / nu, v); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(ix); g.computeVertexNormals();
+  const sway = '#include <begin_vertex>\n vQ = uv; float dn = max(0., 1.0 - position.y); transformed.x += dn * dn * (0.10 * sin(uPh + (position.z > 0. ? 3.14159 : 0.)) - 0.05); transformed.z += dn * dn * 0.05 * sin(uPh * 1. + position.x * 4.) + dn * 0.05 * uWind; transformed.y += 0.02 * dn * sin(uPh * 2. + position.z * 6.);';
+  const m = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93, side: THREE.DoubleSide }), { uniforms: RBU, vHead: 'uniform float uPh, uWind; varying vec2 vQ;', vert: { '#include <begin_vertex>': sway }, fHead: 'varying vec2 vQ;', frag: { '#include <color_fragment>': `#include <color_fragment>
+    { float y = vQ.y; vec3 c = mix(vec3(0.30, 0.115, 0.050), vec3(0.38, 0.155, 0.070), vnoise(vQ * vec2(260., 180.))); c *= 0.88 + 0.16 * vnoise(vQ * vec2(900., 700.)); float b = step(0.925, y) * step(y, 0.955) + step(0.965, y) * step(y, 0.972) + step(0.908, y) * step(y, 0.915); c = mix(c, vec3(0.62, 0.50, 0.33), clamp(b, 0., 1.) * 0.8); float ph = vQ.x * 6.28318; float va = abs(sin(ph * 5. + 0.8 * sin((1.6 - y * 1.5) * 2.1))); c *= mix(0.60, 1.08, smoothstep(0.98, 0.35, va)) ; c = mix(c, vec3(0.70, 0.64, 0.55), smoothstep(0.90, 1.0, y) * smoothstep(0.35, 0.7, vnoise(vQ * vec2(40., 30.))) * 0.6); diffuseColor.rgb = c; }` } });
+  const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
+  o.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), { uniforms: RBU, vHead: 'uniform float uPh, uWind; varying vec2 vQ;', vert: { '#include <begin_vertex>': sway }, fHead: 'varying vec2 vQ;', frag: {} });
+  const grp = new THREE.Group(); grp.add(o);
+  // a hood lying on the shoulders, a leather satchel and its strap, a walking staff
+  const hood = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.048, 14, 40), new THREE.MeshStandardMaterial({ color: '#7A3A1C', roughness: 0.95 })); hood.rotation.x = Math.PI / 2; hood.scale.set(1, 1.25, 1); hood.position.set(-0.03, 1.545, 0); hood.rotation.y = 0.16; hood.castShadow = hood.receiveShadow = true; grp.add(hood);
+  const lea = new THREE.MeshStandardMaterial({ color: '#4A2C18', roughness: 0.6 }); const bag = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.30, 4, 4, 4), lea); { const p = bag.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i); p.setX(i, p.getX(i) * (1 - 1.8 * z * z * 4)); p.setZ(i, z * (1 - 0.6 * (y + 0.12))); } bag.geometry.computeVertexNormals(); } bag.position.set(-0.235, 1.02, 0.10); bag.rotation.x = 0.1; bag.castShadow = true; grp.add(bag);
+  const strap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.235, 1.13, 0.20], [-0.225, 1.25, 0.10], [-0.205, 1.38, -0.03], [-0.13, 1.52, -0.13], [0, 1.54, -0.15]].map((a) => new THREE.Vector3(...a))), 30, 0.013, 8), lea); grp.add(strap);
+  const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.75, 12), new THREE.MeshStandardMaterial({ color: '#6E5233', roughness: 0.85 })); staff.castShadow = true; grp.add(staff);
+  return { group: grp, staff };
+}

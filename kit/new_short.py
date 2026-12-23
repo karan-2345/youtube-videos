@@ -1,7 +1,7 @@
 """
-kit/new_short.py -- start a new Short from the latest one's pipeline.
+kit/new_short.py -- start a new Short from the best current pipeline (taj_short: Gelasio Bold only, ivory and brass).
 
-    python3 kit/new_short.py <name>_short [--from derinkuyu_short] [--scene Name]
+    python3 kit/new_short.py <name>_short [--from taj_short] [--scene Name]
 
 Copies the shared machinery (runtime with bloom and motion blur, capture, TTS, word alignment, assemble, cover, contact
 sheets, fonts, .gitignore) and writes clean starting points for what every Short writes itself: the script, the facts,
@@ -26,9 +26,10 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #                                   depth of field and sepia grade of gecko_short and tacoma_short
 #   render.sh    taj_short          the full render as a queue of short ranges (balanced, restartable chunk by chunk)
 #   capture.js   antikythera_short  STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
+#   overlay.css, fonts  mediterranean_short  Gelasio Bold (Georgia's metrics) and nothing else: no Inter, no Archivo
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "forest_short", "scenes/web/runtime.js": "taj_short", "tools/render.sh": "taj_short",
-        "tools/capture.js": "antikythera_short"}
+BEST = {"tools/assemble.py": "forest_short", "scenes/web/overlay.css": "mediterranean_short", "scenes/web/runtime.js": "taj_short", "tools/render.sh": "taj_short",
+        "tools/capture.js": "antikythera_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
@@ -90,7 +91,7 @@ export async function setup(ctx) {{
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
-    ap.add_argument("--from", dest="src", default="derinkuyu_short")
+    ap.add_argument("--from", dest="src", default="taj_short")
     ap.add_argument("--scene", default=None)
     ap.add_argument("--dest", default=str(REPO))
     a = ap.parse_args()
@@ -103,7 +104,8 @@ def main():
         (dst / rel).parent.mkdir(parents=True, exist_ok=True)
         best = REPO / BEST[rel] if rel in BEST and (REPO / BEST[rel] / rel).exists() else src
         shutil.copy2(best / rel, dst / rel)
-    shutil.copytree(src / "assets" / "fonts", dst / "assets" / "fonts")
+    fonts = REPO / BEST["assets/fonts"] / "assets" / "fonts"
+    shutil.copytree(fonts if fonts.exists() else src / "assets" / "fonts", dst / "assets" / "fonts")
     (dst / ".gitignore").write_text((src / ".gitignore").read_text().replace(a.src, name))
     for d in ("scenes/3d/lib", "renders/final", "audio"):
         (dst / d).mkdir(parents=True, exist_ok=True)
