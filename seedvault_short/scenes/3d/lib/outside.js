@@ -9,7 +9,7 @@ import { IU } from './gi.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), C = (h) => new THREE.Color(h);
 export const OU = {
   uSun: { value: V3(0.90, 0.16, 0.24).normalize() }, uSunC: { value: C('#FFCFA6').multiplyScalar(4.6) }, uTop: { value: C('#59626D') }, uMid: { value: C('#ABA49E') }, uLow: { value: C('#EBC9A6') }, uAnti: { value: C('#A59A97') },
-  uGlow: { value: 1 }, uT: { value: 0 }, uCloudT: { value: 0 }, uStar: { value: 0 }, uAmb: { value: 1 }, uFogK: { value: 1 }, uVein: { value: 0 }, uFace: { value: 0 }, uDoorL: { value: 1 }, uSnowAdd: { value: 0 }, uOpen: { value: 0 },
+  uGlow: { value: 1 }, uT: { value: 0 }, uCloudT: { value: 0 }, uStar: { value: 0 }, uAmb: { value: 1 }, uFogK: { value: 1 }, uVein: { value: 0 }, uFace: { value: 0 }, uDoorL: { value: 1 }, uSnowAdd: { value: 0 }, uSm: { value: 1 }, uOpen: { value: 0 },
 };
 export const OUT_GLSL = `
   uniform vec3 uSun, uSunC, uTop, uMid, uLow, uAnti; uniform float uGlow, uT, uCloudT, uStar, uAmb, uFogK, uDoorL;
@@ -70,8 +70,8 @@ export async function buildOutside() {
       float led = b2 - .5;
       float sn = snow + .20 + .55 * (fbm(vP.xz * .012) - .5) + .50 * (fbm(vP.xz * .05) - .5) + .34 * (blk - .5) + .30 * (peb - .5) * f2 + led * .42 + uSnowAdd; sn = smoothstep(.40, .62, sn); sn = max(sn, smoothstep(62., 30., r));
       // wind-carved snow close to the camera
-      vec2 w = vec2(dot(vP.xz, vec2(.8, .6)), dot(vP.xz, vec2(-.6, .8))); float sas = mix(.5, fbm(vec2(w.x * .22, w.y * .95)), smoothstep(.7, .08, fw)) * .8 + mix(.5, fbm(vec2(w.x * 1.1, w.y * 4.2)), smoothstep(.12, .025, fw)) * .22; float fine = .5 + (vnoise(vP.xz * 17.) - .5) * .5 * smoothstep(.032, .008, fw) + (vnoise(vP.xz * 43.) - .5) * .5 * smoothstep(.013, .003, fw);
-      vec3 Ns = bump(N, ((sas - .5) * .40 + fine * .007) * near_ * sn + (fbm(w * vec2(.10, .26) + 5.) * 1.5) * smoothstep(420., 60., dist) * smoothstep(2.6, .35, fw) * sn + (1. - sn) * blk * 1.2 * f1); vec3 Nr = bump(N, blk * 2.6 * f1 + peb * .22 * f2); N = normalize(mix(Nr, Ns, sn));
+      vec2 w = vec2(dot(vP.xz, vec2(.8, .6)), dot(vP.xz, vec2(-.6, .8))); float sas = mix(.5, fbm(vec2(w.x * .22, w.y * .95)), smoothstep(.7, .08, fw * uSm)) * .8 + mix(.5, fbm(vec2(w.x * 1.1, w.y * 4.2)), smoothstep(.12, .025, fw)) * .22; float fine = .5 + (vnoise(vP.xz * 17.) - .5) * .5 * smoothstep(.032, .008, fw) + (vnoise(vP.xz * 43.) - .5) * .5 * smoothstep(.013, .003, fw);
+      vec3 Ns = bump(N, ((sas - .5) * .40 + fine * .007) * near_ * sn + (fbm(w * vec2(.10, .26) + 5.) * 1.5) * smoothstep(420., 60., dist) * smoothstep(2.6, .35, fw * uSm) * sn + (1. - sn) * blk * 1.2 * f1); vec3 Nr = bump(N, blk * 2.6 * f1 + peb * .22 * f2); N = normalize(mix(Nr, Ns, sn));
       // the road and the footpath
       vec3 alb = mix(rock, vec3(.90, .90, .905) * (.96 + .06 * mix(.5, fine, f2)), sn);
       float ndl = max(dot(N, uSun), 0.), bs = boxSh(vP, vec3(-2.15, -2., -13.), vec3(2.15, 8.6, 5.8)); float s = sh * bs;
@@ -79,7 +79,7 @@ export async function buildOutside() {
       col += alb * vec3(.5, .42, .36) * .10 * (1. - N.y) * sky * uAmb;
       vec2 cell = floor(vP.xz * 95.); vec2 ch = fract(sin(vec2(dot(cell, vec2(12.71, 31.17)), dot(cell, vec2(26.95, 18.33)))) * 4375.85); float gl = fract((ch.x + ch.y) * (ch.x + 3.7) * 47.31 + floor(V.x * 8.) * .37); col += (uSunC * s * .5 + 1.4 * glow(vP, vec3(0., 1., 0.)) + .10) * smoothstep(.9972, 1., gl) * sn * smoothstep(26., 2., dist) * 3.;
       if (sea > .001) { vec3 R = reflect(-V, normalize(vec3((vnoise(vP.xz * .02 + uT * .05) - .5) * .08, 1., (vnoise(vP.xz * .017) - .5) * .08))); float F = .03 + .97 * pow(1. - max(V.y, 0.), 5.); vec3 wa = mix(vec3(.030, .036, .042), skyBase(normalize(vec3(R.x, abs(R.y), R.z))), F); float fl = smoothstep(.56, .60, fbm(vP.xz * .0021 + 3.) + .16 * (vnoise(vP.xz * .02) - .5)); wa = mix(wa, vec3(.7) * (uSunC * uSun.y / 3.14 * sh + ambient(vec3(0., 1., 0.))), fl); col = mix(col, wa, sea); }
-      gl_FragColor = vec4(haze(col, vP), 1.);`, MAPS + ' uniform float uSnowAdd, uOpen;', mapU, { vs: landVS }));
+      gl_FragColor = vec4(haze(col, vP), 1.);`, MAPS + ' uniform float uSnowAdd, uOpen, uSm;', mapU, { vs: landVS }));
   land.frustumCulled = false; group.add(land);
 
   // ---------------------------------------------------------------- the sky

@@ -100,7 +100,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
 
   // ================================================================== overlays
   const el = {
-    doom: ov.el('DOOMSDAY<br>VAULT', 't xl2'), svk: ov.el('SVALBARD, NORWAY', 't sub'), mil: ov.el('1.4 MILLION<i>PACKETS OF SEEDS</i>', 't mid plq'),
+    doom: ov.el('DOOMSDAY<br>VAULT', 't xl2'), svk: ov.el('SVALBARD, NORWAY', 't pill'), mil: ov.el('1.4 MILLION<i>PACKETS OF SEEDS</i>', 't mid plq'),
     tho: ov.el('OVER 1,000', 't title'), thos: ov.el('OTHER SEED BANKS', 't mid2'), war: ov.el('WAR', 't xl2'), flo: ov.el('FLOOD', 't xl2'), fir: ov.el('FIRE', 't xl2'),
     y08: ov.el('2008', 't xl2'), nor: ov.el('NORWAY', 't pill'), svl: ov.el('SVALBARD', 't pill'), svl2: ov.el('SVALBARD', 't pill'), nor2: ov.el('NORWAY', 't pill'), npl: ov.el('NORTH POLE', 't pill'), wrm: ov.el('WARMING ALMOST<br>4 TIMES FASTER<i>THAN THE WORLD AVERAGE</i>', 't mid2 plq'), bkp: ov.el('A BACKUP FOR<br>THE WHOLE WORLD', 't mid2'), hlf: ov.el('HALFWAY TO<br>THE POLE', 't mid2 plq'),
     dry: ov.el('DRIED', 't title plq'), sea: ov.el('SEALED IN FOIL', 't mid2 plq'), deg: ov.el('20 \u00b0C', 't xl2 plq'), emb: ov.el('THE LIVING PART', 't sub ink'), slo: ov.el('LIFE SLOWS DOWN', 't mid2 plq'), yr: ov.el('0 YEARS', 't title'), est: ov.el('ESTIMATE FOR SOME CROPS', 't pill'),
@@ -113,7 +113,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   function overlays(t) {
     const s = shotAt(t), rise = (o) => 26 * (1 - o); for (const k in el) el[k].style.opacity = 0; way.setAttribute('opacity', 0); lead.setAttribute('opacity', 0); for (const d of dots) d.setAttribute('opacity', 0);
     const T = (k, a, b, x, y, f) => { const o = fadeWin(t, a, b, f); if (o > 0) put(k, x, y, o, 'c', rise(o)); return o; };
-    if (s === 'wide') { T('doom', A.doomsday - 0.3, endOf(s) - 0.02, 540, 420, 0.22); T('svk', A.vaultw, endOf(s) - 0.02, 540, 590); }
+    if (s === 'wide') { T('doom', A.doomsday - 0.3, endOf(s) - 0.02, 540, 420, 0.22); T('svk', A.vaultw, endOf(s) - 0.02, 540, 604); }
     if (s === 'hall') { T('mil', A.million - 0.15, endOf(s) - 0.05, 540, 420, 0.2); }
     if (s === 'banks') { T('tho', A.thousand - 0.15, A.some + 0.5, 540, 400); T('thos', A.banks - 0.35, A.some + 0.5, 540, 510); }
     if (s === 'shell') T('war', A.war - 0.02, endOf(s) + 1, 540, 420, 0.08); if (s === 'drown') T('flo', A.floods - 0.02, endOf(s) + 1, 540, 420, 0.08); if (s === 'burn') T('fir', A.fire - 0.02, endOf(s) + 1, 540, 420, 0.08);
@@ -145,7 +145,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     LK = { exposure: 1, bloom: 0.14 }; const tw = s === 'home' ? t - D : t; OU.uT.value = tw; OU.uCloudT.value = tw * 0.006;
     if (n === 'out') {
       const { v, ex } = X, z = c.pos.z, inside = clamp01((5.5 - z) / 15), only = ['hall', 'once', 'fetch', 'backin', 'leak', 'lining'].includes(s); camera.near = inside > 0.5 || s === 'cutaway' ? 0.06 : 0.12; camera.far = only ? 140 : 45000;
-      IU.uCut.value = s === 'cutaway' ? 0 : 1e3; ex.face.visible = s === 'cutaway'; ex.group.visible = !only; v.inner.visible = s !== 'wide' && s !== 'thaw'; OU.uFace.value = 1; OU.uVein.value = 0; OU.uSnowAdd.value = 0; OU.uGlow.value = 1; OU.uOpen.value = (s === 'dive' && t > 0.8) || s === 'cutaway' || s === 'leak' ? 1 : 0; IU.uTime.value = t; IU.uDark.value = -1e3; IU.uDim.value = 0.1; IU.uGain.value = 1; IU.uFrost.value = 1; IU.uHaze.value = 0.010; v.lining.visible = false; ex.flakes.visible = !only && inside < 0.9;
+      IU.uCut.value = s === 'cutaway' ? 0 : 1e3; ex.face.visible = s === 'cutaway'; ex.group.visible = !only; v.inner.visible = s !== 'wide' && s !== 'thaw'; OU.uFace.value = 1; OU.uVein.value = 0; OU.uSnowAdd.value = 0; OU.uSm.value = s === 'wide' ? 4 : 1; OU.uGlow.value = 1; OU.uOpen.value = (s === 'dive' && t > 0.8) || s === 'cutaway' || s === 'leak' ? 1 : 0; IU.uTime.value = t; IU.uDark.value = -1e3; IU.uDim.value = 0.1; IU.uGain.value = 1; IU.uFrost.value = 1; IU.uHaze.value = 0.010; v.lining.visible = false; ex.flakes.visible = !only && inside < 0.9;
       ex.FU.uH.value = HH * SS / 2 / Math.tan(c.fov * Math.PI / 360); ex.FU.uAmt.value = 1;
       const u = s === 'home' ? t - D : t; ex.setOuter(s === 'dive' ? ramp(t, 0.72, 1.5, ease.inOut) : s === 'leak' ? 1 : 0); v.setDoor(s === 'dive' ? ramp(t, 2.86, 3.30, ease.out) : s === 'cutaway' ? 0 : 1); v.update(t);
       if (s === 'dive' || s === 'home') { mood('dusk'); LK.exposure = lerp(1.25, 0.34, soft(inside)); OU.uGlow.value = 1.9; } else if (s === 'wide') { mood('dusk'); LK.exposure = 1.25; OU.uGlow.value = 2.4; } else if (s === 'thaw') { mood('noon'); LK.exposure = 1.0; OU.uSnowAdd.value = -1.7 * lin(t, a - 0.1, b + 0.1); ex.FU.uAmt.value = 0; } else if (s === 'cutaway') { mood('dusk'); LK.exposure = lerp(0.42, 0.85, ramp(t, A.failed, A.frozen1 + 0.6)); } else LK.exposure = 0.33; if (s === 'leak') { mood('noon'); LK.exposure = 0.43; }

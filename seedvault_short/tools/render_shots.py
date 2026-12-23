@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
 FAST = {"dive", "home", "spill"}                      # heavy motion blur (up to 8 samples): 1.5 x supersampling is enough
-PIECE = 110                                           # frames
+PIECE, SPLIT = 110, {"home": 3}                       # frames in a piece; shots that need more pieces than that gives
 
 
 def pieces() -> list:
@@ -31,7 +31,7 @@ def pieces() -> list:
     out = []
     for i, (name, _) in enumerate(cuts):
         a, b = first[i], first[i + 1]
-        k = max(1, round((b - a) / PIECE))
+        k = SPLIT.get(name) or max(1, round((b - a) / PIECE))
         out += [(name, j, a + (b - a) * j // k, a + (b - a) * (j + 1) // k) for j in range(k)]
     assert out[0][2] == 0 and out[-1][3] == n and all(p[3] == q[2] for p, q in zip(out, out[1:]))
     return out
