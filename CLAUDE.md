@@ -47,7 +47,7 @@ python3 build.py facts     # config/facts.py -> facts.md, must say ALL PASS
 python3 build.py tts       # Kokoro af_heart -> audio/voice.wav + renders/cache/timings.json (word times)
 python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.json
 python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
-node tools/capture.js preview 5 renders/preview/preview.mp4 3   # every 5th frame with the voice: cheapest whole-film check
+python3 tools/quickview.py 6       # every 6th frame, small, in 4 processes, with the voice (~5 min); `sheet t0 t1` lays it out
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
 python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
@@ -96,11 +96,10 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames),
   not only its ends. A camera that dives into a set must not pass through its walls: clip them with the same moving
   cut plane as the cutaway (`uCutZ`, `damascus_short`).
-- Anything that moves must be periodic over the video length (or end where it started). The finale's camera must land
-  on frame 0's position **and lens** (a 36° vs 30° fov made a 21-level seam).
-- Water, clouds and other noise clocks jump at the loop unless the last shot runs them on `t - D`, so they reach 0 at
-  frame 0 (`tw` in `taj_short/scenes/3d/Taj.js`: seam 7.8 levels -> 1.1). A hard cut before that shot hides the switch.
-- Measure the loop seam on the exact last frame (`-vf select=eq(n\,N-1)`), against an ordinary step (frames 0 -> 1).
+- The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any
+  changing level on one clock through the loop point, u = t in the hook and u = t - D in the last shot, after a hard cut
+  that hides the switch (`jellyfish_short`, `mediterranean_short`, `tw` in `taj_short`). `tools.scan` measures the seam
+  against an ordinary step (frames 0 -> 1).
 - Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
   A hero or a uniform shared between sets: reset pose, `.visible` and every value whenever the set changes (a door-cut
   uniform left on cut a field in half in `seedvault_short`).
@@ -108,8 +107,6 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - A promo Short for a long video: on-screen "FULL STORY ON THE CHANNEL →" in the last 2 s (not spoken, out of the
   caption band), and the long video's link line in the description and pinned comment (`tacoma_short`).
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
-- A loop with a sea or a sun that changes: run both the camera and the level on one clock through the loop point
-  (`drain(u)`, `push(u)` with u = t in the hook and t - D in the end shot, `mediterranean_short`).
 
 ### Sets and coordinates
 - Keep every set within a few km of the origin (far sets break shader noise). Put interiors below the sea
@@ -164,17 +161,19 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - `Math.hypot` is slow in V8 hot loops: write `Math.sqrt(dx*dx+...)`. Thousands of separate meshes cost seconds per
   frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`); narrow instanced trees to the
   view, add low-detail versions, no shadows from far trees.
+- Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity
+  of the node before it (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it: it shows as fans in the motion
+  blur, so measure the motion per frame (`tools/tips.sh`).
+- A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`).
 
 ### Rendering
 - Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film: it is CPU-bound
   (0.6-1 frames/s on 4 cores in all; lit cities ~3x slower), so more workers than cores doesn't help.
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with
-  heavy motion blur that need less supersampling. (`tools/render.sh` queues even ranges, the older way.)
+  heavy motion blur or soft backgrounds that need less supersampling (1.5 looks the same as 2 there).
 - Before the full render, look at one still per shot **at full size (ss=2, 1:1 crops)**: contact sheets hide dotted
   lines, bands and square sparkles. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot).
 - Titles over a busy or pale picture go on the brown plaque (`.plq` in `seedvault_short/scenes/web/overlay.css`).
-- To fix a few seconds of a finished render: `node tools/capture.js range f0 f1 out.mp4` (end exclusive), splice into
-  `renders/scene.mp4` with ffmpeg trim + concat at crf 12, re-run assemble.
 
 ### Sound
 - Effects under the voice: SFX normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
@@ -189,6 +188,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
 | `seedvault_short` | baked bounced light for interiors (`tools/gi.py` path tracer -> `gi.js`), the Seed Vault: tunnel, cold hall with labelled boxes, doors (`vault.js`, one plan in `tools/layout.py`), entrance and Platafjellet from real relief with a frozen-rock cutaway (`outside.js`, `tools/relief.py`), wheat field that grows, ripens, burns, and an ear that turns to dust (`field.js`), genebank room that is shelled, drowned, burnt (`room.js`), polar globe with seed arcs (`arctic.js`), rigid-body seeds (`tools/seedsim.py`, `seeds.js`: spill, foil pouch, cut grain that sprouts), padded polar worker with trolley, and meltwater (`life.js`). Music: D minor felt piano, strings, cello. SFX: seeds, vault door, power down, trolley, shutter |
 | `mediterranean_short` | the real Mediterranean from orbit with a movable sea level, salt and a closing strait (`globe.js`; relief from AWS Terrain Tiles baked with sun shadow by `tools/relief.py`, `tools/bake.py`), a shallow-water flood simulated on real relief and played back in 3D (`tools/flood.py`, `breach.js`), salt desert with an island cliff (`desert.js`), river canyon that cuts, fills and gets a city (`nile.js`), 1970 drill ship and sea-floor section (`drill.js`), robed walker (`robe.js`). Music: D minor, oud, flute. SFX: `torrent`, `saltstep` |
 | `derinkuyu_short` | cut-away underground city from one plan (`layout.js`), SDF rock with baked per-floor light and 4 soft-shadow dynamic lights (`city.js`), Cappadocian village at golden hour (`village.js`), figurines with walk/run/pick/bake/lantern/haul/ride poses, horses, sheep, goats, donkey (`figures.js`, `animals.js`), light beam down a well, dust and motes (`fx.js`). Music: D Hijaz (oud, ney, darbuka). SFX: hooves, bleats, chisel, rolling stone door, splash |
@@ -236,6 +236,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-23 |
 | Deep inside an Arctic mountain, humanity is storing the future of food (Svalbard Global Seed Vault) | `seedvault_short/` | 71.0 s | delivered 2026-12-23 |
 | The Mediterranean Sea dried up into a desert of salt (Messinian salinity crisis, the Gibraltar flood) | `mediterranean_short/` | 68.9 s | delivered 2026-12-22 |
 | The Taj Mahal should have sunk into the ground (how it was built: wells, brick core, double dome) | `taj_short/` | 71.5 s | delivered 2026-12-22 |

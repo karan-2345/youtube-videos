@@ -1,5 +1,5 @@
 """
-build.py -- one entry point for the Taj Mahal Short ("it should have sunk").
+build.py -- one entry point for the Jellyfish Short.
 
     python build.py facts        check every number (facts.md)
     python build.py tts          synthesize the narration (Kokoro af_heart) -> audio/voice.wav, renders/cache/timings.json

@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 70.5                       # half a second before the loop point: the glowing entrance under the mountain
-LINES = [("DOOMSDAY", style.PALETTE["ink"]), ("VAULT", style.PALETTE["ink"])]
+T_FRAME = 0.0                        # frame 0: the jellyfish, bell open
+LINES = [("IT REVERSES", style.PALETTE["ink"]), ("ITS AGE", style.PALETTE["ink"])]
 
 
 def build() -> Path:

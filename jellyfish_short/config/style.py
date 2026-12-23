@@ -1,9 +1,10 @@
 """
-config/style.py -- the visual, voice and audio contract for the Seed Vault Short ("the Doomsday Vault").
+config/style.py -- the visual, voice and audio contract for the Jellyfish Short (Turritopsis dohrnii).
 
-Look: white and brown. Snow, frost, foil and concrete against brown sandstone, wood, soil and grain, under a low polar
-sun; no neon, no indigo, no cyan, no yellow. Type is Gelasio Bold (metric-compatible with Georgia Bold) in warm white,
-with a caramel brown for the spoken word and dark-brown plates for the small labels.
+Look: white and brown. A glass-clear jellyfish with a brown-red stomach against a dark, warm-lit sea, brown rock and
+sand, and an amber room for the hand, the butterfly, the cells and the lab; no neon, no indigo, no cyan, no yellow.
+Type is Gelasio Bold (metric-compatible with Georgia Bold) in warm white, with a caramel brown for the spoken word and
+dark-brown plates for the small labels.
 """
 
 from __future__ import annotations
