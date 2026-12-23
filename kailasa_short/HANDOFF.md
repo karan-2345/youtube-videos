@@ -19,3 +19,9 @@ Before the production run, the proof sheets and motion pass prompted adjustments
 ## Files
 
 The source, licensed textures, font, script, SRT, cover, thumbnail, and publishing copy live in this folder. The full-size MP4 downloads and editable ZIP with audio stems are delivered through the workspace. The project uses constant-quality video exports without a file-size target. See README.md for the build and editing commands.
+
+## Delivery checks
+
+Both H.264 files contain 1,762 frames at 1080 × 1920, 30 fps, with stereo AAC at 48 kHz. FFmpeg measured −14.0 LUFS and −3.4 dBTP on both encoded files. The captioned export is 172.69 MB and the clean export is 265.44 MB. Their full-resolution RGB loop differences are 10.53 and 10.52 levels, against ordinary first steps of 10.33 and 10.36. At the Seed Vault scanner's smaller analysis size the corresponding values are 2.69 against 2.72 and 2.68 against 2.70. Neither scan reported black frames, frozen steps or jumps away from the listed cuts.
+
+The SRT agrees with the script word for word. The cue ink bounds were x 149–861 and y 1295–1467. The full production render took 2,700 seconds before assembly. All 28 shot proofs, the motion preview, the two covers and 59 sampled final frames were inspected. The directly reviewed historical material and the limits of the reconstruction are recorded in facts.md.
