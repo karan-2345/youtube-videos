@@ -150,4 +150,4 @@ export function reach(p, side, target, pole = new THREE.Vector3(0, -1, -0.4)) {
   const k = p.root.scale.x, a = f.position.length() * k, b = h.position.length() * k; _T.copy(target).sub(_S); const d = Math.min(_T.length(), (a + b) * 0.995); _T.normalize(); const c = (a * a + d * d - b * b) / (2 * a * d), s = Math.sqrt(Math.max(0, 1 - c * c));
   _P.copy(pole).addScaledVector(_T, -pole.dot(_T)).normalize(); _E.copy(_T).multiplyScalar(c * a).addScaledVector(_P, s * a); const e = _E.clone(), w = _T.clone().multiplyScalar(d).sub(e); aim(u, f.position, e); aim(f, h.position, w);
 }
-export { pose } from './body.js';
+export { pose, armTo } from './body.js';

@@ -494,7 +494,7 @@ export function pose(B, t, { jog = 0, walk = 0, phase = 0, breath = 0, idle = 1,
 
 /** Put a wrist at p (root space) with the elbow out and back; f = where the fingers point, n = where the palm faces. */
 const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion();
-function armTo(B, s, { p, f, n }) {
+export function armTo(B, s, { p, f, n }) {
   const L = s > 0 ? 'L' : 'R', b = B.bones, J = JOINTS, inv = B.root.matrixWorld.clone().invert();
   B.root.getWorldQuaternion(_rq);
   const v = (a) => new THREE.Vector3(...a), rest = (x, y) => v(J[y + L]).sub(v(J[x + L]));

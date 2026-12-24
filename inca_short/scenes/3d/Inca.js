@@ -9,7 +9,7 @@ import { loadWall } from '/scenes/3d/lib/stone.js';
 import { buildWorld, buildGrass, WU } from '/scenes/3d/lib/world.js';
 import { buildDust, buildChips } from '/scenes/3d/lib/dust.js';
 import { buildKnife } from '/scenes/3d/lib/knife.js';
-import { buildPersonKit, pose, reach } from '/scenes/3d/lib/people.js';
+import { buildPersonKit, pose, reach, armTo } from '/scenes/3d/lib/people.js';
 import { buildStreet } from '/scenes/3d/lib/street.js';
 import { buildBlock, buildCobbles, cobbleGeo, cobbleMat, buildIron } from '/scenes/3d/lib/yard.js';
 import { buildFit, SPOTS, FW, FD, TH, BH, hT, hB } from '/scenes/3d/lib/fit.js';
@@ -145,22 +145,29 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   // ================================================================== the yard
   /** the blows of the pounding stone: one on each stressed word, then quicker until the block has its shape */
   const HITS = (() => { const h = [A.pound + 0.10, A.pound + 0.62, A.chip1 + 0.06, A.chip2 + 0.06], z = A.shape + 0.1; let t = h[3] + 0.42; while (t < z) { h.push(t); t += 0.27; } return h; })();
-  const blow = (t, H, p0 = 0.5) => { let i = -1; while (i + 1 < H.length && H[i + 1] <= t) i++; const a = i < 0 ? H[0] - p0 : H[i], b = i + 1 < H.length ? H[i + 1] : a + p0, u = clamp01((t - a) / (b - a)); return { k: i, up: Math.sin(Math.PI * Math.min(1, u ** 0.62)) ** 0.9, since: t - a }; };   // up: 0 on the stone, 1 at the top of the swing
-  const BG = (o, P = 0.72) => (t) => { const u = (((t + o) / P) % 1 + 1) % 1; return Math.sin(Math.PI * u ** 0.62) ** 0.9; };
+  /** a stone thrown up by its own rebound, held for a moment, and let fall: two parabolas; T is the time between two blows */
+  const swing = (u, T) => { const r = Math.min(0.56 * T, 0.32), f = Math.min(0.44 * T, 0.25), v = Math.max(0, T - u); return Math.min(1, T / 0.45) * (u < r ? 1 - (1 - Math.max(0, u) / r) ** 2 : v < f ? 1 - (1 - v / f) ** 2 : 1); };
+  const blow = (t, H, p0 = 0.5) => { let i = -1; while (i + 1 < H.length && H[i + 1] <= t) i++; const a = i < 0 ? H[0] - p0 : H[i], b = i + 1 < H.length ? H[i + 1] : a + p0; return { k: i, up: swing(t - a, b - a), since: t - a }; };   // up: 0 on the stone, 1 at the top of the swing
+  const BG = (o, P = 0.72) => (t) => { return swing((((t + o) / P) % 1 + 1) % 1 * P, P); };
   const bg2 = BG(0.2), bg3 = BG(0.47, 0.80);
   const GONE = [A.noiron + 0.12, A.noiron + 1.0];
   function yardFx(dust, chips) {
-    HITS.forEach((T, k) => { const x = 0.10 + 0.30 * (rnd(k, 1) - 0.5) - (k > 3 ? 0.2 * (rnd(k, 5) - 0.5) : 0), z = 0.16 + 0.22 * (rnd(k, 2) - 0.5); chips.burst({ t: T, p: [x, 0.80, z], dir: [0, 0.75, 0.55], n: k < 4 ? 44 : 34, speed: 2.2, spread: 0.85, size: 0.0085, floor: 0.0, box: 0.03 }); dust.puff({ t: T, p: [x, 0.81, z], dir: [0, 0.35, 0.3], n: 16, speed: 0.9, spread: 0.9, size: 0.055, life: 0.9, a: 0.30, box: [0.03, 0.0, 0.03] }); });
+    HITS.forEach((T, k) => { const x = 0.10 + 0.30 * (rnd(k, 1) - 0.5) - (k > 3 ? 0.2 * (rnd(k, 5) - 0.5) : 0), z = -0.02 + 0.18 * (rnd(k, 2) - 0.5); chips.burst({ t: T, p: [x, 0.80, z], dir: [0, 0.75, 0.55], n: k < 4 ? 44 : 34, speed: 2.2, spread: 0.85, size: 0.0085, floor: 0.0, box: 0.03 }); dust.puff({ t: T, p: [x, 0.81, z], dir: [0, 0.35, 0.3], n: 16, speed: 0.9, spread: 0.9, size: 0.055, life: 0.9, a: 0.30, box: [0.03, 0.0, 0.03] }); });
     for (let k = 4; k < HITS.length; k++) for (let j = 0; j < 7; j++) { const a = rnd(k, j) * 6.28; chips.burst({ t: HITS[k] + 0.1 * rnd(j, k), p: [0.6 * Math.cos(a), 0.35 + 0.4 * rnd(j, k + 1), 0.42 * Math.sin(a)], dir: [Math.cos(a), 0.3, Math.sin(a)], n: 5, speed: 1.1, size: 0.022, floor: 0, box: 0.08 }); dust.puff({ t: HITS[k], p: [0.6 * Math.cos(a), 0.45, 0.45 * Math.sin(a)], dir: [Math.cos(a), 0.2, Math.sin(a)], n: 3, speed: 0.6, size: 0.14, life: 1.2, a: 0.14 }); }
     for (let i = 0; i < 60; i++) dust.puff({ t: lerp(GONE[0], GONE[1], i / 60), p: [0.32 - 0.5 * i / 60, 0.80, 0.22], dir: [0.9, 0.35, 0.25], n: 3, speed: 0.5, spread: 0.35, size: 0.022, life: 0.9, a: 0.42, box: [0.05, 0.01, 0.03] });
     for (let i = 0; i < 14; i++) { const T = startOf('noiron') - 1 + i * 0.72 - 0.2; if (T < endOf('pound')) dust.puff({ t: T, p: [-2.42, 0.78, -2.95], dir: [0, 0.5, 0.4], n: 8, speed: 0.7, spread: 0.8, size: 0.09, life: 1.1, a: 0.22 }); }
   }
   const hl = V3(0, 0, 0), hr = V3(0, 0, 0), pl = V3(1, -0.5, -0.5), pr = V3(-1, -0.5, -0.5);
-  /** a mason bent over a block at (x, z), turned by ry, with a cobble at height y held in both hands */
-  function mason(p, t, x, z, ry, bend, cob, { size = 0.09, look = 0.25, step = 0.18 } = {}) {
-    pose(p, t, { idle: 0.6 }); p.root.position.set(x, 0, z); p.root.rotation.y = ry; p.bones.pelvis.position.z -= bend * 0.10; p.bones.pelvis.rotateX(bend * 0.45); p.bones.spine.rotateX(bend * 0.35); p.bones.chest.rotateX(bend * 0.25); p.bones.head.rotateX(-bend * 0.25 + look); for (const [s, k] of [['L', 1], ['R', -1]]) { p.bones['thigh' + s].rotateX(-bend * 0.45 + k * step); p.bones['shin' + s].rotateX(k > 0 ? 0.10 : 0.06); p.bones['thigh' + s].rotateZ(k * 0.06); }
-    p.root.updateMatrixWorld(true); const c = Math.cos(ry), sn = Math.sin(ry), off = size * 0.94 + 0.012, bk = size * 0.50; hl.set(cob.x + c * off - sn * bk, cob.y + 0.015, cob.z - sn * off - c * bk); hr.set(cob.x - c * off - sn * bk, cob.y + 0.015, cob.z + sn * off - c * bk); pl.set(c, -0.55, -sn).add(V3(-0.4 * sn, 0, -0.4 * c)); pr.set(-c, -0.55, sn).add(V3(-0.4 * sn, 0, -0.4 * c)); reach(p, 'L', hl, pl); reach(p, 'R', hr, pr);
-    for (const [s, k] of [['L', 1], ['R', -1]]) { p.bones['hand' + s].rotateZ(k * -0.35); }
+  /** a mason bent over a block at (x, z), turned by ry, holding the cobble `cob` in both hands; he bends as far as his arms need */
+  function mason(p, t, x, z, ry, bend0, cob, { size = 0.09, look = 0.25, step = 0.18 } = {}) {
+    const R0 = size / p.root.scale.x, W = [V3(0, 0, 0), V3(0, 0, 0)], D = [V3(0, 0, 0), V3(0, 0, 0)], F = [V3(0, 0, 0), V3(0, 0, 0)], arm = p.bones.foreArmL.position.length() + p.bones.handL.position.length();
+    // the palms close on the stone from both sides, a little behind it, with the fingers running forward along it
+    const stand = (bend) => {
+      pose(p, t, { idle: 0.6 }); p.root.position.set(x, 0, z); p.root.rotation.y = ry; p.bones.pelvis.position.z -= bend * 0.10; p.bones.pelvis.rotateX(bend * 0.45); p.bones.spine.rotateX(bend * 0.35); p.bones.chest.rotateX(bend * 0.25); p.bones.head.rotateX(-bend * 0.25 + look); for (const [s, k] of [['L', 1], ['R', -1]]) { p.bones['thigh' + s].rotateX(-bend * 0.45 + k * step); p.bones['shin' + s].rotateX(k > 0 ? 0.10 : 0.06); p.bones['thigh' + s].rotateZ(k * 0.06); }
+      p.root.updateMatrixWorld(true); const C = p.root.worldToLocal(hl.copy(cob)); let far = -1;
+      [1, -1].forEach((k, n) => { D[n].set(k, -0.12, -0.42).normalize(); F[n].set(-0.42 * k, -0.30, 1).normalize(); W[n].copy(C).addScaledVector(D[n], R0 * 0.97 + 0.014).addScaledVector(F[n], -0.062); far = Math.max(far, p.root.worldToLocal(p.bones[k > 0 ? 'upperArmL' : 'upperArmR'].getWorldPosition(hr)).distanceTo(W[n]) - 0.985 * arm); }); return far; };
+    if (stand(bend0) > 0) { let a = bend0, b = bend0 + 0.45; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (stand(m) > 0) a = m; else b = m; } stand(b); }
+    [1, -1].forEach((k, n) => armTo(p, k, { p: W[n].toArray(), f: F[n].toArray(), n: D[n].clone().negate().toArray() }));
   }
 
   // ================================================================== fitting one stone to another
@@ -296,11 +303,11 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
     if (s === 'giant') { cur.w.light('gold', 0, 5, -2, 30, { c: '#FFE6CB', sun: [-0.72, 0.46, 0.66], i: 5.8, a: 1.5 }); cur.dust.update(t); const { him, her } = cur; him.root.position.set(-1.1, 0, 5.2); him.root.rotation.y = Math.PI - 0.3; her.root.position.set(-0.15, 0, 5.5); her.root.rotation.y = Math.PI + 0.15; pose(him, 2 + t, { idle: 1 }); pose(her, 7 + t, { idle: 1 }); him.bones.head.rotateX(-0.42); her.bones.head.rotateX(-0.36); }
     if (NEED[s] === 'yard') {
       const Y = cur; Y.dust.update(t); Y.chips.update(t); Y.iron.group.visible = s === 'noiron'; Y.w.light('late', s === 'noiron' ? 0 : 0.4, 0.8, s === 'noiron' ? -1.5 : 0, s === 'noiron' ? 5 : 2.6);
-      const c2 = V3(-2.42, 0.86 + 0.34 * bg2(t), -2.95), c3 = V3(1.75, 0.80 + 0.32 * bg3(t), -5.2); Y.p2.position.copy(c2); mason(Y.m2, t, -2.75, -3.72, 0.38, 0.55 - 0.16 * bg2(t), c2, { size: 0.085 }); mason(Y.m3, t + 3, 1.55, -5.95, 0.25, 0.55 - 0.16 * bg3(t), c3);
+      const c2 = V3(-2.42, 0.86 + 0.34 * bg2(t), -2.95), c3 = V3(1.75, 0.80 + 0.32 * bg3(t), -5.2); Y.p2.position.copy(c2); mason(Y.m2, t, -2.58, -3.55, 0.25, 0.72 - 0.18 * bg2(t), c2, { size: 0.085 }); mason(Y.m3, t + 3, 1.64, -5.80, 0.18, 0.72 - 0.18 * bg3(t), c3);
       Y.main.U.uMix.value = s === 'pound' ? lerp(0.0, 0.16, S01(t, A.pound, A.chip2 + 0.3)) + 0.84 * lin(t, A.chip2 + 0.35, A.shape + 0.15) : 0; Y.main.U.uDustK.value = 0.25; Y.m1.root.visible = s !== 'noiron'; const pk = Y.pick;
       if (s === 'noiron') { Y.iron.U.uGone.value = lin(t, ...GONE); Y.iron.ham.position.set(0.16, 0.845, 0.20); Y.iron.ham.rotation.set(0.02, 0.5, 0.05); Y.iron.chi.position.set(-0.13, 0.835, 0.10); Y.iron.chi.rotation.y = -0.45; pk.position.set(1.2, 0.36, 1.2); }
       if (s === 'cobble') { const g = S01(t, A.picked - 0.05, A.river + 0.35), p0 = V3(1.24, 0.555, 1.10), p = p0.clone().lerp(V3(1.13, 1.12, 0.95), g); p.y += 0.02 * Math.sin(t * 3) * g; pk.position.copy(p); pk.rotation.set(0.3 * g, 0.4 + 0.5 * g, 0.2 * g); mason(Y.m1, t, 1.12, 0.50, 0.12, lerp(1.30, 0.28, g), p, { look: lerp(0.0, 0.45, g) }); }
-      if (s === 'pound') { const bl = blow(t, HITS), k = Math.max(0, bl.k), n = Math.min(HITS.length - 1, bl.k + 1), at = (i) => V3(0.10 + 0.30 * (rnd(i, 1) - 0.5) - (i > 3 ? 0.2 * (rnd(i, 5) - 0.5) : 0), 0.885, 0.16 + 0.22 * (rnd(i, 2) - 0.5)), p = at(k).lerp(at(n), S01(bl.since, 0, 0.25)); p.y += 0.40 * bl.up; p.z -= 0.10 * bl.up; pk.position.copy(p); pk.rotation.set(0.5 * bl.up, 0.4 + k, 0.2); mason(Y.m1, t, 0.02, -0.70, 0.05, 0.62 - 0.22 * bl.up, p, { look: 0.15 }); }
+      if (s === 'pound') { const bl = blow(t, HITS), k = Math.max(0, bl.k), n = Math.min(HITS.length - 1, bl.k + 1), at = (i) => V3(0.10 + 0.30 * (rnd(i, 1) - 0.5) - (i > 3 ? 0.2 * (rnd(i, 5) - 0.5) : 0), 0.885, -0.02 + 0.18 * (rnd(i, 2) - 0.5)), p = at(k).lerp(at(n), S01(bl.since, 0, 0.25)); p.y += 0.36 * bl.up; p.z -= 0.08 * bl.up; pk.position.copy(p); pk.rotation.set(0.5 * bl.up, 0.4 + k, 0.2); mason(Y.m1, t, 0.06, -0.60, 0.03, 0.92 - 0.24 * bl.up, p, { look: 0.15 }); }
     }
     if (NEED[s] === 'fit') {
       const Y = cur, f = fitState(t), sat = t >= REST[REST.length - 1][0]; Y.F.U.uL.value = f.L; Y.F.U.uC.value = f.C; Y.F.U.uMark.value = s === 'dust' ? S01(t, A.crushed - 0.1, A.crushed + 0.35) : s === 'deeper' ? 1 : s === 'again' ? 0.8 : 0.0; Y.dust.update(t); Y.chips.update(t); Y.w.light('late', 0, 0.9, 0, 1.7);
