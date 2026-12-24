@@ -37,4 +37,14 @@ butterfly are staged; colours are approximate. Every source was read through sea
 opened from the session.
 
 ## Measurements
-MEASURE
+- 4315 frames, 71.92 s, 1080 x 1920, 60 fps. Full render 78 min on 4 cores (4 workers); fixed pieces redone afterwards.
+- `tools.scan`: no black or frozen frames, no jumps that are not cuts; loop seam 2.58 against 2.47 for an ordinary step.
+- Captioned mp4: -13.9 LUFS, true peak -3.5 dBTP, 92.0 MB (clean version 92.0 MB). SRT text = the script (215 words).
+- The sharpest sample steps in the mix are the voice's "s" sounds, level with the four Shorts before it. Nobody has listened
+  to the mix: it was checked by measurement only.
+
+## Fixed after the first full render
+- The bite: the jellyfish shrank to 0.16 in view of the camera; now it is pulled deep into the mouth at 0.32 and the jaws shut
+  on it. Its tentacles are hidden once they are behind the cheek (they poked out under the jaw), with 14 blur samples there.
+- The butterfly's wings beat three times (`wingOpen`), then hold open on "torn wing"; the flap sounds sit on the beats.
+- The polyp's tentacles crossed "DAY 3": wider, lower framing in `root`.
