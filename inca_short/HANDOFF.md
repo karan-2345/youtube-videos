@@ -33,4 +33,10 @@ screen); Coricancha's walls are regular courses; the church front and its fall a
 building fell. Every source was read through search summaries, since the pages couldn't be opened from the session.
 
 ## Measurements
-MEASUREMENTS
+- Final picture: 4290 frames, 71.5 s, 1080 x 1920, 60 fps. First full render 116 min on 4 cores, later redone shot by shot.
+- `tools.scan` on the final picture: 0 black frames, 0 frozen steps, one flagged jump that isn't a cut (16.22 s: the corner
+  counter's label widens from 9 to 10, meant). Loop seam 0.73 against an ordinary step of 0.69.
+- `tools/pops.py`: the marks in the mason shots are fast blows spread over several frames, not single-frame pops.
+- Sound of the captioned file: -14.0 LUFS, true peak -3.7 dBTP, loudness range 2.0 LU. Checked by measurement only, never by ear.
+- Captions: the SRT text equals the script. Files: 91.4 MB captioned, 91.4 MB clean, 89.1 MB silent.
+- `config/facts.py`: ALL PASS.

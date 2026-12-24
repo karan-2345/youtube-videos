@@ -85,7 +85,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress
   with `IPA_FIXES` (check with `python3 -m tools.tts --phonemes`).
 - A missing anchor in JS gives `NaN` and a **black frame**: check every `A.xxx` used exists in `scene.json`. Shot names
-  are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it.
+  are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it. A word that
+  occurs twice in its beat needs `"single |one."` (`inca_short/tools/export.py` anchors the word after the bar).
 - Something that repeats all film (a heartbeat, breathing) runs on one clock with a whole number of cycles per film,
   solved in `export.py` so that one beat lands on its word (`heart_clock()`, `quiet_short`); picture, sfx and music read it.
 - `ramp()` is eased; for constant speed write `clamp01((t - a) / (b - a))`. A `ramp(t, a, b)` with a > b is 1 before
@@ -122,13 +123,12 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 ### Shaders (GLSL on SwiftShader)
 - A shader that fails to compile prints only "program not valid": run `shaderErrors()` at a time in **every** shot
   (and after objects appear), since it only sees programs that have compiled.
-- Reserved words in GLSL ES: `half`, `flat`. `pow` of a negative is NaN: write `x * x`, `pow(max(1. - ndv, 0.), k)`.
+- Reserved words in GLSL ES: `half`, `flat`. `vNormal` fails under `flatShading: true`: use `normal`. `pow` of a negative is NaN: write `x * x`, `pow(max(1. - ndv, 0.), k)`.
 - Never hash an interpolated varying (it speckles): round it first. Noise whose direction turns with position draws
   contour lines like wood grain: blend a few fixed directions instead (wool, foam, fibres).
 - A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers.
 - `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs noise adds it
   to `vHead` (and an `fHead` that adds it again fails with "function already has a body").
-- A fragment patch that reads `vNormal` fails under `flatShading: true`: use `normal`.
 - A black dot in a bloom halo, or a coloured dot on a tiny highlight, is a NaN/Inf pixel: `gecko_short` `patch()` and
   `damascus_short/scenes/3d/Damascus.js` (clamp in `opaque_fragment`, NaN -> 0, max 48, patched before any material
   compiles) fix it. Copy both forward.
@@ -138,9 +138,12 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
 - Fade every noise octave by its own wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or low sun turns it
   into shimmer. Glitter from `h21(floor(p))` falls into rows and squares: use a better hash and a round falloff.
+- Warm light on pale stone, dust and plaster turns mustard yellow, which the user doesn't want: `look.umber` (`runtime.js`) pulls
+  it towards brown and ivory. A groove lit from the side reads as a black gap: turn the sun into it for a close-up of a tight joint.
 - Screen-space AO (`look.ao`) needs near/far tight around the set: outdoors its depth is too coarse and shows bands (off there).
 - Baked bounced light (`gi.js`) holds a mean colour and a **direction**: never add the direction vector as a colour.
-- Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
+- A texture or noise projected from one side smears into "hair" on steep faces: give those faces their own noise, or wrap the
+  uv round the edge by its true length (`mesh()` in `inca_short/tools/walls.py`). Stretch only shows in full-size close-ups.
 - A simulated water edge needs soft alpha and a blurred depth lookup, or it shows the grid as teeth.
 
 ### three.js scene building
@@ -150,8 +153,9 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut
   apart in the field **and** follow only their own side's bones, or the inner thigh shreds in a stride. Judge a walk
   from the film's own camera: a high camera makes wide shoulders and splayed arms look like a bodybuilder's.
-- Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
-  vanishes: put a soft glowing card behind it.
+- A hand that holds something needs its palm aimed at it (`armTo`), not only its wrist put there: check it at every blow or lift.
+- Polished steel reads black unless its mirror direction sees a light (`knife.js` in `inca_short` paints a window into it); an
+  edge-on blade against black vanishes: put a soft glowing card behind it.
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
@@ -170,8 +174,9 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`).
 
 ### Rendering
-- Always review stills, then the preview video, before the full render. Preview at draft quality
-  (`Q="ss=1"`, every 6th frame: 4 minutes). Plan about 2 h for a 70 s film: it is CPU-bound
+- When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
+  (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
+- Always review stills, then the draft preview video, before the full render. Plan about 2 h for a 70 s film: it is CPU-bound
   (0.6-1 frames/s on 4 cores in all; lit cities ~3x slower), so more workers than cores doesn't help.
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with
   heavy motion blur or soft backgrounds that need less supersampling (1.5 looks the same as 2 there).
@@ -195,6 +200,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `inca_short` | walls of any cut from one tool (`tools/walls.py`: jigsaw, twelve-angled stone, cyclopean, square courses, paving, niches, broken plaster) as rigid stones moved by a small texture (`stone.js`, with an `ext` hook for other surfaces), rigid-body quakes and a collapsing building (`tools/shake.mjs`, Rapier, played back from `assets/sim`), colonial Cusco street with tiles, balcony and plaster (`street.js`), church front with bells and tiles that falls (`church.js`), Inca masons in woven tunics (`people.js`) who grip a stone in both palms, bend as far as they need and let it rebound (`mason()`, `swing()` in `Inca.js`, `armTo` in `body.js`), rough block that flakes into a dressed one, river cobbles, iron tools that rust away (`yard.js`), trial fitting with crushed-dust marks (`fit.js`), knife with a bending blade (`knife.js`), egg in a straw nest (`egg.js`), Andean sky, hills and bunch grass (`world.js`). Music: E minor pentatonic (quena, charango, bombo). SFX: stone knocks and seats, grinding, blade on stone, tremor, church bell |
 | `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
 | `kailasa_short` | Three.js scene compiler with offscreen OpenGL capture on the Cloud CPU, independent fixed and animated shadow maps, animated basalt excavation, a stoneworker rig with hand targets, sculpted elephants, editorial phrase captions and ink-bound checks (`tools/safe.py`). Full-size MP4s are separate workspace downloads. |
 | `seedvault_short` | baked bounced light for interiors (`tools/gi.py` path tracer -> `gi.js`), the Seed Vault: tunnel, cold hall with labelled boxes, doors (`vault.js`, one plan in `tools/layout.py`), entrance and Platafjellet from real relief with a frozen-rock cutaway (`outside.js`, `tools/relief.py`), wheat field that grows, ripens, burns, and an ear that turns to dust (`field.js`), genebank room that is shelled, drowned, burnt (`room.js`), polar globe with seed arcs (`arctic.js`), rigid-body seeds (`tools/seedsim.py`, `seeds.js`: spill, foil pouch, cut grain that sprouts), padded polar worker with trolley, and meltwater (`life.js`). Music: D minor felt piano, strings, cello. SFX: seeds, vault door, power down, trolley, shutter |
@@ -245,6 +251,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| These massive stones fit together so tightly that even a blade struggles to enter the gaps (Inca walls without cement) | `inca_short/` | 71.5 s | delivered 2026-12-24 |
 | This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
 | The deeper they dug, the taller this temple got (Kailasa at Ellora) | `kailasa_short/` | 58.7 s | delivered 2026-12-23 |
 | Deep inside an Arctic mountain, humanity is storing the future of food (Svalbard Global Seed Vault) | `seedvault_short/` | 71.0 s | delivered 2026-12-23 |

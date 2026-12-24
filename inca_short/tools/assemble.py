@@ -2,7 +2,7 @@
 tools/assemble.py -- the final Short: rendered picture + voice + SFX + music + captions, mastered.
 
 Writes renders/final/
-  inca_short.mp4          captions burned in (word captions, the spoken word in cinnabar)
+  inca_short.mp4          captions burned in (word captions, the spoken word in clay brown)
   inca_short_clean.mp4    no captions
   inca_short_silent.mp4   no audio
   captions/inca_short.srt sentence cards for the upload
