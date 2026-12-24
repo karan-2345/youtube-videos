@@ -223,7 +223,14 @@ def mesh(ring, i, grid, depth, edge=0.05, drop=0.04, puff=0.05, lump=0.014, gap=
     N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
     rnd = float(np.random.default_rng(seed * 31 + i).random())
     row = lambda pos, nor, uv, dd, sd: np.column_stack([pos, nor, uv, dd, np.full(len(pos), i), np.full(len(pos), rnd), np.full(len(pos), sd)])
-    vs, ts, off = [row(F, N, V, D, 0.0)], [T], len(F)
+    # the texture is laid from the front, and wrapped round the rolled edge by its true length, so it is never stretched there
+    td = np.concatenate([[0], np.linspace(0.02, 1.05, 60)]) * edge; te = np.clip(td / edge, 0, 1); tz = -drop * (1 - np.sqrt(np.clip(1 - (1 - te) ** 2, 0, 1)))
+    seg = np.hypot(np.diff(td), np.diff(tz)) - np.diff(td); extra = np.interp(D, td, np.concatenate([np.cumsum(seg[::-1])[::-1], [0]]))
+    near = shapely.get_coordinates(shapely.line_interpolate_point(line, shapely.line_locate_point(line, shapely.points(V)))) - V
+    away = near / np.maximum(np.linalg.norm(near, axis=1, keepdims=True), 1e-9)
+    t0 = np.roll(outer, -1, 0) - np.roll(outer, 1, 0); t0 /= np.linalg.norm(t0, axis=1, keepdims=True); away[:len(outer)] = np.column_stack([t0[:, 1], -t0[:, 0]])
+    UV = V + away * extra[:, None]
+    vs, ts, off = [row(F, N, UV, D, 0.0)], [T], len(F)
     # the sides: the outline pulled back into the wall, a separate ring per depth row; not quite flat, like a hand-cut bed
     k = len(outer); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([outer, outer[:1]]), axis=0), axis=1))]); ring2 = np.vstack([outer, outer[:1]])
     tang = np.roll(outer, -1, 0) - np.roll(outer, 1, 0); tang /= np.linalg.norm(tang, axis=1, keepdims=True); on = np.column_stack([tang[:, 1], -tang[:, 0]]); on2 = np.vstack([on, on[:1]])

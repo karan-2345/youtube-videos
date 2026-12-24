@@ -56,7 +56,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
       return { scene, w, wall, her };
     },
     async giant() {
-      const { scene, w } = await own(), T = [], kit = buildPersonKit(); const G = await loadWall('giant', { tint: '#F4F0EA', edgeW: 0.30, scale: 0.42, macroS: 0.045, lichen: 1.2, stain: 0.8 });
+      const { scene, w } = await own(), T = [], kit = buildPersonKit(); const G = await loadWall('giant', { tint: '#F4F0EA', edgeW: 0.30, groove: 0.92, scale: 0.42, macroS: 0.045, lichen: 1.2, stain: 0.8 });
       // the zigzag: the same great wall, turned one way and the other, on three terraces
       const zig = (y, z, k, sh) => { for (let i = -2; i <= 2; i++) { const m = G.clone(); const a = (i + k) % 2 === 0 ? 0.42 : -0.42; m.rotation.set(-0.10, a, 0, 'YXZ'); m.position.set(sh + i * 25.8, y, z); scene.add(m); T.push(m); } };
       zig(0, 0, 0, 0); zig(7.2, -13, 1, 9); zig(13.6, -25, 0, -6);

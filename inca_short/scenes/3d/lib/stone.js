@@ -27,13 +27,13 @@ export async function stoneMaterial(opts = {}) {
   const morph = !!opts.morph, ext = opts.ext, vm = morph ? 'float mk = smoothstep(aWhen, aWhen + .30, uMix * 1.30); vCut = mk;' : '', vh = VHEAD + (morph ? MORPH : '') + (ext ? ext.head : '');
   const [c, n, m] = await Promise.all([loadTex('stone_c', true), loadTex('stone_n'), loadTex('macro')]);
   const U = { uX: { value: null }, uTexScale: { value: opts.scale ?? 1 }, uMacro: { value: m }, uTint: { value: new THREE.Color(opts.tint ?? '#FFFFFF') }, uLichen: { value: opts.lichen ?? 1 }, uStain: { value: opts.stain ?? 1 },
-    uFresh: { value: opts.fresh ?? 0 }, uDetail: { value: 0 }, uJoint: { value: opts.joint ?? 1 }, uEdgeW: { value: opts.edgeW ?? 0.05 }, uMacroS: { value: opts.macroS ?? 0.125 }, uVar: { value: opts.vary ?? 1 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uDustK: { value: 0 }, uMix: { value: 0 }, ...(opts.ext?.uniforms || {}) };
+    uFresh: { value: opts.fresh ?? 0 }, uDetail: { value: 0 }, uJoint: { value: opts.joint ?? 1 }, uEdgeW: { value: opts.edgeW ?? 0.05 }, uMacroS: { value: opts.macroS ?? 0.125 }, uVar: { value: opts.vary ?? 1 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uDustK: { value: 0 }, uGroove: { value: opts.groove ?? 0 }, uMix: { value: 0 }, ...(opts.ext?.uniforms || {}) };
   const mat = new THREE.MeshStandardMaterial({ map: c, normalMap: n, roughness: opts.rough ?? 0.86, metalness: 0 });
   mat.normalScale.set(opts.bump ?? 1.5, opts.bump ?? 1.5);
   patch(mat, { uniforms: U, vHead: vh,
     vert: { ...VMOVE, ...(morph ? { '#include <beginnormal_vertex>': `#include <beginnormal_vertex>\n ${vm} objectNormal = normalize(mix(normal, nB, mk));`, '#include <begin_vertex>': '#include <begin_vertex>\n vEdge = aEdge; vRnd = aRnd; vSide = aSide; vWall = position; transformed = mix(position, pB, mk);' } : {}), ...(ext ? { '#include <beginnormal_vertex>': ext.normal ? `#include <beginnormal_vertex>\n ${ext.normal}` : VMOVE['#include <beginnormal_vertex>'], '#include <begin_vertex>': `#include <begin_vertex>\n vEdge = aEdge; vRnd = aRnd; vSide = aSide; vWall = position; ${ext.pos}` } : {}), '#include <uv_vertex>': `#include <uv_vertex>
       { float a = floor(aRnd * 4.) * 1.5708 + aRnd * 0.9; vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * uv * uTexScale + vec2(aRnd * 17.3, aRnd * 31.7) + aSide * .37; vMapUv = q; vNormalMapUv = q; }` },
-    fHead: `uniform sampler2D uMacro; uniform vec3 uTint, uWarm; uniform float uLichen, uStain, uFresh, uDetail, uJoint, uEdgeW, uMacroS, uVar, uDustK; varying float vEdge, vRnd, vSide; varying vec3 vWall; ${morph ? 'varying float vCut;' : ''} ${ext ? ext.fHead : ''} float aoK = 1., hgt = .5, licK = 0.;`,
+    fHead: `uniform sampler2D uMacro; uniform vec3 uTint, uWarm; uniform float uLichen, uStain, uFresh, uDetail, uJoint, uEdgeW, uMacroS, uVar, uDustK, uGroove; varying float vEdge, vRnd, vSide; varying vec3 vWall; ${morph ? 'varying float vCut;' : ''} ${ext ? ext.fHead : ''} float aoK = 1., hgt = .5, licK = 0.;`,
     frag: {
       '#include <map_fragment>': `
         vec4 tc = texture2D(map, vMapUv); vec4 nh = texture2D(normalMap, vNormalMapUv); hgt = nh.b;
@@ -46,7 +46,7 @@ export async function stoneMaterial(opts = {}) {
         alb *= .80 + .36 * hgt;                                                                                                  // dust-dark pits, rubbed ridges
         alb *= 1. - .42 * uStain * old * mc.b * (1. - side) * smoothstep(0., .06, vEdge);                                        // rain streaks
         licK = uLichen * old * (1. - side) * smoothstep(.25, .6, mc.g) * smoothstep(.01, .05, vEdge); alb = mix(alb, mix(vec3(.42, .40, .34), vec3(.30, .27, .21), step(.6, r3)) * (.8 + .4 * hgt), licK * .62);
-        float e = smoothstep(0., uEdgeW, vEdge); float j = mix(e, 1., side); alb *= mix(1., mix(.52, 1., j), uJoint * old);          // earth in the joints
+        float e = smoothstep(0., uEdgeW, vEdge); float j = mix(e, 1., side); alb *= mix(1., mix(.52, 1., j), uJoint * old); alb *= 1. - uGroove * (1. - side) * (1. - smoothstep(.10, .42, vEdge / uEdgeW));          // earth in the joints; no sun at the bottom of a deep one
         alb = mix(alb, vec3(.44, .37, .29) * (.85 + .3 * hgt), uDustK * (.55 + .45 * hgt));
         alb = mix(vec3(dot(alb, vec3(.3, .55, .15))) * vec3(1.04, 1., .95), alb, .52); ${ext ? ext.color : ''} diffuseColor.rgb *= alb * uTint; aoK = mix(1., mix(.30, 1., smoothstep(-.1, 1., vEdge / uEdgeW)), (1. - side) * uJoint) * (.80 + .20 * hgt);`,
       '#include <normal_fragment_maps>': `
