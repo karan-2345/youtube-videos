@@ -44,3 +44,16 @@ theory; the swelling is drawn at the strong end; the time-lapse is labelled. Eve
 since the pages couldn't be opened from the session.
 
 ## Measurements
+- 4248 frames, 70.80 s, 1080 x 1920, 60 fps. Captioned 93.5 MB, clean 92.1 MB (crf 18). -14.0 LUFS, true peak -3.9 dBTP.
+- Captions = the script word for word (209 words). `build.py facts`: ALL PASS. `shaderErrors()` empty.
+- Loop seam 1.69 against 1.63 for an ordinary step there (`tools.scan`). The only black frames are the dive into the nostril (13.77 to
+  13.85 s), and the two "frozen" steps are inside that blackout. The jumps `pops.py` lists are blinks, title fades and falling balloons.
+- Render: ss 1.25 with 2 jittered blur samples (balloons and vein: ss 1 with 5), 4 workers, about 2 h 30 min, plus 45 min of redone shots.
+  At ss 2 with 3 samples a face took 21 s a frame.
+- The sound was checked by measurement only: nobody has listened to it.
+
+## Fixed after the first full render
+- Nostril rim showed teeth and the mesh: `sculpt()` in `tools/human.py` relaxes the rim. Folds seen from the front had a sharp notch: `relax` in `nose.js`.
+- A balloon brushed the lens and turned the picture red for five frames: `clearLens` in `props.js` keeps nine balloons away until they have dropped out of view.
+- Air going into the nose above the rose looked like a tusk: it is now thin wisps off the petals (`scent` in `Nostril.js`).
+- The baby's chest ended above the bottom of the frame: `uDrop` in `human.js` pulls the lowest skin down in `ages`.
