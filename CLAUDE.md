@@ -57,6 +57,7 @@ python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> render
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
 node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that failed to compile
+Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot, and what the full render will take
 ```
 
 | File | What |
@@ -159,6 +160,8 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Depth of field on a face looking up: focus on the nose, not the camera's target, or the strand hair is sharp and the face soft.
 - Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
   vanishes: put a soft glowing card behind it.
+- Rounding the end of a sweep by shrinking its rings to a point only works if the point is inside the outline: a curled outline gives a
+  sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
@@ -180,7 +183,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 - Always review stills, then the preview video, before the full render. Preview at draft quality
   (`Q="ss=1"`, every 6th frame: 4 minutes). Plan about 2 h for a 70 s film: it is CPU-bound
   (0.6-1 frames/s on 4 cores in all; lit cities ~3x slower), so more workers than cores doesn't help.
-- **Measure the cost of a frame in every shot before the full render** (`node tools/capture.js cost t...`): the first try at the
+- **Measure the cost of a frame in every shot before the full render** (`node tools/capture.js cost`): the first try at the
   textured face took 21 s a frame, a day for the film. `post.jitter` + `shadowOnce` (`nostril_short` runtime) at ss 1.25 with 2 blur
   samples looks the same as ss 2 with 3, and brought it to 2 h.
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with

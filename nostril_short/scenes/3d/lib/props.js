@@ -43,7 +43,11 @@ export async function buildBalloons() {
   const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V(), s = V();
   const at = (f, i, k) => X[(f * n + i) * 3 + k] * J.scale;
   G.position.y = -J.o;
-  return { group: G, J, set(t) { const u = Math.min(J.frames - 1.001, Math.max(0, t * J.fps)), f = Math.floor(u), w = u - f; for (const [L, m] of M) { L.forEach((i, j) => { const y0 = at(f, i, 1), y1 = at(f + 1, i, 1), on = y0 < 800 && y1 < 800; p.set(lerp(at(f, i, 0), at(f + 1, i, 0), w), lerp(y0, y1, w), lerp(at(f, i, 2), at(f + 1, i, 2), w)); const age = Math.max(0, t - J.born[i]); q.setFromAxisAngle(ax[i], 0.9 * (1 - Math.exp(-age * 0.9))).multiply(Q0[i]); s.setScalar(on ? J.r * sz[i] : 1e-3); mx.compose(on ? p : p.set(0, 5000, 0), q, s); m.setMatrixAt(j, mx); }); m.instanceMatrix.needsUpdate = true; } } };
+  // a balloon that would brush the lens turns the whole picture red for a few frames: such a one stays away until it has dropped below the frame
+  const away = new Float32Array(n).fill(-1);
+  const clearLens = (camAt, t1, near = 52) => { let c = 0; for (let i = 0; i < n; i++) { let hit = false; for (let f = 0; f < J.frames && f / J.fps < t1; f++) { const y = at(f, i, 1); if (y > 790) continue; const { pos, tgt, fov } = camAt(f / J.fps); p.set(at(f, i, 0), y - J.o, at(f, i, 2)).sub(pos);
+    if (p.length() < near) { if (!hit) c++; hit = true; } if (hit) { const F = s.copy(tgt).sub(pos).normalize(), d = p.dot(F), up = p.dot(V(0, 1, 0).addScaledVector(F, -F.y).normalize()), below = d < -J.r || up < -Math.tan(fov * Math.PI / 360) * Math.max(d, 0) - J.r * 1.3; if (below) { away[i] = f / J.fps; break; } away[i] = (f + 1) / J.fps; } } } return c; };
+  return { group: G, J, clearLens, set(t) { const u = Math.min(J.frames - 1.001, Math.max(0, t * J.fps)), f = Math.floor(u), w = u - f; for (const [L, m] of M) { L.forEach((i, j) => { const y0 = at(f, i, 1), y1 = at(f + 1, i, 1), on = y0 < 800 && y1 < 800 && t >= away[i]; p.set(lerp(at(f, i, 0), at(f + 1, i, 0), w), lerp(y0, y1, w), lerp(at(f, i, 2), at(f + 1, i, 2), w)); const age = Math.max(0, t - J.born[i]); q.setFromAxisAngle(ax[i], 0.9 * (1 - Math.exp(-age * 0.9))).multiply(Q0[i]); s.setScalar(on ? J.r * sz[i] : 1e-3); mx.compose(on ? p : p.set(0, 5000, 0), q, s); m.setMatrixAt(j, mx); }); m.instanceMatrix.needsUpdate = true; } } };
 }
 
 // ---------------------------------------------------------------- the bed, seen from above: head at +y, pillow, duvet

@@ -9,23 +9,24 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const NU = { uTime: { value: 0 }, uSw: { value: new THREE.Vector2() }, uWet: { value: new THREE.Vector2(1, 1) }, uDry: { value: new THREE.Vector2(0, 0) }, uFill: { value: new THREE.Vector2(0.3, 0.3) }, uPulse: { value: 0 }, uHead: { value: 0 }, uCutZ: { value: 99 }, uGlow: { value: new THREE.Vector2() }, uFar: { value: 1 } };
 
 // wet mucosa: pink to deep red, fine vessels, a film of water that can dry into a dull, cracked skin
-const WETH = `varying vec3 vP; varying float vSide; uniform vec2 uSw, uWet, uDry, uGlow; uniform float uTime, uPulse, uCutZ, uFar; float gWet, gDry, gHt;
-  float vess(vec3 p, float w){ vec3 q = p + .35 * (vec3(vnoise3(p * 2.1), vnoise3(p * 2.1 + 7.), vnoise3(p * 2.1 + 13.)) - .5); float a = abs(vnoise3(q * 2.2) - .5), b = abs(vnoise3(q * 4.6 + 5.) - .5); return max(smoothstep(w, 0., a), .7 * smoothstep(w * 1.2, 0., b)); }
+const WETH = `varying vec3 vP; varying float vSide; uniform vec2 uSw, uWet, uDry, uGlow; uniform float uTime, uPulse, uCutZ, uFar, uHead; float gWet, gDry, gHt;
+  float vess(vec3 p, float w){ vec3 q = p + .35 * (vec3(vnoise3(p * 2.1), vnoise3(p * 2.1 + 7.), vnoise3(p * 2.1 + 13.)) - .5); float a = abs(vnoise3(q * 2.2) - .5 + uHead * .42 * sin(dot(q, vec3(2.1, 3.4, 1.5)))), b = abs(vnoise3(q * 4.6 + 5.) - .5 + uHead * .40 * sin(dot(q, vec3(4.6, -2.2, 3.4)) + 1.)); w *= 1. + .5 * uHead;   // flying inside: vessels that run and fork, no closed rings
+    return max(smoothstep(w, 0., a), .7 * smoothstep(w * 1.2, 0., b)); }
   float crack(vec3 p){ vec2 q = vec2(p.z * 6.5 + p.x, p.y * 6.5 - p.x * 2.) + .5 * vec2(vnoise3(p * 9.), vnoise3(p * 9. + 4.)); vec2 i = floor(q), f = fract(q); float a = 9., b = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(h21(i + g), h21(i + g + 41.7)); float d = length(g + o * .9 - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; }
   float hgt(vec3 p, float fw){ float k1 = smoothstep(.16, .05, fw), k2 = smoothstep(.05, .015, fw), k3 = smoothstep(.018, .006, fw); float h = .060 * (vnoise3(p * 2.6) - .5) + .013 * k1 * (vnoise3(p * 7.5 + 3.) - .5) + .0028 * k2 * (vnoise3(p * 23.) - .5) + .0010 * k3 * (vnoise3(p * 64.) - .5); return h; }`;
 const bump = (scale) => `{ float fw = length(fwidth(vP)); float h0 = hgt(vP, fw); vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); gHt = h0; float side = step(0., vSide); gDry = mix(uDry.y, uDry.x, side); gWet = mix(uWet.y, uWet.x, side);
     float e = .012 + fw * .5; vec3 g = vec3(hgt(vP + vec3(e, 0., 0.), fw), hgt(vP + vec3(0., e, 0.), fw), hgt(vP + vec3(0., 0., e), fw)) - h0; g /= e; float ck = 0.; if (gDry > .01) { float c0 = crack(vP); ck = smoothstep(.10, .0, c0) * smoothstep(.1, .8, gDry) * smoothstep(.10, .03, fw); }
     vec3 gv = (viewMatrix * vec4(g, 0.)).xyz; normal = normalize(normal - ${scale} * (gv - normal * dot(gv, normal)) * mix(1., .55, gDry)); (void(0), diffuseColor.rgb *= 1. - .62 * ck); }`.replace('(void(0), diffuseColor.rgb *= 1. - .62 * ck);', 'diffuseColor.rgb *= 1. - .62 * ck;');
 
-export function mucosa(U = NU, { morph = false, side = 1, cy = 1.5 } = {}) {
+export function mucosa(U = NU, { morph = false, side = 1, cx = 1.3, cy = 1.5 } = {}) {
   const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.10, ior: 1.38, envMapIntensity: 1, side: THREE.DoubleSide });
-  const vert = `${morph ? 'attribute vec3 aB, aNB; attribute float aZ;' : ''} varying vec3 vP; varying float vSide; uniform vec2 uSw; uniform float uHead, uTime, uPulse; uniform float uCy;`;
+  const vert = `${morph ? 'attribute vec3 aB, aNB; attribute float aZ;' : ''} varying vec3 vP; varying float vSide; uniform vec2 uSw; uniform float uHead, uTime, uPulse; uniform float uCx, uCy;`;
   const mv = morph ? `float sw = ${side > 0 ? 'uSw.x' : 'uSw.y'}; sw += .05 * sin(aZ * 2.3 + float(${side})) * smoothstep(.0, .3, sw) * (1. - .7 * sw) ;` : '';
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, { uCy: { value: cy } });
+    Object.assign(s.uniforms, U, { uCy: { value: cy }, uCx: { value: cx * side } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${vert}`);
     if (morph) { s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', `${mv}\n vec3 objectNormal = normalize(mix(normal, aNB, clamp(sw, 0., 1.))); { float hu = clamp((aZ + 1.0) / 1.0, 0., 1.), hk = sqrt(1. - hu * hu); objectNormal = normalize(mix(objectNormal, objectNormal * hk + vec3(0., 0., -hu * 1.1), uHead)); }`)
-      .replace('#include <begin_vertex>', `vec3 transformed = mix(position, aB, sw); { float k = sqrt(clamp(1. - pow(clamp((aZ + 1.0) / 1.0, 0., 1.), 2.), 0., 1.)); vec3 c = vec3(${side > 0 ? '1.30' : '-1.30'}, uCy, transformed.z); transformed = mix(transformed, mix(c, transformed, k), uHead); vP = position * .4 + aB * .6; vP = mix(vP, mix(c, vP, k), uHead); }\n vSide = ${side > 0 ? '1.' : '-1.'};`); }
+      .replace('#include <begin_vertex>', `vec3 transformed = mix(position, aB, sw); { float k = sqrt(clamp(1. - pow(clamp((aZ + 1.0) / 1.0, 0., 1.), 2.), 0., 1.)); vec3 c = vec3(uCx, uCy, transformed.z); transformed = mix(transformed, mix(c, transformed, k), uHead); vP = position * .4 + aB * .6; vP = mix(vP, mix(c, vP, k), uHead); }\n vSide = ${side > 0 ? '1.' : '-1.'};`); }
     else s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vSide = position.x;');
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}\n${WETH}`);
     f = f.replace('#include <map_fragment>', `if (vP.z > uCutZ) discard;
@@ -46,7 +47,11 @@ export function mucosa(U = NU, { morph = false, side = 1, cy = 1.5 } = {}) {
   return m;
 }
 
+const mean = (A, k) => A.reduce((q, p) => q + p[k], 0) / A.length;
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+/** fill in the hollow of a closed outline (a fold that curls back on itself), so the head of a fold is round all over */
+const relax = (A) => { let area = 0; const n = A.length, P = A.map((p) => [...p]); A.forEach((p, i) => { const q = A[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }); const d = Math.sign(area);
+  for (let k = 0; k < 3000; k++) for (let i = 0; i < n; i++) { const p = P[i], a = P[(i + n - 1) % n], b = P[(i + 1) % n]; if (((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) * d < 0) { p[0] = (a[0] + b[0]) / 2; p[1] = (a[1] + b[1]) / 2; } } return P; };
 /** sweep closed outlines along z: ring(i, z) -> [[x, y], ...] */
 function sweep(zs, ring, flip) {
   const M = zs.length, R = zs.map(ring), N = R[0].length, P = new Float32Array(M * (N + 1) * 3), I = [];
@@ -69,15 +74,16 @@ export async function buildNose() {
     J.turb.forEach((T, k) => {
       const len = [5.3, 4.6, 3.0][k], z0 = [0, 0, 0][k], zt = []; for (let z = 0; z > -len; z -= 0.085) zt.push(z0 + z); zt.push(z0 - len);
       const ring = (A, amp) => (z) => { const f = smooth((z + len) / 0.8 + 0.02), c = A.reduce((a, p) => [a[0] + p[0] / A.length, a[1] + p[1] / A.length], [0, 0]); return A.map(([x, y], j) => { const kk = 0.25 + 0.75 * f, u = j / A.length * 6.2832, w = amp * (Math.sin(z * 1.9 + k + 2 * u) * 0.6 + Math.sin(z * 3.7 + 3 * u + s) * 0.4); const dx = x - c[0], dy = y - c[1], l = Math.sqrt(dx * dx + dy * dy) + 1e-6; return [(1.5 + (x - 1.5) * kk + dx / l * w * -Math.min(0, z * 2)  ) * s, c[1] + dy * kk + dy / l * w * Math.min(1, -z * 2)]; }); };
-      const a = sweep(zt, ring(T.a, 0.014), s < 0), b = sweep(zt, ring(T.b, 0.030), s < 0); a.setAttribute('aB', b.attributes.position); a.setAttribute('aNB', b.attributes.normal);
+      for (const head of [false, true]) {                                      // cut open for the slice, or whole with a round head for the flight inside
+      const f = head ? relax : (A) => A, a = sweep(zt, ring(f(T.a), 0.014), s < 0), b = sweep(zt, ring(f(T.b), 0.030), s < 0); a.setAttribute('aB', b.attributes.position); a.setAttribute('aNB', b.attributes.normal);
       const n = a.attributes.position.count, az = new Float32Array(n); for (let i = 0; i < n; i++) az[i] = a.attributes.position.getZ(i); a.setAttribute('aZ', new THREE.BufferAttribute(az, 1));
-      const mat = mucosa(NU, { morph: true, side: s, cy: T.b.reduce((q, p) => q + p[1], 0) / T.b.length }), m = new THREE.Mesh(a, mat); m.customDepthMaterial = mat.depthMorph; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m); out.turb.push(m);
+      const mat = mucosa(NU, { morph: true, side: s, cx: mean(f(T.b), 0), cy: mean(f(T.b), 1) }), m = new THREE.Mesh(a, mat); m.customDepthMaterial = mat.depthMorph; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m); out.turb.push(m); m.userData.head = head; }
       out.caps.push(capMesh(T, s, G));
     });
     const sg = sweep([0, -0.5, -1, -1.6, -2.2, -2.8], (z) => J.sinus.map(([x, y]) => { const k = Math.sqrt(1 - (z / 3) ** 2); return [(3.1 + (x - 3.1) * k) * s, 1.55 + (y - 1.55) * k]; }), s > 0), ms = new THREE.Mesh(sg, mucosa(NU)); ms.receiveShadow = true; ms.frustumCulled = false; G.add(ms); out.walls.push(ms);
   }
   out.plate = plateMesh(tex, G);
-  out.section = (on) => { out.plate.visible = on; out.caps.forEach((c) => (c.visible = on)); NU.uCutZ.value = on ? 0 : 99; NU.uHead.value = on ? 0 : 1; };
+  out.section = (on) => { out.plate.visible = on; out.caps.forEach((c) => (c.visible = on)); out.turb.forEach((m) => (m.visible = m.userData.head !== on)); NU.uCutZ.value = on ? 0 : 99; NU.uHead.value = on ? 0 : 1; };
   out.fit = () => out.caps.forEach((c) => c.fit());
   return out;
 }

@@ -183,7 +183,7 @@ class Head:
         g = np.exp(-(P[:, 0] / .42) ** 2 - ((P[:, 1] - (tip[1] - .75)) / .75) ** 2 - ((P[:, 2] - (tip[2] - 1.3)) / 1.0) ** 2)
         for _ in range(60): P += (W @ P - P) * (g * .9)[:, None]
         self.pit = np.zeros(len(P)); inside = ss(.74, .52, a)
-        for _ in range(3): inside = W @ inside
+        for _ in range(9): inside = W @ inside
         for s in (1, -1):
             w = inside * (P[:, 0] * s > .12) * (P[:, 1] < tip[1] + .5); c = (P * w[:, None]).sum(0) / w.sum()
             d = np.array([s * -.10, .90, -.42]); d /= np.linalg.norm(d)
@@ -193,6 +193,11 @@ class Head:
             self.pit = np.maximum(self.pit, w)
             if s > 0: self.pitL = c
             else: self.pitR = c
+        # the wall turns inwards over a few stretched rows: relax them, or the rim shows teeth and the mesh as a lattice
+        rim = np.clip(self.pit * 6, 0, 1)
+        for _ in range(4): rim = np.maximum(rim, W @ rim)
+        for _ in range(14): P += (W @ P - P) * (rim * .6)[:, None]
+        for _ in range(4): self.pit = W @ self.pit
         self.P = P; print("  nose tip", tip.round(2), "nostrils at", self.pitL.round(2), self.pitR.round(2))
 
     def morphs(self):
@@ -417,7 +422,7 @@ def write(h: Head, M: dict, ST: dict):
     for k in range(12):
         d = -N + rg.normal(0, .35, N.shape); d /= np.linalg.norm(d, axis=1, keepdims=True)
         th += np.exp(-np.asarray(sc.run((h.P - N * .02).astype(np.float32), d.astype(np.float32), np.full(len(d), 30., np.float32), query="DISTANCE")) / .42) / 12
-    th = np.where(h.pit > .12, -ss(.12, .7, h.pit), th); put("thin", th.astype(np.float32))      # below zero: inside a nostril
+    th = th * (1 - ss(.02, .2, h.pit)) - ss(.03, .42, h.pit); put("thin", th.astype(np.float32))      # below zero: inside a nostril
     ms = {}
     for k, d in M.items():
         nz = np.flatnonzero(np.abs(d).max(1) > 2e-4); s = float(np.abs(d).max() / 32000)

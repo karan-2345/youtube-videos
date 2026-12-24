@@ -29,7 +29,7 @@ export function skinMaterial(T, U, thin = true) {
   m.normalScale.set(1, 1);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { tR: { value: T.rough } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float aThin; varying float vThin; varying vec3 vRest; attribute vec3 aRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vThin = aThin; vRest = aRest;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float aThin; uniform float uDrop; varying float vThin; varying vec3 vRest; attribute vec3 aRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vThin = aThin; vRest = aRest; transformed.y -= uDrop * smoothstep(61.5, 57.4, aRest.y);');
     let f = s.fragmentShader;
     f = f.replace('#include <common>', `#include <common>\n${NOISE}
       varying float vThin; varying vec3 vRest; uniform sampler2D tR; uniform vec3 uTint; uniform float uOil, uGlowL, uGlowR, uAge, uScalp, uFlush; uniform vec3 uPitL, uPitR; uniform vec4 uXray; vec3 gR; vec3 gSoftN; float gSh = 1.; uniform float uSkinLight, uDress;
@@ -147,7 +147,7 @@ export class Human {
     geo.setAttribute('position', new THREE.BufferAttribute(this.gp, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(this.gn, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2)); geo.setIndex(new THREE.BufferAttribute(g.tri, 1));
     const rest = new Float32Array(rv * 3), thin = new Float32Array(rv); for (let i = 0; i < rv; i++) { const p = g.pid[i]; for (let k = 0; k < 3; k++) rest[i * 3 + k] = g.pos[p * 3 + k]; thin[i] = g.thin ? g.thin[p] : 0; }
     geo.setAttribute('aRest', new THREE.BufferAttribute(rest, 3)); geo.setAttribute('aThin', new THREE.BufferAttribute(thin, 1));
-    this.U = { uTint: { value: new THREE.Color(opts.tint || '#ffffff') }, uOil: { value: opts.oil ?? 1 }, uGlowL: { value: 0 }, uGlowR: { value: 0 }, uAge: { value: 0 }, uScalp: { value: 0 }, uFlush: { value: 0 }, uPitL: { value: new THREE.Vector3(...J.pitL) }, uPitR: { value: new THREE.Vector3(...J.pitR) }, uXray: { value: new THREE.Vector4() }, uSkinLight: { value: 1 }, uDress: { value: 0 } };
+    this.U = { uDrop: { value: 0 }, uTint: { value: new THREE.Color(opts.tint || '#ffffff') }, uOil: { value: opts.oil ?? 1 }, uGlowL: { value: 0 }, uGlowR: { value: 0 }, uAge: { value: 0 }, uScalp: { value: 0 }, uFlush: { value: 0 }, uPitL: { value: new THREE.Vector3(...J.pitL) }, uPitR: { value: new THREE.Vector3(...J.pitR) }, uXray: { value: new THREE.Vector4() }, uSkinLight: { value: 1 }, uDress: { value: 0 } };
     this.group = new THREE.Group(); this.head = new THREE.Group(); this.group.add(this.head);
     this.skin = new THREE.Mesh(geo, skinMaterial(T, this.U)); this.skin.castShadow = this.skin.receiveShadow = true; this.skin.frustumCulled = false; this.head.add(this.skin);
     // eyes

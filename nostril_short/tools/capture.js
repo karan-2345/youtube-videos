@@ -3,6 +3,7 @@
 //   node tools/capture.js stills 0 3.5 20          PNG stills -> renders/stills/
 //   node tools/capture.js render --workers 3        full render -> renders/scene.mp4
 //   node tools/capture.js range f0 f1 out.mp4       (one worker)
+//   node tools/capture.js cost [t ...]              seconds a frame in every shot, four browsers at once, and the whole render's time
 //
 // Each frame: window.setTime(frame / fps) -> CDP screenshot (PNG) -> ffmpeg stdin (x264 CRF 12, BT.709).
 const { chromium } = require('playwright');
@@ -135,6 +136,22 @@ async function render(workers, f0 = 0, f1 = FRAMES) {
     }
     await browser.close(); srv.close();
   }
+  else if (cmd === 'cost') {                       // run it with the Q of the real render, before the real render
+    const cuts = SCENE.shots.cuts.map(([name, t], i, L) => [name, t, i + 1 < L.length ? L[i + 1][1] : FRAMES / FPS]);
+    const jobs = (a.length ? a.map(Number) : cuts.map(([, p, q]) => (p + q) / 2)).map((t) => [t, cuts.findLast((c) => c[1] <= t + 1e-6)]);
+    const next = [...jobs], sum = {}, W = 4;
+    await Promise.all(Array.from({ length: W }, async () => {
+      const { srv, browser, page, cdp } = await open();
+      for (let j; (j = next.shift());) {
+        const [t, [name]] = j; await page.evaluate(`window.setTime(${t})`); await shot(cdp);      // the first one builds the set and its shaders
+        const t0 = Date.now(); await page.evaluate(`window.setTime(${t + 1 / FPS})`); await shot(cdp);
+        (sum[name] ??= []).push((Date.now() - t0) / 1000); console.log(`  ${name.padEnd(12)} t=${t.toFixed(2)}  ${sum[name].at(-1).toFixed(1)} s a frame`);
+      }
+      await browser.close(); srv.close();
+    }));
+    let all = 0; for (const [name, p, q] of cuts) if (sum[name]) all += sum[name].reduce((x, y) => x + y) / sum[name].length * (q - p) * FPS / W;
+    console.log(`  these ${Object.keys(sum).length} of ${cuts.length} shots: about ${(all / 60).toFixed(0)} min with ${W} workers`);
+  }
   else if (cmd === 'eval') {                       // node tools/capture.js eval <t> "<js expression>"
     const { srv, browser, page } = await open();
     await page.evaluate(`window.setTime(${Number(a[0])})`);
@@ -164,5 +181,5 @@ async function render(workers, f0 = 0, f1 = FRAMES) {
       '-i', path.join(ROOT, 'audio/voice.wav'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', out], { stdio: 'inherit' }).on('close', r));
     console.log(`  ${out}`);
   }
-  else throw new Error('usage: stills | render | range | preview');
+  else throw new Error('usage: stills | render | range | cost | eval | preview');
 })().catch((e) => { console.error(e); process.exit(1); });
