@@ -188,6 +188,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
   and SFX tails round onto the start.
 
 ### Files and Git
+- If a brief requests unrestricted video size, use quality-based encoding and deliver oversized masters in the workspace. Keep the reproducible project and smaller publishing assets in Git.
 - `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
   refuses files over 100 MB: `tools/assemble.py` uses crf 18, or two passes aimed at 92 MB when that is too big. Never `git add -A` while it runs.
 
@@ -195,6 +196,7 @@ node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that fail
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `kailasa_short` | Three.js scene compiler with offscreen OpenGL capture on the Cloud CPU, independent fixed and animated shadow maps, animated basalt excavation, a stoneworker rig with hand targets, sculpted elephants, editorial phrase captions and ink-bound checks (`tools/safe.py`). Full-size MP4s are separate workspace downloads. |
 | `seedvault_short` | baked bounced light for interiors (`tools/gi.py` path tracer -> `gi.js`), the Seed Vault: tunnel, cold hall with labelled boxes, doors (`vault.js`, one plan in `tools/layout.py`), entrance and Platafjellet from real relief with a frozen-rock cutaway (`outside.js`, `tools/relief.py`), wheat field that grows, ripens, burns, and an ear that turns to dust (`field.js`), genebank room that is shelled, drowned, burnt (`room.js`), polar globe with seed arcs (`arctic.js`), rigid-body seeds (`tools/seedsim.py`, `seeds.js`: spill, foil pouch, cut grain that sprouts), padded polar worker with trolley, and meltwater (`life.js`). Music: D minor felt piano, strings, cello. SFX: seeds, vault door, power down, trolley, shutter |
 | `mediterranean_short` | the real Mediterranean from orbit with a movable sea level, salt and a closing strait (`globe.js`; relief from AWS Terrain Tiles baked with sun shadow by `tools/relief.py`, `tools/bake.py`), a shallow-water flood simulated on real relief and played back in 3D (`tools/flood.py`, `breach.js`), salt desert with an island cliff (`desert.js`), river canyon that cuts, fills and gets a city (`nile.js`), 1970 drill ship and sea-floor section (`drill.js`), robed walker (`robe.js`). Music: D minor, oud, flute. SFX: `torrent`, `saltstep` |
 | `quiet_short` | seamless dressed people (`person.js`), hero heads for a man, a woman or a girl (`head.js`), a posable glass body with beating heart, breathing lungs, stomach, skeleton and brain (`body.js`, `organs.js`, `anatomy.js`, `brain.js`), an anechoic chamber whose wedges grow out of plaster walls (`chamber.js`), a room where every step's ring comes back from the walls (image sources, `echo.js`), a live 2D sound-wave simulation between two wedges and glass fibres that warm up (`slit.js`), a room on springs in concrete with a city round it (`float.js`), knob, breath and phantom rings (`fx.js`), wood planks, SDF mesher (`sdf.js`), `?cam=` close-up camera. Music: felt piano and cello on the heartbeat. SFX: heartbeat, echoing steps, stomach, joints, volume knob, phantom sounds |
@@ -243,6 +245,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| The deeper they dug, the taller this temple got (Kailasa at Ellora) | `kailasa_short/` | 58.7 s | delivered 2026-12-23 |
 | Deep inside an Arctic mountain, humanity is storing the future of food (Svalbard Global Seed Vault) | `seedvault_short/` | 71.0 s | delivered 2026-12-23 |
 | It's so quiet that you can hear your heartbeat (the world's quietest room, Orfield Labs) | `quiet_short/` | 69.9 s | delivered 2026-12-23 |
 | The Mediterranean Sea dried up into a desert of salt (Messinian salinity crisis, the Gibraltar flood) | `mediterranean_short/` | 68.9 s | delivered 2026-12-22 |
