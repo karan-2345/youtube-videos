@@ -236,7 +236,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-23 |
+| This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
 | Deep inside an Arctic mountain, humanity is storing the future of food (Svalbard Global Seed Vault) | `seedvault_short/` | 71.0 s | delivered 2026-12-23 |
 | The Mediterranean Sea dried up into a desert of salt (Messinian salinity crisis, the Gibraltar flood) | `mediterranean_short/` | 68.9 s | delivered 2026-12-22 |
 | The Taj Mahal should have sunk into the ground (how it was built: wells, brick core, double dome) | `taj_short/` | 71.5 s | delivered 2026-12-22 |

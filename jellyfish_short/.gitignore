@@ -32,3 +32,4 @@ renders/asm.log
 renders/_enc*.mp4
 renders/_2pass*
 renders/st/
+renders/*.log

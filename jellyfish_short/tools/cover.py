@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 0.0                        # frame 0: the jellyfish, bell open
+T_FRAME = 1.55                       # the jellyfish mid-stroke, its tentacles fanned out, clear water behind the title
 LINES = [("IT REVERSES", style.PALETTE["ink"]), ("ITS AGE", style.PALETTE["ink"])]
 
 

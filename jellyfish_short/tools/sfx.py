@@ -1351,8 +1351,8 @@ def cue_sheet() -> list:
         add(t, "pop", -12, 1); add(t, "chime", -10, 3, f0=f)
     # ---- the butterfly
     add(S["flutter"] - 0.1, "outdoors", -17, 1, dur=S["stalk1"] - S["flutter"] + 0.1); add(S["flutter"], "birds", -21, 1, dur=2.6)
-    for k in range(4):
-        add(S["flutter"] + 0.10 + 0.42 * k, "flap", -14, 1 + k)
+    for k in range(3):                      # one on each opening of the wings (wingOpen in Jellyfish.js: 10.4 rad/s)
+        add(S["flutter"] + 0.08 + 6.2832 / 10.4 * k, "flap", -13, 1 + k)
     add(A["torn"] - 0.05, "rustle", -9, 1, dur=0.6)
     add(A["fold"] - 0.15, "rustle", -7, 2, dur=1.1); add(A["fold"] - 0.05, "turnback", -7, 3, dur=1.2); add(A["fold"] + 0.75, "squelch", -10, 2, dur=0.6)
     add(A["turnb"] - 0.05, "squelch", -8, 3, dur=0.9); add(A["turnb"], "rise", -13, 1, dur=1.0)
