@@ -40,3 +40,8 @@ station (1,000,000+ HOURS) -> near, gentle (60 WATTS THEN, 4 WATTS NOW) -> last.
   burning since 1901, and the companies that came after it made sure that would never happen again."
 - Music: C minor at 120 beats a minute, so the clock ticks in time (upright bass, vibraphone, brushes, low brass; felt piano from 1901 on). The band
   stops whenever a bulb dies.
+
+## Measurements (final, 2026-12-25)
+4,317 frames, 71.95 s, 60 fps; −14.0 LUFS, peak −3.3 dBFS; subtitles equal the script (218 words); captioned file 63 MB; no frozen or broken frames
+(nearly black for half a second at 60.7 s, on purpose, after the war puts the last bulb out); loop seam 0.57 against an ordinary step of 0.57;
+at most 5 % of the picture flashes more than three times in a second (the limit is 25 %). The sound was checked by measurement only.
