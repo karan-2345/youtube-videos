@@ -265,6 +265,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| This pump pushes water up a mountain with no motor, no fuel and no electricity (the hydraulic ram pump, six problems and six fixes) | `ram_short/` | 72.4 s | delivered 2026-12-25 |
 | These massive stones fit together so tightly that even a blade struggles to enter the gaps (Inca walls without cement) | `inca_short/` | 71.5 s | delivered 2026-12-24 |
 | One of your nostrils is blocked right now, and your brain is doing it on purpose (the nasal cycle) | `nostril_short/` | 70.8 s | delivered 2026-12-24 |
 | This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
