@@ -24,6 +24,7 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   old sculpted heads:** any face seen close uses `nostril_short/scenes/3d/lib/human.js` (textured skin, strand hair, wet eyes, face
   muscles, four ages). Whole bodies: `quiet_short/scenes/3d/lib/person.js` in modern dress, `tunguska_short/scenes/3d/lib/human.js`
   in period dress and for crowds. The older hero head (`quiet_short/scenes/3d/lib/head.js`) only a few metres away.
+  "Try to show the expression on face too": act each close-up on its words with `MOOD` mixes and skin folds (`lightbulb_short/scenes/3d/lib/hero.js`, `human.js`).
   **Never mix male and female faces**: a woman or girl must not get the man's face, stubble or moustache paint.
 - **Type and colour:** "no AI slop fonts and colour like Inter font and indigo and cyan... instead use Georgia bold":
   Gelasio Bold (Georgia's metrics, free to bundle; `mediterranean_short/assets/fonts`). No indigo, cyan or yellow, and "don't use brown
@@ -57,6 +58,7 @@ python3 tools/quickview.py 6       # every 6th frame, small, in 4 processes, wit
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
 python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 tools/pops.py      # the finer scan: every small thing that jumps in a single frame
+python3 tools/flash.py     # flash safety: no large area may flash more than 3 times a second
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
@@ -196,6 +198,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   samples looks the same as ss 2 with 3, and brought it to 2 h.
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with
   heavy motion blur or soft backgrounds that need less supersampling (1.5 looks the same as 2 there).
+- Day-and-night time-lapses and trembling particles can flash more than 3 times a second, unsafe for photosensitive viewers: run `tools/flash.py`
+  on a small test render of such shots before the full one (five days in 3 s passes, nine failed).
 - Before the full render, look at one still per shot **at full size (ss=2, 1:1 crops)**: contact sheets hide dotted
   lines, bands and square sparkles. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot), and
   `tools/pops.py` the small ones (one object, a stutter): check that each is a cut or meant. Interpolate a slow-motion
@@ -216,7 +220,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
-| `lightbulb_short` | film noir in black, crimson and white: light bulbs, single and by the hundred (`bulb.js`: glass, coiled filament, heat, snap, soot, hour counter with rolling drums), men in suits with bulbs for heads, gloves (`men.js`, `tools/bust.mjs`), a realistic engineer in glasses that mirror the filament (`hero.js`), round table with a world map centred on any city (`cartel.js`, `tools/map.py`), sitting room, shop, wall of bulbs (`life.js`), test racks, dial, conveyor (`works.js`), glowing tungsten coil that wears thin and snaps, atoms, carbon thread (`micro.js`), man sinking into black oil with a mirror pass, 1901 bulb over a fire engine (`late.js`), wood, lacquer, snow, type on canvas (`noir.js`). **Directed voice** (`tools/director.py`). Music: C minor noir at 120 (upright bass, vibraphone, brushes, brass). SFX: counter, filament hum, wire snap, bulb burst, stamp, mire |
+| `lightbulb_short` | film noir in black, crimson and white: light bulbs, single and by the hundred (`bulb.js`: glass, coiled filament, heat, snap, soot, hour counter with rolling drums), men in suits with bulbs for heads, gloves (`men.js`, `tools/bust.mjs`), a realistic engineer in glasses that mirror the filament, who acts eight moods (`hero.js`; face with skin folds `human.js`; `tools/faces.sh` compares faces), round table with a world map centred on any city (`cartel.js`, `tools/map.py`), sitting room, shop, wall of bulbs (`life.js`), test racks, dial, conveyor (`works.js`), glowing tungsten coil that wears thin and snaps, atoms, carbon thread (`micro.js`), man sinking into black oil with a mirror pass, 1901 bulb over a fire engine (`late.js`), wood, lacquer, snow, type on canvas (`noir.js`). **Directed voice** (`tools/director.py`). Music: C minor noir at 120 (upright bass, vibraphone, brushes, brass). SFX: counter, filament hum, wire snap, bulb burst, stamp, mire |
 | `nostril_short` | **a realistic textured human** (`human.js`; MakeHuman CC0 base, built by `tools/human.py`, `mh.py`, `body.py`): 4K painted skin with light under it, nostrils you can fly into, strand hair, brows and lashes, wet eyes, face-muscle morphs, baby, child and old man, pointing hand, T-shirt, arms; inside of a nose with folds that swell, dry and crack, and a cutaway (`nose.js`, `tools/nasal.py`), vein with flowing red cells (`vein.js`), beating hairs with mucus and dust (`cilia.js`), glass head with a grown brain and nerve pulses (`xray.js`, `tools/brain.py`), visible air (`air.js`), rose, bed with a roll-over, 700 balloons (`props.js`, `tools/balloons.py`), white-and-red plaques. Music: A minor, marimba and plucked strings that trade places. SFX: sniffs (open or blocked), swelling tissue, balloons, bed sheets |
 | `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
 | `kailasa_short` | Three.js scene compiler with offscreen OpenGL capture on the Cloud CPU, independent fixed and animated shadow maps, animated basalt excavation, a stoneworker rig with hand targets, sculpted elephants, editorial phrase captions and ink-bound checks (`tools/safe.py`). Full-size MP4s are separate workspace downloads. |

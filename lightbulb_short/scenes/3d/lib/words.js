@@ -23,7 +23,7 @@ export function makeOverlay(ov, X) {
     if (s === 'compare') { const p = [-1, 1].map((d) => toScreen(new THREE.Vector3(d * 5.3, 16.6, 0), camera)); show(T.cool, at('compare') + 0.15, A.true1 - 0.08, p[0].y - 74, p[0].x); show(T.hot, A.hotter3 - 0.05, A.true1 - 0.08, p[1].y - 74, p[1].x); show(T.same, A.money - 0.35, A.true1 - 0.08, 1560); const a = A.true1 - 0.05; if (t >= a) { const k = lin(t, a, a + 0.11), z = lerp(1.9, 1, k * k) + 0.03 * Math.exp(-(t - a - 0.11) * 16) * Math.sin((t - a) * 60) * (k >= 1 ? 1 : 0); ov.place(T.yes, 540, 420, { anchor: 'c', opacity: Math.min(1, k * 2) }); T.yes.style.transform += ` rotate(-5deg) scale(${z.toFixed(4)})`; } }
     show(T.quote, A.sink - 0.30, en('tar') - 0.02, 372); show(T.by, A.sink + 0.15, en('tar') - 0.02, 536);
     show(T.y39, A.war - 0.02, en('blackout') - 0.02, 400); show(T.y01, A.y1901 - 0.06, en('dark') - 0.02, 400);
-    show(T.mil, A.still2 + 0.02, en('station') - 0.02, 1518); show(T.milb, A.glowing + 0.05, en('station') - 0.02, 1628);
+    T.mil.style.fontSize = '82px'; show(T.mil, A.still2 + 0.02, en('station') - 0.02, 1532); show(T.milb, A.glowing + 0.05, en('station') - 0.02, 1628);
     show(T.watt, A.gently + 0.1, en('gentle') - 0.02, 640); void sm;
   };
 }

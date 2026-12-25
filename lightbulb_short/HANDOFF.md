@@ -30,7 +30,8 @@ station (1,000,000+ HOURS) -> near, gentle (60 WATTS THEN, 4 WATTS NOW) -> last.
   `lib/hero.js` the desk and the engineer (face from `nostril_short`, `uDress = 2` hides the skin under a collar); `lib/cartel.js`, `lib/life.js`,
   `lib/works.js`, `lib/micro.js`, `lib/late.js` the other sets; `lib/noir.js` wood, lacquer, plaster, snow, type on canvas.
 - `tools/map.py` draws the table map centred on Geneva from the `world-atlas` npm package.
-- `tools/shots.sh` puts stills from 4 browsers on one sheet; `tools/errs.sh` checks shaders and anchors in every shot; `tools/mixcheck.py` prints the levels in every shot.
+- `tools/shots.sh` puts stills from 4 browsers on one sheet; `tools/errs.sh` checks shaders and anchors in every shot; `tools/mixcheck.py` prints the levels in every shot;
+  `tools/flash.py` checks that no large area flashes more than three times a second (the time-lapse shows five days, not nine, and the atoms tremble less, because of it).
 
 ## Decisions
 - Facts were read through search summaries and quotations, because the web pages are blocked in the cloud session. The list of what is

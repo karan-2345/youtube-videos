@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
 FINE = {"toolate", "atoms", "level", "dark", "station", "near", "gentle", "compare"}    # cheap shots: 1.6 x supersampling; the rest 1.25 (jittered, looks the same)
-PIECE, SPLIT = 110, {"home": 3, "pouch": 8}                       # frames in a piece; shots that need more pieces than that gives
+PIECE, SPLIT = 110, {"home": 3, "pouch": 8, "station": 1}                       # frames in a piece; shots that need more pieces than that gives
 
 
 def pieces() -> list:

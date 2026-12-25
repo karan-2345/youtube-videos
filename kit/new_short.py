@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.py", "tools/tts.py", "tools/director.py", "tools/align.py",
-          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/look.py", "tools/shots.sh", "tools/errs.sh", "tools/mixcheck.py", "tools/music.py", "tools/sfx.py",
+          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/look.py", "tools/shots.sh", "tools/errs.sh", "tools/faces.sh", "tools/flash.py", "tools/mixcheck.py", "tools/music.py", "tools/sfx.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
@@ -35,10 +35,10 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   overlay.css  nostril_short      Gelasio Bold only (no Inter, no Archivo), with the crimson title plaque (.plq)
 #   tts.py, director.py  lightbulb_short  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
 #   render_shots.py  lightbulb_short  ss 1.25 with jitter, and FINE for the cheap shots; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
-#                                   and anchors in every shot), mixcheck.py (levels in every shot)
+#                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "lightbulb_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "nostril_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "lightbulb_short", "tools/tts.py": "lightbulb_short", "tools/director.py": "lightbulb_short", "tools/shots.sh": "lightbulb_short", "tools/errs.sh": "lightbulb_short", "tools/mixcheck.py": "lightbulb_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
+BEST = {"tools/assemble.py": "lightbulb_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "nostril_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "lightbulb_short", "tools/faces.sh": "lightbulb_short", "tools/flash.py": "lightbulb_short", "tools/tts.py": "lightbulb_short", "tools/director.py": "lightbulb_short", "tools/shots.sh": "lightbulb_short", "tools/errs.sh": "lightbulb_short", "tools/mixcheck.py": "lightbulb_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
         "tools/capture.js": "nostril_short", "tools/quickview.py": "jellyfish_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""

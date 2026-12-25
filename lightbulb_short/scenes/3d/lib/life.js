@@ -30,7 +30,7 @@ export async function buildHome(X) {
   const rn = mulberry(6), PT = Array.from({ length: 24 }, () => [rn(), rn(), rn(), rn()]), M = new THREE.Matrix4(), Qn = new THREE.Quaternion();
   const t0 = at('home'), T1 = A.hours2 + 0.05, prog = (t) => { const u = lin(t, t0 - 0.25, T1); return u * u * (1.7 - 0.7 * u); };
   return { scene, cam: (s, t) => spline(t, [[t0 - 0.2, -8, 19, 104, -0.6, 9.0, -6, 30], [t0 + 1.6, 1, 19.5, 97, -0.6, 9.2, -6, 30], [en('home') + 0.2, 7, 19.5, 91, -0.4, 9.4, -6, 30]]), up(s, t) {
-    const p = prog(t), day = p * 9 + 0.15, d = Math.max(0, Math.sin((day % 1) * 2 * Math.PI)), dl = Math.pow(d, 0.6), k = (day % 1) * 2;             // nine days stand for all of them
+    const p = prog(t), day = p * 5 + 0.15, d = Math.max(0, Math.sin((day % 1) * 2 * Math.PI)), dl = Math.pow(d, 0.6), k = (day % 1) * 2;             // five days stand for all of them: never more than three flashes a second (photosensitive viewers)
     pane.userData.U.uDay.value = dl; pane.userData.U.uT.value = t * 3; pane.userData.U.uK.value = 1.2 - 0.15 * dl; pane.userData.U.uSnow.value = 0; sun.position.set(-120, 60 + 80 * Math.sin(Math.min(1, k) * Math.PI), 100 - 90 * Math.min(1, k)); sun.intensity = 3.6 * dl; sun.color.set('#ff9a70').lerp(COL('#fff2e6'), dl); fill.intensity = 0.10 + 0.42 * dl; scene.environmentIntensity = 0.35 + 0.65 * dl;
     const sw = 0.012 * Math.sin(t * 1.9); lampG.rotation.z = sw; const h = 1 + 0.008 * Math.sin(t * 23); B.set({ heat: h, soot: 0.10 * p }); pl.intensity = 820; pl.color.copy(heatCol(1)).lerp(COL('#fff'), 0.2); wallGlow.userData.U.uK.value = 0.10 * (1 - 0.6 * dl);
     hH.rotation.z = -day * 4 * Math.PI; hM.rotation.z = -day * 4 * Math.PI * 1.0 - p * 57; cnt.set(Math.min(2000, 2000 * p));
