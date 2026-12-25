@@ -74,7 +74,7 @@ function capMaterial(part, bin, range, tintHex, U) {
     vHead: 'varying vec2 vU; varying vec2 vP;', vert: { '#include <begin_vertex>': '#include <begin_vertex>\n vU = uv; vP = position.xy;' },
     fHead: `varying vec2 vU; varying vec2 vP; uniform sampler2D uSdf; uniform vec2 uTx; uniform float uCut, uDim; float sd(vec2 u){ return (texture2D(uSdf, u).r - .5) * ${(range * 2).toFixed(4)}; }`,
     frag: { '#include <color_fragment>': `#include <color_fragment>
-        float dE = sd(vU); if (dE > 0. || uCut > .0005) discard;
+        float dE = sd(vU); if (dE > 0.) discard;
         { float fw = length(dFdx(vP)) + length(dFdy(vP)); float s = (vP.x + vP.y) / .0125; float a = abs(fract(s) - .5) * .0125; float ln = smoothstep(.0011 + fw * .5, .0004, .00625 - a) * smoothstep(.009, .003, fw);
           diffuseColor.rgb *= 1. - .34 * ln * smoothstep(.0, -.002, dE); float br = vnoise(vec2(vP.x + vP.y, (vP.x - vP.y) * .06) * 900.); diffuseColor.rgb *= .95 + .10 * mix(br, .5, smoothstep(.0008, .002, fw));
           diffuseColor.rgb *= mix(.55, 1., smoothstep(0., -.0016, dE)); diffuseColor.rgb *= 1. - .55 * uDim; }`,
@@ -183,7 +183,7 @@ export function buildRam(data, { env = null } = {}) {
 
   const allFront = [], allCap = []; group.traverse((o) => { if (o.userData.front) allFront.push(o); if (o.userData.cap) allCap.push(o); });
   // the cut plane passes the front halves: hide what is wholly in front of it (bolts, rivets) as it goes by
-  function setCut(z) { M.U.uCut.value = z; for (const o of allFront) o.visible = z > (o.isInstancedMesh ? .06 : .0005); for (const o of allCap) o.visible = z <= .0005; }
+  function setCut(z) { M.U.uCut.value = z; for (const o of allFront) { o.visible = z > (o.isInstancedMesh ? .06 : .0005); o.userData.cast ??= o.castShadow; o.castShadow = o.userData.cast && z > .15; } for (const o of allCap) o.visible = z < .299; }   // the cut face lies ready behind the front half while it opens
   return { group, parts, M, U: M.U, plan, needle, setCut,
     /** lift: 0 closed .. 1 open */
     setCheck(u) { check.position.y = plan.checkLift * u + (check.userData.dy || 0); },
