@@ -154,7 +154,7 @@ class Voice:
         if not flat:
             for k in range(len(times) - 1, 0, -1):
                 g0, g1 = times[k - 1][1], times[k][0]
-                over = g1 - g0 - style.COMMA_GAP_S
+                over = g1 - g0 - getattr(style, "COMMA_GAP_S", 0.24)
                 if over > 0.03:
                     i0 = int((g0 + g1 - over) / 2 * SR)
                     i1 = i0 + int(over * SR)
@@ -186,7 +186,7 @@ class Voice:
 
 def performed(bid: str, text: str) -> list[dict]:
     words = []
-    for phrase, o in DIRECTION[bid]:
+    for phrase, o in DIRECTION.get(bid) or [(text, {})]:           # not directed: as Kokoro reads it
         ws = phrase.split()
         for i, w in enumerate(ws):
             mark = MARK.get(w[0])

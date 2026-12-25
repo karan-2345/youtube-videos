@@ -30,6 +30,7 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   too much": **white and red** where it fits (`nostril_short`: white type on crimson plaques). Water is deep natural blue, never turquoise.
 - **Reasoning:** the script explains why, step by step, and every step gets its own animated shot (about 25 shots in 70 s).
 - **Voice:** Kokoro **`af_heart`** ("kokoro heart female voice"), speed 0.95, en-us. Never another voice unless asked.
+  "Try to make your voice more expressive": direct it phrase by phrase in `config/direction.py` (pace, stress, pitch, pauses), as in `lightbulb_short`.
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
 - **Truth:** every claim is sourced and checked in `config/facts.py` -> `facts.md` (ALL PASS) before anything is built.
@@ -49,6 +50,9 @@ python3 build.py facts     # config/facts.py -> facts.md, must say ALL PASS
 python3 build.py tts       # Kokoro af_heart -> audio/voice.wav + renders/cache/timings.json (word times)
 python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.json
 python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
+tools/shots.sh renders/test/a.png 0.2 a 3.5 20   # stills in 4 browsers at once on one sheet (BAND=1 draws the caption band)
+tools/errs.sh              # shader errors and missing anchors in every shot (90 s)
+python3 tools/mixcheck.py  # voice, effects and music levels in every shot, without the picture
 python3 tools/quickview.py 6       # every 6th frame, small, in 4 processes, with the voice (~5 min); `sheet t0 t1` lays it out
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
 python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
@@ -65,8 +69,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 | `config/narration.py` | the script, one paragraph per beat; captions show it verbatim |
 | `config/facts.py` | every claim, its source and a check; `facts.md` is generated |
 | `config/style.py` | palette, voice, caption band, safe areas |
-| `tools/tts.py` | Kokoro synthesis; `IPA_FIXES` (pronunciation) and `SAY` (how numbers are spoken; captions keep digits) |
-| `tools/align.py` | word times without a recogniser: phoneme share, commas pinned to pauses in the audio (about +-0.1 s) |
+| `config/direction.py`, `tools/director.py` | how each phrase is performed (`*strong*`, `_light_`, `~dark~`, `^open^`, rate, pitch, pause); the Kokoro graph cut in two, so length and pitch can be directed |
+| `tools/tts.py` | Kokoro synthesis with exact word times; `IPA_FIXES` (pronunciation) and `SAY` (how numbers are spoken; captions keep digits). `align.py` (estimated times) is only for older Shorts |
 | `tools/export.py` | `ANCHORS` (named word times the scene and sound sync to), `shots()` (named cuts), cue list |
 | `scenes/3d/<Scene>.js` + `lib/` | the scene: `setup(ctx)` returns `{scene, camera, update(t), post, look, blurSamples}` |
 | `scenes/web/runtime.js` | deterministic `setTime(t)`, supersampling, motion blur, HDR bloom, ACES, grain, vignette, depth of field (`look(t).dof`), cross-dissolve between two cameras (`look(t).mix`, `camera2`, `select`) |
@@ -111,6 +115,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
+- A label that states a number appears only once the counter on screen has passed it, and never covers that counter. Lettering on a prop must lie
+  inside the sharp range of the depth of field.
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
 
 ### Sets and coordinates
@@ -167,6 +173,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
 - `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
+- Whatever wilts, bends or swings must turn round the point that holds it (a rose at its neck, not at the model's origin, or the stem leaves
+  the vase): look at four frames in a row of every time-lapse.
 - Steam and smoke: noise billows, small, fast fade, low alpha (`tesla_short/scenes/3d/lib/fx.js`), not soft white sprites.
 - Things under a floor seen from a low camera are hidden by its top: open an x-ray window. Glow ribbons narrower than a
   pixel vanish: widen them for wide shots. Macro through foliage: discard fragments near the lens (`uNear`).
@@ -208,6 +216,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `lightbulb_short` | film noir in black, crimson and white: light bulbs, single and by the hundred (`bulb.js`: glass, coiled filament, heat, snap, soot, hour counter with rolling drums), men in suits with bulbs for heads, gloves (`men.js`, `tools/bust.mjs`), a realistic engineer in glasses that mirror the filament (`hero.js`), round table with a world map centred on any city (`cartel.js`, `tools/map.py`), sitting room, shop, wall of bulbs (`life.js`), test racks, dial, conveyor (`works.js`), glowing tungsten coil that wears thin and snaps, atoms, carbon thread (`micro.js`), man sinking into black oil with a mirror pass, 1901 bulb over a fire engine (`late.js`), wood, lacquer, snow, type on canvas (`noir.js`). **Directed voice** (`tools/director.py`). Music: C minor noir at 120 (upright bass, vibraphone, brushes, brass). SFX: counter, filament hum, wire snap, bulb burst, stamp, mire |
 | `nostril_short` | **a realistic textured human** (`human.js`; MakeHuman CC0 base, built by `tools/human.py`, `mh.py`, `body.py`): 4K painted skin with light under it, nostrils you can fly into, strand hair, brows and lashes, wet eyes, face-muscle morphs, baby, child and old man, pointing hand, T-shirt, arms; inside of a nose with folds that swell, dry and crack, and a cutaway (`nose.js`, `tools/nasal.py`), vein with flowing red cells (`vein.js`), beating hairs with mucus and dust (`cilia.js`), glass head with a grown brain and nerve pulses (`xray.js`, `tools/brain.py`), visible air (`air.js`), rose, bed with a roll-over, 700 balloons (`props.js`, `tools/balloons.py`), white-and-red plaques. Music: A minor, marimba and plucked strings that trade places. SFX: sniffs (open or blocked), swelling tissue, balloons, bed sheets |
 | `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
 | `kailasa_short` | Three.js scene compiler with offscreen OpenGL capture on the Cloud CPU, independent fixed and animated shadow maps, animated basalt excavation, a stoneworker rig with hand targets, sculpted elephants, editorial phrase captions and ink-bound checks (`tools/safe.py`). Full-size MP4s are separate workspace downloads. |
@@ -237,7 +246,7 @@ Their old notes are retired: don't follow them. To borrow one file without touch
 
 ## Environment
 
-Python 3 with numpy, scipy, numba, soundfile, pillow, kokoro-onnx; Kokoro model files in `/home/user/models`
+Python 3 with numpy, scipy, numba, soundfile, pillow, kokoro-onnx, onnx; Kokoro model files in `/home/user/models`
 (`kokoro-v1.0.onnx`, `voices-v1.0.bin`, from github.com/thewh1teagle/kokoro-onnx/releases/model-files-v1.0);
 Node 22 with Playwright (preinstalled) and `npm ci` in each `scenes/web` for three.js; ffmpeg with libass. Start
 cloud sessions on the personal environment **"youtube-videos"**: its setup script installs these. If something is
@@ -259,6 +268,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| This light bulb is about to die right on time (the Phoebus cartel and the 1,000-hour bulb, 1924) | `lightbulb_short/` | 72.0 s | delivered 2026-12-25 |
 | One of your nostrils is blocked right now, and your brain is doing it on purpose (the nasal cycle) | `nostril_short/` | 70.8 s | delivered 2026-12-24 |
 | This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
 | The deeper they dug, the taller this temple got (Kailasa at Ellora) | `kailasa_short/` | 58.7 s | delivered 2026-12-23 |
