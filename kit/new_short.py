@@ -23,6 +23,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
 #   assemble.py  lightbulb_short    captions that stay white, the spoken word on a coloured edge, SRT from exact word times; from seedvault_short: crf 18,
 #                                   or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
+#   runtime.js   (inca_short has its own branch of it: look.umber, yellow towards brown, and stage timing, window.PROF; its capture.js prints shader errors with the stills)
 #   runtime.js   nostril_short      `post.jitter` (blur samples also smooth edges: ss 1.25 looks like ss 2) and `post.shadowOnce`,
 #                                   on top of jellyfish_short's `post.dofTaps`, seedvault_short's ambient occlusion
 #                                   (look.ao) and async update(t), taj_short's stencil buffer,
