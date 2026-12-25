@@ -28,11 +28,22 @@ export function skinMaterial(T, U, thin = true) {
   const m = new THREE.MeshPhysicalMaterial({ map: T.albedo, normalMap: T.normal, roughness: 1, metalness: 0, ior: 1.42, clearcoat: 0.08, clearcoatRoughness: 0.32, envMapIntensity: 1 });
   m.normalScale.set(1, 1);
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, { tR: { value: T.rough } });
+    Object.assign(s.uniforms, { uWr: { value: new THREE.Vector4() }, uWr2: { value: 0 } }, U, { tR: { value: T.rough } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute float aThin; uniform float uDrop; varying float vThin; varying vec3 vRest; attribute vec3 aRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vThin = aThin; vRest = aRest; transformed.y -= uDrop * smoothstep(61.5, 57.4, aRest.y);');
     let f = s.fragmentShader;
     f = f.replace('#include <common>', `#include <common>\n${NOISE}
       varying float vThin; varying vec3 vRest; uniform sampler2D tR; uniform vec3 uTint; uniform float uOil, uGlowL, uGlowR, uAge, uScalp, uFlush; uniform vec3 uPitL, uPitR; uniform vec4 uXray; vec3 gR; vec3 gSoftN; float gSh = 1.; uniform float uSkinLight, uDress;
+      // folds of the skin where a muscle pushes it together: x forehead, y between the brows, z beside the nose, w at the eye corners; uWr2 under the mouth
+      uniform vec4 uWr; uniform float uWr2;
+      float fold(float d, float w){ d /= w; return exp(-d * d) - .42 * exp(-d * d * .16); }                 // a groove with a soft roll on both sides
+      float folds(vec3 p){ if (p.x > 500.) return 0.; float x = abs(p.x), y = p.y, h = 0., n = vnoise(p.xy * vec2(.9, .7) + 3.) - .5, front = smoothstep(4., 9., p.z);
+        if (uWr.x > .01) { float side = smoothstep(5.4, 3.2, x + n), arch = .42 * cos(x * .62) + .45 * n; for (int i = 0; i < 4; i++) { float k = float(i); h += uWr.x * (1. - .16 * k) * side * (.75 + .5 * vnoise(vec2(p.x * .8 + k * 7., k))) * fold(y - (85.15 + 1.12 * k + arch), .13); } }
+        if (uWr.y > .01) { float v = smoothstep(81.9, 82.9, y) * smoothstep(85.3, 84.0, y); h += uWr.y * v * (fold(x - (.62 + .13 * (y - 83.) + .10 * n), .13) + .45 * fold(x - (1.35 + .25 * (y - 83.)), .12)); h += .6 * uWr.y * smoothstep(1.0, .3, x) * fold(y - 81.75, .13); }
+        if (uWr.z > .01) { float q = 78.0 - y, v = smoothstep(-.4, .7, q) * smoothstep(5.0, 3.2, q); h += 1.25 * uWr.z * v * fold(x - (1.75 + .62 * q - .035 * q * q + .1 * n), .20); }
+        if (uWr.w > .01) { vec2 e = vec2(x - 4.55, y - 81.2); float l = length(e), a = atan(e.y, e.x), v = smoothstep(.35, .8, l) * smoothstep(2.2, 1.3, l); for (int i = 0; i < 3; i++) h += .8 * uWr.w * v * fold((a - (float(i) - 1.1) * .42 + .12 * n) * l, .085); h += .7 * uWr.w * smoothstep(.8, 1.8, x) * smoothstep(4.6, 3.6, x) * fold(y - (79.75 + .10 * (x - 3.) * (x - 3.)), .11); }
+        if (uWr2 > .01) { float q = 74.3 - y, v = smoothstep(-.2, .5, q) * smoothstep(3.0, 1.6, q); h += uWr2 * v * fold(x - (2.75 + .20 * q), .16); h += .5 * uWr2 * smoothstep(1.8, .6, x) * fold(y - (71.9 + .10 * x * x), .20); }
+        return h * front; }
+      float gFold = 0.;
       vec3 sssWrap(float nl, float nlSoft){                              // red light travels furthest under the skin
         vec3 w = vec3(.42, .14, .07); vec3 x = mix(vec3(nl), vec3(nlSoft), vec3(.75, .42, .28)); vec3 q = clamp((x + w) / (1. + w), 0., 1.); return q * q * (3. - 2. * q) * .15 + q * .85; }`);
     // the packed map: occlusion, roughness, bare skin
@@ -40,9 +51,11 @@ export function skinMaterial(T, U, thin = true) {
       if (uDress > .5 && vRest.y < 61. && vRest.x < 500. && (vRest.y < 55. || length(vRest.xz - vec2(0., 1.6)) > 13.)) discard;   // nothing pokes through the shirt
       gR = texture2D(tR, vMapUv).rgb;
       #include <map_fragment>
+      gFold = folds(vRest); diffuseColor.rgb *= mix(vec3(1.), vec3(.60, .42, .36), clamp(gFold, 0., 1.) * .62);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.60, .33, .24), (1. - gR.b) * uScalp); diffuseColor.rgb *= uTint; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, .86, .86), uFlush);`);
     f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gR.g * uOil * 1.10, .18, .95);');
-    f = f.replace('#include <normal_fragment_maps>', 'gSoftN = normal;\n#include <normal_fragment_maps>');
+    f = f.replace('#include <normal_fragment_maps>', `gSoftN = normal;\n#include <normal_fragment_maps>
+      { float hh = -.085 * gFold; vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr); gSoftN = normalize(mix(gSoftN, normal, .5 * clamp(abs(gFold), 0., 1.))); }`);
     let lp = THREE.ShaderChunk.lights_physical_pars_fragment;
     const must = (str, re, to) => { if (!re.test(str)) throw new Error('skin shader: nothing matches ' + re); return str.replace(re, to); };
     lp = must(lp, /float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);\s+vec3 irradiance = dotNL \* directLight\.color;/, `float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
@@ -148,7 +161,7 @@ export class Human {
     geo.setAttribute('position', new THREE.BufferAttribute(this.gp, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(this.gn, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2)); geo.setIndex(new THREE.BufferAttribute(g.tri, 1));
     const rest = new Float32Array(rv * 3), thin = new Float32Array(rv); for (let i = 0; i < rv; i++) { const p = g.pid[i]; for (let k = 0; k < 3; k++) rest[i * 3 + k] = g.pos[p * 3 + k]; thin[i] = g.thin ? g.thin[p] : 0; }
     geo.setAttribute('aRest', new THREE.BufferAttribute(rest, 3)); geo.setAttribute('aThin', new THREE.BufferAttribute(thin, 1));
-    this.U = { uDrop: { value: 0 }, uTint: { value: new THREE.Color(opts.tint || '#ffffff') }, uOil: { value: opts.oil ?? 1 }, uGlowL: { value: 0 }, uGlowR: { value: 0 }, uAge: { value: 0 }, uScalp: { value: 0 }, uFlush: { value: 0 }, uPitL: { value: new THREE.Vector3(...J.pitL) }, uPitR: { value: new THREE.Vector3(...J.pitR) }, uXray: { value: new THREE.Vector4() }, uSkinLight: { value: 1 }, uDress: { value: 0 } };
+    this.U = { uWr: { value: new THREE.Vector4() }, uWr2: { value: 0 }, uDrop: { value: 0 }, uTint: { value: new THREE.Color(opts.tint || '#ffffff') }, uOil: { value: opts.oil ?? 1 }, uGlowL: { value: 0 }, uGlowR: { value: 0 }, uAge: { value: 0 }, uScalp: { value: 0 }, uFlush: { value: 0 }, uPitL: { value: new THREE.Vector3(...J.pitL) }, uPitR: { value: new THREE.Vector3(...J.pitR) }, uXray: { value: new THREE.Vector4() }, uSkinLight: { value: 1 }, uDress: { value: 0 } };
     this.group = new THREE.Group(); this.head = new THREE.Group(); this.group.add(this.head);
     this.skin = new THREE.Mesh(geo, skinMaterial(T, this.U)); this.skin.castShadow = this.skin.receiveShadow = true; this.skin.frustumCulled = false; this.head.add(this.skin);
     // eyes
