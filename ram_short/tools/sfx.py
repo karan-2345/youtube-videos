@@ -1415,7 +1415,7 @@ def cue_sheet() -> list:
     add(A["slam1"] - 0.05, "creak", -15, 1)
     add(SL[0] - 0.13, "whoosh", -10, 5, dur=0.22, lo=500, hi=4000)
     add(SL[0] - 0.005, "waterhammer", -1, 1)
-    add(17.78, "roar", -13, 1, dur=1.7)                                     # the front running back up the pipe
+    add(17.78, "roar", -13, 1, dur=2.0)                                     # the front running back up the pipe
     add(A["nowhere"] - 0.1, "thud", -9, 6)
     add(S["spike"], "rise", -12, 1, dur=0.75)
     add(A["shoots"] - 0.05, "gauge", -4, 1)

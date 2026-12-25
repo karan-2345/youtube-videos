@@ -33,6 +33,8 @@ hero (up the pipe to the tank, +35 m) -> nomotor, nofuel, noelec -> apart (6 PRO
 - `bash tools/look.sh out.png t...`: stills at any times on one sheet in about 40 s. `tools/framesheet.py`: the preview's frames while it renders.
 
 ## Decisions
+- Shots redone after the first full pass: the pressure front is one line in pipe and body (it flashed purple), in `stop` it climbs the pipe
+  with the camera (`upPipe`), and `domein` opens with solid cut faces and runs on into `spring` as one take.
 - White Gelasio Bold on crimson plaques; "PROBLEM n" above every new problem, so the structure can be read without sound.
 - Music: alpine workshop in G (zither, plucked bass, short strings, wooden clockwork, horn). It gains a layer when the pump gains a
   part, and its bar lines sit on the pump's slams at the loop point.

@@ -88,8 +88,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 ## Lessons learned (don't relearn these)
 
 ### Voice, timing and anchors
-- Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress
-  with `IPA_FIXES` (check with `python3 -m tools.tts --phonemes`).
+- Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress with `IPA_FIXES` (check with
+  `python3 -m tools.tts --phonemes`).
 - A missing anchor in JS gives `NaN` and a **black frame**: check every `A.xxx` used exists in `scene.json`. Shot names
   are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it. A word that
   occurs twice in its beat needs `"single |one."` (`inca_short/tools/export.py` anchors the word after the bar).
@@ -101,26 +101,21 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 ### Camera, shots and the loop
 - Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
   on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
-- Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames),
-  not only its ends. A camera that dives into a set must not pass through its walls: clip them with the same moving
-  cut plane as the cutaway (`uCutZ`, `damascus_short`).
-- The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any
-  changing level on one clock through the loop point, u = t in the hook and u = t - D in the last shot, after a hard cut
-  that hides the switch (`jellyfish_short`, `mediterranean_short`, `tw` in `taj_short`). `tools.scan` measures the seam
-  against an ordinary step (frames 0 -> 1).
-- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
-  To turn one body into another, dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`,
-  `quiet_short`): a see-through mesh still hides what is behind it, and the new body pops in when the old one is gone.
-  A hero or a uniform shared between sets: reset pose, `.visible` and every value whenever the set changes (a door-cut
-  uniform left on cut a field in half in `seedvault_short`).
+- Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames). A camera that dives into a
+  set must not pass through its walls: clip them with the same moving cut plane as the cutaway (`uCutZ`, `damascus_short`).
+- The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any changing level on one clock,
+  u = t in the hook and u = t - D in the last shot, after a hard cut that hides the switch (`jellyfish_short`, `ram_short`). `tools.scan`
+  measures the seam against an ordinary step.
+- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop. To turn one body into another,
+  dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`, `quiet_short`). A hero or a uniform shared between sets: reset
+  pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
 
 ### Sets and coordinates
-- Keep every set within a few km of the origin (far sets break shader noise). Put interiors below the sea
-  (y = -1000), since only one set is visible at a time. A set moved far down must shade with positions relative to
-  the set (`uOrigin`), and any shader test against a world coordinate (a scan plane) must add the set's offset.
+- Keep every set within a few km of the origin (far sets break shader noise), interiors below the sea (y = -1000). A set moved far down must
+  shade with positions relative to the set (`uOrigin`), and any shader test against a world coordinate must add the set's offset.
 - A mesh moved in `onBeforeRender` (a sky dome following the camera) must update its own matrixWorld and
   modelViewMatrix there. Compute cameras after the objects they follow are posed; `scene.updateMatrixWorld(true)`
   before `localToWorld`.
@@ -132,8 +127,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Never hash an interpolated varying (it speckles): round it first. Noise whose direction turns with position draws
   contour lines like wood grain: blend a few fixed directions instead (wool, foam, fibres).
 - A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers.
-- A front that changes a colour (blue water turning red) reads its time from `frameT`, not from each blur sample's `t`, or the samples mix
-  the two into a third colour (purple). Fade it as a moving front, not by blending the colours.
+- A front that changes a colour (blue water turning red) reads its time from `frameT`, not from each blur sample's `t`, sits at the same place in
+  every mesh that shows it, and fades as a moving edge: anything else mixes the two into a third colour, purple (`ram_short`).
 - `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs it adds it to `vHead`. A patch by plain
   string can silently match nothing: match with `\s+` and throw (`must()` in `nostril_short/scenes/3d/lib/human.js`).
 - A texture painted by numpy on (u, v) = (column, row) needs `flipY = false`, or the mesh reads the unpainted filler: streaks and seams.
@@ -156,9 +151,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - three.js draws opaque before transparent whatever the `renderOrder`; a transparent object with `depthTest: false`
   draws over everything: give backdrops `depthTest: true` and push them far away.
 - `LatheGeometry` faces point outward only when the profile runs bottom-up. Start every `THREE.Path` hole with `moveTo`.
-- Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut
-  apart in the field **and** follow only their own side's bones, or the inner thigh shreds in a stride. Judge a walk
-  from the film's own camera: a high camera makes wide shoulders and splayed arms look like a bodybuilder's.
+- Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut apart in the field **and**
+  follow only their own side's bones, or the inner thigh shreds. Judge a walk from the film's own camera, not a high one.
 - A hand that holds something needs its palm aimed at it (`armTo`), not only its wrist put there: check it at every blow or lift.
 - Polished steel reads black unless its mirror direction sees a light (`knife.js` in `inca_short` paints a window into it); an
   edge-on blade against black vanishes: put a soft glowing card behind it.
@@ -167,8 +161,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Rounding the end of a sweep by shrinking its rings to a point only works if the point is inside the outline: a curled outline gives a
   sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
 - A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
-  from it (`tools/castings.py`, `ram_short`), so they always fit. Look at every joint at 1:1 from outside too, and count each
-  mesh's separate pieces (`python3 -m tools.castings parts` prints them): a valve body floated 4 cm above its own foot, in the hook.
+  from it (`tools/castings.py`, `ram_short`), so they always fit. Draw the cut face as soon as the cut starts to open. Look at joints at 1:1
+  from outside too and count each mesh's separate pieces: a valve body floated 4 cm above its foot, in the hook.
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
@@ -182,21 +176,20 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`). Grass, trees and stones as instances: keep
   only those the camera or the shadow map sees, every frame (`set.cull` in `ram_short/scenes/3d/lib/world.js`), draw the ground after what
   hides it (`renderOrder`), and branch round dear texture lookups that have no weight: 10 s a frame became 6.
-- Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity
-  of the node before it (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it: it shows as fans in the motion
-  blur, so measure the motion per frame (`tools/tips.sh`).
+- Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity of the node before it
+  (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it, so measure the motion per frame (`tools/tips.sh`).
 - A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`, `props.js`).
 
 ### Rendering
 - When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
   (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
-- Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film: it is CPU-bound, so more workers than
-  cores doesn't help. **Measure the cost of a frame in every shot first** (`node tools/capture.js cost`; about 6 s a frame with 4 workers is
-  2 h). `post.jitter` + `shadowOnce` at ss 1.25 with 2 blur samples looks the same as ss 2 with 3.
+- Always review stills, then the preview video, before the full render. **Measure the cost of a frame in every shot first** (`node tools/capture.js
+  cost`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. `post.jitter` + `shadowOnce` at ss 1.25 with 2 blur
+  samples looks the same as ss 2 with 3.
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST` lists shots that need less supersampling.
-- Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot), and
-  `tools/pops.py` the small ones (one object, a stutter): check that each is a cut or meant. Interpolate a slow-motion
-  simulation between its steps, or it stutters.
+- Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
+  the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
+  small ones: check that each is a cut or meant. Interpolate a slow-motion simulation between its steps, or it stutters.
 - Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`.
 
 ### Sound
