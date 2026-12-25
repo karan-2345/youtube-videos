@@ -1,0 +1,28 @@
+// scenes/3d/lib/air.js -- moving air you can see: soft white ribbons that run along given paths, with brighter gusts
+// travelling down them, and fine specks carried in the same stream. path(i, s, r) -> Vector3 for strand i, s 0..1.
+import * as THREE from 'three';
+import { rng } from '/scenes/web/runtime.js';
+
+export class Air {
+  constructor(path, { n = 60, K = 48, width = 0.05, seed = 1, color = '#ffffff', specks = 240, speck = 0.02, gusts = 2.2, additive = false } = {}) {
+    const R = rng(seed), P = new Float32Array(n * K * 2 * 3), T = new Float32Array(P.length), A = new Float32Array(n * K * 2 * 4), I = []; const pts = [];
+    for (let i = 0; i < n; i++) { const r = [R(), R(), R(), R()], C = []; for (let k = 0; k < K; k++) C.push(path(i / n, k / (K - 1), r)); pts.push(C);
+      for (let k = 0; k < K; k++) { const a = C[Math.max(0, k - 1)], b = C[Math.min(K - 1, k + 1)], d = b.clone().sub(a).normalize(); for (let s = 0; s < 2; s++) { const v = (i * K + k) * 2 + s; P.set([C[k].x, C[k].y, C[k].z], v * 3); T.set([d.x, d.y, d.z], v * 3); A.set([s ? 1 : -1, k / (K - 1), r[0], r[1]], v * 4); } if (k < K - 1) { const q = (i * K + k) * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aT', new THREE.BufferAttribute(T, 3)); g.setAttribute('aA', new THREE.BufferAttribute(A, 4)); g.setIndex(I);
+    this.U = { uT: { value: 0 }, uA: { value: 1 }, uW: { value: width }, uCol: { value: new THREE.Color(color) }, uG: { value: gusts }, uFrom: { value: 0 }, uTo: { value: 1 }, uSz: { value: speck }, uCol2: { value: new THREE.Color(color) }, uMix: { value: 0 }, uNr: { value: 0.0 }, uH: { value: new THREE.Matrix4() }, uThin: { value: 0.55 } };
+    const blend = additive ? THREE.AdditiveBlending : THREE.NormalBlending;
+    this.rib = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: blend,
+      vertexShader: `attribute vec3 aT; attribute vec4 aA; uniform float uW; varying vec4 vA; varying float vNr; uniform float uNr; uniform mat4 uH; void main(){ vec3 pw = mix(position, (uH * vec4(position, 1.)).xyz, smoothstep(.15, .75, aA.y)); vec4 mv = modelViewMatrix * vec4(pw, 1.); vNr = smoothstep(uNr, uNr * 2.6 + 1e-4, -mv.z); vec3 t = normalize(mat3(modelViewMatrix) * aT); vec3 s = cross(t, normalize(-mv.xyz)); s /= max(length(s), .15); mv.xyz += s * aA.x * uW * (.30 + aA.w * aA.w * 1.5) * mix(1., .45, smoothstep(.4, 1., aA.y)); vA = aA; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform float uT, uA, uG, uFrom, uTo, uMix, uThin; uniform vec3 uCol, uCol2; varying vec4 vA; varying float vNr; void main(){ float e = 1. - vA.x * vA.x; e *= e; float ph = vA.y * uG - uT * (.8 + .5 * vA.w) + vA.z * 7.; float f = fract(ph), f2 = fract(ph * 1.7 + vA.w * 5.); float g = f * f * smoothstep(1., .90, f), g2 = f2 * f2 * f2 * smoothstep(1., .94, f2); float ends = smoothstep(uFrom, uFrom + .16, vA.y) * smoothstep(uTo, uTo - .10, vA.y); float a = e * (.035 + .62 * g * step(.30, fract(vA.z * 13.7)) + .35 * g2) * ends * uA * vNr * mix(1., uThin, smoothstep(.45, .85, vA.y)); if (a < .003) discard; gl_FragColor = vec4(mix(uCol, uCol2, smoothstep(0., 1., vA.y) * uMix), a); }` }));
+    // specks: baked onto the strands, moved in the vertex shader between K points through a small texture
+    const tex = new Float32Array(n * K * 4); for (let i = 0; i < n; i++) for (let k = 0; k < K; k++) tex.set([pts[i][k].x, pts[i][k].y, pts[i][k].z, 1], (i * K + k) * 4);
+    const dt = new THREE.DataTexture(tex, K, n, THREE.RGBAFormat, THREE.FloatType); dt.needsUpdate = true; const S = new Float32Array(specks * 3), pp = new Float32Array(specks * 3); for (let i = 0; i < specks; i++) S.set([(Math.floor(R() * n) + 0.5) / n, R(), R()], i * 3);
+    const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(pp, 3)); h.setAttribute('aS', new THREE.BufferAttribute(S, 3));
+    this.pts = new THREE.Points(h, new THREE.ShaderMaterial({ uniforms: { ...this.U, tP: { value: dt }, uK: { value: K } }, transparent: true, depthWrite: false, blending: blend,
+      vertexShader: `attribute vec3 aS; uniform sampler2D tP; uniform float uT, uK, uSz, uFrom, uTo, uNr; uniform mat4 uH; varying float vF; void main(){ float s = fract(aS.y + uT * (.32 + .22 * aS.z)); float x = s * (uK - 1.), i = floor(x); vec3 a = texture2D(tP, vec2((i + .5) / uK, aS.x)).xyz, b = texture2D(tP, vec2((min(i + 1., uK - 1.) + .5) / uK, aS.x)).xyz; vec3 pq = mix(a, b, x - i); vec4 mv = modelViewMatrix * vec4(mix(pq, (uH * vec4(pq, 1.)).xyz, smoothstep(.15, .75, s)), 1.); vF = smoothstep(uFrom, uFrom + .08, s) * smoothstep(uTo, uTo - .1, s) * smoothstep(uNr, uNr * 2.6 + 1e-4, -mv.z); gl_Position = projectionMatrix * mv; gl_PointSize = mv.z > -.05 ? 0. : clamp(uSz * (.5 + aS.z) * projectionMatrix[1][1] * 1440. / -mv.z, 0., 60.); }`,
+      fragmentShader: `uniform float uA; uniform vec3 uCol; varying float vF; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .2, d) * vF * uA * .85; if (a < .01) discard; gl_FragColor = vec4(uCol, a); }` }));
+    this.group = new THREE.Group(); this.rib.frustumCulled = this.pts.frustumCulled = false; this.rib.renderOrder = 5; this.pts.renderOrder = 6; this.group.add(this.rib, this.pts);
+  }
+  /** phase (how far the gusts have run) and strength */
+  set(phase, alpha, from = 0, to = 1) { this.U.uT.value = phase; this.U.uA.value = alpha; this.U.uFrom.value = from; this.U.uTo.value = to; this.group.visible = alpha > 0.004; }
+}

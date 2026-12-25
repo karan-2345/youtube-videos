@@ -1,0 +1,11 @@
+__pycache__/
+audio/
+renders/*
+!renders/final/
+renders/final/*.ass
+renders/final/_*.wav
+renders/final/cover_34_check.png
+renders/final/windscreen_short_silent.mp4
+renders/final/stems/
+scenes/web/node_modules
+assets/land.png
