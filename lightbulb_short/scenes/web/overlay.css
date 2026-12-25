@@ -1,0 +1,33 @@
+/* On-screen type: Gelasio Bold (Georgia's metrics), centred. White on red or dark, crimson on white. Colours: style.css. */
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+#gl { position: absolute; inset: 0; }
+#overlay { position: absolute; inset: 0; pointer-events: none; color: var(--ink); font-family: 'Gelasio', Georgia, serif; -webkit-font-smoothing: antialiased; }
+#leaders { position: absolute; inset: 0; overflow: visible; }
+.t { white-space: nowrap; text-align: center; font-weight: 700; font-family: 'Gelasio', Georgia, serif; font-feature-settings: 'lnum' 1; will-change: transform, opacity;
+     text-shadow: 0 3px 22px rgba(50, 2, 8, 0.70), 0 2px 5px rgba(50, 2, 8, 0.65); }
+.title { font-size: 136px; line-height: 1.0; letter-spacing: -0.01em; }
+.xl    { font-size: 210px; line-height: 0.96; letter-spacing: -0.02em; }
+.mid   { font-size: 98px; line-height: 1.05; letter-spacing: -0.01em; }
+.sub   { font-size: 52px; line-height: 1.15; letter-spacing: 0.03em; }
+.lab   { font-size: 58px; line-height: 1.1; letter-spacing: 0.01em; }
+/* a crimson plate for type over a busy or pale picture */
+.plq { font-size: 98px; line-height: 1.04; letter-spacing: -0.01em; padding: 16px 40px 26px; background: rgba(168, 10, 22, 0.96); color: #fff; text-shadow: none; box-shadow: 0 18px 50px rgba(40, 0, 6, 0.38); }
+.psm { font-size: 82px; padding: 12px 32px 20px; }
+/* on white */
+.onw  { color: var(--accent); -webkit-text-stroke: 14px #fff; paint-order: stroke fill; text-shadow: 0 0 34px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.9); }
+/* a white card with red type, a red card with white type: straight edges, one thin rule */
+.card { padding: 14px 34px 18px; background: #fff; color: var(--accent); text-shadow: none; box-shadow: 0 14px 40px rgba(40, 0, 6, 0.35); }
+.redc { padding: 14px 34px 18px; background: var(--accent); color: #fff; text-shadow: none; box-shadow: 0 14px 40px rgba(40, 0, 6, 0.30); }
+.tag  { font-size: 40px; line-height: 1.1; letter-spacing: 0.05em; padding: 9px 22px 12px; background: rgba(168, 13, 24, 0.94); color: #fff; text-shadow: none; }
+/* the film's own pieces: a number that rolls (its digits never shift), a quotation, a level line, a rubber stamp */
+.big   { font-size: 176px; line-height: 0.98; letter-spacing: -0.01em; font-feature-settings: 'lnum' 1, 'tnum' 1; padding: 14px 44px 30px; background: rgba(168, 10, 22, 0.96); color: #fff; text-shadow: none; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+.big small { font-size: 92px; letter-spacing: 0.01em; margin-left: 0.18em; }
+  .psx { font-size: 66px; padding: 12px 30px 18px; }
+.quote { font-size: 62px; line-height: 1.16; letter-spacing: 0; white-space: pre; }
+.by    { font-size: 44px; line-height: 1.2; letter-spacing: 0.04em; color: #F3E7E3; }
+.lvl   { font-size: 58px; line-height: 1.05; text-align: right; }
+.lvl b { display: block; font-size: 40px; letter-spacing: 0.05em; color: #F3E7E3; }
+.rub   { font-size: 210px; line-height: 0.95; letter-spacing: 0.02em; padding: 8px 46px 30px; color: #fff; border: 16px solid #fff; background: rgba(168, 10, 22, 0.90); text-shadow: none; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5); }
+.tag   { font-size: 42px; }
+.lab2  { font-size: 62px; line-height: 1.06; }
+.lab2 span { display: block; font-size: 46px; letter-spacing: 0.03em; color: #F3E7E3; }
