@@ -167,7 +167,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Rounding the end of a sweep by shrinking its rings to a point only works if the point is inside the outline: a curled outline gives a
   sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
 - A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
-  from it (`tools/castings.py`, `ram_short`), so they always fit. Look at joints at 1:1: a part 4 cm too low only showed as a pale band.
+  from it (`tools/castings.py`, `ram_short`), so they always fit. Look at every joint at 1:1 from outside too, and count each
+  mesh's separate pieces (`python3 -m tools.castings parts` prints them): a valve body floated 4 cm above its own foot, in the hook.
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the

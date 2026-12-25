@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 from skimage.measure import marching_cubes
 
@@ -108,7 +110,7 @@ def bowl(x, y, z, _c=False, cav=False):
     b = smin(b, capcyl(rx, x, .104, .205, .40, .004), .035)
     b = smin(b, capcyl(rx, x, .165, .20, .229, .0045), .014)
     b = smin(b, capcyl(ry, y, .188, .258, .285, .0045), .012)
-    b = smin(b, capcyl(ry, y, .100, -.20, -.10, .004), .030)
+    b = smin(b, capcyl(ry, y, .100, -.255, -.10, .004), .030)              # the pedestal runs down into its foot plate
     b = smin(b, capcyl(ry, y, .165, -.27, -.244, .005), .030)
     cav = smin(capcyl(ry, y, .145, -.10, .262, .030), capcyl(rx, x, .080, -1, .47), .020)
     cav = np.minimum(cav, capcyl(ry, y, .098, .2, 1.))
@@ -285,14 +287,15 @@ def main():
     def put(a):
         while len(blob) % 4: blob.append(0)
         o = len(blob); blob.extend(a.tobytes()); return [o, int(a.size)]
-    only = sys.argv[1:]
     for name, (fn, b, h) in PARTS.items():
         v, n, ao, f = mesh(fn, b, h); s, r = section(fn, b)
         head["parts"][name] = dict(pos=put(v.astype(np.float32).ravel()), nor=put(np.round(np.c_[n, np.zeros(len(n))] * 127).astype(np.int8).ravel()), ao=put(np.round(ao * 255).astype(np.uint8).ravel()), idx=put(f.astype(np.uint32).ravel()),
                                    sdf=put(s.ravel()), sw=s.shape[1], sh=s.shape[0], rect=r)
-        print(f"  {name}: {len(v)} vertices, {len(f)} triangles, cut face {s.shape[1]} x {s.shape[0]}")
+        loose = connected_components(coo_matrix((np.ones(len(f) * 2), (f[:, :2].ravel(), f[:, 1:].ravel())), shape=(len(v),) * 2), directed=False)[1][np.unique(f)]
+        print(f"  {name}: {len(v)} vertices, {len(f)} triangles, cut face {s.shape[1]} x {s.shape[0]}, separate pieces {np.unique(loose, return_counts=True)[1].tolist()}")
     (OUT / "parts.bin").write_bytes(bytes(blob)); (OUT / "parts.json").write_text(json.dumps(head))
     print(f"  parts.bin {len(blob) / 1e6:.1f} MB")
+    if sys.argv[1:] == ["parts"]: return                                  # python3 -m tools.castings parts: the castings only, the water as it was
     blob.clear(); fh = {"x0": FX[0], "y0": FX[2], "h": FH, "maps": {}}
     for name, (vx, vy, wet) in flows().items():
         a = np.stack([np.round((vx / 8 + .5) * 65535), np.round((vy / 8 + .5) * 65535)], -1).astype(np.uint16)

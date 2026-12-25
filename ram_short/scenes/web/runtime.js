@@ -207,11 +207,11 @@ function makePost(renderer, cfg) {
     uniforms: {
       src: { value: acc.texture }, texel: { value: new THREE.Vector2(1 / w, 1 / h) }, seed: { value: 0 },
       grain: { value: cfg.grain ?? 0.035 }, vignette: { value: cfg.vignette ?? 0.22 }, exposure: { value: cfg.exposure ?? 1.0 },
-      fade: { value: 0 }, fadeColor: { value: new THREE.Color(cfg.bg ?? 0x0b110f) }, mono: { value: 0 }, sepia: { value: 0 },
+      fade: { value: 0 }, fadeColor: { value: new THREE.Color(cfg.bg ?? 0x0b110f) }, mono: { value: 0 }, sepia: { value: 0 }, umber: { value: 0 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
-      uniform sampler2D src, bloomTex; uniform vec2 texel; uniform float seed, grain, vignette, exposure, fade, mono, sepia, bloomAmt; uniform vec3 fadeColor;
+      uniform sampler2D src, bloomTex; uniform vec2 texel; uniform float seed, grain, vignette, exposure, fade, mono, sepia, umber, bloomAmt; uniform vec3 fadeColor;
       varying vec2 vUv;
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0., 1.); }
       vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1./2.4))-0.055, step(0.0031308, c)); }
@@ -222,6 +222,8 @@ function makePost(renderer, cfg) {
                      + texture2D(src, vUv+texel*vec2(-.5,.5)).rgb + texture2D(src, vUv+texel*vec2(.5,.5)).rgb);
         c += texture2D(bloomTex, vUv).rgb * bloomAmt;
         c = aces(c * exposure);
+        // umber: pulls yellow towards brown and ivory (warm light on pale stone otherwise turns mustard)
+        { float yl = max(0., min(c.r, c.g) - c.b) * umber; c.b += .22 * yl; c.g -= .015 * yl; }
         float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(c, vec3(l), mono);
         // an archive-film grade (the long video's sepia): warm highlights, brown shadows, lifted blacks
         vec3 sep = vec3(l) * vec3(1.1, 0.97, 0.78) + vec3(0.025, 0.017, 0.008) * (1. - l); c = mix(c, sep, sepia);
@@ -302,6 +304,7 @@ function makePost(renderer, cfg) {
       renderer.setClearColor(cfg.bg ?? 0x0b110f, 1);
       renderer.clear(true, true, true);
       renderer.render(scene, camera);
+      look.lap?.('scene');
       const ao = look.ao; accMat.uniforms.useAo.value = ao ? 1 : 0;
       if (ao) {
         aoU.near.value = camera.near; aoU.far.value = camera.far; const th = Math.tan(camera.fov * Math.PI / 360); aoU.proj.value.set(th * camera.aspect, th);
@@ -323,7 +326,7 @@ function makePost(renderer, cfg) {
     finish(t, look) {
       const u = outMat.uniforms;
       u.seed.value = (Math.round(t * 60) % 997) * 1.37;
-      u.fade.value = look.fade ?? 0; u.mono.value = look.mono ?? 0; u.sepia.value = look.sepia ?? 0;
+      u.fade.value = look.fade ?? 0; u.mono.value = look.mono ?? 0; u.sepia.value = look.sepia ?? 0; u.umber.value = look.umber ?? 0;
       if (look.fadeColor) u.fadeColor.value.set(look.fadeColor);
       u.exposure.value = look.exposure ?? (cfg.exposure ?? 1.0);
       u.grain.value = look.grain ?? (cfg.grain ?? 0.035);
@@ -356,6 +359,9 @@ export async function boot() {
   await document.fonts.ready;
   window.sceneDuration = data.duration;
   const post = sc.post ? makePost(renderer, sc.post) : null;
+  // window.PROF = [] before setTime: the time each stage takes, in ms (waits for the GPU after every stage)
+  const gl0 = renderer.getContext(), px0 = new Uint8Array(4); let tp = 0;
+  const lap = (name) => { if (!window.PROF) return; renderer.setRenderTarget(null); gl0.readPixels(0, 0, 1, 1, gl0.RGBA, gl0.UNSIGNED_BYTE, px0); const n = performance.now(); if (name) window.PROF.push([name, Math.round(n - tp)]); tp = n; };
   window.setTime = async (t) => {
     if (!post) {
       await sc.update(t);            // a scene may return a promise (e.g. archive film frames decoding)
@@ -364,11 +370,11 @@ export async function boot() {
     }
     // motion blur: average K sub-frames spread over the shutter interval, rendered supersampled in linear HDR;
     // then one exact update at t (so DOM overlays sit at t) and the film pass (tone map, grain, vignette)
-    const K = sc.blurSamples ? sc.blurSamples(t) : post.samples;
+    const K = sc.blurSamples ? sc.blurSamples(t) : post.samples; lap();
     for (let k = 0; k < K; k++) {
       const tk = K > 1 ? t + ((k + 0.5) / K - 0.5) * post.shutter / data.fps : t;
       await sc.update(tk, { sub: true, frameT: t });   // frameT: shot cuts follow the frame, not the sub-frame
-      const lk = sc.look ? sc.look(tk) : {};
+      lap('update'); const lk = sc.look ? sc.look(tk) : {};
       // a cross-dissolve between two cameras (two sets): look.mix = { m, dof }; sc.select(0|1) shows each set alone
       const m = lk.mix ? lk.mix.m : 0;
       if (m > 0.002 && sc.camera2) {
@@ -381,12 +387,13 @@ export async function boot() {
         // well, and a lower ss does (3 samples at ss 1.25 beat ss 2 without it, at 40 % of the pixels)
         if (post.shadowOnce) { renderer.shadowMap.autoUpdate = false; if (k === 0) renderer.shadowMap.needsUpdate = true; }   // one set of shadow maps a frame
         const jit = post.jitter && K > 1; if (jit) sc.camera.setViewOffset(1080, 1920, (k + 0.5) / K - 0.5, ((k * 0.618034 + 0.31) % 1) - 0.5, 1080, 1920);
-        post.accumulate(sc.scene, sc.camera, k, K, lk);
+        post.accumulate(sc.scene, sc.camera, k, K, window.PROF ? { ...lk, lap } : lk);
         if (jit) sc.camera.clearViewOffset();
       }
+      lap('draw');
     }
-    await sc.update(t, { sub: false, frameT: t });
-    post.finish(t, sc.look ? sc.look(t) : {});
+    await sc.update(t, { sub: false, frameT: t }); lap('update');
+    post.finish(t, sc.look ? sc.look(t) : {}); lap('finish');
     return true;
   };
   await window.setTime(0);           // warm-up: the first render compiles shaders and builds the environment map,
