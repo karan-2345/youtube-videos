@@ -91,7 +91,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress
   with `IPA_FIXES` (check with `python3 -m tools.tts --phonemes`).
 - A missing anchor in JS gives `NaN` and a **black frame**: check every `A.xxx` used exists in `scene.json`. Shot names
-  are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it.
+  are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it. A word that
+  occurs twice in its beat needs `"single |one."` (`inca_short/tools/export.py` anchors the word after the bar).
 - Something that repeats all film (a heartbeat, breathing) runs on one clock with a whole number of cycles per film,
   solved in `export.py` so that one beat lands on its word (`heart_clock()`, `quiet_short`); picture, sfx and music read it.
 - `ramp()` is eased; for constant speed write `clamp01((t - a) / (b - a))`. A `ramp(t, a, b)` with a > b is 1 before
@@ -147,7 +148,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   Glitter from `h21(floor(p))` falls into rows and squares: use a better hash and a round falloff.
 - Screen-space AO (`look.ao`) needs near/far tight around the set: outdoors its depth is too coarse and shows bands (off there).
 - Baked bounced light (`gi.js`) holds a mean colour and a **direction**: never add the direction vector as a colour.
-- Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
+- A texture or noise projected from one side smears into "hair" on steep faces: give those faces their own noise, or wrap the
+  uv round the edge by its true length (`mesh()` in `inca_short/tools/walls.py`). Stretch only shows in full-size close-ups.
 - A simulated water edge needs soft alpha and a blurred depth lookup, or it shows the grid as teeth.
 
 ### three.js scene building
@@ -157,10 +159,11 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut
   apart in the field **and** follow only their own side's bones, or the inner thigh shreds in a stride. Judge a walk
   from the film's own camera: a high camera makes wide shoulders and splayed arms look like a bodybuilder's.
+- A hand that holds something needs its palm aimed at it (`armTo`), not only its wrist put there: check it at every blow or lift.
+- Polished steel reads black unless its mirror direction sees a light (`knife.js` in `inca_short` paints a window into it); an
+  edge-on blade against black vanishes: put a soft glowing card behind it.
 - An eyeball never fills the lids at the outer corner: put a wider white shell just behind it, or the white stops at a straight edge.
 - Depth of field on a face looking up: focus on the nose, not the camera's target, or the strand hair is sharp and the face soft.
-- Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
-  vanishes: put a soft glowing card behind it.
 - Rounding the end of a sweep by shrinking its rings to a point only works if the point is inside the outline: a curled outline gives a
   sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
 - A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
@@ -184,6 +187,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`, `props.js`).
 
 ### Rendering
+- When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
+  (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
 - Always review stills, then the preview video, before the full render. Plan about 2 h for a 70 s film: it is CPU-bound, so more workers than
   cores doesn't help. **Measure the cost of a frame in every shot first** (`node tools/capture.js cost`; about 6 s a frame with 4 workers is
   2 h). `post.jitter` + `shadowOnce` at ss 1.25 with 2 blur samples looks the same as ss 2 with 3.
@@ -208,6 +213,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
 | `ram_short` | **a hydraulic ram that can be cut open anywhere** (`ram.js`, `tools/castings.py`: SDF castings with matching hatched sections), water that flows, spurts and carries pressure inside it (`flow.js`, `sim.js`: strokes by hand or a beat clock), pipes that open along any stretch (`pipe.js`), jets and drops of water (`streams.js`, `drops.js`), an alpine hillside in daylight with stream, weir, spruces, grass, chalets, water tank, snow and day-night (`world.js`; far peaks from real relief, `tools/range.py`), a Montgolfier balloon (`balloon.js`), old pipes on a kitchen wall (`house.js`). Music: G major alpine workshop (zither, plucked bass, short strings, horn) that gains a layer with every new part. SFX: ram beat, water hammer, pipe knock, rush in a pipe, brook, balloon burner |
+| `inca_short` | walls of any cut from one tool (`tools/walls.py`: jigsaw, twelve-angled stone, cyclopean, square courses, paving, niches, broken plaster) as rigid stones moved by a small texture (`stone.js`, with an `ext` hook for other surfaces), rigid-body quakes and a collapsing building (`tools/shake.mjs`, Rapier, played back from `assets/sim`), colonial Cusco street with tiles, balcony and plaster (`street.js`), church front with bells and tiles that falls (`church.js`), Inca masons in woven tunics (`people.js`) who grip a stone in both palms, bend as far as they need and let it rebound (`mason()`, `swing()` in `Inca.js`, `armTo` in `body.js`), rough block that flakes into a dressed one, river cobbles, iron tools that rust away (`yard.js`), trial fitting with crushed-dust marks (`fit.js`), knife with a bending blade (`knife.js`), egg in a straw nest (`egg.js`), Andean sky, hills and bunch grass (`world.js`). Music: E minor pentatonic (quena, charango, bombo). SFX: stone knocks and seats, grinding, blade on stone, tremor, church bell |
 | `nostril_short` | **a realistic textured human** (`human.js`; MakeHuman CC0 base, built by `tools/human.py`, `mh.py`, `body.py`): 4K painted skin with light under it, nostrils you can fly into, strand hair, brows and lashes, wet eyes, face-muscle morphs, baby, child and old man, pointing hand, T-shirt, arms; inside of a nose with folds that swell, dry and crack, and a cutaway (`nose.js`, `tools/nasal.py`), vein with flowing red cells (`vein.js`), beating hairs with mucus and dust (`cilia.js`), glass head with a grown brain and nerve pulses (`xray.js`, `tools/brain.py`), visible air (`air.js`), rose, bed with a roll-over, 700 balloons (`props.js`, `tools/balloons.py`), white-and-red plaques. Music: A minor, marimba and plucked strings that trade places. SFX: sniffs (open or blocked), swelling tissue, balloons, bed sheets |
 | `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
 | `kailasa_short` | Three.js scene compiler with offscreen OpenGL capture on the Cloud CPU, independent fixed and animated shadow maps, animated basalt excavation, a stoneworker rig with hand targets, sculpted elephants, editorial phrase captions and ink-bound checks (`tools/safe.py`). Full-size MP4s are separate workspace downloads. |
@@ -259,6 +265,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| These massive stones fit together so tightly that even a blade struggles to enter the gaps (Inca walls without cement) | `inca_short/` | 71.5 s | delivered 2026-12-24 |
 | One of your nostrils is blocked right now, and your brain is doing it on purpose (the nasal cycle) | `nostril_short/` | 70.8 s | delivered 2026-12-24 |
 | This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
 | The deeper they dug, the taller this temple got (Kailasa at Ellora) | `kailasa_short/` | 58.7 s | delivered 2026-12-23 |
