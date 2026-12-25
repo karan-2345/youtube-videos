@@ -1,7 +1,7 @@
 # Ram Short: handoff
 
 **Hook:** "This pump pushes water up a mountain with no motor, no fuel and no electricity, and it was built one problem at a time."
-@LENGTH@, 1080 x 1920, 60 fps, loops: the last shot (the pump through the seasons, a hundred years) and the hook are one take: camera,
+72.43 s (4346 frames), 1080 x 1920, 60 fps, loops: the last shot (the pump through the seasons, a hundred years) and the hook are one take: camera,
 beat of the pump, clouds and water on one clock (u = t in the hook, u = t - D at the end).
 
 The user asked for the working of the hydraulic ram pump told as engineering, solving one problem and then the next, on a mountain
@@ -48,4 +48,8 @@ lift. The pipe is drawn thicker in one shot (labelled), slow motion and time-lap
 through search summaries, since the pages couldn't be opened from the session.
 
 ## Measurements
-@MEASURE@
+- `ram_short.mp4` (captioned) and `ram_short_clean.mp4`: H.264 1080 x 1920, 60 fps, 4346 frames, 72.433 s, AAC 48 kHz, 91.7 MB each.
+- Loudness -13.9 LUFS; true peak -4.5 dBTP in the master, -3.5 dBFS after AAC. Sound was checked by measurement only.
+- `tools.scan` on the captioned final: 0 black, 0 frozen. The jumps it lists that are not cuts are the slams, where the water changes colour,
+  and the drop counter at 60.9 s. Loop seam 1.34 against an ordinary step of 1.06.
+- SRT text equals the script (228 words). `facts.md`: ALL PASS.
