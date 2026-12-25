@@ -54,7 +54,7 @@ export function buildSection(data) {
         vec2 o0 = va * uO0.x + vb * uO0.y + vc * uO0.z, o1 = va * uO1.x + vb * uO1.y + vc * uO1.z;
         vec3 n = texture2D(tN, (vP - o0) * 3.1 + uK.x * vec2(.37, .71)).rgb * uW.x + texture2D(tN, (vP - o1) * 3.1 + uK.y * vec2(.37, .71)).rgb * uW.y;
         vec2 v = va * uV.x + vb * uV.y + vc * uV.z; float sp = length(v);
-        float path = nx < .2 && vP.y > .10 ? min(vP.x, ${plan.neckX.toFixed(3)} - (vP.y - .10)) : vP.x; float beh = path - uFront; float pr = step(.02, uPr) * smoothstep(0., .03, beh) * smoothstep(.10, -.10, path - uRel + (n.r - .5) * .22); float wave = uWave * (exp(-abs(beh) * 70.) + .07 * exp(-max(beh, 0.) * 9.) * step(0., beh) * smoothstep(.45, 1., sin(beh * 190.)));
+        float path = nx < .2 && vP.y > .10 ? min(vP.x, ${plan.neckX.toFixed(3)} - (vP.y - .10)) : vP.x; float beh = path - uFront; float pr = step(.02, uPr) * smoothstep(0., .03, beh) * smoothstep(.035, -.035, path - uRel + (n.r - .5) * .22); float wave = uWave * (exp(-abs(beh) * 70.) + .07 * exp(-max(beh, 0.) * 9.) * step(0., beh) * smoothstep(.45, 1., sin(beh * 190.)));
         vec4 c = waterLook(min(d, top * 1.2 + .004), n, sp, pr, wave, 1.); c.rgb += vec3(.55, .75, .95) * smoothstep(.007, .0015, top) * step(top, .2);
         // a sheet of glassy light over the flat cut, so it reads as water and not as paint
         vec3 N = normalize(normalize(vN) + vec3((n.r - .5) * .5, (n.g - .5) * .5, 0.)); vec3 V = normalize(vV); float f = pow(max(1. - abs(dot(N, V)), 0.), 3.); c.rgb += vec3(.55, .68, .80) * f * .45; c.rgb += vec3(1.) * pow(max(dot(reflect(-V, N), normalize(vec3(.35, .75, .55))), 0.), 40.) * .35;

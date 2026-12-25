@@ -30,7 +30,7 @@ export function buildPipe({ pts, rIn = .078, rOut = .092, side = [0, .25, 1], M,
       void main(){ if (vQ.x < uA || vQ.x > uB) discard; float y = vQ.y * ${rIn.toFixed(4)}; float end = uFill - vQ.x + y * .35; if (end < 0. || vQ.x < uFillA) discard; float d = ${rIn.toFixed(4)} - abs(y);
         float vel = 1. - .35 * vQ.y * vQ.y; vec2 p = vec2(vQ.x - uD, y); vec3 a = texture2D(tN, p * vec2(1.1, 3.1)).rgb, b = texture2D(tN, (p + vec2(uD * .22, .31)) * vec2(1.7, 4.3)).rgb; vec3 n = mix(a, b, .5); n = clamp((n - .5) * 1.35 + .5, 0., 1.);
         float beh = vQ.x - uFront; float wave = uWave * (exp(-abs(beh) * 9.) + .25 * exp(-max(beh, 0.) * 1.2) * step(0., beh) * smoothstep(.45, 1., sin(beh * 26.)));
-        vec4 c = waterLook(d, n, uSp * vel, step(.02, uPr) * smoothstep(0., .25, beh) * smoothstep(.10, -.10, vQ.x - uRel + (n.r - .5) * .22), wave, 1.); c.rgb += vec3(.55, .75, .95) * smoothstep(.05, .0, end) * .8; c.rgb += uLite * uGlow;
+        vec4 c = waterLook(d, n, uSp * vel, step(.02, uPr) * smoothstep(0., .04, beh) * smoothstep(.035, -.035, vQ.x - uRel + (n.r - .5) * .22), wave, 1.); c.rgb += vec3(.55, .75, .95) * smoothstep(.05, .0, end) * .8; c.rgb += uLite * uGlow;
         vec3 N = normalize(normalize(vN) + vec3((n.r - .5) * .5, (n.g - .5) * .5, 0.)), V = normalize(vV); c.rgb += vec3(1.) * pow(max(dot(reflect(-V, N), normalize(vec3(.35, .75, .55))), 0.), 40.) * .3; gl_FragColor = vec4(c.rgb, c.a); }` });
   const water = new THREE.Mesh(wg, wm); water.renderOrder = 3; water.frustumCulled = false; group.add(back, front, inner, faces, water);
   // flanged joints
