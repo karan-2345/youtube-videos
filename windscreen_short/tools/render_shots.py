@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
 FAST = {"blowout", "rush", "yank", "roofer", "landing"}  # heavy motion blur (4 samples, each through its own sub-pixel): little supersampling needed
-PIECE, SPLIT = 110, {"blowout": 1, "rush": 1, "yank": 2}                       # frames in a piece; shots that need more pieces than that gives
+PIECE, SPLIT = 110, {"blowout": 1, "rush": 1, "yank": 2, "seat": 2, "again": 2}                       # frames in a piece; shots that need more pieces than that gives
 
 
 def pieces() -> list:

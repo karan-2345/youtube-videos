@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 1.55                       # the hook: his face as the wind takes him over the roof
+T_FRAME = 1.75                       # the hook: his whole face, the flying tie, and the clouds and the wing behind him
 LINES = ["SUCKED", "OUT ALIVE"]      # white on one crimson plaque, like the film's own titles
 PLAQUE, PAD = (168, 13, 24), (52, 40)
 
@@ -26,10 +26,10 @@ def build() -> Path:
     frame.parent.mkdir(parents=True, exist_ok=True)
     import os
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
-                   env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
+                   env={**os.environ, "Q": "cover=1&ss=2&mb=1"}, stdout=subprocess.DEVNULL)
     im = Image.open(frame).convert("RGB")
     font_path = ROOT / "assets" / "fonts" / "Gelasio-Bold.ttf"
-    size, y0 = 220, 268
+    size, y0 = 220, 1110
     while True:                                       # one size for both lines, the widest at most 860 px
         f = ImageFont.truetype(str(font_path), size)
         boxes = [f.getbbox(t, anchor="ls") for t in LINES]

@@ -37,4 +37,16 @@ the other six bolts were thick enough but too short; frost is drawn stronger; th
 window and bolt cutaways are diagrams.
 
 ## Measurements
-(filled in after the render)
+- 4313 frames, 71.88 s, 1080 x 1920, 60 fps. Captioned 76.2 MB, clean 75.3 MB (crf 18). -13.9 LUFS, true peak -3.4 dBTP.
+- Captions = the script word for word (222 words). `build.py facts`: ALL PASS. `shaderErrors()` empty in all 26 shots.
+- Loop seam 4.22 against 4.19 for an ordinary step there (`tools.scan`). The only black frames are his blackout (25.88 to 26.00 s), and nothing
+  freezes. The jumps `pops.py` lists are the tie, wind streaks, papers, the kick and title fades.
+- Render: ss 1.35 with 2 to 3 jittered blur samples (fast shots ss 1.2 with 4), 4 workers, 2 h 23 min, plus 33 min of redone shots.
+- The sound was checked by measurement only: nobody has listened to it. The voice is over the bed in every shot; the blast is 4 dB down so
+  "blew off" can be heard.
+
+## Fixed after the first full render
+- The trousers ended in a ragged mesh edge in the ankle close-up: the cloth shader cuts them clean and draws a stitched hem (`crew.js`).
+- The captain looked drowsy in `seat` and `again`: lids up (`eyeWide*`), gaze a little down.
+- The camera slid through the post between the windscreens in `again`: the move now starts on the clear side.
+- The bolt labels ride on their bolts (`overHead`).

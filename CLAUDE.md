@@ -159,6 +159,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   from the film's own camera: a high camera makes wide shoulders and splayed arms look like a bodybuilder's.
 - A baked occlusion map only fits the pose it was baked in: the fist's finger shadows printed blotches on the open palm (`uOpenHand` in `windscreen_short`).
 - Interiors inside a hull poke through it at the nose: subdivide floors and panels and cut them with `trim()` (`windscreen_short/scenes/3d/lib/jet.js`), then raycast any dark wedge to find its mesh.
+- A face at rest looks drowsy or smug when the lids cover the iris: raise them (`eyeWide*` 0.5-0.6) and drop the gaze a little, then judge it at full size.
 - An eyeball never fills the lids at the outer corner: put a wider white shell just behind it, or the white stops at a straight edge.
 - Depth of field on a face looking up: focus on the nose, not the camera's target, or the strand hair is sharp and the face soft.
 - Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
