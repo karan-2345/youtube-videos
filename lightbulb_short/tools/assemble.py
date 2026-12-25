@@ -94,17 +94,18 @@ def write_captions(timing: dict) -> tuple[Path, Path]:
                         chunks.append(cur)
                     cur = clause
             chunks.append(cur)
-            total = sum(len(spoken(c)) for c in chunks)
-            t = sen["start"]
+            k, W = 0, sen["words"]                                       # the exact times of each card's first and last word
             for c in chunks:
-                d = (sen["end"] - sen["start"]) * len(spoken(c)) / total
-                srt.append(f"{i}\n{_ts(t)} --> {_ts(t + d)}\n" + "\n".join(textwrap.wrap(c, 42)) + "\n")
+                m = len(c.split())
+                srt.append(f"{i}\n{_ts(W[k][1])} --> {_ts(W[min(k + m, len(W)) - 1][2] + 0.05)}\n" + "\n".join(textwrap.wrap(c, 42)) + "\n")
                 i += 1
-                t += d
+                k += m
+            assert k == len(W), (k, len(W), sen["text"])
     srt_path = caps / f"{NAME}.srt"
     srt_path.write_text("\n".join(srt), encoding="utf-8")
 
-    hi, ink = _ass_color(style.PALETTE["accent"]), _ass_color(style.PALETTE["ink"])
+    # every word stays white; the spoken one gets a wide crimson edge (red letters would vanish in this film's red)
+    edge, back, ink = _ass_color("#B8101F"), _ass_color(style.PALETTE["bg"]), _ass_color(style.PALETTE["ink"])
     y = sum(style.CAPTION_Y) // 2
     ev = []
     gs = _groups(words(timing))
@@ -114,7 +115,7 @@ def write_captions(timing: dict) -> tuple[Path, Path]:
             g_end = gs[gi + 1][0]["start"]
         for wi, w in enumerate(g):
             t1 = g[wi + 1]["start"] if wi + 1 < len(g) else g_end
-            parts = [("{\\c" + hi + "&}" + x["w"] + "{\\c" + ink + "&}") if j == wi else x["w"] for j, x in enumerate(g)]
+            parts = [("{\\3c" + edge + "&\\bord11}" + x["w"] + "{\\3c" + back + "&\\bord7}") if j == wi else x["w"] for j, x in enumerate(g)]
             pop = "{\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" if wi == 0 else ""
             ev.append(f"Dialogue: 0,{_ass_ts(w['start'])},{_ass_ts(t1)},Cap,,0,0,0,,{{\\pos(540,{y})}}{pop}" + " ".join(parts))
     ass = f"""[Script Info]
@@ -126,7 +127,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{style.FONT_CAPTIONS},{style.CAPTION['font_px']},{ink},&H00FFFFFF,{_ass_color(style.PALETTE['bg'])},&H80000000,0,0,0,0,100,100,0.5,0,1,6,3,5,60,60,0,1
+Style: Cap,{style.FONT_CAPTIONS},{style.CAPTION['font_px']},{ink},&H00FFFFFF,{_ass_color(style.PALETTE['bg'])},&H80000000,0,0,0,0,100,100,0.5,0,1,7,3,5,40,40,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

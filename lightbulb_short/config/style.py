@@ -45,7 +45,7 @@ BEAT_GAP_S = 0.38
 SCENE_HEAD_S = 0.12              # picture before the first word
 SCENE_TAIL_S = 0.22              # after the last word: the sentence runs on into the first line
 
-CAPTION = {"max_chars_per_line": 42, "max_lines": 2, "font_px": 96}
+CAPTION = {"max_chars_per_line": 42, "max_lines": 2, "font_px": 126}
 
 AUDIO = {"sample_rate": 48_000, "target_lufs": -14.0, "true_peak_db": -1.0}
 

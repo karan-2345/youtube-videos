@@ -21,7 +21,8 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
-#   assemble.py  seedvault_short    crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
+#   assemble.py  lightbulb_short    captions that stay white, the spoken word on a coloured edge, SRT from exact word times; from seedvault_short: crf 18,
+#                                   or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
 #   runtime.js   nostril_short      `post.jitter` (blur samples also smooth edges: ss 1.25 looks like ss 2) and `post.shadowOnce`,
 #                                   on top of jellyfish_short's `post.dofTaps`, seedvault_short's ambient occlusion
 #                                   (look.ao) and async update(t), taj_short's stencil buffer,
@@ -37,7 +38,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #                                   and anchors in every shot), mixcheck.py (levels in every shot)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "nostril_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "lightbulb_short", "tools/tts.py": "lightbulb_short", "tools/director.py": "lightbulb_short", "tools/shots.sh": "lightbulb_short", "tools/errs.sh": "lightbulb_short", "tools/mixcheck.py": "lightbulb_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
+BEST = {"tools/assemble.py": "lightbulb_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "nostril_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "lightbulb_short", "tools/tts.py": "lightbulb_short", "tools/director.py": "lightbulb_short", "tools/shots.sh": "lightbulb_short", "tools/errs.sh": "lightbulb_short", "tools/mixcheck.py": "lightbulb_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
         "tools/capture.js": "nostril_short", "tools/quickview.py": "jellyfish_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
@@ -145,6 +146,9 @@ def main():
     sub("tools/assemble.py", r"\b[a-z]+_short(?![a-z])", name)
     sub("tools/assemble.py", r"    (?:cuts = [^\n]*\n    )?drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
+    sub("tools/assemble.py", r"    snap, cut = .*?\n    mus = music\.bed\(.*?\n",
+        '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n'
+        '    mus = music.bed(total, drums_on=drums, hush=hush)[:n]\n')
     sub("tools/assemble.py", r"    (?:box|full) = \[[^\n]*\n", "")          # seedvault_short's extra music spans
     sub("tools/assemble.py", r", box=box, full=full", "")
     sub("config/style.py", r'SCENE = "[A-Za-z]+"', f'SCENE = "{scene}"')
