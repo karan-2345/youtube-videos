@@ -40,12 +40,13 @@ export function cloth(W, { color = '#f3f1ee', kind = 'plain', rough = 0.86, shee
       .replace('#include <project_vertex>', '#include <project_vertex>\n vVP = mvPosition.xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}\n${FL}\n${BUMP}\n uniform float uCut; uniform float uFrost; varying float vO, vS; varying vec3 vC; varying vec3 vVP;
       float ln(float x, float w){ return smoothstep(w, w * .35, abs(x)); }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n if (vS > uCut${kind === 'shirt' ? ' || (vS < 0. && vC.y < 14.8 && abs(vC.x) < 26.)' : kind === 'trousers' ? ' || vC.y > 18.5' : ''}) discard;
+      .replace('#include <color_fragment>', `#include <color_fragment>\n if (vS > uCut${kind === 'shirt' ? ' || (vS < 0. && vC.y < 14.8 && abs(vC.x) < 26.)' : kind === 'trousers' ? ' || vC.y > 18.5 || vC.y < -72.8' : ''}) discard;
         float hC = 0.; float dk = 1.; float fw = length(fwidth(vC));
         ${kind === 'shirt' ? `if (vC.z > 0. && vS < 0.) { float x = vC.x, y = vC.y; float ed = smoothstep(1.75, 1.60, abs(x)); hC += .11 * ed; dk *= 1. - .30 * ln(abs(x) - 1.75, .10) - .16 * ln(abs(x) - 1.38, .06) * step(.3, fract(y * 3.2));
             float by = mod(y - 3.5, 8.6) - 4.3; float r = length(vec2(x, by)); hC += .12 * smoothstep(.56, .48, r); dk *= 1. - .40 * ln(r - .56, .10) - .55 * smoothstep(.10, .05, length(vec2(abs(x) - .13, abs(by) - .13)));
             vec2 p = vec2(abs(x) - 9.2, y - 42.); vec2 e = abs(p - vec2(0., -.2)) - vec2(4.6, 5.6); float box = max(e.x, e.y); hC += .08 * smoothstep(.06, -.06, box); dk *= 1. - .30 * ln(box, .10) - .15 * ln(box + .35, .06) * step(.3, fract((p.x + p.y) * 3.2));
             float fl = p.y - 3.4 + .9 * (1. - abs(p.x) / 4.6); dk *= 1. - .30 * ln(fl, .10) * step(box, 0.); float pb = length(vec2(p.x, p.y - 3.35)); hC += .1 * smoothstep(.50, .42, pb); dk *= 1. - .35 * ln(pb - .5, .09); }` : ''}
+        ${kind === 'trousers' ? `{ float y = vC.y + 70.6; hC += .14 * smoothstep(.10, -.10, y); dk *= 1. - .28 * ln(y, .12) - .14 * smoothstep(-1.7, -2.2, y); }   // the hem, folded over and stitched` : ''}
         ${kind === 'board' ? `{ float u = vS * 9.2; float b = 0.; for (int i = 0; i < ${bars}; i++) b = max(b, smoothstep(.36, .30, abs(u - 8.1 + float(i) * 1.18))); vec3 sil = vec3(.80, .79, .77) * (.75 + .5 * step(.5, fract((vC.z * 3. + u * 2.)))); diffuseColor.rgb = mix(diffuseColor.rgb, sil, b); hC += .06 * b; }` : ''}
         { vec2 q = vec2(vC.x + vC.z * .7, vC.y + vC.z * .2) * 15.; float k = smoothstep(.055, .015, fw) * ${weave.toFixed(2)}; vec2 c = fract(q) - .5; float th = mod(floor(q.x) + floor(q.y), 2.); hC += k * .010 * (th > .5 ? cos(c.x * 3.14) : cos(c.y * 3.14)); dk *= 1. - .22 * k * smoothstep(.30, .5, max(abs(c.x), abs(c.y))); }
         float mw = smoothstep(.9, .2, fw); hC += mw * (.10 * (vnoise3(vC * vec3(.9, .45, .9)) - .5) + .035 * (vnoise3(vC * 2.6 + 9.) - .5));
