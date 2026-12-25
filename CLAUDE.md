@@ -22,7 +22,7 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   its word.
 - **People:** never "stick and ball" figurines. **Faces: "proper good detailed texture face animation like Zack D. Films", not the
   old sculpted heads:** any face seen close uses `nostril_short/scenes/3d/lib/human.js` (textured skin, strand hair, wet eyes, face
-  muscles, four ages). Whole bodies: `quiet_short/scenes/3d/lib/person.js` in modern dress, `tunguska_short/scenes/3d/lib/human.js`
+  muscles, four ages). Whole people with that face: `windscreen_short/scenes/3d/lib/crew.js`; plainer bodies: `quiet_short/scenes/3d/lib/person.js` in modern dress, `tunguska_short/scenes/3d/lib/human.js`
   in period dress and for crowds. The older hero head (`quiet_short/scenes/3d/lib/head.js`) only a few metres away.
   **Never mix male and female faces**: a woman or girl must not get the man's face, stubble or moustache paint.
 - **Type and colour:** "no AI slop fonts and colour like Inter font and indigo and cyan... instead use Georgia bold":
@@ -33,7 +33,8 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
 - **Truth:** every claim is sourced and checked in `config/facts.py` -> `facts.md` (ALL PASS) before anything is built.
-  Say plainly in the delivery message what is simplified or exaggerated, and label exaggerations on screen.
+  Say plainly in the delivery message what is simplified or exaggerated, and label exaggerations on screen. When a topic's headline
+  fact can't be confirmed (the SR-71's "4,000 missiles" has no official count), **stop and ask** before building.
 - **Topic and hook:** if the user gives a hook, use it word for word. Topics come from the user (sometimes as a
   screenshot of an idea card), from `IDEAS.md`, or from ideas you offer when asked.
 - **Caption line:** "Follow Visual Curve for bite-sized science!" in the Reels caption.
@@ -156,6 +157,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut
   apart in the field **and** follow only their own side's bones, or the inner thigh shreds in a stride. Judge a walk
   from the film's own camera: a high camera makes wide shoulders and splayed arms look like a bodybuilder's.
+- A baked occlusion map only fits the pose it was baked in: the fist's finger shadows printed blotches on the open palm (`uOpenHand` in `windscreen_short`).
+- Interiors inside a hull poke through it at the nose: subdivide floors and panels and cut them with `trim()` (`windscreen_short/scenes/3d/lib/jet.js`), then raycast any dark wedge to find its mesh.
 - An eyeball never fills the lids at the outer corner: put a wider white shell just behind it, or the white stops at a straight edge.
 - Depth of field on a face looking up: focus on the nose, not the camera's target, or the strand hair is sharp and the face soft.
 - Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
@@ -209,6 +212,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
 | `nostril_short` | **a realistic textured human** (`human.js`; MakeHuman CC0 base, built by `tools/human.py`, `mh.py`, `body.py`): 4K painted skin with light under it, nostrils you can fly into, strand hair, brows and lashes, wet eyes, face-muscle morphs, baby, child and old man, pointing hand, T-shirt, arms; inside of a nose with folds that swell, dry and crack, and a cutaway (`nose.js`, `tools/nasal.py`), vein with flowing red cells (`vein.js`), beating hairs with mucus and dust (`cilia.js`), glass head with a grown brain and nerve pulses (`xray.js`, `tools/brain.py`), visible air (`air.js`), rose, bed with a roll-over, 700 balloons (`props.js`, `tools/balloons.py`), white-and-red plaques. Music: A minor, marimba and plucked strings that trade places. SFX: sniffs (open or blocked), swelling tissue, balloons, bed sheets |
+| `windscreen_short` | **whole realistic people in uniform** (`tools/crew.py` -> `crew.js`: the textured head of `human.js` on a boned body with shirt, trousers, belt, shoes, flying tie, frost, and hands that grip, cup, pinch or point; three faces; poses with IK in `acting.js`), a 1960s jet with real window cut-outs and a cut-open side (`jet.js`: `hull(z, a)`, `depthIn`, `trim`), cockpit with dials and levers (`cockpit.js`), sky from orbit-blue to a land of fields under broken cloud (`sky.js`), runway and tyres, visible wind, papers and mist (`fx.js`), window cutaway with pressure arrows (`section.js`), threaded countersunk bolts and a slipping thread (`bolt.js`), night hangar with a mechanic (`hangar.js`). Music: D minor bed locked to the cuts. SFX: decompression, gale, flapping cloth, ratchet, slipping bolt, tyres |
 | `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
 | `kailasa_short` | Three.js scene compiler with offscreen OpenGL capture on the Cloud CPU, independent fixed and animated shadow maps, animated basalt excavation, a stoneworker rig with hand targets, sculpted elephants, editorial phrase captions and ink-bound checks (`tools/safe.py`). Full-size MP4s are separate workspace downloads. |
 | `seedvault_short` | baked bounced light for interiors (`tools/gi.py` path tracer -> `gi.js`), the Seed Vault: tunnel, cold hall with labelled boxes, doors (`vault.js`, one plan in `tools/layout.py`), entrance and Platafjellet from real relief with a frozen-rock cutaway (`outside.js`, `tools/relief.py`), wheat field that grows, ripens, burns, and an ear that turns to dust (`field.js`), genebank room that is shelled, drowned, burnt (`room.js`), polar globe with seed arcs (`arctic.js`), rigid-body seeds (`tools/seedsim.py`, `seeds.js`: spill, foil pouch, cut grain that sprouts), padded polar worker with trolley, and meltwater (`life.js`). Music: D minor felt piano, strings, cello. SFX: seeds, vault door, power down, trolley, shutter |
@@ -259,6 +263,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| In 1990, a pilot was sucked halfway out of his cockpit window, and he lived (British Airways Flight 5390) | `windscreen_short/` | 71.9 s | delivered 2026-12-25 |
 | One of your nostrils is blocked right now, and your brain is doing it on purpose (the nasal cycle) | `nostril_short/` | 70.8 s | delivered 2026-12-24 |
 | This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
 | The deeper they dug, the taller this temple got (Kailasa at Ellora) | `kailasa_short/` | 58.7 s | delivered 2026-12-23 |

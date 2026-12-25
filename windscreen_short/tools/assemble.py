@@ -2,7 +2,7 @@
 tools/assemble.py -- the final Short: rendered picture + voice + SFX + music + captions, mastered.
 
 Writes renders/final/
-  windscreen_short.mp4          captions burned in (word captions, the spoken word in cinnabar)
+  windscreen_short.mp4          captions burned in (word captions, the spoken word in red with a white edge)
   windscreen_short_clean.mp4    no captions
   windscreen_short_silent.mp4   no audio
   captions/windscreen_short.srt sentence cards for the upload
@@ -114,7 +114,7 @@ def write_captions(timing: dict) -> tuple[Path, Path]:
             g_end = gs[gi + 1][0]["start"]
         for wi, w in enumerate(g):
             t1 = g[wi + 1]["start"] if wi + 1 < len(g) else g_end
-            parts = [("{\\c" + hi + "&}" + x["w"] + "{\\c" + ink + "&}") if j == wi else x["w"] for j, x in enumerate(g)]
+            parts = [("{\\c" + hi + "&\\3c" + ink + "&}" + x["w"] + "{\\c" + ink + "&\\3c" + _ass_color("#35040A") + "&}") if j == wi else x["w"] for j, x in enumerate(g)]   # the spoken word: red on a white edge
             pop = "{\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" if wi == 0 else ""
             ev.append(f"Dialogue: 0,{_ass_ts(w['start'])},{_ass_ts(t1)},Cap,,0,0,0,,{{\\pos(540,{y})}}{pop}" + " ".join(parts))
     ass = f"""[Script Info]
@@ -126,7 +126,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{style.FONT_CAPTIONS},{style.CAPTION['font_px']},{ink},&H00FFFFFF,{_ass_color(style.PALETTE['bg'])},&H80000000,0,0,0,0,100,100,0.5,0,1,6,3,5,60,60,0,1
+Style: Cap,{style.FONT_CAPTIONS},{style.CAPTION['font_px']},{ink},&H00FFFFFF,{_ass_color('#35040A')},&H70000000,0,0,0,0,100,100,0.5,0,1,7,2,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

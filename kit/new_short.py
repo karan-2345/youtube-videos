@@ -31,12 +31,12 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   pops.py      quiet_short        the finer scan: lists every small thing that jumps in a single frame (one object, a stutter)
 #   render.sh    taj_short          the full render as a queue of short ranges (balanced, restartable chunk by chunk)
 #   capture.js   nostril_short      `cost`: seconds a frame in every shot, before the full render; serves .webp too, on top of STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
-#   quickview.py jellyfish_short    a fast whole-film preview in 4 processes, and look.py: stills side by side
+#   quickview.py windscreen_short   a fast whole-film preview in 4 processes (one blur sample: `mb=1`); look.py (jellyfish_short): stills side by side
 #   overlay.css  nostril_short      Gelasio Bold only (no Inter, no Archivo), with the crimson title plaque (.plq)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
 BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "nostril_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "seedvault_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": "nostril_short", "tools/quickview.py": "jellyfish_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
+        "tools/capture.js": "nostril_short", "tools/quickview.py": "windscreen_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.

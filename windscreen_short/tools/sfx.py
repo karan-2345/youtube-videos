@@ -1467,7 +1467,7 @@ def cue_sheet() -> list:
     # ---- the crew has him
     inn(S["legs"], S["seat"], -4, 2); add(A["held0"] - 0.04, "grabcloth", -2, 1); add(A["held0"] + 0.35, "strain", -13, 1, dur=1.3); add(A["legs0"] - 0.05, "grabcloth", -6, 2)
     # ---- a calm climb, then it goes
-    add(S["seat"], "cabin", -5, 1, dur=round(S["blowout"] - S["seat"], 3)); add(S["seat"], "tick", -12, 1); add(A["windscreen"] - 0.2, "strain", -12, 2, dur=0.8); add(A["windscreen"] + 0.12, "ting", -14, 1); add(A["blew"] - 0.03, "decomp", 1, 1); out(S["blowout"], S["rush"], -4, 3); add(A["off0"] - 0.05, "whoosh", -3, 4, dur=0.6, lo=300, hi=4200)
+    add(S["seat"], "cabin", -5, 1, dur=round(S["blowout"] - S["seat"], 3)); add(S["seat"], "tick", -12, 1); add(A["windscreen"] - 0.2, "strain", -12, 2, dur=0.8); add(A["windscreen"] + 0.12, "ting", -14, 1); add(A["blew"] - 0.03, "decomp", -4, 1); out(S["blowout"], S["rush"], -4, 3); add(A["off0"] - 0.05, "whoosh", -3, 4, dur=0.6, lo=300, hi=4200)
     add(S["rush"] - 0.05, "airout", 1, 1, dur=round(S["yank"] - S["rush"] + 0.5, 3)); add(A["rushing"] - 0.14, "thud", -1, 3); add(A["rushing"] - 0.10, "clunk", -4, 1); add(A["rushing"], "rustle", -8, 1, dur=1.0)
     add(A["hit"] - 0.06, "whoomp", 0, 3); add(A["hit"] - 0.02, "thud", 0, 4); add(A["hit"], "airout", -1, 2, dur=round(S["roofer"] - A["hit"] + 0.2, 3)); add(A["tons"] - 0.05, "groan", -5, 1, dur=1.1, f=52.0); add(A["hit"] + 0.4, "flutter", -8, 2, dur=1.8)
     out(S["roofer"], S["black"], -1, 4); add(A["threw"] - 0.10, "whoosh", -2, 5, dur=0.7, lo=120, hi=2600); add(A["onto"] - 0.02, "thud", 2, 5); add(A["onto"], "whoomp", -3, 4); add(S["roofer"], "flutter", -7, 3, dur=round(S["breathe"] - S["roofer"], 3))
