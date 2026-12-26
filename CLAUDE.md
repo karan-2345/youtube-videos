@@ -62,6 +62,7 @@ python3 tools/pops.py      # the finer scan: every small thing that jumps in a s
 python3 tools/flash.py     # flash safety: no large area may flash more than 3 times a second
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
+python3 tools/verify.py    # the finished files: frames, length, loudness, captions against the script, loop, sizes (ALL OK)
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
 node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that failed to compile
 Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot, and what the full render will take
@@ -214,8 +215,10 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST` lists shots that need less supersampling.
 - Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
-  small ones: check that each is a cut or meant. Interpolate a slow-motion simulation between its steps, or it stutters.
-- Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`.
+  small ones: check that each is a cut or meant. Every glow, arrow and highlight has to rise from nothing over a few frames, and a wheel needs a run-up and a
+  slow-down. Interpolate a slow-motion simulation between its steps, or it stutters.
+- Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`,
+  and the word captions go up to 118 px (`font_px`).
 
 ### Sound
 - Effects under the voice: SFX normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.

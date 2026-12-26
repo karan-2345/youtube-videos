@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.py", "tools/tts.py", "tools/align.py",
-          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/mids.py", "tools/music.py", "tools/sfx.py",
+          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/mids.py", "tools/verify.py", "tools/music.py", "tools/sfx.py",
           "tools/director.py", "tools/shots.sh", "tools/errs.sh", "tools/mixcheck.py", "tools/flash.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
@@ -36,6 +36,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #                                   look.sh: stills at any times in 4 processes on one sheet with the caption band; look.py: stills side by side
 #   look.sh, mids.py  magnetgear_short  neighbouring times share a worker (half the time), a time limit instead of a hang, failures reported;
 #                                   mids.py prints times inside every shot for it
+#   verify.py    magnetgear_short   one check of the finished files (frames, loudness, captions, loop, sizes)
 #   overlay.css  nostril_short      Gelasio Bold only (no Inter, no Archivo), with the crimson title plaque (.plq)
 #   tts.py, director.py  valve_short (from lightbulb_short)  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
 #   render_shots.py  valve_short (from lightbulb_short)  the full render shot by shot (redo / skip / only a shot): ss 1.25 with jitter, and FINE for shots with thin lines; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
@@ -44,7 +45,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 # When a new Short improves a shared file, point its entry here at that Short.
 BEST = {"tools/assemble.py": "valve_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "ram_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "valve_short", "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": "valve_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": "ram_short", "tools/quickview.py": "ram_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "magnetgear_short", "tools/mids.py": "magnetgear_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
+        "tools/capture.js": "ram_short", "tools/quickview.py": "ram_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "magnetgear_short", "tools/mids.py": "magnetgear_short", "tools/verify.py": "magnetgear_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.

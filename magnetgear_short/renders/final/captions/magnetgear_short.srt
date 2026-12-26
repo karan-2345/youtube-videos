@@ -1,0 +1,102 @@
+1
+00:00:00,162 --> 00:00:04,570
+These two gears never touch, yet one is
+turning the other through nothing but air.
+
+2
+00:00:04,831 --> 00:00:09,518
+Normal gears push tooth against tooth, but
+all that rubbing makes heat, needs oil,
+
+3
+00:00:09,628 --> 00:00:11,754
+and slowly grinds the metal away.
+
+4
+00:00:11,977 --> 00:00:13,909
+So we swap the teeth for magnets,
+
+5
+00:00:14,039 --> 00:00:17,368
+and because opposite poles pull and
+matching poles push,
+
+6
+00:00:17,478 --> 00:00:19,916
+one wheel drags the other without contact.
+
+7
+00:00:20,101 --> 00:00:23,874
+But only the few magnets next to the gap
+do any work, so the grip is weak.
+
+8
+00:00:24,132 --> 00:00:28,301
+So we put one wheel inside the other, and
+now every magnet pulls at once.
+
+9
+00:00:28,480 --> 00:00:31,222
+The grip is strong, but now they're locked
+together,
+
+10
+00:00:31,332 --> 00:00:33,333
+and a gearbox has to change the speed.
+
+11
+00:00:33,554 --> 00:00:37,217
+So we try a few big magnets inside and
+many small ones outside,
+
+12
+00:00:37,347 --> 00:00:41,650
+but every big magnet now pushes as much as
+it pulls, so the forces cancel,
+
+13
+00:00:41,760 --> 00:00:43,530
+and the outer ring just sits there.
+
+14
+00:00:43,776 --> 00:00:46,875
+The trick is a ring of steel pieces that
+never moves,
+
+15
+00:00:47,025 --> 00:00:50,198
+because steel carries magnetism far better
+than air,
+
+16
+00:00:50,308 --> 00:00:53,435
+so the pull now flows mostly to the small
+magnets that help,
+
+17
+00:00:53,545 --> 00:00:54,864
+not the ones that fight.
+
+18
+00:00:55,074 --> 00:00:58,407
+As the inside turns, that pull hops from
+piece to piece,
+
+19
+00:00:58,517 --> 00:01:00,575
+and each hop nudges the outer ring a
+little,
+
+20
+00:01:00,715 --> 00:01:04,923
+so five and a half quick turns become one
+slow, strong turn.
+
+21
+00:01:05,133 --> 00:01:07,475
+And if you overload it, no tooth can snap,
+
+22
+00:01:07,605 --> 00:01:11,573
+because the magnets just slip and catch
+hold again, as if nothing had happened.
