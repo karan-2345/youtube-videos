@@ -51,7 +51,7 @@ export async function setup({ renderer, data, overlay: ov }) {
   const EYE = [1.02, 1.55], G0 = 1.85;                                                    // where the dive goes in (on the picture), and the gap between the opened layers
   const X0 = st('explode'), DV = st('dive') - .10, MI = A.hair - .52, IN = st('inside');       // the opened sticker; the dive starts; the micro world takes over
   const inkY = (t) => .056 + 3 * gap(t), gap = (t) => G0 * ease.inOut(lin(t, X0 + .02, X0 + .92)) * (t < st('pull') ? 1 : 0);
-  const microCam = (t) => { if (t < st('push') + .01) return track(t, soft([C(MI - .30, [0, .9, 0], 46, .30, 1.02), C(MI + .30, [0, .9, 0], 21, .26, .72), C(A.hair + .42, [0, .5, 0], 14.5, .12, .40), C(A.positive + .55, [0, -.16, 0], 7.9, -.12, .12), C(A.floatin, [0, -.17, 0], 7.1, .08, .07), C(st('pull') + .3, [0, -.22, 0], 7.5, .10, .07), C(A.electrode + .3, [0, -.42, 0], 9.0, .06, .10), C(A.up, [0, -.36, 0], 8.7, -.05, .11)])); return track(t, soft([C(st('push') - .02, [0, .1, 0], 9.6, -.05, .20), C(st('pixels') - .05, [0, .7, -.8], 21, -.02, 1.10), C(st('pixels') + .4, [0, .7, -1.2], 40, .0, 1.35)])); };
+  const microCam = (t) => { return track(t, soft([C(MI - .30, [0, .9, 0], 46, .30, 1.02), C(MI + .30, [0, .9, 0], 21, .26, .72), C(A.hair + .42, [0, .5, 0], 14.5, .12, .40), C(A.positive + .55, [0, -.16, 0], 7.9, -.12, .12), C(A.floatin, [0, -.17, 0], 7.1, .08, .07), C(st('pull') + .3, [0, -.22, 0], 7.5, .10, .07), C(A.electrode + .3, [0, -.42, 0], 9.0, .06, .10), C(st('push') + .02, [0, -.33, 0], 8.9, -.02, .13), C(st('pixels') - .05, [0, .7, -.8], 21, -.02, 1.10), C(st('pixels') + .4, [0, .7, -1.2], 40, .0, 1.35)])); };
   const PX0 = st('pixels') - .22;
   function cam(s, t) { const a = st(s), b = en(s); switch (s) {
     case 'hero': return heroCam(t); case 'last': return heroCam(t - D);
@@ -72,8 +72,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     case 'gone': return track(t, [C(a - .1, [0, .4, .3], 28, .32, .66), C(b + .1, [0, .3, .1], 24, .18, .72)]);
     case 'chains': return track(t, [C(a - .1, [.1, .3, 0], 21, .20, .12), C(b + .1, [0, .15, 0], 14.5, -.05, .06)]);
     case 'gap': return track(t, [C(a - .1, [0, 0, 0], 9.6, -.10, .08), C(b + .1, [0, 0, 0], 8.2, .06, .02)]);
-    case 'press': return track(t, [C(a - .1, [0, 0, 0], 11.5, .08, .04), C(b + .1, [0, .55, 0], 15.5, -.06, .02)]);
-    case 'release': return track(t, [C(a - .1, [0, .4, 0], 16, -.06, .02), C(b + .1, [0, -.6, 0], 18.5, .06, .06)]);
+    case 'press': case 'release': return track(t, [C(st('press') - .1, [0, 0, 0], 11.5, .08, .04), C(st('release') + .05, [0, .50, 0], 15.6, -.05, .02), C(st('both') + .1, [0, -.6, 0], 18.5, .06, .06)]);
     case 'switch': return track(t, [C(a - .1, [0, -2.0, 0], 39, .54, .10), C(b + .1, [0, -2.1, 0], 35.5, .40, .06)]);
     case 'called': return track(t, [C(a - .1, [.1, 0, .1], 25, -.12, .86), C(b + .1, [0, 0, .1], 23.4, .02, .90)]);
     case 'shelf': return track(t, soft([C(a - .3, [-9.5, 6.4, 2], 40, -.50, .10), C(A.onelabel - .15, [.4, 6.2, 3.2], 31, .10, .08), C(A.price + .6, [.2, 6.1, 3.2], 27.5, .02, .07), C(b + .2, [.1, 6.1, 3.2], 26, -.05, .06)]));

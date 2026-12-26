@@ -39,6 +39,8 @@ MEASURE
 ## Fixed late (worth knowing for the next one)
 - The copper traces were inside out, so only their edges showed; the coil looked like thin grey lines until then.
 - The mastering limiter delays the sound by 5 ms, which would have clicked at the loop: `master()` now works on the wrapped loop.
+- Two cuts between nearly the same framing (pull to push, press to release) looked like hiccups, so each pair is one camera move now.
+- The counter's flecks came from a stretched noise and looked like worms: they are separate mineral grains now (`STONE` in `studio.js`).
 - Electrons far out of focus became little flowers (one dot per blur tap): less blur in that shot.
 
 ## Simplified or exaggerated (also in upload.md)

@@ -105,7 +105,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 ### Camera, shots and the loop
 - Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
   on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
-- Look at the **first and last frame of every shot** on one sheet: a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there.
+- Look at the **first and last frame of every shot** on one sheet: a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there. A cut between two
+  nearly equal framings reads as a hiccup: make it one move, or change size or angle clearly.
 - Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames). A camera that dives into a
   set must not pass through its walls: clip them with the same moving cut plane as the cutaway (`uCutZ`, `damascus_short`).
 - The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any changing level on one clock,
