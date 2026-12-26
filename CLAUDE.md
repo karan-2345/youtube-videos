@@ -29,6 +29,8 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   Gelasio Bold (Georgia's metrics, free to bundle; `mediterranean_short/assets/fonts`). No indigo, cyan or yellow, and "don't use brown
   too much": **white and red** where it fits (`nostril_short`: white type on crimson plaques). Water is deep natural blue, never turquoise.
 - **Reasoning:** the script explains why, step by step, and every step gets its own animated shot (about 25 shots in 70 s).
+  Machines: "how it was built, solve one problem, then the next problem occurs"; no people if none are needed, and no formulas or
+  derivations. Put "PROBLEM n" on screen over each new problem, so the structure reads without sound (`ram_short`).
 - **Voice:** Kokoro **`af_heart`** ("kokoro heart female voice"), speed 0.95, en-us. Never another voice unless asked.
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
@@ -50,7 +52,8 @@ python3 build.py facts     # config/facts.py -> facts.md, must say ALL PASS
 python3 build.py tts       # Kokoro af_heart -> audio/voice.wav + renders/cache/timings.json (word times)
 python3 build.py export    # word anchors, shots, cues -> renders/cache/scene.json
 python3 build.py stills 0 3.5 20      # PNG stills (Q="ss=1" for fast ones; STILLS=<dir> PFX=<prefix> to keep sets apart)
-python3 tools/quickview.py 6       # every 6th frame, small, in 4 processes, with the voice (~5 min); `sheet t0 t1` lays it out
+bash tools/look.sh out.png 0 3.5 20   # the same in 4 processes on one sheet with the caption band drawn on (Q="ss=1&samples=1", ~40 s for 12)
+python3 tools/quickview.py 6       # every 6th frame, small, with the voice (~5 min), and every shader error; tools/framesheet.py lays it out
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
 python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 tools/pops.py      # the finer scan: every small thing that jumps in a single frame
@@ -86,10 +89,11 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 ## Lessons learned (don't relearn these)
 
 ### Voice, timing and anchors
-- Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress
-  with `IPA_FIXES` (check with `python3 -m tools.tts --phonemes`).
+- Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress with `IPA_FIXES` (check with
+  `python3 -m tools.tts --phonemes`).
 - A missing anchor in JS gives `NaN` and a **black frame**: check every `A.xxx` used exists in `scene.json`. Shot names
-  are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it.
+  are not anchors (use `startOf(shot)`), and an anchor must never share a name with a beat, which overwrites it. A word that
+  occurs twice in its beat needs `"single |one."` (`inca_short/tools/export.py` anchors the word after the bar).
 - Something that repeats all film (a heartbeat, breathing) runs on one clock with a whole number of cycles per film,
   solved in `export.py` so that one beat lands on its word (`heart_clock()`, `quiet_short`); picture, sfx and music read it.
 - `ramp()` is eased; for constant speed write `clamp01((t - a) / (b - a))`. A `ramp(t, a, b)` with a > b is 1 before
@@ -98,47 +102,40 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 ### Camera, shots and the loop
 - Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
   on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
-- Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames),
-  not only its ends. A camera that dives into a set must not pass through its walls: clip them with the same moving
-  cut plane as the cutaway (`uCutZ`, `damascus_short`).
-- The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any
-  changing level on one clock through the loop point, u = t in the hook and u = t - D in the last shot, after a hard cut
-  that hides the switch (`jellyfish_short`, `mediterranean_short`, `tw` in `taj_short`). `tools.scan` measures the seam
-  against an ordinary step (frames 0 -> 1).
-- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop.
-  To turn one body into another, dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`,
-  `quiet_short`): a see-through mesh still hides what is behind it, and the new body pops in when the old one is gone.
-  A hero or a uniform shared between sets: reset pose, `.visible` and every value whenever the set changes (a door-cut
-  uniform left on cut a field in half in `seedvault_short`).
+- Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames). A camera that dives into a
+  set must not pass through its walls: clip them with the same moving cut plane as the cutaway (`uCutZ`, `damascus_short`).
+- The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any changing level on one clock,
+  u = t in the hook and u = t - D in the last shot, after a hard cut that hides the switch (`jellyfish_short`, `ram_short`). `tools.scan`
+  measures the seam against an ordinary step.
+- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop. To turn one body into another,
+  dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`, `quiet_short`). A hero or a uniform shared between sets: reset
+  pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
 
 ### Sets and coordinates
-- Keep every set within a few km of the origin (far sets break shader noise). Put interiors below the sea
-  (y = -1000), since only one set is visible at a time. A set moved far down must shade with positions relative to
-  the set (`uOrigin`), and any shader test against a world coordinate (a scan plane) must add the set's offset.
+- Keep every set within a few km of the origin (far sets break shader noise), interiors below the sea (y = -1000). A set moved far down must
+  shade with positions relative to the set (`uOrigin`), and any shader test against a world coordinate must add the set's offset.
 - A mesh moved in `onBeforeRender` (a sky dome following the camera) must update its own matrixWorld and
   modelViewMatrix there. Compute cameras after the objects they follow are posed; `scene.updateMatrixWorld(true)`
   before `localToWorld`.
 - A custom `ShaderMaterial` inside a moved group must use `modelMatrix` in its vertex shader.
 
 ### Shaders (GLSL on SwiftShader)
-- A shader that fails to compile prints only "program not valid": run `shaderErrors()` at a time in **every** shot
-  (and after objects appear), since it only sees programs that have compiled.
+- A shader that fails to compile draws nothing and says little: `shaderErrors()` sees only what has compiled, so read `quickview.py`'s last line.
 - Reserved words in GLSL ES: `half`, `flat`. `pow` of a negative is NaN: write `x * x`, `pow(max(1. - ndv, 0.), k)`.
 - Never hash an interpolated varying (it speckles): round it first. Noise whose direction turns with position draws
   contour lines like wood grain: blend a few fixed directions instead (wool, foam, fibres).
 - A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers.
-- `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs noise adds it
-  to `vHead` (and an `fHead` that adds it again fails with "function already has a body").
-- Patching a three.js chunk with a plain string can silently match nothing (the built chunk's blank lines differ), and the skin then loses
-  its light: match with `\s+` and throw when nothing matches (`must()` in `nostril_short/scenes/3d/lib/human.js`).
+- A front that changes a colour (blue water turning red) reads its time from `frameT`, not from each blur sample's `t`, sits at the same place in
+  every mesh that shows it, and fades as a moving edge: anything else mixes the two into a third colour, purple (`ram_short`).
+- `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs it adds it to `vHead`. A patch by plain
+  string can silently match nothing: match with `\s+` and throw (`must()` in `nostril_short/scenes/3d/lib/human.js`).
 - A texture painted by numpy on (u, v) = (column, row) needs `flipY = false`, or the mesh reads the unpainted filler: streaks and seams.
 - A fragment patch that reads `vNormal` fails under `flatShading: true`: use `normal`.
-- A black dot in a bloom halo, or a coloured dot on a tiny highlight, is a NaN/Inf pixel: `gecko_short` `patch()` and
-  `damascus_short/scenes/3d/Damascus.js` (clamp in `opaque_fragment`, NaN -> 0, max 48, patched before any material
-  compiles) fix it. Copy both forward.
+- A black dot in a bloom halo, or a coloured dot on a tiny highlight, is a NaN/Inf pixel: copy forward `gecko_short`'s `patch()` and the
+  clamp in `opaque_fragment` (`damascus_short/scenes/3d/Damascus.js`, before any material compiles).
 - Grazing-angle specular (F90 = 1) turns land and dark liquids into a mirror of the sky: lower `specularF90` and tint
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
@@ -147,7 +144,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   Glitter from `h21(floor(p))` falls into rows and squares: use a better hash and a round falloff.
 - Screen-space AO (`look.ao`) needs near/far tight around the set: outdoors its depth is too coarse and shows bands (off there).
 - Baked bounced light (`gi.js`) holds a mean colour and a **direction**: never add the direction vector as a colour.
-- Normal-map noise sampled in world xz smears into vertical "hair" on steep faces: fade by slope, give faces their own noise.
+- A texture or noise projected from one side smears into "hair" on steep faces: give those faces their own noise, or wrap the
+  uv round the edge by its true length (`mesh()` in `inca_short/tools/walls.py`). Stretch only shows in full-size close-ups.
 - A simulated water edge needs soft alpha and a blurred depth lookup, or it shows the grid as teeth.
 
 ### three.js scene building
@@ -160,42 +158,45 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A baked occlusion map only fits the pose it was baked in: the fist's finger shadows printed blotches on the open palm (`uOpenHand` in `windscreen_short`).
 - Interiors inside a hull poke through it at the nose: subdivide floors and panels and cut them with `trim()` (`windscreen_short/scenes/3d/lib/jet.js`), then raycast any dark wedge to find its mesh.
 - A face at rest looks drowsy or smug when the lids cover the iris: raise them (`eyeWide*` 0.5-0.6) and drop the gaze a little, then judge it at full size.
+- Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut apart in the field **and**
+  follow only their own side's bones, or the inner thigh shreds. Judge a walk from the film's own camera, not a high one.
+- A hand that holds something needs its palm aimed at it (`armTo`), not only its wrist put there: check it at every blow or lift.
+- Polished steel reads black unless its mirror direction sees a light (`knife.js` in `inca_short` paints a window into it); an
+  edge-on blade against black vanishes: put a soft glowing card behind it.
 - An eyeball never fills the lids at the outer corner: put a wider white shell just behind it, or the white stops at a straight edge.
 - Depth of field on a face looking up: focus on the nose, not the camera's target, or the strand hair is sharp and the face soft.
-- Polished steel lying flat reads black unless its mirror direction sees a light; an edge-on blade against black
-  vanishes: put a soft glowing card behind it.
 - Rounding the end of a sweep by shrinking its rings to a point only works if the point is inside the outline: a curled outline gives a
   sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
+- A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
+  from it (`tools/castings.py`, `ram_short`), so they always fit. Draw the cut face as soon as the cut starts to open. Look at joints at 1:1
+  from outside too and count each mesh's separate pieces: a valve body floated 4 cm above its foot, in the hook.
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
 - `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
 - Steam and smoke: noise billows, small, fast fade, low alpha (`tesla_short/scenes/3d/lib/fx.js`), not soft white sprites.
-- Things under a floor seen from a low camera are hidden by its top: open an x-ray window. Glow ribbons narrower than a
-  pixel vanish: widen them for wide shots. Macro through foliage: discard fragments near the lens (`uNear`).
+- Things under a floor seen from a low camera need an x-ray window. Lines narrower than a pixel vanish: widen them for wide shots, and say
+  so on screen ("PIPE DRAWN THICKER"). Macro through foliage: discard fragments near the lens (`uNear`).
 - Build each set the first time a shot needs it (`update(t)` may be async, `seedvault_short`): stills and chunks start faster.
 - `Math.hypot` is slow in V8 hot loops: write `Math.sqrt(dx*dx+...)`. Thousands of separate meshes cost seconds per
-  frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`); narrow instanced trees to the
-  view, add low-detail versions, no shadows from far trees.
-- Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity
-  of the node before it (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it: it shows as fans in the motion
-  blur, so measure the motion per frame (`tools/tips.sh`).
+  frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`). Grass, trees and stones as instances: keep
+  only those the camera or the shadow map sees, every frame (`set.cull` in `ram_short/scenes/3d/lib/world.js`), draw the ground after what
+  hides it (`renderOrder`), and branch round dear texture lookups that have no weight: 10 s a frame became 6.
+- Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity of the node before it
+  (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it, so measure the motion per frame (`tools/tips.sh`).
 - A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`, `props.js`).
 
 ### Rendering
-- Always review stills, then the preview video, before the full render. Preview at draft quality
-  (`Q="ss=1"`, every 6th frame: 4 minutes). Plan about 2 h for a 70 s film: it is CPU-bound
-  (0.6-1 frames/s on 4 cores in all; lit cities ~3x slower), so more workers than cores doesn't help.
-- **Measure the cost of a frame in every shot before the full render** (`node tools/capture.js cost`): the first try at the
-  textured face took 21 s a frame, a day for the film. `post.jitter` + `shadowOnce` (`nostril_short` runtime) at ss 1.25 with 2 blur
-  samples looks the same as ss 2 with 3, and brought it to 2 h.
-- `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names, and `FAST` lists the shots with
-  heavy motion blur or soft backgrounds that need less supersampling (1.5 looks the same as 2 there).
-- Before the full render, look at one still per shot **at full size (ss=2, 1:1 crops)**: contact sheets hide dotted
-  lines, bands and square sparkles. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot), and
-  `tools/pops.py` the small ones (one object, a stutter): check that each is a cut or meant. Interpolate a slow-motion
-  simulation between its steps, or it stutters.
+- When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
+  (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
+- Always review stills, then the preview video, before the full render. **Measure the cost of a frame in every shot first** (`node tools/capture.js
+  cost`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. `post.jitter` + `shadowOnce` at ss 1.25 with 2 blur
+  samples looks the same as ss 2 with 3.
+- `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST` lists shots that need less supersampling.
+- Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
+  the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
+  small ones: check that each is a cut or meant. Interpolate a slow-motion simulation between its steps, or it stutters.
 - Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`.
 
 ### Sound
@@ -205,13 +206,15 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 ### Files and Git
 - If a brief requests unrestricted video size, use quality-based encoding and deliver oversized masters in the workspace. Keep the reproducible project and smaller publishing assets in Git.
-- `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub
-  refuses files over 100 MB: `tools/assemble.py` uses crf 18, or two passes aimed at 92 MB when that is too big. Never `git add -A` while it runs.
+- `.gitignore` in each Short keeps frames, stills, caches, stems and audio out of git. Finals are committed, but GitHub refuses files over
+  100 MB: `tools/assemble.py` keeps them under 95 MB. Never `git add -A` while it runs.
 
 ## The library: what each Short built (reuse it)
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `ram_short` | **a hydraulic ram that can be cut open anywhere** (`ram.js`, `tools/castings.py`: SDF castings with matching hatched sections), water that flows, spurts and carries pressure inside it (`flow.js`, `sim.js`: strokes by hand or a beat clock), pipes that open along any stretch (`pipe.js`), jets and drops of water (`streams.js`, `drops.js`), an alpine hillside in daylight with stream, weir, spruces, grass, chalets, water tank, snow and day-night (`world.js`; far peaks from real relief, `tools/range.py`), a Montgolfier balloon (`balloon.js`), old pipes on a kitchen wall (`house.js`). Music: G major alpine workshop (zither, plucked bass, short strings, horn) that gains a layer with every new part. SFX: ram beat, water hammer, pipe knock, rush in a pipe, brook, balloon burner |
+| `inca_short` | walls of any cut from one tool (`tools/walls.py`: jigsaw, twelve-angled stone, cyclopean, square courses, paving, niches, broken plaster) as rigid stones moved by a small texture (`stone.js`, with an `ext` hook for other surfaces), rigid-body quakes and a collapsing building (`tools/shake.mjs`, Rapier, played back from `assets/sim`), colonial Cusco street with tiles, balcony and plaster (`street.js`), church front with bells and tiles that falls (`church.js`), Inca masons in woven tunics (`people.js`) who grip a stone in both palms, bend as far as they need and let it rebound (`mason()`, `swing()` in `Inca.js`, `armTo` in `body.js`), rough block that flakes into a dressed one, river cobbles, iron tools that rust away (`yard.js`), trial fitting with crushed-dust marks (`fit.js`), knife with a bending blade (`knife.js`), egg in a straw nest (`egg.js`), Andean sky, hills and bunch grass (`world.js`). Music: E minor pentatonic (quena, charango, bombo). SFX: stone knocks and seats, grinding, blade on stone, tremor, church bell |
 | `nostril_short` | **a realistic textured human** (`human.js`; MakeHuman CC0 base, built by `tools/human.py`, `mh.py`, `body.py`): 4K painted skin with light under it, nostrils you can fly into, strand hair, brows and lashes, wet eyes, face-muscle morphs, baby, child and old man, pointing hand, T-shirt, arms; inside of a nose with folds that swell, dry and crack, and a cutaway (`nose.js`, `tools/nasal.py`), vein with flowing red cells (`vein.js`), beating hairs with mucus and dust (`cilia.js`), glass head with a grown brain and nerve pulses (`xray.js`, `tools/brain.py`), visible air (`air.js`), rose, bed with a roll-over, 700 balloons (`props.js`, `tools/balloons.py`), white-and-red plaques. Music: A minor, marimba and plucked strings that trade places. SFX: sniffs (open or blocked), swelling tissue, balloons, bed sheets |
 | `windscreen_short` | **whole realistic people in uniform** (`tools/crew.py` -> `crew.js`: the textured head of `human.js` on a boned body with shirt, trousers, belt, shoes, flying tie, frost, and hands that grip, cup, pinch or point; three faces; poses with IK in `acting.js`), a 1960s jet with real window cut-outs and a cut-open side (`jet.js`: `hull(z, a)`, `depthIn`, `trim`), cockpit with dials and levers (`cockpit.js`), sky from orbit-blue to a land of fields under broken cloud (`sky.js`), runway and tyres, visible wind, papers and mist (`fx.js`), window cutaway with pressure arrows (`section.js`), threaded countersunk bolts and a slipping thread (`bolt.js`), night hangar with a mechanic (`hangar.js`). Music: D minor bed locked to the cuts. SFX: decompression, gale, flapping cloth, ratchet, slipping bolt, tyres |
 | `jellyfish_short` | posable glass jellyfish with 84 simulated tentacles that swims, sickens, folds into a ball (`medusa.js`), dark warm sea with light shafts and marine snow (`water.js`), reef rock with polyps, buds and roots (`reef.js`), glassy cells, striped muscle cell that becomes a nerve cell (`cells.js`), butterfly, chrysalis and caterpillar (`butterfly.js`), fingertip with a water drop (`finger.js`), lab bench with a magnifier (`dish.js`), fish that bites (`fish.js`), a life line with a marker that runs backwards, `quickview.py`. Music: E minor waltz (harp, piano, celesta) with its tune played backwards. SFX: bell stroke, reversed time, gulp, nerve signal |
@@ -265,6 +268,8 @@ work. Say so in `facts.py` when a source was read only through search.
 | Short | Folder | Length | Status |
 |---|---|---|---|
 | In 1990, a pilot was sucked halfway out of his cockpit window, and he lived (British Airways Flight 5390) | `windscreen_short/` | 71.9 s | delivered 2026-12-25 |
+| This pump pushes water up a mountain with no motor, no fuel and no electricity (the hydraulic ram pump, six problems and six fixes) | `ram_short/` | 72.4 s | delivered 2026-12-25 |
+| These massive stones fit together so tightly that even a blade struggles to enter the gaps (Inca walls without cement) | `inca_short/` | 71.5 s | delivered 2026-12-24 |
 | One of your nostrils is blocked right now, and your brain is doing it on purpose (the nasal cycle) | `nostril_short/` | 70.8 s | delivered 2026-12-24 |
 | This tiny jellyfish can return to an earlier stage of its life (Turritopsis dohrnii) | `jellyfish_short/` | 71.9 s | delivered 2026-12-24 |
 | The deeper they dug, the taller this temple got (Kailasa at Ellora) | `kailasa_short/` | 58.7 s | delivered 2026-12-23 |
