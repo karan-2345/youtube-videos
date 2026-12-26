@@ -44,7 +44,7 @@ const FRAG = (brk) => `precision highp float; precision highp sampler3D; varying
   uniform sampler2D tA, tB; uniform sampler3D tN, tS; uniform vec4 uWin;          // window: 1/R, w0, 1/height of the map; uWin.w = texels per unit
   uniform float uBack, uPix, uT, uPist, uTop, uFade; uniform vec3 uCam, uLit, uKey, uAmb, uRed, uWht, uRim; uniform vec4 uDye;    // uDye: tube bulk, tube wall, white, thread contrast
   uniform vec4 uCut;                                                          // swept half-angle, sheet angle, sheet strength, volume strength outside the sweep
-  uniform vec4 uDyS; float gSh = 0., uTopK = 1.; uniform vec4 uWob, uThr, uLay; uniform float uFar, uStep, uSeed, uSheetW, uExt, uShade; uniform vec2 uKnife; uniform vec4 uCore, uPat, uTh, uTk; uniform sampler2D tC, tD; uniform vec4 uDW; uniform float uDyOn;
+  uniform vec4 uDyS; float gSh = 0., uTopK = 1.; uniform vec4 uWob, uThr, uLay; uniform float uFar, uStep, uSeed, uSheetW, uExt, uShade; uniform vec2 uKnife; uniform vec4 uCore, uPat, uTh, uTk; uniform sampler2D tC, tD; uniform vec4 uDW; uniform float uDyOn, uRag;
   uniform mat4 uProjV; ${brk ? 'uniform sampler3D tX, tY; uniform float uBox, uZH, uXm; ' : ''}
   float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float ss(float a, float b, float x){ x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); }
@@ -74,24 +74,24 @@ const FRAG = (brk) => `precision highp float; precision highp sampler3D; varying
     float far = don ? ss(uFar, uFar * 2.6, w) : ss(.09, .34, w); vec2 mean = don ? core * vec2(uDye.x + .45 * uDye.y, uDye.z * uPat.w) : vec2(cm * (uDye.x + .55 * uDye.y), white * .12 + .10 * uDye.z * cm); return mix(vec2(red, white), mean, far);
   }
   // dye at a point of the ring's frame; g returns the map's stretch
-  vec2 dyeAt(vec3 p, float px, out float dist){
-    ${brk ? 'vec3 bx = vec3(p.x, p.z, p.y - uZH) / uBox + .5; dist = max(0., length(p.xz) - 1.45); if (any(lessThan(bx, vec3(.004))) || any(greaterThan(bx, vec3(.996)))) return vec2(0.); vec2 Y = mix(texture(tX, bx).rg, texture(tY, bx).rg, uXm); return vec2(Y.r * (uDye.x + .45 * uDye.y), Y.g * uTh.w);' : ''}
+  vec2 dyeAt(vec3 p, float px, out float dist){ float px0 = px;
+    ${brk ? 'vec3 bx = vec3(p.x, p.z, p.y - uZH) / uBox + .5; dist = max(0., length(p.xz) - 1.45); if (any(lessThan(bx, vec3(.004))) || any(greaterThan(bx, vec3(.996)))) return vec2(0.); vec2 Y = mix(texture(tX, bx).rg, texture(tY, bx).rg, uXm); return vec2(Y.r * (uDye.x + .45 * uDye.y), Y.g * uTh.w + .07 * Y.r);' : ''}
     float gB = 1.;
     // the faint unevenness of a real ring: tilted and out of round by a per cent or two
     ${brk ? '' : 'float an = atan(p.z, p.x); p.y += (uWob.x * cos(an + uWob.z) + uWob.y * cos(2. * an + 1.3 + uWob.w)) * ss(0., .45, length(p.xz)); p.xz *= 1. + uWob.y * .8 * cos(3. * an - uWob.z) + uWob.x * .5 * cos(2. * an + 2.);'}
     float r = length(p.xz), yc = max(p.y, uWin.y + .004); bool don = uCore.w > 0. && gSh < .5; if (!don) px = max(px, .62 / uWin.w); vec2 q = vec2(r, yc); vec4 b = texture2D(tB, uvOf(q)); float dc = length(vec2(r - uCore.x, p.y - uCore.y)); dist = don ? max(0., dc - uCore.z - .17) : uLay.w > .001 ? 0. : b.z; if (dist > .012 || r > 1.18 || p.y > uTop) { dist = max(dist, max(r - 1.18, p.y - uTop)); return vec2(0.); }
-    ${brk ? '' : 'vec4 b2 = texture2D(tB, uvOf(q - .5 * uBack * b.xy)); q -= uBack * b2.xy;'} vec4 a = don ? vec4(0.) : gSh > .5 ? cubic(tA, uvOf(q)) : texture2D(tA, uvOf(q)); float R0 = max(a.x, 1e-3);
+    ${brk ? '' : 'if (don) q -= uBack * b.xy; else { vec4 b2 = texture2D(tB, uvOf(q - .5 * uBack * b.xy)); q -= uBack * b2.xy; }'} vec4 a = don ? vec4(0.) : gSh > .5 ? cubic(tA, uvOf(q)) : texture2D(tA, uvOf(q)); float R0 = max(a.x, 1e-3);
     vec2 n = p.xz / max(r, 1e-4); dist = 0.; vec2 tn = vec2(.5); float core = 0., out_ = 1.;
-    if (don) { out_ = ss(uCore.z + .17, uCore.z + .08, dc); if (dc < uCore.z + .15) tn = threads(q, n); core = ss(uCore.z + .10, uCore.z - .12, dc - (tn.x - .5) * .22 * uTh.z); }
+    if (don) { out_ = ss(uCore.z + .17, uCore.z + .08, dc); if (dc < uCore.z + .15) tn = threads(q, n); core = ss(uCore.z + .06, uCore.z - .10 - uRag * .6, dc - (tn.x - .5) * uRag * uTh.z) * mix(.55, 1.25, ss(uCore.z, .04, dc)); }
     uTopK = ss(uTop, uTop - .5, p.y); if (don && core <= 0.) return vec2(0.);
     // the old ring: its dye is wound finer than the eye can see, so its body has one mean colour, and the threads show the motion
     vec2 y = don ? core * vec2(uDye.x + .45 * uDye.y, uDye.z * uPat.w) : paint(vec3(n.x * R0, a.y + (p.y - yc), n.y * R0), R0, px * a.z * gB, a.w, core);
-    if (don && uTh.z > 0. && core > 0.) { float m = (ss(uTk.w, uTk.w + .09, tn.y) + .35 * ss(uTk.w - .06, uTk.w + .02, tn.y * .6 + tn.x * .4)) * core * uTh.z; y.x = y.x * mix(1., .10 + 2.1 * pow(ss(.30, .70, tn.x), 1.5), uTh.z) * (1. - .85 * min(m, 1.)); y.y = y.y * (1. - .5 * uTh.z) + m * uTh.w; }
+    if (don && uTh.z > 0. && core > 0.) { float m = ss(uCore.z + .04, uCore.z - .08, dc) * (ss(uTk.w, uTk.w + .09, tn.y) + .35 * ss(uTk.w - .06, uTk.w + .02, tn.y * .6 + tn.x * .4)) * core * uTh.z; y.x = y.x * mix(1., .42 + 1.25 * ss(.28, .72, tn.x), uTh.z) * (1. - .85 * min(m, 1.)); y.y = y.y * (1. - .5 * uTh.z) + m * uTh.w; }
     if (gSh > .5 && uDyOn > .5) { // the sheet of light: the dye's own edges, carried by the flow (tools/dyelines.py)
-      vec2 D = texture2D(tD, vec2(q.x * uDW.w * uDW.x, (q.y - uDW.y) * uDW.w * uDW.z)).rg; float w = max(px, .62 / uWin.w) * a.z, wl = mix(ss(uDyS.w - .30, uDyS.w + .05, R0), .62, ss(.10, .40, w)); y = vec2(D.r * (uDyS.x + uDyS.y * wl), max(D.g * uDyS.z, y.y * uLay.w * (1. - D.r))); }
+      vec2 D = textureLod(tD, vec2(q.x * uDW.w * uDW.x, (q.y - uDW.y) * uDW.w * uDW.z), max(0., log2(px0 * .75 * uDW.w))).rg; float w = max(px, .62 / uWin.w) * a.z, wl = mix(ss(uDyS.w - .30, uDyS.w + .05, R0), .62, ss(.10, .40, w)); y = vec2(D.r * (uDyS.x + uDyS.y * wl), max(D.g * uDyS.z, y.y * uLay.w * (1. - D.r))); }
     return y * out_;
   }
-  float meanAt(vec3 p){ float r = length(p.xz); if (r > 1.19 || p.y < uWin.y || p.y > uTop) return 0.; return texture2D(tA, uvOf(vec2(r, p.y))).a; }
+  float meanAt(vec3 p){ float r = length(p.xz); if (r > 1.19 || p.y > uTop) return 0.; if (p.y < uWin.y + .01) return r < .5 && p.y > uPist && uWin.y > -.61 ? 1. : 0.; return texture2D(tA, uvOf(vec2(r, p.y))).a; }
   void main(){
     vec3 ro = uCam, rd = normalize(vP - uCam); float RB = ${brk ? '1.42' : '1.20'};
     float a = dot(rd.xz, rd.xz), b = dot(ro.xz, rd.xz), c = dot(ro.xz, ro.xz) - RB * RB, h = b * b - a * c; if (h < 0.) discard; h = sqrt(h);
@@ -103,15 +103,17 @@ const FRAG = (brk) => `precision highp float; precision highp sampler3D; varying
       vec3 k = uRed * 2.3 * min(y.x, 2.2) + uWht * 1.7 * min(y.y, 1.6); shA = clamp(1. - exp(-(y.x * 2.2 + y.y * 3.0) * 1.6), 0., 1.) * uCut.z * ed; shC = k / max(y.x + y.y, .25) * .62 * shA; shC += k * .10 * uCut.z * ed; }
     float st = uStep; int miss = 0; t += st * jit;
     for (int i = 0; i < ${brk ? 170 : 230}; i++) {
-      if (t > t1 || T < .02) break;
+      if (t > t1 || T < .035) break;
       if (shOn && t >= ts) { C += T * shC; T *= 1. - shA; shOn = false; }
-      vec3 p = ro + rd * t; float d; vec2 y = dyeAt(p, max(uPix * t, st * .95), d);
+      vec3 p = ro + rd * t;
+      float vis = 1.; if (uCut.x < 1.5707) { float da = atan(p.z, p.x) - uCut.y; da = abs(mod(da + 1.5708, 3.14159) - 1.5708);  // the angle from the sheet's plane
+        vis = mix(uCut.w, 1., ss(uCut.x + .02, uCut.x - .02, da)); }
+      vis *= ss(uWin.y, uWin.y + .35, p.y + (uWin.y < -.55 ? 1. : 0.)) * (1. - uKnife.y * ss(-.004, .004, dot(p, sn) - uKnife.x));
+      if (vis < .003) { t += st; continue; }               // cut away: nothing to look up
+      float d; vec2 y = dyeAt(p, max(uPix * t, st * .95), d);
       if (d > .012) { t += st * max(1., floor(d * .92 / st)); continue; }              // whole steps, so that every ray keeps its own offset
       float dn = y.x + y.y;
       if (dn > .002) {
-        float vis = 1.; if (uCut.x < 1.5707) { float da = atan(p.z, p.x) - uCut.y; da = abs(mod(da + 1.5708, 3.14159) - 1.5708); float r = length(p.xz);  // the angle from the sheet's plane
-          vis = mix(uCut.w, 1., ss(uCut.x + .02, uCut.x - .02, da)); }
-        vis *= ss(uWin.y, uWin.y + .35, p.y + (uWin.y < -.55 ? 1. : 0.)) * (1. - uKnife.y * ss(-.004, .004, dot(p, sn) - uKnife.x));
         dn *= vis; if (dn > .002) {
         // light that got this far through the dye above it (the mean dye at three points towards the light)
         float li, rimk = 0.; if (uCore.w > 0.) { float sh = coreAt(p + L * .03) * .05 + coreAt(p + L * .09) * .07 + coreAt(p + L * .17) * .09 + coreAt(p + L * .28) * .13 + coreAt(p + L * .44) * .18 + coreAt(p + L * .66) * .24; li = exp(-sh * uCore.w * uShade);
@@ -129,7 +131,7 @@ export function buildRing(data, { brk = false } = {}) {
   // the flow maps come in two sizes: the first moments, seen from very close, are finer
   const mk = (wr, wz, tex) => ({ wr, wz, tex, A: new THREE.DataTexture(new Float32Array(wr * wz * 4), wr, wz, THREE.RGBAFormat, THREE.FloatType), B: new THREE.DataTexture(new Uint16Array(wr * wz * 4), wr, wz, THREE.RGBAFormat, THREE.HalfFloatType) }), T1 = mk(data.tr.wr, data.tr.wz, data.tr.tex); let T0 = null, tC = new THREE.DataTexture(new Uint16Array(T1.wr * T1.wz * 4), T1.wr, T1.wz, THREE.RGBAFormat, THREE.HalfFloatType);
   const { wr, wz, tex, A: tA, B: tB } = T1, soft = (L) => { for (const x of L) { x.minFilter = x.magFilter = THREE.LinearFilter; x.generateMipmaps = false; x.wrapS = x.wrapT = THREE.ClampToEdgeWrapping; } }; soft([tA, tB, tC]);
-  const v = (x) => ({ value: x }), U = { tC: v(tC), tD: v(null), uDW: v(new THREE.Vector4()), uDyOn: v(0), uTh: v(new THREE.Vector4(1, 0, 0, 1)), uTk: v(new THREE.Vector4(7, 1, 1.5, .60)), tA: v(tA), tB: v(tB), tN: v(noise3()), tS: v(noise3(48, 8, [[6, .5], [12, .32], [24, .18]])), uWin: v(new THREE.Vector4(1 / wr, 0, tex / wz, tex)), uBack: v(0), uPix: v(.001), uT: v(0), uPist: v(-3), uTop: v(3), uFade: v(1), uCam: v(V3()), uLit: v(V3(0, 1, 0)),
+  const v = (x) => ({ value: x }), U = { tC: v(tC), tD: v(null), uDW: v(new THREE.Vector4()), uDyOn: v(0), uRag: v(.07), uTh: v(new THREE.Vector4(1, 0, 0, 1)), uTk: v(new THREE.Vector4(7, 1, 1.5, .60)), tA: v(tA), tB: v(tB), tN: v(noise3()), tS: v(noise3(48, 8, [[6, .5], [12, .32], [24, .18]])), uWin: v(new THREE.Vector4(1 / wr, 0, tex / wz, tex)), uBack: v(0), uPix: v(.001), uT: v(0), uPist: v(-3), uTop: v(3), uFade: v(1), uCam: v(V3()), uLit: v(V3(0, 1, 0)),
     uKey: v(new THREE.Color(1.75, 1.66, 1.55)), uAmb: v(new THREE.Color(.13, .19, .26)), uRim: v(new THREE.Color(.30, .52, .78)), uRed: v(new THREE.Color(.74, .018, .030)), uWht: v(new THREE.Color(.74, .75, .77)), uDyS: v(new THREE.Vector4(.16, .8, .8, .55)), uDye: v(new THREE.Vector4(.10, .9, .9, 1)), uCut: v(new THREE.Vector4(9, 0, 0, 0)),
     uThr: v(new THREE.Vector4(1.55, .3, -9, .30)), uLay: v(new THREE.Vector4(0, 1, .02, 0)), uWob: v(new THREE.Vector4(.012, .008, .6, 2.)), uStep: v(.0112), uSeed: v(0), uSheetW: v(.02), uFar: v(.3), uCore: v(new THREE.Vector4(.68, 0, .3, 0)), uPat: v(new THREE.Vector4(.28, .66, .5, .12)), uExt: v(34), uShade: v(1), uKnife: v(V2(0, 0)), uProjV: v(new THREE.Matrix4()), tX: v(null), tY: v(null), uXm: v(0), uMesh: v(new THREE.Matrix4()), uBox: v(3), uZH: v(0) };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG(brk), side: THREE.BackSide, transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });

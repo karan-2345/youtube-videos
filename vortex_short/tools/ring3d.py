@@ -221,7 +221,7 @@ def carry3(V, k, f, D, reach, box, L, dt):
     return out
 
 
-def dye(n: int, t0: float, t1: float) -> None:
+def dye(n: int, t0: float, t1: float, inner: float = .35) -> None:
     """The breakup as the camera sees it: at moment t0 the body of water that travels along is dyed (crimson, with white bands across it), and
     the flow carries that dye to moment t1. The grid is only read anew once per unit of time, so the dye hardly smears. n pictures."""
     from scipy.ndimage import binary_dilation
@@ -250,19 +250,39 @@ def dye(n: int, t0: float, t1: float) -> None:
     P, Rr = np.arctan2(Y, X), np.hypot(X, Y)
     u = ((P / (2 * np.pi) + .5) * nb - .5) % nb
     lerp = lambda q: q[np.floor(u).astype(int)] * (1 - u % 1) + q[(np.floor(u).astype(int) + 1) % nb] * (u % 1)
+    # the body lies along the ring's own streamlines (the mean flow round the core, seen from the moving ring), so it keeps its shape until
+    # the waves bend it: a plain round tube would spread into the hole within one turn
+    nr = 150
+    ri = np.minimum((R / h - .5).astype(int), nr - 1)
+    cnt = np.bincount(ri.ravel(), minlength=nr)[:, None]
+    uz = np.stack([np.bincount(ri.ravel(), v[:, :, k, 2].ravel(), nr) for k in range(v.shape[2])], 1) / np.maximum(cnt, 1)
+    rr = (np.arange(nr) + 1.0) * h
+    psi = np.cumsum(uz * rr[:, None] * h, 0)
+    kr, kz = np.unravel_index(np.argmax(np.where((np.abs(x) < .4)[None] & (rr < 1.1)[:, None], psi, -9)), psi.shape)
+    psi = psi / psi[kr, kz]
+    from scipy.ndimage import map_coordinates
+    at = lambda r, z: map_coordinates(psi, [r / h - 1.0, (z + L / 2) / h - .5], order=1, mode="nearest")
+    lev = float(at(np.array([inner]), np.array([x[kz]]))[0])
+    sl = at(np.linspace(.05, 1.4, 271), np.full(271, x[kz]))
+    print(f"  dyed body: streamline {lev:.2f} of the peak, from r = {inner} to {np.linspace(.05, 1.4, 271)[sl > lev].max():.2f}, core at {rr[kr]:.2f}", flush=True)
     dr, dz = Rr - lerp(rc), Z - lerp(zc)
-    dc, th = np.hypot(dr, dz), np.arctan2(dz, dr)
+    sh = np.broadcast_shapes(dr.shape, dz.shape)
+    q = at((dr + rc.mean()).clip(0) + np.zeros(sh), dz + zc.mean() + np.zeros(sh)).astype(np.float32)
+    q = np.where(Rr > 1.5, -1, (q - lev) / (1 - lev))                      # 0 at the body's skin, 1 at its core
     ss = lambda a, b, q: (lambda y: y * y * (3 - 2 * y))(np.clip((q - a) / (b - a), 0, 1))
+    dc, th = np.hypot(dr, dz), np.arctan2(dz, dr)
     rg = np.random.default_rng(4)
-    ra = 0.285
-    band, edge = np.zeros_like(P), np.zeros_like(P)
-    for m, a in ((7, .5), (13, .8), (22, 1.0), (34, 1.0), (47, .9), (61, .8), (78, .6)):
-        band = band + a * np.cos(m * P + rg.uniform(0, 6.3) + .5 * np.sin(2 * P + rg.uniform(0, 6.3)))
-        edge = edge + a * np.cos(m * P + rg.uniform(0, 6.3))
-    band = band + .6 * np.cos(th + 3 * P + 1.0) + .5 * np.cos(2 * th - 5 * P + 2.0)
-    body = ss(ra + .09 + .012 * edge, ra - .11 + .012 * edge, dc)
-    wt = ss(.7, 2.6, band) * ss(.02, .16, dc) * .8
-    D = np.stack([body * (1 - .85 * wt), body * wt], -1).astype(np.float32)
+
+    def threads(m, sth, seed):                                    # soft streaks: fine round the ring, long along the turning
+        f = np.random.default_rng(seed).standard_normal((m, 64, 24))
+        f = gaussian_filter1d(gaussian_filter1d(gaussian_filter1d(f, 1.1, 0, mode="wrap"), sth, 1, mode="wrap"), 1.6, 2)
+        f = (f - f.mean()) / f.std()
+        return map_coordinates(f, [(P / (2 * np.pi) % 1) * m + np.zeros(sh), (th / (2 * np.pi) % 1) * 64 + np.zeros(sh), np.clip(dc * 46, 0, 23)], order=1, mode="grid-wrap").astype(np.float32)
+    n1, n2 = threads(170, 9, 1), threads(340, 8, 2)
+    skin = ss(-.16, .55, q + .06 * n1)
+    body = skin * (.55 + .7 * ss(.1, .9, q)) * (.42 + 1.25 * ss(-1.0, 1.0, n1)) / 1.7
+    wt = ss(.75, 1.9, .55 * n1 + .85 * n2) * ss(.12, .40, q)                # pale threads, just under the skin
+    D = np.stack([body * (1 - .8 * wt), skin * wt], -1).astype(np.float32)
     out = CA / "map"
     out.mkdir(exist_ok=True)
     ts, stage, s0, tic = [t0 + (t1 - t0) * i / (n - 1) for i in range(n)], D, 0, time.time()
@@ -279,7 +299,7 @@ def dye(n: int, t0: float, t1: float) -> None:
         f.with_suffix(".tmp").rename(f)
         if i % 20 == 0:
             print(f"  breakup {i}/{n}  dye left {A[..., 0].sum() / D[..., 0].sum():.3f}  ({time.time() - tic:.0f} s)", flush=True)
-    (CA / "maps.json").write_text(json.dumps({"n": n, "mx": ND, "box": BOX, "t0": t0, "t1": t1, "k_h": K_H}))
+    (CA / "maps.json").write_text(json.dumps({"n": n, "mx": ND, "box": BOX, "t0": t0, "t1": t1, "k_h": K_H, "rc": round(float(rc.mean()), 4), "zc": round(float(zc.mean()), 4)}))
     print("  breakup: done", flush=True)
 
 

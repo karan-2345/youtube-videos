@@ -51,7 +51,7 @@ export function buildWater({ snow = 900, box = 16, seed = 5 } = {}) {
 
 const DT = 1 / 40;
 /** motes carried by the solved flow: soft streaks whose length is how far each one really moved in the last `trail` units of time */
-export async function buildMotes(max = 9000, steps = 7) {
+export async function buildMotes(max = 9000, steps = 15) {
   const j = await (await fetch('/renders/cache/ring/tracers.json')).json(), P = new Float32Array(await (await fetch('/renders/cache/ring/tracers.bin')).arrayBuffer()), n = Math.min(j.n, max), nk = j.k, NN = j.n;
   const cs = new Float32Array(n), sn = new Float32Array(n); for (let i = 0; i < n; i++) { cs[i] = Math.cos(j.phi[i]); sn[i] = Math.sin(j.phi[i]); }
   const S = steps + 2, mk = (order) => { const g = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(n * S * 2 * 4), 4), aux = new THREE.BufferAttribute(new Float32Array(n * S * 2 * 4), 4); pos.setUsage(THREE.DynamicDrawUsage); aux.setUsage(THREE.DynamicDrawUsage);
