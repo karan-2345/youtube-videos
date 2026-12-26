@@ -62,7 +62,7 @@ const STONE = `vec4 g2 = tri(vOP * .021); vec2 sq = abs(vON.y) > .5 ? vOP.xz : v
   diffuseColor.rgb = max(diffuseColor.rgb * (.84 + .32 * g2.b) + grain, vec3(.006));`;
 export function buildCounter(G) {
   const m = cast({ color: '#2a2a2c', roughness: .52, metalness: 0 }, { tex: G, k: .030, bump: .5, rough: .22, dirt: .16, ext: STONE });
-  const q = mesh(new THREE.BoxGeometry(150, 4, 90), m, false, true); q.position.set(0, -2.0, -14); return q;
+  const q = mesh(new THREE.BoxGeometry(150, 4, 90, 30, 1, 18), m, false, true); q.position.set(0, -2.0, -14); return q;
 }
 
 /** what the key light throws: a plain soft window, or a window with leaves in front of it */

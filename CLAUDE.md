@@ -105,8 +105,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 ### Camera, shots and the loop
 - Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
   on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
-- Look at the **first and last frame of every shot** on one sheet: a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there. A cut between two
-  nearly equal framings reads as a hiccup: make it one move, or change size or angle clearly.
+- Look at the **first and last frame of every shot** on one sheet: a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there. A cut between two nearly equal framings reads as a hiccup: make it one move.
 - Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames). A camera that dives into a
   set must not pass through its walls: clip them with the same moving cut plane as the cutaway (`uCutZ`, `damascus_short`).
 - The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any changing level on one clock,
@@ -196,13 +195,14 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Water in a channel: simulate it and play the recording back (`tools/lbm.py`, `tools/flow.py`, `valve_short`). Keep the fastest cell under ~0.2 a step (`hold`,
   or it ripples), let the dye in as **dashes** at several places (washed-out dye hides the motion), each place replacing what drifts by **gradually** over
   about one channel width (a hard end draws a straight line across the water), sample dye a little inside the walls, and measure the change per frame of every recording: a stopped clock left the whole shaker scene standing still, and stills didn't show it.
-- Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice.
+- Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings).
+- A big floor made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
 - A tiny bright glint or a swarm of small balls far out of focus turns into clusters of dots, like little flowers (one per blur tap): cap its brightness (`fish.js`, `props.js`) or
   keep the blur small (`electrons` in `inksticker_short`).
-- New generated geometry that looks thin or washed out may be inside out: only its edges are drawn. The copper coil read as faint lines until its faces were turned round (`trace()`,
-  `inksticker_short`). Metal also needs something dark under it.
+- Generated geometry that looks thin or washed out may be inside out, so only its edges are drawn (`trace()`, `inksticker_short`). Metal also needs something dark under it.
 
 ### Rendering
+- A fast dive into a black-and-white pattern fails the flash check (47 % of the picture): aim it at a calm area and lower the contrast on the way in (`uSoft`, `inksticker_short`), and test it at ss 0.4 first.
 - When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
   (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
 - Always review stills, then the preview video, before the full render. **Measure the cost of a frame in every shot first** (`node tools/capture.js

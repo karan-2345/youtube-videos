@@ -16,19 +16,21 @@ export const LAYERS = ['glue', 'inlay', 'plane', 'ink', 'skin'];
 // how a picture is looked up: sharp square pixels when they are large on screen, mip-mapped when they are small; and the capsules
 // (three to a pixel) once the camera is close enough to see them
 export const EPAPER = `
-  uniform sampler2D tA, tB; uniform float uT, uSpd, uDur, uJit, uCaps; uniform vec2 uC; varying vec2 vU2; varying vec3 vTx, vTy;
+  uniform sampler2D tA, tB; uniform float uT, uSpd, uDur, uJit, uCaps, uSoft; uniform vec2 uC; varying vec2 vU2; varying vec3 vTx, vTy;
   const vec2 PX = vec2(320., 416.);
   float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   vec2 h22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
   float pixAt(sampler2D s, vec2 uv, vec2 gx, vec2 gy){ vec2 p = uv * PX, fw = max(abs(gx * PX) + abs(gy * PX), 1e-5), e = floor(p + .5); vec2 q = e + clamp((p - e) / min(fw, vec2(1.)), -.5, .5); return textureGrad(s, q / PX, gx, gy).r; }
   // 0 = the old picture, then black, then white, then the new one: how an e-paper pixel is really written
-  float ink(vec2 uv, vec2 gx, vec2 gy){ float a = pixAt(tA, uv, gx, gy), b = pixAt(tB, uv, gx, gy); vec2 id = floor(uv * PX); float d = length((id / PX - uC) * vec2(5., 6.5)), p = (uT - d / uSpd - h12(id) * uJit) / uDur;
-    if (p <= 0.) return a; if (p >= 1.) return b; float v = mix(a, .04, smoothstep(0., .26, p)); v = mix(v, .97, smoothstep(.34, .58, p)); return mix(v, b, smoothstep(.66, .97, p)); }`;
+  float ink0(vec2 uv, vec2 gx, vec2 gy){ float a = pixAt(tA, uv, gx, gy), b = pixAt(tB, uv, gx, gy); vec2 id = floor(uv * PX); float d = length((id / PX - uC) * vec2(5., 6.5)), p = (uT - d / uSpd - h12(id) * uJit) / uDur;
+    if (p <= 0.) return a; if (p >= 1.) return b; float v = mix(a, .04, smoothstep(0., .26, p)); v = mix(v, .97, smoothstep(.34, .58, p)); return mix(v, b, smoothstep(.66, .97, p)); }
+  float ink(vec2 uv, vec2 gx, vec2 gy){ return mix(ink0(uv, gx, gy), .40, uSoft); }                                        // uSoft: less contrast while the camera flies in, so the pattern does not flash
+`;
 
 export function buildSticker({ G, pics }) {
   const g = new THREE.Group(), parts = {}, base = [];
   const add = (k, q) => { (parts[k] || (parts[k] = new THREE.Group())).add(q); if (!parts[k].parent) g.add(parts[k]); base.push([q, q.geometry.attributes.position.array.slice(), q.geometry.attributes.normal.array.slice()]); return q; };
-  const U = { tA: { value: pics.blank }, tB: { value: pics.blank }, uT: { value: -9 }, uSpd: { value: 4.2 }, uDur: { value: .62 }, uJit: { value: .30 }, uC: { value: new THREE.Vector2(.5, .1) }, uCaps: { value: 1 }, uX: { value: -9 }, uGhost: { value: 0 }, uWake: { value: 0 }, uAmp: { value: 0 }, uBuzz: { value: 0 }, uLit: { value: 0 }, tG: { value: G }, uScan: { value: 0 } };
+  const U = { tA: { value: pics.blank }, tB: { value: pics.blank }, uT: { value: -9 }, uSoft: { value: 0 }, uSpd: { value: 4.2 }, uDur: { value: .62 }, uJit: { value: .30 }, uC: { value: new THREE.Vector2(.5, .1) }, uCaps: { value: 1 }, uX: { value: -9 }, uGhost: { value: 0 }, uWake: { value: 0 }, uAmp: { value: 0 }, uBuzz: { value: 0 }, uLit: { value: 0 }, tG: { value: G }, uScan: { value: 0 } };
 
   // ---------------------------------------------------------------- the adhesive
   add('glue', mesh(sheet(W, H, R0, ...Z.glue), new THREE.MeshStandardMaterial({ color: '#98101c', roughness: .55 })));

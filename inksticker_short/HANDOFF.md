@@ -41,6 +41,10 @@ MEASURE
 - The mastering limiter delays the sound by 5 ms, which would have clicked at the loop: `master()` now works on the wrapped loop.
 - Two cuts between nearly the same framing (pull to push, press to release) looked like hiccups, so each pair is one camera move now.
 - The counter's flecks came from a stretched noise and looked like worms: they are separate mineral grains now (`STONE` in `studio.js`).
+- One frame at 71.97 s showed the counter's mirror-like underside: its top was two huge triangles, and the software renderer flips one whose corner crosses the
+  camera's plane. The counter is tiled now.
+- The dive flashed too much (47 % of the picture, limit 25 %): it goes into the calm area beside the leaf now (`EYE`), with less contrast on the way (`uSoft`).
+- The hair vanished in one frame while still in the picture: it lifts away now (`hairUp`).
 - Electrons far out of focus became little flowers (one dot per blur tap): less blur in that shot.
 
 ## Simplified or exaggerated (also in upload.md)
