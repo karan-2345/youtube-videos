@@ -1,0 +1,104 @@
+1
+00:00:00,167 --> 00:00:02,937
+Tesla invented a valve with no moving
+parts,
+
+2
+00:00:03,077 --> 00:00:06,944
+just twisted loops that let water race one
+way and fight it the other.
+
+3
+00:00:07,154 --> 00:00:10,424
+The first problem is that a normal one-way
+valve has a flap,
+
+4
+00:00:10,534 --> 00:00:14,310
+and it slams shut again and again until it
+wears out and leaks.
+
+5
+00:00:14,528 --> 00:00:15,836
+So we throw the flap away,
+
+6
+00:00:15,946 --> 00:00:19,620
+but an empty pipe lets water run backwards
+just as easily.
+
+7
+00:00:19,821 --> 00:00:22,415
+If we put walls in its way, they slow it
+down,
+
+8
+00:00:22,525 --> 00:00:24,507
+but they slow the good direction too.
+
+9
+00:00:24,742 --> 00:00:27,796
+So we keep the middle open and carve a
+loop into the side,
+
+10
+00:00:27,936 --> 00:00:31,036
+because water going forward slides
+straight past it.
+
+11
+00:00:31,196 --> 00:00:34,755
+But when it tries to come back, it shoots
+into the loop, swings around,
+
+12
+00:00:34,894 --> 00:00:37,588
+and crashes right back into the water
+behind it.
+
+13
+00:00:37,805 --> 00:00:41,755
+One loop is too weak, though, so we add
+another on the other side, and another,
+
+14
+00:00:41,895 --> 00:00:44,737
+until eleven loops keep throwing the water
+back at itself.
+
+15
+00:00:45,060 --> 00:00:47,435
+It still leaks, because with a steady
+flow,
+
+16
+00:00:47,546 --> 00:00:51,040
+going backwards is only about twice as
+hard as going forwards.
+
+17
+00:00:51,250 --> 00:00:53,334
+So we send the water in quick pulses,
+
+18
+00:00:53,444 --> 00:00:57,134
+and now every push slides ahead while
+every pull gets tangled up,
+
+19
+00:00:57,244 --> 00:00:59,259
+which turns a simple shake into a pump.
+
+20
+00:00:59,525 --> 00:01:01,541
+Tesla patented it in 1920,
+
+21
+00:01:01,651 --> 00:01:05,099
+and a century later it was built into a
+phone's cooling system,
+
+22
+00:01:05,209 --> 00:01:08,901
+because when only the water moves, there
+is nothing left to wear out.
