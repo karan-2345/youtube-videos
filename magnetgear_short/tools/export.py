@@ -104,7 +104,7 @@ def shots(A: dict, D: float) -> dict:
 # ------------------------------------------------------------------ how everything turns: one table, read by picture and sound
 #   pair sets:  lo = the driving (lower) wheel, up = the driven one (it turns the other way; the scene mirrors it), up = lo when locked
 #   coaxial:    inn = inner rotor, out = outer ring; the gear's rule is out = -inn * 4 / 22, the coupling's is out = inn
-W0 = 2 * pi * 0.25                      # the pair's speed in the hook, rad/s
+W0 = 2 * pi * 0.16                      # the pair's speed in the hook, rad/s
 CLK = 240                               # samples a second
 
 
@@ -128,8 +128,8 @@ def clocks(A: dict, D: float, cuts: list) -> dict:
     N = int(D * CLK) + 2
     lo, up, inn, out = ([0.0] * N for _ in range(4))
     # one constant speed for a shot, in turns a second
-    turn = {"gap": 0.10, "teeth": 0.16, "heat": 0.035, "wear": 0.16, "weak": 0.16, "every": 0.12, "same": 0.20, "speed": 0.30,
-            "big": 0.05, "small": 0.05, "fight": 0.0, "sits": 0.62, "flow": 0.0, "help": 0.012, "hop": 0.046, "nudge": 0.040, "strong": 0.62}
+    turn = {"gap": 0.045, "teeth": 0.16, "heat": 0.035, "wear": 0.16, "weak": 0.11, "every": 0.09, "same": 0.16, "speed": 0.30,
+            "big": 0.05, "small": 0.05, "fight": 0.0, "sits": 0.42, "flow": 0.0, "help": 0.012, "hop": 0.046, "nudge": 0.040, "strong": 0.50}
     dt, a, b, prev = 1 / CLK, 0.0, 0.0, None
     for i in range(N):
         t = min(i * dt, D - 1e-6)
@@ -149,11 +149,11 @@ def clocks(A: dict, D: float, cuts: list) -> dict:
             q = min(1.0, max(0.0, (u - 0.10) / T)); q = q + 0.07 * sin(2 * pi * q) * -1 / (2 * pi) * 2
             inn[i], out[i] = 5.5 * 2 * pi * q, -2 * pi * q
         elif s == "over":                                            # the clamp stops the outer ring on 'overload'; the inner one runs on
-            x = u - (A["overload"] + 0.34 - st[s]); W = 2 * pi * 0.42
+            x = u - (A["overload"] + 0.34 - st[s]); W = 2 * pi * 0.36
             inn[i] = W * u; free = -W * u * 4 / 22; stop = -W * (A["overload"] + 0.34 - st[s]) * 4 / 22
             out[i] = free if x < 0 else stop + 0.010 * sin(4 * W * x) * exp(-0.3 * x)
         elif s == "slipin":
-            W = 2 * pi * 0.16
+            W = 2 * pi * 0.13
             inn[i], out[i] = W * u, 0.007 * sin(4 * W * u)
             uc, P = A["catch"] + 0.12 - st[s], 2 * pi / 22           # the overload goes: the poles nearest to each other take hold, swing and run on
             if u > uc:

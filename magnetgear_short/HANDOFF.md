@@ -25,6 +25,8 @@ Film convention: red = north, blue = south, for the pole that faces the gap; whi
   must exist before facts or rendering.
 - **The lines** (`lib/field.js`): the solutions are summed on the GPU for the angles of the instant; contours of the vector potential are the field lines, the
   scalar potential colours them and runs the pulses. The arrows and the glow of each steel piece come from the same solution.
+- **No strobing**: lines that move about half their spacing in a frame flicker or seem to run backwards. Every shot's line spacing is chosen for its speed, and
+  `lodOf()` keeps only every third line when a wheel speeds up. `python3 tools/strobe.py` prints the movement for every shot (aim: under 0.45).
 - **The clock** (`clocks()` in `tools/export.py`): every angle of every wheel at 240 samples a second, read by the picture and by the sound (`spin`, tooth clicks, slips, hops).
 - `lib/gears.js`, `geo.js`: all the machines. `lib/metal.js`: materials. `lib/studio.js`: the room.
 

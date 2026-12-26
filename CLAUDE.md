@@ -195,6 +195,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   hides it (`renderOrder`), and branch round dear texture lookups that have no weight: 10 s a frame became 6.
 - A magnetic (or any linear) field: solve it once per harmonic, add the solutions up on the GPU for the angles of the instant, and draw contours
   as lines (`tools/magnet.py`, `field.js`, `magnetgear_short`). Planes stacked in depth turn a gap to milk: one sharp plane in close-ups.
+  **Any fine repeating pattern that moves about half its spacing a frame strobes**, and stills never show it: measure it before the full render (`tools/strobe.py`),
+  then slow the shot, space the lines wider or drop two in three as it speeds up (`lodOf` in `field.js`).
 - Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity of the node before it
   (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it, so measure the motion per frame (`tools/tips.sh`).
 - Water in a channel: simulate it and play the recording back (`tools/lbm.py`, `tools/flow.py`, `valve_short`). Keep the fastest cell under ~0.2 a step (`hold`,
