@@ -17,31 +17,28 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.py", "tools/tts.py", "tools/align.py",
-          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/look.py", "tools/music.py", "tools/sfx.py",
+          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/music.py", "tools/sfx.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
 #   assemble.py  seedvault_short    crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
-#   runtime.js   inca_short         motion-blur samples that also smooth edges, look.umber (yellow towards brown) and stage
-#                                   timing (window.PROF), on top of jellyfish_short's `post.dofTaps`, seedvault_short's ambient occlusion
-#   runtime.js   nostril_short      `post.jitter` (blur samples also smooth edges: ss 1.25 looks like ss 2) and `post.shadowOnce`,
+#   runtime.js   ram_short          `shaderErrors()` in every scene (stills print it), and inca_short's look.umber (yellow towards brown) and
+#                                   stage timing (window.PROF), on top of nostril_short's `post.jitter` (blur samples also smooth edges: ss 1.25 looks like ss 2) and `post.shadowOnce`,
 #                                   on top of jellyfish_short's `post.dofTaps`, seedvault_short's ambient occlusion
 #                                   (look.ao) and async update(t), taj_short's stencil buffer,
 #                                   gecko_short's cross-dissolve and depth of field, and tacoma_short's sepia grade
-#   render_shots.py  seedvault_short  the full render shot by shot (redo / skip / only a shot), each at its own quality
+#   render_shots.py  ram_short     (ss 1.25 with post.jitter; FAST and SPLIT start empty) the full render shot by shot (redo / skip / only a shot), each at its own quality
 #   scan.py      seedvault_short    looks at every rendered frame for black or frozen frames, pops and the loop seam
 #   pops.py      quiet_short        the finer scan: lists every small thing that jumps in a single frame (one object, a stutter)
 #   render.sh    taj_short          the full render as a queue of short ranges (balanced, restartable chunk by chunk)
-#   capture.js   inca_short         stills also report shader errors; serves .webp too, on top of STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
-#   capture.js   nostril_short      `cost`: seconds a frame in every shot, before the full render; serves .webp too, on top of STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
-#   quickview.py jellyfish_short    a fast whole-film preview in 4 processes, and look.py: stills side by side
+#   capture.js   ram_short          prints shader errors after every stills run; `cost`: seconds a frame in every shot, before the full render; serves .webp too, on top of STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
+#   quickview.py ram_short          a fast whole-film preview in 4 processes; framesheet.py lays its frames out while it still renders;
+#                                   look.sh: stills at any times in 4 processes on one sheet with the caption band; look.py: stills side by side
 #   overlay.css  nostril_short      Gelasio Bold only (no Inter, no Archivo), with the crimson title plaque (.plq)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "seedvault_short", "scenes/web/runtime.js": "inca_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "seedvault_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": "inca_short", "tools/quickview.py": "jellyfish_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
-BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "nostril_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "seedvault_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": "nostril_short", "tools/quickview.py": "jellyfish_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
+BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "ram_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "ram_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
+        "tools/capture.js": "ram_short", "tools/quickview.py": "ram_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "ram_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
