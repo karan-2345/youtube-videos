@@ -1,0 +1,47 @@
+  t= 0.00  box speed 0.400  drift -0.001  enstrophy 0.582  peak vorticity 11.1  (0 s)
+  t= 0.50  box speed 0.379  drift -0.014  enstrophy 0.579  peak vorticity 11.7  (31 s)
+  t= 1.00  box speed 0.362  drift -0.018  enstrophy 0.581  peak vorticity 10.9  (56 s)
+  t= 1.50  box speed 0.349  drift -0.018  enstrophy 0.587  peak vorticity 13.2  (80 s)
+  t= 2.00  box speed 0.344  drift -0.013  enstrophy 0.591  peak vorticity 12.2  (105 s)
+  t= 2.50  box speed 0.340  drift -0.010  enstrophy 0.586  peak vorticity 14.9  (130 s)
+  t= 3.00  box speed 0.337  drift -0.008  enstrophy 0.580  peak vorticity 12.9  (157 s)
+  t= 3.50  box speed 0.333  drift -0.007  enstrophy 0.578  peak vorticity 14.6  (185 s)
+  t= 4.00  box speed 0.329  drift -0.007  enstrophy 0.576  peak vorticity 12.7  (241 s)
+  t= 4.50  box speed 0.323  drift -0.008  enstrophy 0.572  peak vorticity 11.4  (289 s)
+  t= 5.00  box speed 0.317  drift -0.008  enstrophy 0.567  peak vorticity 12.6  (320 s)
+  t= 5.50  box speed 0.314  drift -0.007  enstrophy 0.559  peak vorticity 11.9  (352 s)
+  t= 6.00  box speed 0.313  drift -0.005  enstrophy 0.548  peak vorticity 11.2  (377 s)
+  t= 6.50  box speed 0.313  drift -0.003  enstrophy 0.542  peak vorticity 12.6  (409 s)
+  t= 7.00  box speed 0.312  drift -0.002  enstrophy 0.541  peak vorticity 13.5  (443 s)
+  t= 7.50  box speed 0.312  drift -0.002  enstrophy 0.541  peak vorticity 11.3  (473 s)
+  t= 8.00  box speed 0.310  drift -0.003  enstrophy 0.543  peak vorticity 11.4  (505 s)
+  t= 8.50  box speed 0.306  drift -0.004  enstrophy 0.546  peak vorticity 13.3  (531 s)
+  t= 9.00  box speed 0.303  drift -0.005  enstrophy 0.548  peak vorticity 13.6  (562 s)
+  t= 9.50  box speed 0.300  drift -0.005  enstrophy 0.550  peak vorticity 13.5  (592 s)
+  t=10.00  box speed 0.297  drift -0.005  enstrophy 0.553  peak vorticity 13.6  (620 s)
+  t=10.50  box speed 0.295  drift -0.004  enstrophy 0.561  peak vorticity 14.4  (649 s)
+  t=11.00  box speed 0.294  drift -0.004  enstrophy 0.576  peak vorticity 15.1  (682 s)
+  t=11.50  box speed 0.283  drift -0.010  enstrophy 0.620  peak vorticity 27.0  (709 s)
+  t=12.00  box speed 0.254  drift -0.024  enstrophy 0.741  peak vorticity 60.2  (735 s)
+  t=12.50  box speed 0.233  drift -0.026  enstrophy 0.898  peak vorticity 88.4  (765 s)
+/home/user/youtube-videos/vortex_short/tools/ring3d.py:86: RuntimeWarning: overflow encountered in multiply
+  keep = (np.abs(kx) < cut) & (np.abs(ky) < cut) & (np.abs(kz) < cut)
+/home/user/youtube-videos/vortex_short/tools/ring3d.py:88: RuntimeWarning: invalid value encountered in multiply
+  zz = ((np.arange(M) + 0.5) / M * L - L / 2).astype(np.float32)
+/home/user/youtube-videos/vortex_short/tools/ring3d.py:109: RuntimeWarning: invalid value encountered in cast
+  en = wx * wx + wy * wy + wz * wz
+  t=13.00  box speed nan  drift +nan  enstrophy inf  peak vorticity inf  (794 s)
+/home/user/youtube-videos/vortex_short/tools/ring3d.py:115: RuntimeWarning: overflow encountered in multiply
+  if s == first:
+/home/user/youtube-videos/vortex_short/tools/ring3d.py:115: RuntimeWarning: invalid value encountered in subtract
+  if s == first:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/youtube-videos/vortex_short/tools/ring3d.py", line 210, in <module>
+    f = D / f"{i:04d}.bin"
+    ^
+  File "/home/user/youtube-videos/vortex_short/tools/ring3d.py", line 122, in run
+    v = []
+       ^^^
+AssertionError: blew up
