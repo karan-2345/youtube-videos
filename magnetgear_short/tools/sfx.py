@@ -1687,7 +1687,7 @@ def cue_sheet() -> list:
     turn("ratio", "ratio", -4, 8, key="inn", poles=8, k=6.0); add(S["ratio"] - 0.05, "whoosh", -8, 12, dur=0.8, lo=220, hi=2800)
     for i, t in enumerate(passes("ratio", "ratio", "inn", 2 * np.pi)):
         add(t, "tone", -9, 1, f=(659.26, 739.99, 830.61, 987.77, 1108.73, 1318.51)[min(i, 5)], dur=0.35)
-    add(E["ratio"] - 0.16, "chime", -10, 2, f0=1318.51)
+    add(A["oneslow"] - 0.02, "chime", -10, 2, f0=1318.51)
     add(S["strong"] + 0.02, "shellopen", -3, 1); turn("strong", "over", -6, 9, key="inn", poles=8, k=6.0); add(A["strong2"] - 0.10, "boom", -10, 2)
     # ---- overloaded: it slips, and catches hold again
     add(K["clamp"] - 0.42, "whoosh", -8, 13, dur=0.5, lo=200, hi=1800); add(K["clamp"] - 0.01, "jawclamp", -3, 1); add(K["clamp"], "thud", -12, 14)

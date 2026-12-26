@@ -189,7 +189,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     show(X.ins, A.insidew - .22, E_('inside')); show(X.every, A.every - .10, E_('every')); prob(3, X.q3, A.locked - .16, E_('same')); show(X.same, A.andgear + .18, E_('speed'));
     show(X.big, A.fewbig - .06, E_('big')); show(X.small, A.small1 - .12, E_('small')); show(X.eq, A.pushes - .12, E_('fight')); prob(4, X.q4, A.cancelw - .16, E_('sits')); show(X.still, A.sits - .25, E_('sits'), 1590);
     show(X.ring, A.ringof - .06, A.nevermoves - .22); show(X.never, A.nevermoves - .10, E_('ring')); show(X.guide, A.carries - .10, E_('flow')); show(X.help, A.help - .30, E_('help')); show(X.slow, S0('hop'), E_('nudge'), 1590); show(X.hop, A.hops - .10, E_('hop')); show(X.nudge, A.nudges - .14, E_('nudge'));
-    if (s === 'ratio') { const n = clk(K.inn, t, s) / TAU, o = -clk(K.out, t, s) / TAU; X.nin.querySelector('b').textContent = n > 5.46 ? '5½' : String(Math.floor(n)); X.nout.querySelector('b').textContent = o > .985 ? '1' : '0'; show(X.nin, S0('ratio'), E_('ratio'), 365, 290); show(X.nout, S0('ratio'), E_('ratio'), 365, 790); }
+    if (s === 'ratio') { const n = clk(K.inn, t, s) / TAU, o = -clk(K.out, t, s) / TAU; X.nin.querySelector('b').textContent = n > 5.46 ? '5½' : String(Math.floor(n)); X.nout.querySelector('b').textContent = o > .985 ? '1' : '0'; const hold = en('ratio') + .2 /* up to the cut itself */; show(X.nin, S0('ratio'), hold, 365, 290); show(X.nout, S0('ratio'), hold, 365, 790); }
     show(X.strong, S0('strong'), E_('strong')); show(X.over, K.clamp - .10, A.notooth + .12); show(X.snap, A.notooth + .22, E_('over')); show(X.slips, A.slipw - .55, A.catch - .10); show(X.catch, A.catch + .02, E_('slipin'));
   }
 

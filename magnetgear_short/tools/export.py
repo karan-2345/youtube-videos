@@ -145,7 +145,7 @@ def clocks(A: dict, D: float, cuts: list) -> dict:
             g = W0 * 1.1 * (u - 0.45 * (1 - exp(-u / 0.45)))
             lo[i], up[i] = g, g - lag
         elif s == "ratio":                                           # five and a half turns inside while the outer ring makes one
-            t0, t1, up_, dn = 0.05, A["oneslow"] + 0.13 - st[s], 0.24, 0.36   # done just as the voice says "one slow"; it gathers speed and eases to a stop
+            t0, t1, up_, dn = 0.05, A["oneslow"] + 0.02 - st[s], 0.24, 0.36   # done just as the voice says "one slow", so the result stands for half a second
             v = 1 / (t1 - t0 - (up_ + dn) / 2); x = min(t1 - t0, max(0.0, u - t0)); left = t1 - t0 - x
             q = v * x * x / (2 * up_) if x < up_ else 1 - v * left * left / (2 * dn) if left < dn else v * (x - up_ / 2)
             inn[i], out[i] = 5.5 * 2 * pi * q, -2 * pi * q
