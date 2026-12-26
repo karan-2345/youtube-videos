@@ -123,7 +123,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     if (s === 'twice') { v1.group.position.x = -.545; v2.group.position.x = .545; v1.set({ flow: await water('fwd', t - a + .5) }); v2.set({ flow: await water('rev', t - a + .5) }); const wob = (k) => .030 * Math.sin(t * 13 + k) + .02 * Math.sin(t * 29 + 2 * k), up = (t0, v) => v * (1 - Math.exp(-Math.max(0, t - t0) * 7) * Math.cos(Math.max(0, t - t0) * 13)); made.g1.group.position.set(-.545, -1.62, .24); made.g2.group.position.set(.545, -1.62, .24); made.g1.set(up(a + .15, 1) + wob(1) * .6); made.g2.set(up(A.backhard - .05, 2) + wob(4) * (t > A.backhard ? 1 : .2)); }
     if (['pulses', 'pump', 'pushpull'].includes(s)) { const ph = PH(t), f = await water('pulse', t); v1.set({ flow: f, streak: s === 'pushpull' ? 4.5 : 2 }); if (made.shaker && s !== 'pushpull') made.shaker.set(ph); if (s === 'pump') { const on = (te) => Math.max(0, Math.sin((PH(te) - .25) * 2 * Math.PI)) * 1.1, n = PH(t) - PH(st('pump')); made.jar.set(.10 + .055 * Math.max(0, n), t, .4 + .6 * on(t - .3)); spoutFlow(t, on, 5); splash(SPOUT[0], items.jar.userData.top, 0, t, 40, .8 * cl(on(t - .28)), 6, .26); } }
     if (s === 'patent') { made.patent.set({ ink: mix(4, 55, lin(t, a - .1, a + 1.05)), water: t < A.century - .5 ? -99 : mix(-4, 55, lin(t, A.century - .5, b - .15)), flow: await water('fwd', t - a - 3.7) }); }
-    if (s === 'phone') { const l = Math.pow(sm(t, a + .25, A.phone + .30), 1.15); made.phone.set({ t, flow: await water('fwd', t - a + .2), lift: l * .9995 }); made.phone.group.rotation.y = 0; }
+    if (s === 'phone') { const l = Math.pow(sm(t, a + .25, A.phone + .30), 1.15); made.phone.set({ t, flow: await water('fwd', t - a + .2), lift: l, go: 13 * Math.max(0, t - A.phone + .16) ** 2 }); made.phone.group.rotation.y = 0; }
     str.commit(); drops.commit(); scene.updateMatrixWorld(true);
   }
 
@@ -158,7 +158,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     return { dof: Q.get('dof') === '0' ? undefined : { focus: f, range: d[0], max: d[1] * SS }, bloom: .12, bloomThreshold: 1.3, vignette: .24, exposure: 1.0 }; }
   // how far the picture itself moves while the shutter is open (pixels): the faster, the more blur samples, or every bubble shows twice
   const pxMove = (t) => { const s = shotAt(t), h = 1 / 240, a = cam(s, Math.max(st(s), t - h)), b = cam(s, Math.min(en(s) - 1e-3, t + h)), k = 1920 / a.v; return Math.sqrt(((b.x - a.x) * k) ** 2 + ((b.y - a.y) * k) ** 2) + Math.abs(b.v - a.v) / a.v * 700 + Math.abs(b.az - a.az) * 120 * 2 / a.v; };
-  const blurSamples = (t) => (Q.get('samples') ? +Q.get('samples') : Math.min(8, Math.max(2, Math.ceil(pxMove(t) / 2.4) + ({ slam: 3, throw: 3, worn: 1, pulses: 1, open: 1 }[shotAt(t)] || 0))));
+  const blurSamples = (t) => (Q.get('samples') ? +Q.get('samples') : Math.min(8, Math.max(2, Math.ceil(pxMove(t) / 2.4) + ({ slam: 3, throw: 3, worn: 1, pulses: 1, open: 1 }[shotAt(t)] || 0) + (t > A.phone - .16 && t < A.phone + .3 ? 5 : 0))));
   window.dbg = { made, scene, camera, cam: (t) => cam(shotAt(t), t), need, pxMove, blurSamples };
   return { scene, camera, update, look, blurSamples, post: { ss: SS, msaa: 0, grain: .018, vignette: .24, bloom: .12, samples: +(Q.get('samples') || 2), jitter: true, shadowOnce: true, dofTaps: 40, bg: 0x0e1316, exposure: 1 } };
 }

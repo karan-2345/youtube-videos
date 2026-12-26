@@ -37,6 +37,22 @@ has turned back.
 - Hooks not used: "This valve has no moving parts, yet water can only race through it one way." and "Tesla's strangest valve has nothing
   inside it that can break."
 
+## Measurements
+- Final (captioned): 4156 frames, 69.27 s, 1080 x 1920, 60 fps, H.264 + AAC, 92 MB; a clean version (no captions) beside it. -14.0 LUFS, loudness
+  range 1.8 LU, highest true peak -3.5 dBTP. The captions are the script word for word (229 words).
+- `tools.scan`: no black frame, no frozen step, no jump that isn't a cut; the loop seam is 2.31 against an ordinary step of 2.28.
+  `tools/pops.py`: what is left is cuts, the cutter coming in, the loop counter, the thrown flap and the camera's climb in the pump shot.
+  `tools/flash.py`: at most 3 % of the picture flashes. The sound steps by 0.0004 at the loop (up to 0.05 elsewhere nearby).
+- Full render: 71 min with 4 workers (2 to 10 s a frame). The nine recordings take about 25 min, four at a time.
+- `python3 build.py facts`: ALL PASS.
+
+## Fixed late (worth knowing for the next one)
+- White dye let in along a hard edge drew a straight line across the water, in the hook too; only adding dye washed the threads out. Now every
+  needle replaces the passing dye gradually (`reach`).
+- Things that only showed in the first or last frame of a shot: the phone's pipes poked through its closed back, and the back vanished in one
+  frame while still in the picture. Squares in the satin steel came from the coarse environment map. A crease in the flap chamber's water was the
+  distance field's ridge (wider `e` in `faceMaterial('flap')`).
+
 ## Simplified or exaggerated (also in upload.md)
 The order of the problems is a teaching order. The simulation is flat (two-dimensional). The flap wears out in seconds. The patent sheet is
 redrawn from the film's valve. The phone cooler was a prototype shown in 2021. One valve and one piston stand for the laboratory's loop of
