@@ -2,7 +2,7 @@
 
 ## Titles (pick one)
 1. This sticker has NO battery, so how does it draw a picture?
-2. Tap it with your phone, and the picture stays forever
+2. Tap it with your phone, and the picture stays with no power at all
 3. How a sticker with no battery keeps a picture
 4. The screen that needs no power, explained one problem at a time #shorts
 

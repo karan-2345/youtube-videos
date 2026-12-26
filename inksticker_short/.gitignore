@@ -31,3 +31,4 @@ renders/q*.png
 renders/asm.log
 renders/cost.log
 renders/quick.log
+renders/assemble.log

@@ -34,7 +34,11 @@ hero (NO BATTERY / IT STAYS), thin (NO BATTERY INSIDE) ->
   "There is no battery in this sticker, so how did a phone just draw a picture on it that never switches off?"
 
 ## Measurements
-MEASURE
+- 4352 frames, 72.533 s, 1080 x 1920, 60 fps, H.264 (two passes, 92 MB) and AAC 48 kHz. Render: about 2 h with 4 workers, plus 40 min of fixes.
+- Sound: -13.9 LUFS, true peak -3.4 dBFS, no click at the loop (step 0.04 against 0.12 between ordinary neighbours in the same music).
+- `tools.scan`: no black or frozen frames; loop seam 1.64 against 1.68 for an ordinary step. The four jumps it lists are meant (code digits,
+  the toggle, two phone screens). `tools/flash.py`: 3 % of the picture at worst (limit 25 %).
+- Captions equal the script, 235 words. `facts.md`: ALL PASS, 17 claims. The sound was checked by measurement only, not by ear.
 
 ## Fixed late (worth knowing for the next one)
 - The copper traces were inside out, so only their edges showed; the coil looked like thin grey lines until then.
