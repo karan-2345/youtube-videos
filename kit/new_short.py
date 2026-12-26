@@ -35,6 +35,9 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   quickview.py ram_short          a fast whole-film preview in 4 processes; framesheet.py lays its frames out while it still renders;
 #                                   look.sh: stills at any times in 4 processes on one sheet with the caption band; look.py: stills side by side
 #   overlay.css  nostril_short      Gelasio Bold only (no Inter, no Archivo), with the crimson title plaque (.plq)
+#   tts.py, director.py  lightbulb_short  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
+#   render_shots.py  lightbulb_short  ss 1.25 with jitter, and FINE for the cheap shots; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
+#                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
 BEST = {"tools/assemble.py": "seedvault_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "ram_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "ram_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
@@ -52,6 +55,23 @@ BEATS = [
     ("hook", "TODO: the hook, word for word if the user gave one."),
     ("end", "TODO: the last line, which flows back into the hook."),
 ]
+'''
+
+DIRECTION = '''"""
+config/direction.py -- how the script is performed. Each beat is a list of phrases that together are the beat's text, word for word:
+
+    ("words of the phrase", {rate, pitch, range, loud, pause})
+        rate   pace (1 = Kokoro's own at style.VOICE_SPEED; 0.9 slower)      pitch  the whole phrase up or down, in semitones
+        range  how far the melody swings (1 = its own)                      loud   energy (+0.5 is about +4 dB)
+        pause  extra silence after the phrase, in seconds
+    marks inside the words:   *word*  strong stress (higher, longer, louder)      _word_  light stress
+                              ~word~  dark stress (lower, longer, louder)         ^word^  the voice rises on it and stays open
+"""
+
+# a beat that is not listed is read as Kokoro reads it by itself
+DIRECTION = {
+    # "hook": [("TODO the first _phrase_", dict(rate=0.95, range=1.25)), ("and the *next,*", dict(rate=1.0, pitch=0.3, pause=0.05))],
+}
 '''
 
 FACTS = '''"""
@@ -119,6 +139,7 @@ def main():
     for d in ("scenes/3d/lib", "renders/final", "audio"):
         (dst / d).mkdir(parents=True, exist_ok=True)
     (dst / "config" / "narration.py").write_text(NARRATION)
+    (dst / "config" / "direction.py").write_text(DIRECTION)
     (dst / "config" / "facts.py").write_text(FACTS)
     (dst / "scenes" / "3d" / f"{scene}.js").write_text(SCENE.format(scene=scene))
     # names and per-Short settings back to neutral
@@ -127,10 +148,15 @@ def main():
     sub("tools/assemble.py", r"\b[a-z]+_short(?![a-z])", name)
     sub("tools/assemble.py", r"    (?:cuts = [^\n]*\n    )?drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
+    sub("tools/assemble.py", r"    snap, cut = .*?\n    mus = music\.bed\(.*?\n",
+        '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n'
+        '    mus = music.bed(total, drums_on=drums, hush=hush)[:n]\n')
     sub("tools/assemble.py", r"    (?:box|full) = \[[^\n]*\n", "")          # seedvault_short's extra music spans
     sub("tools/assemble.py", r", box=box, full=full", "")
     sub("config/style.py", r'SCENE = "[A-Za-z]+"', f'SCENE = "{scene}"')
     sub("tools/tts.py", r"IPA_FIXES: dict\[str, str\] = \{.*?\}\n", "IPA_FIXES: dict[str, str] = {}\n")
+    sub("tools/render_shots.py", r"FINE = \{.*?\}", "FINE = set()")
+    sub("tools/render_shots.py", r'SPLIT = 110, \{.*?\}', "SPLIT = 110, {}")
     sub("tools/tts.py", r"SAY(?:: dict\[str, str\])? = \{.*?\}\n", "SAY: dict[str, str] = {}     # e.g. {\"1990\": \"nineteen ninety\"}\n")
     # export.py: keep the machinery, empty the anchors and the Short's own clocks
     ex = (src / "tools" / "export.py").read_text()

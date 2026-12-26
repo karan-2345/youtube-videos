@@ -24,6 +24,7 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   old sculpted heads:** any face seen close uses `nostril_short/scenes/3d/lib/human.js` (textured skin, strand hair, wet eyes, face
   muscles, four ages). Whole people with that face: `windscreen_short/scenes/3d/lib/crew.js`; plainer bodies: `quiet_short/scenes/3d/lib/person.js` in modern dress, `tunguska_short/scenes/3d/lib/human.js`
   in period dress and for crowds. The older hero head (`quiet_short/scenes/3d/lib/head.js`) only a few metres away.
+  "Try to show the expression on face too": act each close-up on its words with `MOOD` mixes and skin folds (`lightbulb_short/scenes/3d/lib/hero.js`, `human.js`).
   **Never mix male and female faces**: a woman or girl must not get the man's face, stubble or moustache paint.
 - **Type and colour:** "no AI slop fonts and colour like Inter font and indigo and cyan... instead use Georgia bold":
   Gelasio Bold (Georgia's metrics, free to bundle; `mediterranean_short/assets/fonts`). No indigo, cyan or yellow, and "don't use brown
@@ -32,6 +33,7 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   Machines: "how it was built, solve one problem, then the next problem occurs"; no people if none are needed, and no formulas or
   derivations. Put "PROBLEM n" on screen over each new problem, so the structure reads without sound (`ram_short`).
 - **Voice:** Kokoro **`af_heart`** ("kokoro heart female voice"), speed 0.95, en-us. Never another voice unless asked.
+  "Try to make your voice more expressive": direct it phrase by phrase in `config/direction.py` (pace, stress, pitch, pauses), as in `lightbulb_short`.
 - **Length and format:** about 60 to 70 s, 1080 x 1920, 60 fps, and it **loops** (the last frame flows into the first).
 - **Audience:** "everyone, not only science people". Informative, but **no high-level maths** a viewer has to follow.
 - **Truth:** every claim is sourced and checked in `config/facts.py` -> `facts.md` (ALL PASS) before anything is built.
@@ -57,6 +59,7 @@ python3 tools/quickview.py 6       # every 6th frame, small, with the voice (~5 
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
 python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 tools/pops.py      # the finer scan: every small thing that jumps in a single frame
+python3 tools/flash.py     # flash safety: no large area may flash more than 3 times a second
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
@@ -69,8 +72,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 | `config/narration.py` | the script, one paragraph per beat; captions show it verbatim |
 | `config/facts.py` | every claim, its source and a check; `facts.md` is generated |
 | `config/style.py` | palette, voice, caption band, safe areas |
-| `tools/tts.py` | Kokoro synthesis; `IPA_FIXES` (pronunciation) and `SAY` (how numbers are spoken; captions keep digits) |
-| `tools/align.py` | word times without a recogniser: phoneme share, commas pinned to pauses in the audio (about +-0.1 s) |
+| `config/direction.py`, `tools/director.py` | how each phrase is performed (`*strong*`, `_light_`, `~dark~`, `^open^`, rate, pitch, pause); the Kokoro graph cut in two, so length and pitch can be directed |
+| `tools/tts.py` | Kokoro synthesis with exact word times; `IPA_FIXES` (pronunciation) and `SAY` (how numbers are spoken; captions keep digits). `align.py` (estimated times) is only for older Shorts |
 | `tools/export.py` | `ANCHORS` (named word times the scene and sound sync to), `shots()` (named cuts), cue list |
 | `scenes/3d/<Scene>.js` + `lib/` | the scene: `setup(ctx)` returns `{scene, camera, update(t), post, look, blurSamples}` |
 | `scenes/web/runtime.js` | deterministic `setTime(t)`, supersampling, motion blur, HDR bloom, ACES, grain, vignette, depth of field (`look(t).dof`), cross-dissolve between two cameras (`look(t).mix`, `camera2`, `select`) |
@@ -112,6 +115,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
+- A label that states a number appears only once the counter on screen has passed it, and never covers that counter. Lettering on a prop must lie
+  inside the sharp range of the depth of field.
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
 
 ### Sets and coordinates
@@ -175,6 +180,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
 - `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
+- Whatever wilts, bends or swings must turn round the point that holds it (a rose at its neck, not at the model's origin, or the stem leaves
+  the vase): look at four frames in a row of every time-lapse.
 - Steam and smoke: noise billows, small, fast fade, low alpha (`tesla_short/scenes/3d/lib/fx.js`), not soft white sprites.
 - Things under a floor seen from a low camera need an x-ray window. Lines narrower than a pixel vanish: widen them for wide shots, and say
   so on screen ("PIPE DRAWN THICKER"). Macro through foliage: discard fragments near the lens (`uNear`).
@@ -245,7 +252,7 @@ Their old notes are retired: don't follow them. To borrow one file without touch
 
 ## Environment
 
-Python 3 with numpy, scipy, numba, soundfile, pillow, kokoro-onnx; Kokoro model files in `/home/user/models`
+Python 3 with numpy, scipy, numba, soundfile, pillow, kokoro-onnx, onnx; Kokoro model files in `/home/user/models`
 (`kokoro-v1.0.onnx`, `voices-v1.0.bin`, from github.com/thewh1teagle/kokoro-onnx/releases/model-files-v1.0);
 Node 22 with Playwright (preinstalled) and `npm ci` in each `scenes/web` for three.js; ffmpeg with libass. Start
 cloud sessions on the personal environment **"youtube-videos"**: its setup script installs these. If something is

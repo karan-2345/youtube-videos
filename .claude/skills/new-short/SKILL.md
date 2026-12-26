@@ -35,6 +35,8 @@ line or two as each stage finishes; send files only when they're final.
   The hook (first 2-3 s) gets the most care of anything. Beats of one or two sentences; sentences flow on
   conjunctions; no maths to follow; end on a line that loops back into the hook.
 - `python3 build.py tts`, then `python3 -m tools.tts --phonemes` to check pronunciation; fix with `SAY`/`IPA_FIXES`.
+- Direct the voice in `config/direction.py` (each beat split into phrases with pace, stress, pitch and pauses; see `lightbulb_short`):
+  the user wants it expressive. A beat that isn't listed is read plainly.
 
 ## 3. Anchors and the scene
 
