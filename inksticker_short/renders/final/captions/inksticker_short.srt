@@ -1,0 +1,109 @@
+1
+00:00:00,161 --> 00:00:03,243
+Touch this blank sticker with a phone and
+a picture appears,
+
+2
+00:00:03,393 --> 00:00:05,648
+and when the phone leaves, the picture
+stays,
+
+3
+00:00:05,808 --> 00:00:07,771
+even though there's no battery inside.
+
+4
+00:00:08,005 --> 00:00:09,879
+The first problem is electricity,
+
+5
+00:00:09,989 --> 00:00:12,892
+so a coil of copper hides under the edge
+as an antenna.
+
+6
+00:00:13,074 --> 00:00:16,861
+The phone makes a magnetic field that
+flips millions of times a second,
+
+7
+00:00:16,971 --> 00:00:20,048
+which pushes electrons through the copper
+and wakes a tiny chip.
+
+8
+00:00:20,341 --> 00:00:22,347
+The picture arrives on that same field,
+
+9
+00:00:22,457 --> 00:00:24,578
+because the phone makes it flicker in
+code.
+
+10
+00:00:24,767 --> 00:00:27,389
+But that's far too little power for a
+glowing screen,
+
+11
+00:00:27,499 --> 00:00:30,628
+so the sticker just reflects the light
+around it, like paper.
+
+12
+00:00:30,821 --> 00:00:33,782
+Its clear skin covers capsules as wide as
+a hair,
+
+13
+00:00:33,892 --> 00:00:37,867
+where positive white particles and
+negative black ones float in oil.
+
+14
+00:00:38,037 --> 00:00:39,560
+Because opposites attract,
+
+15
+00:00:39,670 --> 00:00:43,478
+a negative electrode below pulls the white
+down and pushes the black up,
+
+16
+00:00:43,618 --> 00:00:46,088
+and pixel by pixel, that draws the
+picture.
+
+17
+00:00:46,277 --> 00:00:50,180
+But now the phone is gone, so why don't
+the particles just drift apart?
+
+18
+00:00:50,390 --> 00:00:55,001
+Because the oil hides long polymer chains
+that can't fit between the particles,
+
+19
+00:00:55,111 --> 00:00:58,855
+so they press them together from outside
+until a new field pulls them away.
+
+20
+00:00:59,082 --> 00:01:02,278
+So black and white both stay where they
+are, like a light switch,
+
+21
+00:01:02,418 --> 00:01:03,894
+and that's called bistability.
+
+22
+00:01:04,121 --> 00:01:08,855
+Since only a change costs energy, one
+label can show a new price, a new product,
+
+23
+00:01:08,965 --> 00:01:12,159
+or nothing at all, and all it needs is the
+touch of a phone.

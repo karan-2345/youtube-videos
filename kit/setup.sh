@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 python3 -m pip install -q kokoro-onnx soundfile scipy numpy numba pillow scikit-image onnx
+python3 -m pip install -q kokoro-onnx onnx soundfile scipy numpy numba pillow scikit-image
 mkdir -p /home/user/models
 for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   [ -s "/home/user/models/$f" ] || curl -sSL -o "/home/user/models/$f" \
