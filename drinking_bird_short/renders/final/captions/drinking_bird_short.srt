@@ -1,0 +1,97 @@
+1
+00:00:00,180 --> 00:00:03,419
+This little bird keeps drinking. But what
+keeps it moving?
+
+2
+00:00:03,649 --> 00:00:05,586
+There's no motor and no battery,
+
+3
+00:00:05,736 --> 00:00:09,166
+just a sealed glass body with a red liquid
+trapped inside.
+
+4
+00:00:09,358 --> 00:00:12,888
+The secret starts on the outside, because
+its head is wrapped in felt,
+
+5
+00:00:12,998 --> 00:00:14,296
+and that felt is wet.
+
+6
+00:00:14,520 --> 00:00:16,972
+As the water evaporates, it carries heat
+away,
+
+7
+00:00:17,082 --> 00:00:19,065
+so the head turns cooler than the body.
+
+8
+00:00:19,288 --> 00:00:23,771
+Inside, the space above the liquid is full
+of its own vapor. In the cool head,
+
+9
+00:00:23,881 --> 00:00:26,771
+some of that vapor condenses and the
+pressure drops,
+
+10
+00:00:26,881 --> 00:00:29,838
+so the warmer vapor below pushes the
+liquid up the tube.
+
+11
+00:00:30,041 --> 00:00:33,910
+But as the liquid climbs, the bird's
+center of mass climbs with it,
+
+12
+00:00:33,985 --> 00:00:36,550
+until the bird is top-heavy and tips over.
+
+13
+00:00:36,814 --> 00:00:41,024
+Now the bottom of the tube lifts out of
+the liquid, so vapor rushes up through it,
+
+14
+00:00:41,134 --> 00:00:44,142
+the pressure evens out, and the liquid
+drains back down.
+
+15
+00:00:44,340 --> 00:00:47,768
+That swings the bird upright, and because
+its beak just got wet,
+
+16
+00:00:47,878 --> 00:00:49,288
+the cycle can start again.
+
+17
+00:00:49,518 --> 00:00:51,247
+So it's a tiny heat engine,
+
+18
+00:00:51,357 --> 00:00:54,565
+powered by evaporation and the warmth of
+the room around it.
+
+19
+00:00:54,752 --> 00:00:57,813
+And it isn't perpetual motion, because if
+the head dries out,
+
+20
+00:00:57,923 --> 00:01:00,745
+or the air gets too humid, the bird stops.
+
+21
+00:01:00,995 --> 00:01:04,593
+But as long as the air is dry enough, and
+there's water in the glass,
