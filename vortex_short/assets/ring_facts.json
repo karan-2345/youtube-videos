@@ -1,0 +1,45 @@
+{
+ "rows": {
+  "4": {
+   "core_radius": 0.692,
+   "speed": 0.377,
+   "volume": 2.364,
+   "from_tube": 0.71,
+   "spin": 1.337
+  },
+  "6": {
+   "core_radius": 0.675,
+   "speed": 0.405,
+   "volume": 2.244,
+   "from_tube": 0.729,
+   "spin": 1.311
+  },
+  "10": {
+   "core_radius": 0.678,
+   "speed": 0.382,
+   "volume": 2.406,
+   "from_tube": 0.693,
+   "spin": 1.265
+  },
+  "16": {
+   "core_radius": 0.688,
+   "speed": 0.355,
+   "volume": 2.573,
+   "from_tube": 0.648,
+   "spin": 1.227
+  },
+  "22": {
+   "core_radius": 0.697,
+   "speed": 0.334,
+   "volume": 2.737,
+   "from_tube": 0.61,
+   "spin": 1.188
+  }
+ },
+ "lip": {
+  "middle": 1.1013,
+  "just_outside": 0.11
+ },
+ "re": 2600,
+ "push": 2.15
+}
