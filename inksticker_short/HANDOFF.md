@@ -82,4 +82,10 @@ the spoken word. Script, voice, timing, shapes, particle runs and the sound's le
 A wording or timing change of a caption needs only the last four.
 
 ### Measurements of version 2
-TODO
+- 4352 frames, 1080 x 1920, 60 fps, 72.53 s, the same length as the first version. With captions 92.6 MB, titles only 92.6 MB, silent 90.2 MB (two passes).
+- Render: about 2 h in 4 processes, 20 min to redo four shots, 5 min for the two lettering layers, 15 min to encode.
+- Sound: master -13.9 LUFS, true peak -4.5 dBTP (-3.4 in the finished file). Checked by measurement only, nobody has listened to it.
+- `tools.scan`: no black or frozen frame; the jumps left are the code flicker, the toggle and the phone's screens. Loop seam 2.58 against an ordinary step of 2.48.
+- `tools/flash.py` on the captioned file: 7 % of the picture at worst (limit 25 %). `tools/verify.py`: ALL OK, 235 of 235 words on screen in 59 groups.
+- Repaired after the first full render: the leaf shadow vanished in one frame when the light's mask was switched (now blended), and four frames
+  next to a cut were half out of focus because the focus followed the blur sample's shot and not the frame's (`cur` in `look`).

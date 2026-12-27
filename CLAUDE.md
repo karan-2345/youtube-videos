@@ -118,7 +118,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any changing level on one clock,
   u = t in the hook and u = t - D in the last shot, after a hard cut that hides the switch (`jellyfish_short`, `ram_short`). `tools.scan`
   measures the seam against an ordinary step.
-- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop. To turn one body into another,
+- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop. The same goes for a light's shadow mask (`blendMap`, `inksticker_short`). To turn one body into another,
   dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`, `quiet_short`). A hero or a uniform shared between sets: reset
   pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
@@ -223,6 +223,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Render the picture without its lettering (`type=none`) and the lettering as transparent layers (`tools/typelayer.py`, `inksticker_short`): a caption can then be
   changed in minutes, not hours, and the film without captions comes free.
 - Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings).
+  Focus, light and set belong to the frame's own shot, never to the blur sample's, or the frame next to a cut is half blurred (`cur`, `inksticker_short`).
 - A big floor made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
 - A tiny bright glint or a swarm of small balls far out of focus turns into clusters of dots, like little flowers (one per blur tap): cap its brightness (`fish.js`, `props.js`) or
   keep the blur small (`electrons` in `inksticker_short`).
