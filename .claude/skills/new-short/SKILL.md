@@ -69,17 +69,17 @@ line or two as each stage finishes; send files only when they're final.
 
 - `nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &` (the picture without lettering, shot by shot), then watch with a background
   `until` loop; plan about 2 h. Then `python3 -m tools.typelayer` (captions and titles as transparent layers, a few minutes).
-- `python3 -m tools.assemble` and `python3 -m tools.cover` (cover = the hook frame with a two-word title).
+- `python3 -m tools.assemble` and `python3 -m tools.cover` (the cover is `renders/final/short.png`: a dramatic close-up with the topic as a big serif headline and a two-word hook).
 - Check: ffprobe frame count and duration; ebur128 says -14 LUFS and true peak below -1 dBTP; SRT text equals the
   script; the exact last frame vs the first frame (a few levels); each final under 95 MB; contact sheets of about 60
   frames from the captioned final.
-- Write `renders/final/upload.md` (4 titles, description with sources, Reels caption with hashtags and "Follow Visual
-  Curve for bite-sized science!", pinned comment) and `HANDOFF.md` (status, measurements, decisions).
+- Write `renders/final/upload.md` (YouTube: 4 titles, description with sources, hashtags, tags; Instagram and Facebook: caption with hashtags and "Follow Visual
+  Curve for bite-sized science!"; a pinned comment for each platform) and `HANDOFF.md` (status, measurements, decisions).
 
 ## 6. Deliver
 
 - Commit the folder (and only the shared files you deliberately changed) and push to the session's branch.
-- SendUserFile: the captioned mp4, cover.png and upload.md.
+- SendUserFile: the captioned mp4, short.png (the cover) and upload.md.
 - Tell the user, briefly and in plain words: what happens on screen, what was checked, what wasn't (audio is checked
   by measurement only), and any fact that is simplified or disputed.
 - Update `CLAUDE.md` as its last section says (one bullet per new lesson, a library row, the Shorts table, `BEST` in

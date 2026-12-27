@@ -1,0 +1,58 @@
+// scenes/3d/lib/fx.js -- what can't be seen, made visible, and small things that move: vapour in the bulbs (simulated once, step by step), dew that forms in the
+// head, water leaving the felt, warmth coming in, splashes and drips, the centre-of-mass marker, the glass jar.
+import * as THREE from 'three';
+import { ENV, ENV_GLSL, skin, solid, dropMat } from './optics.js';
+import { mesh, mulberry, V3, cl, mix, sm, lin, hsh } from './common.js';
+import { G, liquid } from './sim.js';
+
+/** soft round points in world units: set(i, x, y, z, size, r, g, b, a) */
+export function points(n, { order = 4, soft = .5, depthTest = true } = {}) {
+  const P = new Float32Array(n * 3), C = new Float32Array(n * 4), S = new Float32Array(n), g = new THREE.BufferGeometry(), at = (k, a, m) => { const b = new THREE.BufferAttribute(a, m); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return b; }, a = at('position', P, 3), b = at('aC', C, 4), c = at('aS', S, 1);
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uH: { value: 1920 } }, vertexShader: `attribute vec4 aC; attribute float aS; varying vec4 vC; varying float vK; uniform float uH; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; float px = aS * projectionMatrix[1][1] * uH * .5 / max(-mv.z, .1); float q = max(px, 2.2); vK = min(1., px * px / (q * q)); gl_PointSize = mv.z > -.3 || aC.a < .002 ? 0. : min(q, 90.); vC = aC; }`,
+    fragmentShader: `varying vec4 vC; varying float vK; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; float core = exp(-r * 5.), a = mix(core, 1. - r, ${soft.toFixed(2)}) * vC.a * vK; gl_FragColor = vec4(vC.rgb * a * (1. + core * .8), a * .55); }` }));
+  m.frustumCulled = false; m.renderOrder = order; let k = 0; return { mesh: m, begin() { k = 0; }, add(x, y, z, s, r, gg, bb, al) { if (k >= n) return; P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; S[k] = s; C[k * 4] = r; C[k * 4 + 1] = gg; C[k * 4 + 2] = bb; C[k * 4 + 3] = al; k++; }, end() { for (let i = k; i < n; i++) { C[i * 4 + 3] = 0; S[i] = 0; } a.needsUpdate = b.needsUpdate = c.needsUpdate = true; m.visible = k > 0; } };
+}
+
+const WARM = [1.9, .95, .32], COOL = [.62, 1.08, 1.55];
+/** the vapour: little balls that fly straight and bounce off glass and liquid. poseAt(t) -> { th, up }. Many below (warm), fewer above (cool); some of
+ *  those above stick to the cold glass (dew), and new ones arrive through the tube when it opens */
+export function vapour(poseAt, A, t0, t1) {
+  const NB = 95, NH = 62, HZ = 60, n = Math.ceil((t1 - t0) * HZ) + 2, X = new Float32Array(n * (NB + NH) * 3), AL = new Float32Array(n * (NB + NH)), dew = [], R = mulberry(21);
+  const q = Array.from({ length: NB + NH }, (_, i) => { const low = i < NB, r = low ? G.Rb : G.Rh, p = V3(R() - .5, .35 + R() * .5, R() - .5).normalize().multiplyScalar(r * (.35 + .5 * R())), v = V3(R() - .5, R() - .5, R() - .5).normalize().multiplyScalar((low ? 2.0 : 1.35) * (.7 + .6 * R())); return { p, v, low, die: !low && i - NB < 40 ? A.cool + .9 + 2.7 * ((i - NB) / 40) : 1e9, back: A.rushes + .9 + 1.5 * R(), a: 1, stuck: false }; });
+  for (let f = 0; f < n; f++) { const t = t0 + f / HZ, s = poseAt(t), L = liquid(s.up); for (let i = 0; i < q.length; i++) { const b = q[i], r = (b.low ? G.Rb : G.Rh) - .07, h = b.low ? L.lv + .07 : (L.pool > .01 ? L.plv + .07 : -9), hot = b.low ? 1 : 1;
+      if (!b.stuck) for (let k = 0; k < 4; k++) { b.p.addScaledVector(b.v, hot / HZ / 4); const l = b.p.length(); if (l > r) { const nn = b.p.clone().multiplyScalar(1 / l), d = b.v.dot(nn); if (d > 0) b.v.addScaledVector(nn, -2 * d); b.p.multiplyScalar(r / l); if (!b.low && t > b.die && b.p.y > -.75) { b.stuck = true; b.ts = t; dew.push({ p: nn.clone(), t, s: .05 + .075 * R() }); break; } } if (b.p.y < h) { if (b.v.y < 0) b.v.y = -b.v.y; b.p.y = h + .002; const m = Math.sqrt(Math.max(0, r * r - h * h)), c = Math.sqrt(b.p.x ** 2 + b.p.z ** 2); if (c > m && c > 0) { b.p.x *= m / c; b.p.z *= m / c; } } }
+      else if (t > b.back) { b.stuck = false; b.die = 1e9; b.ts = 1e9; b.tb = t; b.p.set(-Math.sin(s.th) * G.Rh * .85, -Math.cos(s.th) * G.Rh * .85, 0); b.v.set(Math.sin(s.th) + (R() - .5) * 1.4, Math.cos(s.th) + (R() - .5) * 1.4, R() - .5).normalize().multiplyScalar(1.7); }
+      const o = (f * q.length + i) * 3; X[o] = b.p.x; X[o + 1] = b.p.y; X[o + 2] = b.p.z; AL[f * q.length + i] = b.stuck ? 1 - cl((t - b.ts) / .2) : b.tb ? cl((t - b.tb) / .2) : 1; } }
+  const m = q.length; return { dew, /** draw(points, t, bulb centre, head centre, opacity below, above, warmth of the upper ones) */ draw(P, t, cb, ch, ob, oh, eq = 0, size = .115) { const x = Math.min(n - 1.001, Math.max(0, (t - t0) * HZ)), f = Math.floor(x), u = x - f; for (let i = 0; i < m; i++) { const low = i < NB, o = low ? ob : oh; if (o < .003) continue; const a = (f * m + i) * 3, b = a + m * 3, c = low ? cb : ch, al = mix(AL[f * m + i], AL[(f + 1) * m + i], u) * o; if (al < .003) continue; const K = low ? WARM : [mix(COOL[0], WARM[0], eq), mix(COOL[1], WARM[1], eq), mix(COOL[2], WARM[2], eq)]; P.add(c.x + mix(X[a], X[b], u), c.y + mix(X[a + 1], X[b + 1], u), c.z + mix(X[a + 2], X[b + 2], u), size * (.8 + .4 * hsh(i)), K[0], K[1], K[2], al); } } };
+}
+
+/** dew on the inside of the cold head: grows where a molecule stuck, then slides down a little */
+export function dewdrops(list) {
+  const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 18, 12), dropMat('#e9b7ae', { deep: .25 }), list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), UP = V3(0, 1, 0), p = V3(), n = V3(); m.frustumCulled = false; m.castShadow = false; m.renderOrder = 3;
+  return { mesh: m, set(t, c, k = 1) { let any = false; list.forEach((d, i) => { const g = Math.min(1, Math.max(0, (t - d.t) / .7)) ** .5 * k, sl = d.s > .06 ? .22 * Math.max(0, t - d.t - 1) ** 1.4 : 0; n.copy(d.p); if (sl) { n.y -= sl; n.normalize(); } if (g > .01) any = true; p.copy(n).multiplyScalar(G.Rh - .012).add(c); q.setFromUnitVectors(UP, n); M.compose(p, q, V3(d.s * g + 1e-5, d.s * .55 * g + 1e-5, d.s * g * (1 + sl * .4) + 1e-5)); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; m.visible = any; } };
+}
+
+/** water leaving the felt: motes that let go of the surface, wander and thin out. spots: [[position, normal]] in the body's own space */
+export function leaving(P, t, spots, toWorld, { rate = 1, o = 1, size = .05, life = 2.0, rise = 1.25, seed = 0, col = [.80, 1.10, 1.30], from = null } = {}) {
+  for (let i = 0; i < spots.length * rate; i++) { const k = hsh(i, 3 + seed), L = life * (.7 + .6 * hsh(i, 5)), x = t / L + k, c = Math.floor(x), u = x - c, j = Math.floor(hsh(i, 7 + (c % 97))* spots.length), [p, n] = spots[j]; const w = toWorld(p, n); const s = u * L, a = 6.28 * hsh(i, 9 + c % 13); const dx = w.n.x * (.45 * s) + .16 * s * Math.sin(a + s * 2.1), dz = w.n.z * (.45 * s) + .16 * s * Math.cos(a * 1.7 + s * 1.7), dy = w.n.y * .3 * s + rise * .32 * s * s + .1 * s;
+    const f = Math.min(1, u * 7) * (1 - u) ** 1.3; const C = from ? [mix(from[0], col[0], cl(u * 3)), mix(from[1], col[1], cl(u * 3)), mix(from[2], col[2], cl(u * 3))] : col; P.add(w.p.x + dx, w.p.y + dy, w.p.z + dz, size * (.6 + .8 * hsh(i, 11)), C[0], C[1], C[2], o * f * .9); } }
+
+/** drops thrown up by the beak, and drops that fall from it: pure ballistics. ev: [{ t, x, y, z, n, v }] */
+export function drops() {
+  const n = 40, m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), dropMat('#7fa8b8', { deep: .15 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(); m.frustumCulled = false; m.castShadow = false; m.renderOrder = 4;
+  return { mesh: m, set(t, ev, lev, rad, cx) { let k = 0; for (const e of ev) for (let i = 0; i < e.n && k < n; i++) { const u = t - e.t - (e.gap ?? 0) * i; let x, y, z, s; if (u < 0) continue; const a = 6.283 * hsh(i, e.t % 7), v = e.v * (.5 + .7 * hsh(i, 2)); s = (e.s ?? .06) * (.6 + .8 * hsh(i, 4)); if (e.fall) { x = e.x; z = e.z; y = e.y - 490 * u * u * e.slow; if (u < .0) continue; } else { x = e.x + Math.cos(a) * v * .38 * u; z = e.z + Math.sin(a) * v * .38 * u; y = e.y + v * u - 490 * e.slow * u * u; } if (y < lev || Math.sqrt((x - cx) ** 2 + z * z) > rad) continue; M.compose(V3(x, y, z), Q, V3(s, s * (e.fall ? 1.25 : 1), s)); m.setMatrixAt(k++, M); } for (let i = k; i < n; i++) { M.makeScale(1e-5, 1e-5, 1e-5); m.setMatrixAt(i, M); } m.instanceMatrix.needsUpdate = true; m.visible = k > 0; } };
+}
+
+/** the centre-of-mass marker: a quartered disc that always faces the camera and is never hidden, with a fine plumb line through the pivot */
+export function marker() {
+  const U = { uO: { value: 0 }, uP: { value: 0 } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: U, vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 vU; uniform float uO, uP; void main(){ float r = length(vU) * 1.7, w = fwidth(r) * 1.2; float disc = smoothstep(.62 + w, .62 - w, r), ring = smoothstep(.62 - w, .62 + w, r) * smoothstep(.76 + w, .76 - w, r); float q = smoothstep(-w, w, vU.x) * 2. - 1., s = smoothstep(-w, w, vU.y) * 2. - 1.; vec3 c = mix(vec3(.96, .88, .74), vec3(.035, .06, .06), q * s * .5 + .5); float a = disc; c = mix(c, vec3(1.35, .62, .16), ring); a = max(a, ring); float halo = exp(-pow(max(r - .70, 0.) * 2.6, 2.)) * (.30 + .25 * uP) * (1. - a) * smoothstep(1.7, 1.1, r); c = mix(vec3(1.5, .72, .22), c, a); a = max(a, halo); gl_FragColor = vec4(c, a * uO); }` })); m.renderOrder = 30; m.frustumCulled = false;
+  const V = { uO: { value: 0 } }, l = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: V, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 vU; uniform float uO; void main(){ float x = abs(vU.x * 2. - 1.), w = fwidth(x); float d = smoothstep(.55, .45, abs(fract(vU.y * 22.) - .5) * 1.6); gl_FragColor = vec4(1., .90, .74, uO * smoothstep(1., 1. - w - .3, x) * d * smoothstep(0., .08, vU.y) * smoothstep(1., .92, vU.y)); }` })); l.renderOrder = 29; l.frustumCulled = false;
+  return { mesh: m, line: l, U, V };
+}
+
+/** the bell jar, with breath on its inside */
+export function jar(tNoise) {
+  const g = new THREE.Group(), P = [], R = 10.6, H = 24; for (let i = 0; i <= 24; i++) P.push(new THREE.Vector2(R, .5 + (H - R * .86 - .5) * i / 24)); for (let i = 1; i <= 40; i++) { const a = i / 40 * Math.PI / 2; P.push(new THREE.Vector2(Math.max(R * Math.cos(a), .001), H - R * .86 + R * .86 * Math.sin(a))); }
+  const geo = new THREE.LatheGeometry(P, 144), A = skin({ side: THREE.BackSide, k: .55, edge: .28, calm: .8, tNoise }), B = skin({ k: 1.1, edge: .45, calm: .9, tNoise }), a = mesh(geo, A, false, false), b = mesh(geo, B, false, false); a.renderOrder = 0; b.renderOrder = 12; const s = solid({ tint: [.9, .97, .95] });
+  const knob = mesh(new THREE.LatheGeometry([[0, H - .12], [.55, H - .1], [.42, H + .35], [.5, H + .7], [1.0, H + 1.2], [1.15, H + 1.8], [.95, H + 2.4], [.45, H + 2.75], [.001, H + 2.82]].map(([r, y]) => new THREE.Vector2(r, y)), 64), s, false, false), foot = mesh(new THREE.TorusGeometry(R + .06, .26, 20, 144).rotateX(Math.PI / 2).translate(0, .28, 0), s, false, false); g.add(a, b, knob, foot); return { group: g, A, B };
+}

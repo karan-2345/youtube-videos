@@ -30,9 +30,9 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   one film (forest green, warm ivory, copper, vermilion, petrol, sky blue: `PALETTE` in `inksticker_short/config/style.py`), done with materials and
   lights, never a filter over the film. Nothing may be mostly black, white, grey and red. No indigo, cyan or yellow, no neon or rainbow, "don't use
   brown too much". Water is deep natural blue, never turquoise.
-- **Type:** the words are motion graphics, a layer of their own (`inksticker_short/scenes/3d/lib/type.js`, `config/captions.py`): bold modern sans, Barlow
-  Semi Condensed ExtraBold (free; never Inter, Arial or Times). **No boxes, plaques or pills** behind captions or titles ("news graphics"): warm white, the
-  spoken word in an accent colour and 5-12 % larger, 2-5 words, two lines at most, no layout shift. Few titles, each moving as its meaning does.
+- **Type:** the words are a layer of their own (`drinking_bird_short/scenes/3d/lib/type.js`, `config/captions.py`): a **bold Georgia-like serif**, Gelasio Bold
+  (free), warm white with a soft dark shadow, and "the glowing red highlight travelling through the active words", smooth and restrained. **No boxes, plaques, pills or
+  solid red rectangles** behind captions or titles. 2-5 words, two lines at most, no layout shift, clear of moving parts. Few titles and labels: never one that repeats the caption.
 - **Reasoning:** the script explains why, step by step, and every step gets its own animated shot (about 25 shots in 70 s).
   Machines: "how it was built, solve one problem, then the next problem occurs"; no people if none are needed, and no formulas or
   derivations. Put "PROBLEM n" on screen over each new problem, so the structure reads without sound (`ram_short`).
@@ -46,8 +46,10 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
 - **Topic and hook:** if the user gives a hook, use it word for word. Topics come from the user (sometimes as a
   screenshot of an idea card), from `IDEAS.md`, or from ideas you offer when asked.
 - **Caption line:** "Follow Visual Curve for bite-sized science!" in the Reels caption.
-- **Delivery:** send the captioned `.mp4`, `cover.png` and `upload.md` (titles, description with sources, Reels
-  caption, pinned comment) with SendUserFile, then commit, push and open a pull request into `main` (see "Git").
+- **Cover:** the topic as a headline in big serif capitals and a two-word hook ("DRINKING BIRD" / "NO MOTOR") on a dramatic coloured close-up, readable small, no boxes.
+  "Add the cover name as short for now on": the file is `renders/final/short.png` (`cover.png` is the same picture, for the checks).
+- **Delivery:** send the captioned `.mp4`, `short.png` and `upload.md` (YouTube titles, description with sources, hashtags, tags; an Instagram and a Facebook
+  caption with hashtags; a pinned comment for each platform) with SendUserFile, then commit, push and open a pull request into `main` (see "Git").
 - The user has their own copy once they've downloaded it; they say when it's uploaded.
 
 ## The pipeline (same in every `*_short/` folder)
@@ -65,7 +67,7 @@ python3 -m tools.scan      # every frame: black or frozen frames, things that po
 python3 tools/pops.py      # the finer scan: every small thing that jumps in a single frame
 python3 tools/flash.py     # flash safety: no large area may flash more than 3 times a second
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
-python3 -m tools.cover     # cover.png
+python3 -m tools.cover     # short.png, the cover (and cover.png, the same)
 python3 tools/verify.py    # the finished files: frames, length, loudness, captions against the script, loop, sizes (ALL OK)
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
 node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that failed to compile
@@ -185,6 +187,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   from outside too and count each mesh's separate pieces: a valve body floated 4 cm above its foot, in the hook.
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
+- Clear glass, water and coloured liquid without a path tracer: photograph the room once into a cube, look it up with a box correction, and trace spheres and tubes
+  analytically (`optics.js` in `drinking_bird_short`); a window card that lands on the subject's face is faded where the glass faces the camera (`calm`).
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
 - Normals: `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets (set them yourself). Thin dotted "scratches" on a flat
@@ -250,6 +254,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `drinking_bird_short` | **realistic glass and liquid at 1-3 s a frame** (`optics.js`: thin glass, solid glass, ruby liquid with a level surface, a tube with slugs of vapour, tumbler of water, drops), a drinking bird from a rigid-body model with real liquid volumes and centre of mass (`sim.js`), wet felt with fuzz and droplets that opens to show the glass, brass stand, exploded view (`bird.js`), wool fibres with water beads up close (`fibres.js`), vapour points, dew, drips, leaving water, centre-of-mass marker, fogging bell jar (`fx.js`), teal limewash wall with a clay niche, leaf light and a honed limestone slab with computed caustics (`room.js`), **the serif captions with a red glow that runs through each word** (`type.js`, `overlay.css`). Music: F major waltz (pizzicato, celesta, clarinet, marimba, strings) in exactly the film's length. SFX, a small new library in `tools/sfx.py`: plop, drip, thin glass, gurgle, rising column, dew, evaporation, brass pivot, glass jar set down |
 | `vortex_short` | **a real vortex ring from solver to screen**: axisymmetric Navier-Stokes with a glass tube and piston (`tools/ring2d.py`), flow maps, threads, drifting specks and marked drops (`tools/ringmap.py`), dye outlines for perfect cross-sections (`tools/dyelines.py`), 3D breakup into turbulence (`tools/ring3d.py`), a ray-marched volume of dyed water that can be sliced by a sheet of light and turned back into 3D (`ring.js`), open deep-blue water with light shafts and streaking specks (`water.js`), glass tube, piston and clamp (`tube.js`), toroidal bubble seen from below (`bubble.js`), smoke ring, Mount Etna's crater from real relief with steam rings (`etna.js`), arrows, trails and lit drops of constant screen width (`marks.js`), `tools/st.sh` (a few stills side by side). Music: A major, a turning harp circle with celesta, cello and clarinet that loses its beat when the ring does. SFX: deep water, turning water, push, blade of light, rising bubble ring, puff |
 | `inksticker_short` | **a sticker built layer by layer** (`sticker.js`: adhesive, copper coil and chip on dark film, electrodes, ink, clear skin; opens, bends, turns clear along a scan line) with **e-paper that is written pixel by pixel** and shows its capsules up close (`EPAPER`), a modern phone with a live screen and a back that turns clear (`phone.js`), real magnetic field lines of a coil (Biot-Savart, `field.js`), ink capsules between electrodes with simulated pigment (`micro.js`, `tools/capsim.py`: swap, flip, drift), polymer chains that press particles together (`nano.js`), labelled tins, coffee beans, a big copper toggle switch (`shelf.js`), chip memory that fills bit by bit (`buildMemory`), 1-bit pictures and price labels (`tools/picture.py`), green linoleum desk in sunlight, dusk or night with a window's leaf shadow, cup and plant (`studio.js`), cafe shelf with wood, tins, copper scoop (`shelf.js`), **the caption and title system** (`type.js`, `overlay.css`, `config/captions.py`, `tools/typelayer.py`), colour versions of the one-bit pictures (`tools/colour.py`), before-and-after sheets (`tools/compare.py`). Music: E minor to G major, a low and a high piano note that take turns until both ring together. SFX: haptic tap, pixels turning over, field hum, electrons, code blips, oil, toggle switch |
 | `ram_short` | **a hydraulic ram that can be cut open anywhere** (`ram.js`, `tools/castings.py`: SDF castings with matching hatched sections), water that flows, spurts and carries pressure inside it (`flow.js`, `sim.js`: strokes by hand or a beat clock), pipes that open along any stretch (`pipe.js`), jets and drops of water (`streams.js`, `drops.js`), an alpine hillside in daylight with stream, weir, spruces, grass, chalets, water tank, snow and day-night (`world.js`; far peaks from real relief, `tools/range.py`), a Montgolfier balloon (`balloon.js`), old pipes on a kitchen wall (`house.js`). Music: G major alpine workshop (zither, plucked bass, short strings, horn) that gains a layer with every new part. SFX: ram beat, water hammer, pipe knock, rush in a pipe, brook, balloon burner |
@@ -308,6 +313,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| This little bird keeps drinking. But what keeps it moving? (the drinking bird, a tiny heat engine, three problems) | `drinking_bird_short/` | 64.8 s | delivered 2026-12-27 |
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |
 | These two gears never touch, yet one is turning the other (magnetic gears, four problems and the ring of steel) | `magnetgear_short/` | 72.0 s | delivered 2026-12-26 |
 | This sticker has no battery, yet the picture stays (battery-free E-ink sticker, three problems: power, picture, memory) | `inksticker_short/` | 72.5 s | delivered 2026-12-26; new look as `inksticker_short_v2.mp4` 2026-12-27 |

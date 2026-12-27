@@ -1,0 +1,25 @@
+/* On-screen type: Gelasio Bold (a free serif with Georgia's proportions), warm white straight on the picture. Nothing has a box behind it; a thin dark edge
+   and a soft shadow hold it off the picture (tools/typelayer.py renders this layer by itself). */
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+#gl { position: absolute; inset: 0; }
+#overlay { position: absolute; inset: 0; pointer-events: none; color: var(--ink); -webkit-font-smoothing: antialiased; font-family: 'Gelasio', Georgia, serif; font-weight: 700; }
+#leaders { position: absolute; inset: 0; overflow: visible; }
+.ty { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform, opacity; font-kerning: normal; }
+/* captions */
+.cap { font-size: 80px; line-height: 98px; letter-spacing: -.004em; text-align: center; width: 1080px; }
+.cap .cl { display: flex; justify-content: center; align-items: baseline; gap: 22px; }
+.cap .w { position: relative; display: inline-block; transform-origin: 50% 66%; will-change: transform; }
+.cap .k { font-size: 90px; }
+.cap .i { position: relative; display: inline-block; -webkit-text-stroke: 6px rgba(20, 12, 10, .46); paint-order: stroke fill; text-shadow: 0 3px 5px rgba(12, 8, 8, .50), 0 6px 26px rgba(12, 8, 8, .60); }
+/* the red glow lies behind its word and is uncovered from left to right (a mask), so it seems to run along the line */
+.cap .g { position: absolute; left: -46px; right: -46px; top: -40px; bottom: -40px; padding: 40px 46px; color: transparent; -webkit-text-stroke: 9px rgba(200, 16, 34, .62); paint-order: stroke fill; text-shadow: 0 0 12px rgba(236, 24, 42, .95), 0 0 26px rgba(230, 20, 40, .85), 0 0 54px rgba(218, 14, 36, .62); }
+/* titles */
+.ttl { line-height: 1.02; text-align: center; letter-spacing: -.012em; filter: drop-shadow(0 2px 3px rgba(10, 12, 14, .55)) drop-shadow(0 6px 24px rgba(10, 12, 14, .60)); }
+.ttl .ln { display: block; overflow: hidden; padding: 6px 40px 20px; margin: -6px -40px -14px; }
+.ttl .in { display: inline-block; will-change: transform; }
+.lbl, .foot { text-shadow: 0 2px 4px rgba(10, 12, 14, .65), 0 4px 26px rgba(10, 12, 14, .75); line-height: 1; }
+.lbl { font-size: 62px; }
+.lbl.sm { font-size: 46px; }
+.lbl.cold { color: #cfe6f5; }
+.lbl.warm { color: #ffcf94; }
+.foot { font-size: 34px; opacity: .9; letter-spacing: .01em; }

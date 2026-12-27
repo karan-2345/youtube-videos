@@ -1,0 +1,35 @@
+"""
+config/direction.py -- how the script is performed (see tools/director.py). *strong*  _light_  ~dark~  ^open^
+"""
+
+DIRECTION = {
+    "hook": [("This little bird keeps *drinking.*", dict(rate=0.93, range=1.3, pitch=0.3, pause=0.10)),
+             ("But what ^keeps^ it *moving?*", dict(rate=0.95, range=1.35, pitch=0.4, pause=0.10))],
+    "sealed": [("There's *no* motor and *no* battery,", dict(rate=1.0, range=1.2, pause=0.04)),
+               ("just a _sealed_ glass body with a *red* liquid trapped inside.", dict(rate=1.0, range=1.15, pause=0.05))],
+    "wet": [("The *secret* starts on the outside,", dict(rate=0.97, range=1.25, pitch=-0.2)),
+            ("because its head is wrapped in felt,", dict(rate=1.03)),
+            ("and that felt is *wet.*", dict(rate=0.94, range=1.2, pause=0.05))],
+    "evap": [("As the water e*vaporates,*".replace("e*vaporates,*", "*evaporates,*"), dict(rate=0.98, range=1.15)),
+             ("it carries *heat* away,", dict(rate=1.0)),
+             ("so the head turns *cooler* than the body.", dict(rate=0.97, range=1.15, pitch=-0.2, pause=0.06))],
+    "vapor": [("Inside, the space above the liquid is full of its own *vapor.*", dict(rate=1.02, range=1.1, pause=0.03)),
+              ("In the *cool* head, some of that vapor condenses and the pressure *drops,*", dict(rate=1.03, range=1.15, pitch=-0.3)),
+              ("so the ^warmer^ vapor below *pushes* the liquid up the tube.", dict(rate=1.0, range=1.25, pitch=0.3, pause=0.06))],
+    "tip": [("But as the liquid climbs, the bird's _center of mass_ climbs *with* it,", dict(rate=1.03, range=1.15)),
+            ("until the bird is *top-heavy*", dict(rate=0.98, pitch=0.3, range=1.2)),
+            ("and tips *over.*", dict(rate=0.92, range=1.3, pause=0.10))],
+    "reset": [("Now the bottom of the tube lifts *out* of the liquid,", dict(rate=1.0, range=1.15)),
+              ("so vapor *rushes* up through it,", dict(rate=1.06, range=1.2, pitch=0.3)),
+              ("the pressure evens out,", dict(rate=1.0)),
+              ("and the liquid drains back *down.*", dict(rate=0.96, pitch=-0.3, pause=0.05))],
+    "back": [("That swings the bird *upright,*", dict(rate=1.0, pitch=0.3, range=1.2)),
+             ("and because its beak just got *wet,* the cycle can start *again.*", dict(rate=1.02, range=1.2, pause=0.06))],
+    "engine": [("So it's a tiny *heat* *engine,*", dict(rate=0.93, range=1.3, pitch=0.2)),
+               ("powered by evaporation and the *warmth* of the room around it.", dict(rate=1.0, range=1.15, pause=0.05))],
+    "limits": [("And it *isn't* perpetual motion,", dict(rate=0.98, range=1.2)),
+               ("because if the head dries out, or the air gets too *humid,*", dict(rate=1.03, range=1.1)),
+               ("the bird *stops.*", dict(rate=0.90, pitch=-0.5, pause=0.12))],
+    "last": [("But as long as the air is *dry* enough,", dict(rate=1.0, pitch=0.2, range=1.2)),
+             ("and there's *water* in the glass,", dict(rate=0.97, range=1.25, pitch=0.2))],
+}

@@ -37,19 +37,19 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   look.sh, mids.py  magnetgear_short  neighbouring times share a worker (half the time), a time limit instead of a hang, failures reported;
 #                                   mids.py prints times inside every shot for it
 #   verify.py    magnetgear_short   one check of the finished files (frames, loudness, captions, loop, sizes)
-#   style.py, export.py, assemble.py, capture.js, runtime.js, overlay.css, typelayer.py, lib/type.js, fonts   inksticker_short (its version 2)
-#                                   captions and titles as moving type without boxes (Barlow): config/captions.py sets the groups, export.py gives them the
+#   style.py, export.py, overlay.css, lib/type.js, fonts, verify.py, cover.py   drinking_bird_short   captions and titles in Gelasio Bold (Georgia's proportions) without boxes, a red glow
+#                                   that runs through each spoken word; the cover as renders/final/short.png with its headline drawn by tools/cover.py. These belong together: point all of them at one Short
+#   assemble.py, capture.js, runtime.js, typelayer.py   inksticker_short (its version 2)   lettering as a layer of its own: config/captions.py sets the groups, export.py gives them the
 #                                   measured word times, type.js draws them, `type=none` / `type=only` render picture and lettering apart, typelayer.py makes the
 #                                   transparent layers and assemble.py lays them over the picture; runtime.js also has a neutral tone map that keeps colours true.
-#                                   These belong together: point all of them at one Short
 #   tts.py, director.py  valve_short (from lightbulb_short)  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
 #   render_shots.py  valve_short (from lightbulb_short)  the full render shot by shot (redo / skip / only a shot): ss 1.25 with jitter, and FINE for shots with thin lines; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
 #                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 # When a new Short improves a shared file, point its entry here at that Short.
-INK = "inksticker_short"
-BEST = {"tools/assemble.py": INK, "scenes/web/overlay.css": INK, "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "scenes/3d/lib/type.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "config/style.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": INK, "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
+INK, TYPE = "inksticker_short", "drinking_bird_short"
+BEST = {"tools/assemble.py": INK, "scenes/web/overlay.css": TYPE, "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "scenes/3d/lib/type.js": TYPE, "tools/typelayer.py": INK, "tools/refs.py": INK, "config/style.py": TYPE, "tools/export.py": TYPE, "tools/verify.py": TYPE, "tools/render.sh": "taj_short", "tools/render_shots.py": INK, "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": INK, "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "tools/cover.py": INK, "assets/fonts": INK}
+        "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": INK, "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "tools/cover.py": TYPE, "assets/fonts": TYPE}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
@@ -167,8 +167,8 @@ def main():
         (dst / rel).parent.mkdir(parents=True, exist_ok=True)
         best = REPO / BEST[rel] if rel in BEST and (REPO / BEST[rel] / rel).exists() else src
         shutil.copy2(best / rel, dst / rel)
-    if not (REPO / INK).exists():
-        raise SystemExit(f"{INK} is missing: the caption layer comes from it")
+    if not (REPO / TYPE).exists():
+        raise SystemExit(f"{TYPE} is missing: the caption layer comes from it")
     fonts = REPO / BEST["assets/fonts"] / "assets" / "fonts"
     shutil.copytree(fonts if fonts.exists() else src / "assets" / "fonts", dst / "assets" / "fonts")
     (dst / ".gitignore").write_text((src / ".gitignore").read_text().replace(a.src, name))
@@ -189,12 +189,10 @@ def main():
     sub("tools/verify.py", r' \+ "_v2"', ""); sub("tools/verify.py", r"_v2\b", "")
     sub("tools/verify.py", r"    v1 = run\(.*?\n    say\(not v1[^\n]*\n", "")
     sub("tools/cover.py", r"cover_v2", "cover")
-    # type.js: keep the caption engine and the title helpers, leave one title as an example, drop this Short's own
-    sub("scenes/3d/lib/type.js", r"export function buildType\(\{[^}]*\}\)", "export function buildType({ ov, data, A, st, en, D, bitAt = (t) => Math.floor(t * 11) % 2 })")
-    sub("scenes/3d/lib/type.js", r"bitAt\(t \+ i \* \.182, A\.samefield\)", "bitAt(t + i * .182)")
-    sub("scenes/3d/lib/type.js", r"  const T = \{\n.*?\n  const N = ", "  const T = { q1: title([['What is', 104], ['the problem?', 190, P.accent]]) };                     // TODO: the film's titles, [text, px, colour, letter by letter]\n  const N = ")
-    sub("scenes/3d/lib/type.js", r"  const LB = \{.*?\n  const FT = \{[^\n]*\n  const code = [^\n]*\n", "  const LB = {}, FT = {};                       // TODO: labels, e.g. coil: S('lbl', 'the <b>coil</b>'), and foot notes, e.g. slow: S('foot', 'slowed down')\n")
-    sub("scenes/3d/lib/type.js", r"const E_ = [^\n]*\n.*?\n  \}\n  return \{ draw", "const E_ = (n) => en(n) - .015;\n    // TODO, e.g.  problem(0, T.q1, t, A.problem - .3, A.problem + 2);   reveal(T.x, t, a, b, 96, 262);   label(LB.coil, t, a, b, 540, 330);   foot(FT.slow, t, a, b);\n  }\n  return { draw")
+    # type.js: keep the caption engine and the title helpers, leave one title as an example, drop that Short's own
+    sub("scenes/3d/lib/type.js", r"  const T = \{ motor:[^\n]*\n", "  const T = { q1: Q(1, 'What is', 'the problem?') };                     // TODO: the film's titles: title([[text, px, colour], ...])\n")
+    sub("scenes/3d/lib/type.js", r"LB = \{ cooler:.*?\}, FT = \{[^\n]*\n", "LB = {}, FT = {};      // TODO: labels, e.g. { coil: S('coil') }, and foot notes, e.g. { slow: S('slowed down', 'foot') }\n")
+    sub("scenes/3d/lib/type.js", r"function draw\(t, s, \{ camera, lab \}\) \{.*?\n  \}\n", "function draw(t, s) {\n    if (LAYER !== 'titles') captions(t); if (LAYER === 'caps') return;\n    // TODO, e.g.  reveal(T.q1, t, A.problem - .3, A.problem + 2, 236);   label(LB.coil, t, a, b, 540, 330);   line(0, [x0, y0], [x1, y1], 1);\n  }\n")
     sub("tools/assemble.py", r"    (?:cuts = [^\n]*\n    )?drums = \[.*?\n    hush = \[.*?\n",
         '    drums = [(A["hook_end"], A["end"])]                    # TODO: where the beat plays\n    hush = []\n')
     sub("tools/assemble.py", r"    snap, cut = .*?\n    mus = music\.bed\(.*?\n",
@@ -213,7 +211,7 @@ def main():
     ex = re.sub(r"def regular\(.*?(?=def cues)", "", ex, flags=re.S)
     ex = ex.replace('        "breath": breath_cycles(A, tm["duration"]), "jog": jog(A),\n', "")
     ex = re.sub(r'        "facts": \{.*?\},\n', '        "facts": {},\n', ex, flags=re.S)
-    ex = re.sub(r"(def shots\(.*?\n    \"\"\".*?\"\"\"\n)    cut = \[.*?\]\]\n(?:    assert [^\n]*\n)?", r'\1    cut = [["hook", 0.0]]                # TODO: one [name, start] per shot, e.g. ["map", A["across"] - 0.3]\n',
+    ex = re.sub(r"(def shots\(.*?\n    \"\"\".*?\"\"\"\n)(?:    L = [^\n]*\n)?    cut = \[.*?\]\]\n(?:    assert [^\n]*\n)?", r'\1    cut = [["hook", 0.0]]                # TODO: one [name, start] per shot, e.g. ["map", A["across"] - 0.3]\n',
                 ex, flags=re.S)
     (dst / "tools" / "export.py").write_text(ex)
     # three.js: link the first installed copy
