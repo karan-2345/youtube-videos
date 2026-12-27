@@ -1,5 +1,9 @@
 # Ink sticker Short: handoff
 
+There are two finished versions of the same film: `renders/final/inksticker_short.mp4` (the first, untouched) and **`renders/final/inksticker_short_v2.mp4`**
+(the new look, 2026-12-27; its own cover, captions file and `upload_v2.md`). The code is version 2's; version 1's is in git before the commit "v2: colour,
+light, kinetic captions". Notes from here to "Version 2" describe version 1 where they speak of plaques, slate and the wording of titles.
+
 **Hook:** "Touch this blank sticker with a phone and a picture appears, and when the phone leaves, the picture stays, even though there's no
 battery inside." 72.53 s (4352 frames), 1080 x 1920, 60 fps, loops: the last shot and the hook are one take (`heroCam(u)`, `heroTap(u)`,
 u = t in the hook, u = t - D at the end).
@@ -55,3 +59,27 @@ hero (NO BATTERY / IT STAYS), thin (NO BATTERY INSIDE) ->
 The phone needs NFC and an app, and a real tag takes a few seconds. Field, electrons and code are slowed down; electrons only slosh, far less than
 drawn. Layers drawn thicker, particles bigger and far fewer. One chip stands for two. The polymer chains are one of several things that keep the
 ink in place. Sources were read through search summaries, since the pages couldn't be opened from the session.
+
+## Version 2: the new look
+The user liked the animation and the story but found the picture "too dull, monochromatic and lifeless", and disliked the red plaques and the red pill behind
+the spoken word. Script, voice, timing, shapes, particle runs and the sound's levels are the same.
+- **Every place has its colours** (`PALETTE`, `LIT`, `lightsFor`): green linoleum desk in low sun with a window's leaf shadow, terracotta pot and cup;
+  green circuit film with burnished copper under amber light; petrol-blue oil with a warm rim; apricot haze for the polymers; a sky-blue wall with a copper
+  toggle; a cafe in oak, tiles and copper. The sticker's own picture stays black and white, and so do the pigment particles.
+- **The hook:** the phone is already there in frame 0 with a colour butterfly (`tools/colour.py` paints it from the one-bit picture), the picture turns
+  black and white on the phone and grows on the sticker from 1.1 s. NO BATTERY is painted on the desk and lit by the scene.
+- **Energy** is amber light from the field's own clock (`wave`), on the copper it reaches; charges are + vermilion and − sky blue, shown on few balls and
+  only while the voice speaks of them.
+- **Lettering** is a layer of its own (`lib/type.js`, `overlay.css`, `config/captions.py`, `tools/typelayer.py`), Barlow, nothing behind it. The title of
+  each scene acts out its meaning: POWER goes dark, OPPOSITES / ATTRACT meet, WAKES UP lights with the chip. Seven old titles that said what the
+  voice says are gone.
+- `runtime.js` maps tones neutrally (`tone: 'neutral'`), so colours keep their hue; there is no grade over the film.
+- Sound: only three cues in the hook moved, to where the picture now appears.
+
+### Commands that changed
+`python3 -m tools.render_shots 4` (picture only) -> `python3 -m tools.typelayer` -> `python3 -m tools.assemble` -> `python3 -m tools.cover` -> `python3 tools/verify.py`;
+`python3 tools/refs.py <video> <dir>` and `python3 tools/compare.py` make the before-and-after sheets in `renders/final/v2_review`.
+A wording or timing change of a caption needs only the last four.
+
+### Measurements of version 2
+TODO
