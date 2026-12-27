@@ -39,3 +39,4 @@ renders/final/inksticker_short_v2_silent.mp4
 renders/*.log
 renders/v2_ref/
 renders/final/cover_v2_34_check.png
+renders/_*
