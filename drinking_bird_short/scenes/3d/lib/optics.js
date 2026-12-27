@@ -19,6 +19,7 @@ export function skin({ side = THREE.FrontSide, k = 1, edge = .55, tint = [.62, .
       vec3 R = reflect(-V, N); vec3 col = envAt(vW, R, .6) * F * uK; float s = max(dot(R, uKey), 0.); s *= s; s *= s; s *= s; s *= s; s *= s; s *= s; col += uKeyC * (s * s * s) * .9 * uK;
       float e = 1. - c; ${calm ? `col *= mix(${(1 - calm).toFixed(2)}, 1., smoothstep(.10, .45, e));` : ''} float rim = smoothstep(.62, .95, e) * (1. - .55 * smoothstep(.95, 1., e)); float a = clamp(rim * uEdge + F * .7, 0., .93); col += envAt(vW, normalize(mix(-V, -N, .55)), 3.) * uTint * rim * .30 * uK;
       ${tNoise ? `if (uFog > .001) { vec3 w3 = pow(abs(normalize(vN)), vec3(3.)); w3 /= w3.x + w3.y + w3.z; vec3 q = vW * .022 + vec3(0., uFogT, 0.); float n = textureLod(tNoise, q.yz, 3.).r * w3.x + textureLod(tNoise, q.xz, 3.).r * w3.y + textureLod(tNoise, q.xy, 3.).r * w3.z; float bd = textureLod(tNoise, q.xy * 9., 0.).b * w3.z + textureLod(tNoise, q.yz * 9., 0.).b * w3.x + textureLod(tNoise, q.xz * 9., 0.).b * w3.y; float f = uFog * (.30 + .62 * smoothstep(.25, .75, n) + .10 * (bd - .5)) * (.55 + .45 * smoothstep(24., 2., vW.y)) * .62; vec3 fc = mix(vec3(.34, .44, .45), envDir(N, 6.), .30) * 1.15; col = col * (1. - .4 * f) + fc * f; a = a + (1. - a) * f; }` : ''}
+      { float o = smoothstep(0., 4., c / max(fwidth(c), 1e-4)); col = mix(min(col, vec3(.35)) * .5, col, o); }      // the last pixels before the outline: a highlight thinner than a pixel breaks up into dots
       gl_FragColor = vec4(col, a) * uO; }` });
   return m;
 }

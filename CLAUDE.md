@@ -238,6 +238,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
   small ones: check that each is a cut or meant. Every glow, arrow and highlight has to rise from nothing over a few frames, and a wheel needs a run-up and a
   slow-down. Interpolate a slow-motion simulation between its steps, or it stutters.
+- `tools/pops.py` lists dozens of lines, mostly motion: make a strip of four frames round each one that isn't a cut. In `drinking_bird_short` that found an eye that switched on in one
+  frame; full-size crops found a hard `step()` in a blurred backdrop, and a rim highlight on glass thinner than a pixel that broke into dots (fade it by `c / fwidth(c)`, `skin()` in `optics.js`).
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
 
 ### Sound

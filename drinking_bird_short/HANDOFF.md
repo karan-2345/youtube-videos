@@ -23,6 +23,10 @@ hook -> explode (No motor. No battery.) -> ruby -> felt (Problem 1: how does the
   Dips, drips and pivot ticks come from `sim.json`. `tools/music.py`: F major waltz, 36 bars of 3/4 = the film's length exactly, reverb wrapped round the loop.
 - Cover: `python3 -m tools.cover` (`--type` redoes only the letters) -> `renders/final/short.png`, copied to `cover.png`.
 
+## Found and fixed on the finished film
+The first full render passed every automatic check, but looking at it closely showed three flaws, and nine shots were rendered again: the blurred reeds ended in a hard line at the
+vase's mouth (`room.js`), the bird's eye appeared in a single frame while the felt closed (`bird.cut`), and the neck's bright rim broke into dots (`skin()` in `optics.js`).
+
 To remake everything: `build.py facts|tts|export`, `tools/textures.py` (only if `assets/tex` is missing), `tools/simexport.mjs`, `tools.render_shots 4`, `tools.typelayer`, `tools.assemble`,
 `tools.cover`, `tools/verify.py`.
 
