@@ -1,0 +1,13 @@
+@font-face { font-family: 'Gelasio'; src: url('../../assets/fonts/Gelasio-Bold.ttf'); font-weight: 700; font-style: normal; }
+:root {
+  --bg: #1B1A18;
+  --ink: #FFF7EA;
+  --accent: #F0B68C;
+  --accent2: #F0B68C;
+  --pos: #F0B68C;
+  --neg: #FFF7EA;
+  --copper: #C78150;
+  --charcoal: #2A2A2B;
+  --ivory: #EDE4D3;
+  --limestone: #A8998A;
+}
