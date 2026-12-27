@@ -26,9 +26,13 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   in period dress and for crowds. The older hero head (`quiet_short/scenes/3d/lib/head.js`) only a few metres away.
   "Try to show the expression on face too": act each close-up on its words with `MOOD` mixes and skin folds (`lightbulb_short/scenes/3d/lib/hero.js`, `human.js`).
   **Never mix male and female faces**: a woman or girl must not get the man's face, stubble or moustache paint.
-- **Type and colour:** "no AI slop fonts and colour like Inter font and indigo and cyan... instead use Georgia bold":
-  Gelasio Bold (Georgia's metrics, free to bundle; `mediterranean_short/assets/fonts`). No indigo, cyan or yellow, and "don't use brown
-  too much": **white and red** where it fits (`nostril_short`: white type on crimson plaques). Water is deep natural blue, never turquoise.
+- **Colour:** worlds full of colour, material and light, never "dull, monochromatic and lifeless": each setting has its own natural palette inside
+  one film (forest green, warm ivory, copper, vermilion, petrol, sky blue: `PALETTE` in `inksticker_short/config/style.py`), done with materials and
+  lights, never a filter over the film. Nothing may be mostly black, white, grey and red. No indigo, cyan or yellow, no neon or rainbow, "don't use
+  brown too much". Water is deep natural blue, never turquoise.
+- **Type:** the words are motion graphics, a layer of their own (`inksticker_short/scenes/3d/lib/type.js`, `config/captions.py`): bold modern sans, Barlow
+  Semi Condensed ExtraBold (free; never Inter, Arial or Times). **No boxes, plaques or pills** behind captions or titles ("news graphics"): warm white, the
+  spoken word in an accent colour and 5-12 % larger, 2-5 words, two lines at most, no layout shift. Few titles, each moving as its meaning does.
 - **Reasoning:** the script explains why, step by step, and every step gets its own animated shot (about 25 shots in 70 s).
   Machines: "how it was built, solve one problem, then the next problem occurs"; no people if none are needed, and no formulas or
   derivations. Put "PROBLEM n" on screen over each new problem, so the structure reads without sound (`ram_short`).
@@ -86,7 +90,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 - Top text in y 240 to 700; captions in y 1330 to 1470; bottom labels ("SWAY EXAGGERATED") at y 1625 at most;
   keep numbers inside the 3:4 crop (y 240 to 1680).
-- Captions are burnt in only by `tools.assemble`, so stills never show them: draw the caption band onto review stills,
+- Older pipelines burn captions in only in `tools.assemble`, so their stills never show them (`inksticker_short`'s do): draw the caption band onto review stills,
   and clamp side labels by `el.offsetWidth` so none run off the frame.
 - Overlay widths: `title` (132 px) fits ~12 capitals, `mid` (100 px) ~16. Overlap the windows of two dark title plates.
 
@@ -107,15 +111,14 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
   on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change. A camera that starts to
   ride along on a turning wheel eases its **speed** in, not its angle, or it whips round (`same` in `magnetgear_short/scenes/3d/MagnetGear.js`).
-- Look at the **first and last frame of every shot** on one sheet (`tools/look.sh out.png $(python3 tools/mids.py .03 .97)`): a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there.
-  on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
-- Look at the **first and last frame of every shot** on one sheet: a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there. A cut between two nearly equal framings reads as a hiccup: make it one move.
+- Look at the **first and last frame of every shot** on one sheet (`tools/look.sh out.png $(python3 tools/mids.py .03 .97)`): a lid whose insides poked
+  through it, and a jump between two shots meant as one take, showed only there. A cut between two nearly equal framings reads as a hiccup: make it one move.
 - Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames). A camera that dives into a
   set must not pass through its walls: clip them with the same moving cut plane as the cutaway (`uCutZ`, `damascus_short`).
 - The loop: make the hook and the last shot one take. Run hero, camera (position **and lens**), water, clouds and any changing level on one clock,
   u = t in the hook and u = t - D in the last shot, after a hard cut that hides the switch (`jellyfish_short`, `ram_short`). `tools.scan`
   measures the seam against an ordinary step.
-- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop. To turn one body into another,
+- Never switch a big backdrop piece on or off with `.visible` mid-shot: fade it, and fade it back before the loop. The same goes for a light's shadow mask (`blendMap`, `inksticker_short`). To turn one body into another,
   dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`, `quiet_short`). A hero or a uniform shared between sets: reset
   pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
@@ -210,37 +213,27 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A spectral or grid flow solver that is fine for the calm part blows up when the flow breaks up: halve the step, drain the smallest eddies, and watch the peak vorticity.
 - Ray-marched dye: skip empty space in **whole steps** (or the jitter is lost and stacked slices show), and use `textureLod` inside branches (or dotted red contours appear).
   A soft cloud needs no supersampling: `SOFT` in `vortex_short/tools/render_shots.py`. A ring of fluid must have a smooth outline and see-through streaks, or it reads as fur.
-- Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice.
-- A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`, `props.js`).
 
 ### Rendering
 - Always review stills, then the preview video, before the full render, and **measure the cost of a frame in every shot first** (`node tools/capture.js
-  cost`, `prof()` in `inca_short`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. What helped: `post.jitter` +
-  `shadowOnce` at ss 1.25 with 2 blur samples (looks like ss 2 with 3), triangles in vertex-cache order (`tidy()`, `tools/walls.py`), sky drawn last,
-  and never computing what a cutaway hides (31 -> 5 s a frame in `vortex_short`).
+  cost`, `prof()` and `window.PROF` in `inca_short`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. What helped: `post.jitter` +
+  `shadowOnce` at ss 1.25 with 2 blur samples (looks like ss 2 with 3), triangles in vertex-cache order (`tidy()`, `tools/walls.py`), one mesh per stone
+  (unseen ones cost nothing), sky drawn last, and never computing what a cutaway hides (31 -> 5 s a frame in `vortex_short`).
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST`/`SOFT` list shots that need less supersampling.
+- Render the picture without its lettering (`type=none`) and the lettering as transparent layers (`tools/typelayer.py`, `inksticker_short`): a caption can then be
+  changed in minutes, not hours, and the film without captions comes free.
 - Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings).
+  Focus, light and set belong to the frame's own shot, never to the blur sample's, or the frame next to a cut is half blurred (`cur`, `inksticker_short`).
 - A big floor made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
 - A tiny bright glint or a swarm of small balls far out of focus turns into clusters of dots, like little flowers (one per blur tap): cap its brightness (`fish.js`, `props.js`) or
   keep the blur small (`electrons` in `inksticker_short`).
-- Generated geometry that looks thin or washed out may be inside out, so only its edges are drawn (`trace()`, `inksticker_short`). Metal also needs something dark under it.
-
-### Rendering
+- Generated geometry that looks thin or washed out may be inside out, so only its edges are drawn (`trace()`, `inksticker_short`). Metal also needs something dark under
+  it and its own dark environment with a few warm strips (`metal` in `inksticker_short/scenes/3d/lib/studio.js`), or copper turns pale pink.
 - A fast dive into a black-and-white pattern fails the flash check (47 % of the picture): aim it at a calm area and lower the contrast on the way in (`uSoft`, `inksticker_short`), and test it at ss 0.4 first.
-- When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
-  (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
-- Always review stills, then the preview video, before the full render. **Measure the cost of a frame in every shot first** (`node tools/capture.js
-  cost`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. `post.jitter` + `shadowOnce` at ss 1.25 with 2 blur
-  samples looks the same as ss 2 with 3.
-- `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST` lists shots that need less supersampling.
 - Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
   small ones: check that each is a cut or meant. Every glow, arrow and highlight has to rise from nothing over a few frames, and a wheel needs a run-up and a
   slow-down. Interpolate a slow-motion simulation between its steps, or it stutters.
-- Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`,
-  and the word captions go up to 118 px (`font_px`).
-  small ones: check that each is a cut or meant. Interpolate a slow-motion simulation between its steps, or it stutters.
-- Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`.
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
 
 ### Sound
@@ -258,7 +251,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
 | `vortex_short` | **a real vortex ring from solver to screen**: axisymmetric Navier-Stokes with a glass tube and piston (`tools/ring2d.py`), flow maps, threads, drifting specks and marked drops (`tools/ringmap.py`), dye outlines for perfect cross-sections (`tools/dyelines.py`), 3D breakup into turbulence (`tools/ring3d.py`), a ray-marched volume of dyed water that can be sliced by a sheet of light and turned back into 3D (`ring.js`), open deep-blue water with light shafts and streaking specks (`water.js`), glass tube, piston and clamp (`tube.js`), toroidal bubble seen from below (`bubble.js`), smoke ring, Mount Etna's crater from real relief with steam rings (`etna.js`), arrows, trails and lit drops of constant screen width (`marks.js`), `tools/st.sh` (a few stills side by side). Music: A major, a turning harp circle with celesta, cello and clarinet that loses its beat when the ring does. SFX: deep water, turning water, push, blade of light, rising bubble ring, puff |
-| `inksticker_short` | **a sticker built layer by layer** (`sticker.js`: adhesive, copper coil and chip on dark film, electrodes, ink, clear skin; opens, bends, turns clear along a scan line) with **e-paper that is written pixel by pixel** and shows its capsules up close (`EPAPER`), a modern phone with a live screen and a back that turns clear (`phone.js`), real magnetic field lines of a coil (Biot-Savart, `field.js`), ink capsules between electrodes with simulated pigment (`micro.js`, `tools/capsim.py`: swap, flip, drift), polymer chains that press particles together (`nano.js`), labelled tins, coffee beans, a big steel toggle switch (`shelf.js`), chip memory that fills bit by bit (`buildMemory`), 1-bit pictures and price labels (`tools/picture.py`), slate counter by a window with day, night and leaf shadow (`studio.js`). Music: E minor to G major, a low and a high piano note that take turns until both ring together. SFX: haptic tap, pixels turning over, field hum, electrons, code blips, oil, toggle switch |
+| `inksticker_short` | **a sticker built layer by layer** (`sticker.js`: adhesive, copper coil and chip on dark film, electrodes, ink, clear skin; opens, bends, turns clear along a scan line) with **e-paper that is written pixel by pixel** and shows its capsules up close (`EPAPER`), a modern phone with a live screen and a back that turns clear (`phone.js`), real magnetic field lines of a coil (Biot-Savart, `field.js`), ink capsules between electrodes with simulated pigment (`micro.js`, `tools/capsim.py`: swap, flip, drift), polymer chains that press particles together (`nano.js`), labelled tins, coffee beans, a big copper toggle switch (`shelf.js`), chip memory that fills bit by bit (`buildMemory`), 1-bit pictures and price labels (`tools/picture.py`), green linoleum desk in sunlight, dusk or night with a window's leaf shadow, cup and plant (`studio.js`), cafe shelf with wood, tins, copper scoop (`shelf.js`), **the caption and title system** (`type.js`, `overlay.css`, `config/captions.py`, `tools/typelayer.py`), colour versions of the one-bit pictures (`tools/colour.py`), before-and-after sheets (`tools/compare.py`). Music: E minor to G major, a low and a high piano note that take turns until both ring together. SFX: haptic tap, pixels turning over, field hum, electrons, code blips, oil, toggle switch |
 | `ram_short` | **a hydraulic ram that can be cut open anywhere** (`ram.js`, `tools/castings.py`: SDF castings with matching hatched sections), water that flows, spurts and carries pressure inside it (`flow.js`, `sim.js`: strokes by hand or a beat clock), pipes that open along any stretch (`pipe.js`), jets and drops of water (`streams.js`, `drops.js`), an alpine hillside in daylight with stream, weir, spruces, grass, chalets, water tank, snow and day-night (`world.js`; far peaks from real relief, `tools/range.py`), a Montgolfier balloon (`balloon.js`), old pipes on a kitchen wall (`house.js`). Music: G major alpine workshop (zither, plucked bass, short strings, horn) that gains a layer with every new part. SFX: ram beat, water hammer, pipe knock, rush in a pipe, brook, balloon burner |
 | `magnetgear_short` | **computed magnetic fields** (`tools/magnet.py`: 2D magnetostatics of a pair of wheels, a coupling, and a coaxial gear with or without its steel; torque, push on each magnet, flux in each piece; `field.js` draws live field lines with running pulses for any angle), magnet wheels, a rotor, rings of magnets that fly home one by one, 26 laminated steel pieces that light up with their flux, a housing that opens on hatched cut faces, brake jaws, flying arrows (`gears.js`), involute gears that glow, wear and take oil (`geo.js`: `toothRing`, `contacts`), brushed and turned steel with anisotropy, enamel magnets with pole letters (`metal.js`), dark studio (`studio.js`), one clock table for every angle (`clocks()` in `export.py`). Music: E major, two glass voices that never sound together, then eleven notes to two. SFX: hum from a wheel's own clock (`spin`), tooth clicks, grinding, oil, magnet snaps, attract, repel, slip, hop, brake |
 | `valve_short` | **real 2D fluid simulation of any channel** (`tools/lbm.py` lattice Boltzmann, `tools/flow.py`: one recorded sequence per shot with white dye, crimson dye for water a loop has turned back, and tracer particles), channel plans as distance fields (`tools/valve2d.py`), a milled steel block behind glass that shows the recording at depth (`valve.js`, ray-marched face, loops that can be cut one by one with `uCut`), stand, spout, jar, gauges, glass piston shaker with a crank, end mill with chips, flap valve that wears and is thrown out (`parts.js`), patent sheet that fills with water, phone whose back lifts off (`sets.js`), dim test hall in daylight (`studio.js`). Music: D major clockwork (harp runs that rise for forwards and trip over their echo for backwards, clarinet, marimba). SFX: milling, chips, flap slam, piston stroke, tangled water, pen, phone lid |
@@ -317,7 +310,7 @@ work. Say so in `facts.py` when a source was read only through search.
 |---|---|---|---|
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |
 | These two gears never touch, yet one is turning the other (magnetic gears, four problems and the ring of steel) | `magnetgear_short/` | 72.0 s | delivered 2026-12-26 |
-| This sticker has no battery, yet the picture stays (battery-free E-ink sticker, three problems: power, picture, memory) | `inksticker_short/` | 72.5 s | delivered 2026-12-26 |
+| This sticker has no battery, yet the picture stays (battery-free E-ink sticker, three problems: power, picture, memory) | `inksticker_short/` | 72.5 s | delivered 2026-12-26; new look as `inksticker_short_v2.mp4` 2026-12-27 |
 | Tesla invented a valve with no moving parts (the Tesla valve, five problems and five fixes) | `valve_short/` | 69.3 s | delivered 2026-12-26 |
 | In 1990, a pilot was sucked halfway out of his cockpit window, and he lived (British Airways Flight 5390) | `windscreen_short/` | 71.9 s | delivered 2026-12-25 |
 | This pump pushes water up a mountain with no motor, no fuel and no electricity (the hydraulic ram pump, six problems and six fixes) | `ram_short/` | 72.4 s | delivered 2026-12-25 |

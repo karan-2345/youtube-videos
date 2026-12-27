@@ -1,12 +1,12 @@
 """
-tools/assemble.py -- the final Short: rendered picture + voice + SFX + music + captions, mastered.
+tools/assemble.py -- the final Short, version 2: rendered picture + lettering + voice + SFX + music, mastered.
 
-Writes renders/final/
-  inksticker_short.mp4          captions burned in (word captions, the spoken word edged in crimson)
-  inksticker_short_clean.mp4    no captions
-  inksticker_short_silent.mp4   no audio
-  captions/inksticker_short.srt sentence cards for the upload
-  stems/voice.wav, sfx.wav, music.wav, master.wav (48 kHz 24-bit, sample-aligned with the video)
+Writes renders/final/ (the first version, inksticker_short*.mp4 with its captions and stems, is never touched)
+  inksticker_short_v2.mp4          captions and titles laid over the picture (renders/type, made by tools/typelayer.py)
+  inksticker_short_v2_clean.mp4    titles, no captions
+  inksticker_short_v2_silent.mp4   no captions, no audio
+  captions/inksticker_short_v2.srt sentence cards for the upload
+  stems_v2/voice.wav, sfx.wav, music.wav, master.wav (48 kHz 24-bit, sample-aligned with the video)
 """
 
 from __future__ import annotations
@@ -30,7 +30,9 @@ from tools import music, sfx  # noqa: E402
 from tools.export import spoken  # noqa: E402
 
 FINAL = ROOT / "renders" / "final"
-NAME = "inksticker_short"
+NAME = "inksticker_short_v2"
+STEMS = FINAL / "stems_v2"
+TYPE = ROOT / "renders" / "type"
 SR = style.AUDIO["sample_rate"]
 
 
@@ -43,41 +45,7 @@ def _ts(t, sep=","):
     return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
 
 
-def _ass_ts(t):
-    cs = int(round(t * 100))
-    h, cs = divmod(cs, 360_000)
-    m, cs = divmod(cs, 6000)
-    s, cs = divmod(cs, 100)
-    return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
-
-
-def _ass_color(hex_rgb, alpha=1.0):
-    h = hex_rgb.lstrip("#")
-    return f"&H{round((1 - alpha) * 255):02X}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
-
-
-def words(timing: dict) -> list[dict]:
-    """Every spoken word with its time (tools/align.py: phoneme share, commas pinned to the pauses in the audio)."""
-    return [{"w": w, "start": t0, "end": t1}
-            for beat in timing["beats"].values() for sen in beat["sentences"] for w, t0, t1 in sen["words"]]
-
-
-def _groups(ws, max_words=3, max_chars=17):
-    out, cur = [], []
-    for w in ws:
-        if cur and (len(cur) == max_words or sum(len(x["w"]) + 1 for x in cur) + len(w["w"]) > max_chars):
-            out.append(cur)
-            cur = []
-        cur.append(w)
-        if w["w"].endswith((".", ",", "?", ";", ":", "!")):
-            out.append(cur)
-            cur = []
-    if cur:
-        out.append(cur)
-    return out
-
-
-def write_captions(timing: dict) -> tuple[Path, Path]:
+def write_captions(timing: dict) -> Path:
     caps = FINAL / "captions"
     caps.mkdir(parents=True, exist_ok=True)
     # SRT: sentence cards of up to 2 x 42 characters, timed by spoken share
@@ -104,40 +72,9 @@ def write_captions(timing: dict) -> tuple[Path, Path]:
     srt_path = caps / f"{NAME}.srt"
     srt_path.write_text("\n".join(srt), encoding="utf-8")
 
-    # every word stays white; the spoken one gets a wide crimson edge (red letters would vanish in this film's red)
-    edge, back, ink = _ass_color("#B8101F"), _ass_color(style.PALETTE["bg"]), _ass_color(style.PALETTE["ink"])
-    y = sum(style.CAPTION_Y) // 2
-    ev = []
-    gs = _groups(words(timing))
-    for gi, g in enumerate(gs):
-        g_end = g[-1]["end"] + 0.25
-        if gi + 1 < len(gs) and gs[gi + 1][0]["start"] - g[-1]["end"] < 0.6:
-            g_end = gs[gi + 1][0]["start"]
-        for wi, w in enumerate(g):
-            t1 = g[wi + 1]["start"] if wi + 1 < len(g) else g_end
-            parts = [("{\\3c" + edge + "&\\bord11}" + x["w"] + "{\\3c" + back + "&\\bord7}") if j == wi else x["w"] for j, x in enumerate(g)]
-            pop = "{\\fscx86\\fscy86\\t(0,90,\\fscx100\\fscy100)}" if wi == 0 else ""
-            ev.append(f"Dialogue: 0,{_ass_ts(w['start'])},{_ass_ts(t1)},Cap,,0,0,0,,{{\\pos(540,{y})}}{pop}" + " ".join(parts))
-    ass = f"""[Script Info]
-ScriptType: v4.00+
-PlayResX: {style.WIDTH}
-PlayResY: {style.HEIGHT}
-WrapStyle: 2
-ScaledBorderAndShadow: yes
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{style.FONT_CAPTIONS},{style.CAPTION['font_px']},{ink},&H00FFFFFF,{_ass_color(style.PALETTE['bg'])},&H80000000,0,0,0,0,100,100,0.5,0,1,7,3,5,40,40,0,1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-""" + "\n".join(ev) + "\n"
-    ass_path = FINAL / f"{NAME}.ass"
-    ass_path.write_text(ass, encoding="utf-8")
-    return srt_path, ass_path
+    return srt_path
 
 
-# ---------------------------------------------------------------- audio
 def lufs(x: np.ndarray, path: Path) -> float:
     sf.write(path, x, SR, subtype="FLOAT")
     out = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
@@ -164,7 +101,7 @@ def duck(music_st: np.ndarray, voice: np.ndarray, depth_db=6.0, attack=0.04, rel
 
 
 def mix(timing: dict) -> tuple[Path, dict]:
-    stems = FINAL / "stems"
+    stems = STEMS
     stems.mkdir(parents=True, exist_ok=True)
     total = timing["frames"] / style.FPS
     n = int(round(total * SR))
@@ -239,9 +176,9 @@ def assemble() -> dict:
     timing = json.loads((ROOT / "renders/cache/timings.json").read_text())
     video = ROOT / "renders" / "scene.mp4"
     FINAL.mkdir(parents=True, exist_ok=True)
-    srt, ass = write_captions(timing)
+    srt = write_captions(timing)
     pre, levels = mix(timing)
-    mst_path = FINAL / "stems" / "master.wav"
+    mst_path = STEMS / "master.wav"
     mst = master(pre, mst_path)
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
@@ -254,20 +191,25 @@ def assemble() -> dict:
     outs = {}
     # finals are committed, and GitHub refuses files over 100 MB: crf 18 if that fits in 95 MB, else two passes at the
     # bitrate that gives 92 MB (snow and grain: this Short is 200 MB at crf 18). TWO_PASS=1 skips the crf try.
-    for suffix, vf in (("", f"subtitles={ass.relative_to(ROOT).as_posix()}:fontsdir=assets/fonts,{tag}"), ("_clean", tag)):
+    # the lettering is straight (not premultiplied) RGB with alpha: taken to BT.709 by name, blended at full colour resolution, then subsampled once
+    letters = lambda k: f"[{k}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p"
+    base, end = "[0:v]scale=in_range=tv:out_range=tv,format=yuv444p", f"format=yuv420p,{tag}[v]"
+    both = f"{base}[p];{letters(2)}[t];{letters(3)}[c];[p][t]overlay=format=yuv444[q];[q][c]overlay=format=yuv444,{end}"
+    one = f"{base}[p];{letters(2)}[t];[p][t]overlay=format=yuv444,{end}"
+    for suffix, vf, extra in (("", both, ["titles", "caps"]), ("_clean", one, ["titles"])):
         out = FINAL / f"{NAME}{suffix}.mp4"
         tmp = ROOT / "renders" / f"_enc{suffix}.mp4"          # finished files only ever appear in renders/final
-        ff = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), "-vf", vf, "-t", f"{total:.4f}"]
-        maps, mb, how = ["-map", "0:v", "-map", "1:a"], 1e9, "crf 18"
+        ff = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), *[a for x in extra for a in ("-i", str(TYPE / f"{x}.mov"))], "-filter_complex", vf, "-t", f"{total:.4f}"]
+        maps, mb, how = ["-map", "[v]", "-map", "1:a"], 1e9, "crf 18"
         if not os.environ.get("TWO_PASS"):
             subprocess.run([*ff, *maps, *enc("-crf", "18"), *aud, "-fs", "95M", str(tmp)], check=True, cwd=ROOT)
             mb = tmp.stat().st_size / 1e6
         if mb > 94:                                           # -fs stopped it: too big
-            log, how = str(ROOT / "renders" / "_2pass"), "two passes"
+            log, how = str(ROOT / "renders" / f"_2pass{suffix}"), "two passes"
             rate = enc("-b:v", f"{int(92e6 * 8 / total - 262_000)}", "-passlogfile", log)
-            subprocess.run([*ff, "-map", "0:v", *rate, "-pass", "1", "-an", "-f", "null", "-"], check=True, cwd=ROOT)
+            subprocess.run([*ff, "-map", "[v]", *rate, "-pass", "1", "-an", "-f", "null", "-"], check=True, cwd=ROOT)
             subprocess.run([*ff, *maps, *rate, "-pass", "2", *aud, str(tmp)], check=True, cwd=ROOT)
-            for f in (ROOT / "renders").glob("_2pass*"):
+            for f in (ROOT / "renders").glob(f"_2pass{suffix}-*"):
                 f.unlink()
         tmp.replace(out)
         print(f"    {out.name}: {how}, {out.stat().st_size / 1e6:.1f} MB", flush=True)

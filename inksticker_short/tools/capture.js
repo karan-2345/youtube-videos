@@ -3,6 +3,7 @@
 //   node tools/capture.js stills 0 3.5 20          PNG stills -> renders/stills/
 //   node tools/capture.js render --workers 3        full render -> renders/scene.mp4
 //   node tools/capture.js range f0 f1 out.mp4       (one worker)
+//   node tools/capture.js type f0 f1 out.mov        the lettering alone, with its transparency (Q=type=only&layer=caps|titles)
 //   node tools/capture.js cost [t ...]              seconds a frame in every shot, four browsers at once, and the whole render's time
 //
 // Each frame: window.setTime(frame / fps) -> CDP screenshot (PNG) -> ffmpeg stdin (x264 CRF 12, BT.709).
@@ -16,7 +17,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SCENE = JSON.parse(fs.readFileSync(path.join(ROOT, 'renders/cache/scene.json'), 'utf8'));
 const FPS = SCENE.fps, FRAMES = SCENE.frames;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
-  '.ttf': 'font/ttf', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.exr': 'application/octet-stream' };
+  '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.exr': 'application/octet-stream' };
 
 function serve() {
   return new Promise((res) => {
@@ -94,6 +95,14 @@ async function range(f0, f1, out) {
   await browser.close(); srv.close();
 }
 
+async function type(f0, f1, out) {
+  const { srv, browser, page, cdp } = await open(); await page.evaluate('document.fonts.ready');
+  await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-f', 'image2pipe', '-i', '-', '-c:v', 'qtrle', '-pix_fmt', 'argb', '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let f = f0; f < f1; f++) { await page.evaluate(`window.setTime(${f / FPS})`); const png = await shot(cdp); if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once('drain', r)); }
+  ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await browser.close(); srv.close();
+}
+
 async function render(workers, f0 = 0, f1 = FRAMES) {
   const segDir = path.join(ROOT, 'renders/frames');
   fs.mkdirSync(segDir, { recursive: true });
@@ -159,6 +168,7 @@ async function render(workers, f0 = 0, f1 = FRAMES) {
     console.log(JSON.stringify(await page.evaluate(a[1]), null, 1));
     await browser.close(); srv.close();
   }
+  else if (cmd === 'type') await type(Number(a[0]), Number(a[1]), a[2]);
   else if (cmd === 'range') await range(Number(a[0]), Number(a[1]), a[2]);
   else if (cmd === 'render') {
     const w = a.includes('--workers') ? Number(a[a.indexOf('--workers') + 1]) : 3;

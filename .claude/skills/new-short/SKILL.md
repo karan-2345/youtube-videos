@@ -40,6 +40,8 @@ line or two as each stage finishes; send files only when they're final.
 
 ## 3. Anchors and the scene
 
+- In `config/captions.py`, set the script in short groups (2-5 words, two lines at most) and mark the words that matter and how they move; titles and labels go in
+  `scenes/3d/lib/type.js`. No boxes behind any of it.
 - In `tools/export.py`, list `ANCHORS` (name, beat, phrase) for every word a visual or a sound must hit, and the
   shots in `shots()`. `python3 build.py export`.
 - Plan the film as one joined-up story: each shot flows into the next by a camera move or a clean hard cut
@@ -65,8 +67,8 @@ line or two as each stage finishes; send files only when they're final.
 
 ## 5. Render, finish, check
 
-- `nohup bash tools/render.sh 24 4 > renders/render.log 2>&1 &` (a queue of short chunks, balanced by itself), then watch with a background
-  `until` loop; plan about 2 h.
+- `nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &` (the picture without lettering, shot by shot), then watch with a background
+  `until` loop; plan about 2 h. Then `python3 -m tools.typelayer` (captions and titles as transparent layers, a few minutes).
 - `python3 -m tools.assemble` and `python3 -m tools.cover` (cover = the hook frame with a two-word title).
 - Check: ffprobe frame count and duration; ebur128 says -14 LUFS and true peak below -1 dBTP; SRT text equals the
   script; the exact last frame vs the first frame (a few levels); each final under 95 MB; contact sheets of about 60
