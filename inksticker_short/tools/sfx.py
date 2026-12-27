@@ -1578,7 +1578,7 @@ def cue_sheet() -> list:
 
     # ---- the hook (its approach starts in the last shot: the film loops): phone in, touch, ink, phone out, and it stays
     add(D - 0.95, "whoosh", -7, 1, dur=2.5, lo=150, hi=1500)
-    add(1.60, "haptic", -3, 1); add(1.60, "clunk", -19, 1); add(1.68, "inkwave", -1, 1, dur=2.0); add(1.72, "shimmer", -17, 1, dur=1.9)
+    add(1.02, "haptic", -3, 1); add(1.02, "clunk", -19, 1); add(1.10, "inkwave", -1, 1, dur=2.0); add(1.14, "shimmer", -17, 1, dur=1.9)
     add(A["appears"] - 0.04, "chime", -13, 1, f0=987.77)
     add(3.42, "whoosh", -6, 2, dur=1.5, lo=170, hi=1900)
     add(A["stays"] - 0.10, "thud", -8, 1); add(A["stays"] - 0.10, "tone", -14, 1, f=246.94, dur=0.7)

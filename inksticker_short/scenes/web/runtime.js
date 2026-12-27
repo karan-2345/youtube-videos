@@ -207,13 +207,16 @@ function makePost(renderer, cfg) {
     uniforms: {
       src: { value: acc.texture }, texel: { value: new THREE.Vector2(1 / w, 1 / h) }, seed: { value: 0 },
       grain: { value: cfg.grain ?? 0.035 }, vignette: { value: cfg.vignette ?? 0.22 }, exposure: { value: cfg.exposure ?? 1.0 },
-      fade: { value: 0 }, fadeColor: { value: new THREE.Color(cfg.bg ?? 0x0b110f) }, mono: { value: 0 }, sepia: { value: 0 }, umber: { value: 0 },
+      fade: { value: 0 }, fadeColor: { value: new THREE.Color(cfg.bg ?? 0x0b110f) }, mono: { value: 0 }, sepia: { value: 0 }, umber: { value: 0 }, neutral: { value: cfg.tone === 'neutral' ? 1 : 0 }, contrast: { value: cfg.contrast ?? .22 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
-      uniform sampler2D src, bloomTex; uniform vec2 texel; uniform float seed, grain, vignette, exposure, fade, mono, sepia, umber, bloomAmt; uniform vec3 fadeColor;
+      uniform sampler2D src, bloomTex; uniform vec2 texel; uniform float seed, grain, vignette, exposure, fade, mono, sepia, umber, bloomAmt, neutral, contrast; uniform vec3 fadeColor;
       varying vec2 vUv;
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0., 1.); }
+      // Khronos PBR Neutral: keeps a material's own colour up to 0.76, and lets only what is brighter roll off towards white
+      vec3 pbrNeutral(vec3 c){ float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o * .75; float p = max(c.r, max(c.g, c.b)); const float S = .70; if (p < S) return max(c, 0.);
+        float d = 1. - S, np = 1. - d * d / (p + d - S); c *= np / p; return max(mix(c, vec3(np), 1. - 1. / (.15 * (p - np) + 1.)), 0.); }
       vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1./2.4))-0.055, step(0.0031308, c)); }
       float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
       void main(){
@@ -221,14 +224,14 @@ function makePost(renderer, cfg) {
         vec3 c = 0.25*(texture2D(src, vUv+texel*vec2(-.5,-.5)).rgb + texture2D(src, vUv+texel*vec2(.5,-.5)).rgb
                      + texture2D(src, vUv+texel*vec2(-.5,.5)).rgb + texture2D(src, vUv+texel*vec2(.5,.5)).rgb);
         c += texture2D(bloomTex, vUv).rgb * bloomAmt;
-        c = aces(c * exposure);
+        c = neutral > .5 ? pbrNeutral(c * exposure) : aces(c * exposure);
         // umber: pulls yellow towards brown and ivory (warm light on pale stone otherwise turns mustard)
         { float yl = max(0., min(c.r, c.g) - c.b) * umber; c.b += .22 * yl; c.g -= .015 * yl; }
         float l = dot(c, vec3(.2126,.7152,.0722)); c = mix(c, vec3(l), mono);
         // an archive-film grade (the long video's sepia): warm highlights, brown shadows, lifted blacks
         vec3 sep = vec3(l) * vec3(1.1, 0.97, 0.78) + vec3(0.025, 0.017, 0.008) * (1. - l); c = mix(c, sep, sepia);
         vec2 q = vUv - .5; c *= 1. - vignette * dot(q, q) * 2.2;
-        c = toSRGB(c);
+        c = toSRGB(c); if (neutral > .5) { vec3 k = clamp(c, 0., 1.); c = mix(c, k * k * (3. - 2. * k), contrast); }
         c += (hash(vUv * vec2(1080., 1920.)) - .5) * grain;
         c = mix(c, fadeColor, fade);
         gl_FragColor = vec4(c, 1.);
@@ -358,11 +361,15 @@ export async function boot() {
   const sc = await mod.setup(ctx);
   await document.fonts.ready;
   window.sceneDuration = data.duration;
-  const post = sc.post ? makePost(renderer, sc.post) : null;
+  // ?type=only: the overlay alone on a transparent page (tools/typelayer.py); ?type=none: the picture alone; without it, both (stills)
+  const type = new URLSearchParams(location.search).get('type'); if (type === 'none') document.getElementById('overlay').style.display = 'none';
+  if (type === 'only') { document.getElementById('gl').style.display = 'none'; document.documentElement.style.background = document.body.style.background = 'transparent'; }
+  const post = sc.post && type !== 'only' ? makePost(renderer, sc.post) : null;
   // window.PROF = [] before setTime: the time each stage takes, in ms (waits for the GPU after every stage)
   const gl0 = renderer.getContext(), px0 = new Uint8Array(4); let tp = 0;
   const lap = (name) => { if (!window.PROF) return; renderer.setRenderTarget(null); gl0.readPixels(0, 0, 1, 1, gl0.RGBA, gl0.UNSIGNED_BYTE, px0); const n = performance.now(); if (name) window.PROF.push([name, Math.round(n - tp)]); tp = n; };
   window.setTime = async (t) => {
+    if (type === 'only') { await sc.update(t, { frameT: t, typeOnly: true }); return true; }
     if (!post) {
       await sc.update(t);            // a scene may return a promise (e.g. archive film frames decoding)
       renderer.render(sc.scene, sc.camera);

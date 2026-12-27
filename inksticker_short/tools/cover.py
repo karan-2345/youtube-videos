@@ -1,49 +1,31 @@
 """
-tools/cover.py -- the Reels / Shorts cover: a frame of the rendered scene with a two-line title in Gelasio Bold,
-everything inside the middle 3:4 (Instagram's grid crop). -> renders/final/cover.png (+ cover_34_check.png)
+tools/cover.py -- the Reels / Shorts cover: the hook's own frame, whose title is painted on the desk (nothing is laid over it), at full
+quality and with everything that matters inside the middle 3:4 (Instagram's grid crop). -> renders/final/cover_v2.png (+ cover_v2_34_check.png)
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 2.95                       # the hook: the picture is coming up over the phone
-LINES = ["NO BATTERY"]
+T_FRAME = 3.30                       # the whole picture is there, half of it still behind the phone that sent it
 
 
 def build() -> Path:
-    out = ROOT / "renders" / "final" / "cover.png"
-    frame = ROOT / "renders" / "stills" / f"t{T_FRAME:06.2f}.png"
-    frame.parent.mkdir(parents=True, exist_ok=True)
-    import os
+    out = ROOT / "renders" / "final" / "cover_v2.png"
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
-                   env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
-    im = Image.open(frame).convert("RGB")
-    font_path = ROOT / "assets" / "fonts" / "Gelasio-Bold.ttf"
-    y = 262
-    for text in LINES:                   # white on a crimson plaque, as in the film
-        f = ImageFont.truetype(str(font_path), 134)
-        x0, y0, x1, y1 = f.getbbox(text)
-        w, h = x1 - x0 + 84, y1 - y0 + 62
-        X = (1080 - w) // 2
-        shadow = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).rectangle((X, y + 12, X + w, y + h + 12), fill=(10, 0, 2, 170))
-        shadow = shadow.filter(ImageFilter.GaussianBlur(20))
-        im.paste(shadow, (0, 0), shadow)
-        d = ImageDraw.Draw(im)
-        d.rectangle((X, y, X + w, y + h), fill=style.PALETTE["plate"])
-        d.text((X + 42 - x0, y + 31 - y0), text, font=f, fill=style.PALETTE["ink"])
-        y += h + 14
+                   env={**os.environ, "Q": "cover=1&ss=2&type=none", "PFX": "cover"}, stdout=subprocess.DEVNULL)
+    im = Image.open(ROOT / "renders" / "stills" / f"cover{T_FRAME:06.2f}.png").convert("RGB")
     im.save(out)
-    im.crop((0, style.SAFE_34_Y[0], 1080, style.SAFE_34_Y[1])).resize((540, 720)).save(out.with_name("cover_34_check.png"))
+    im.crop((0, style.SAFE_34_Y[0], 1080, style.SAFE_34_Y[1])).resize((540, 720)).save(out.with_name("cover_v2_34_check.png"))
     return out
 
 

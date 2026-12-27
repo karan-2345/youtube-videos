@@ -1,9 +1,10 @@
 """
 config/style.py -- the visual, voice and audio contract for the ink sticker Short (the battery-free e-paper sticker).
 
-Look: a paper-white sticker on dark slate in daylight, copper and silicon in the dark, black and white pigment in clear oil under
-glassy light. Crimson is energy and everything on screen that explains (fields, charges, plaques). No neon, no indigo, no cyan, no
-yellow. Type is Gelasio Bold (metric-compatible with Georgia Bold): white on crimson plaques.
+Look (v2): a world in colour round a black and white display. Forest-green desk in low sun, green circuit film and burnished copper under
+amber light, black and white pigment in a petrol-blue oil with a warm rim, polymer chains in an apricot haze, a light switch on a sky-blue wall,
+a cafe of oak, tiles and copper lamps. Vermilion is positive charge, sky blue is negative charge, amber is energy. No neon, no indigo, no
+cyan. Type is Barlow (Condensed for titles, Semi Condensed for captions), warm ivory, with nothing behind it.
 """
 
 from __future__ import annotations
@@ -18,18 +19,20 @@ WIDTH, HEIGHT, FPS = 1080, 1920, 60
 SCENE = "Sticker"                    # one continuous 3D scene
 
 PALETTE = {
-    "bg":          "#0B1410",
-    "ink":         "#FFFFFF",    # white: every title
-    "ink_dim":     "#F6E6E3",    # labels
-    "ink_faint":   "#C9A5A1",
-    "accent":      "#D5121E",    # red: the spoken word, plates
-    "plate":       "#A80D18",    # crimson: the plates behind small labels
-    "deep":        "#3D0409",    # the darkest red: outlines and shadows of the type
+    "bg":          "#0C1A18",
+    "ink":         "#FFF6E8",    # warm ivory: titles and captions
+    "accent":      "#FF8A4C",    # the spoken word: vermilion, light enough to read on green, petrol and graphite
+    "accent2":     "#BFE0F2",    # the spoken word where the picture itself is orange: a pale sky blue
+    "pos":         "#FF6A3D",    # positive charge
+    "neg":         "#8CC4E8",    # negative charge
+    "forest":      "#193D38", "ivory": "#EDE7DA", "copper": "#C78150", "graphite": "#202727", "vermilion": "#D65332", "sky": "#7399B5", "cream": "#F5EBDD",
 }
 
-FONT_SANS = "Gelasio"          # a bold Georgia-style serif (Gelasio is metric-compatible with Georgia, OFL)
-FONT_CAPTIONS = "Gelasio"
-FONT_FILES = {FONT_SANS: ["Gelasio-Bold.ttf"]}
+FONT_SANS = "Barlow Condensed"           # titles (OFL)
+FONT_CAPTIONS = "Barlow Semi Condensed"
+FONT_FILES = {("Barlow Condensed", 800): "BarlowCondensed_800ExtraBold.ttf", ("Barlow Condensed", 600): "BarlowCondensed_600SemiBold.ttf",
+              ("Barlow Semi Condensed", 800): "BarlowSemiCondensed_800ExtraBold.ttf", ("Barlow Semi Condensed", 600): "BarlowSemiCondensed_600SemiBold.ttf",
+              ("Gelasio", 700): "Gelasio-Bold.ttf"}     # Gelasio: only the e-paper labels
 
 SAFE_34_Y = (240, 1680)          # Instagram grid crop: every number and caption stays inside
 CAPTION_Y = (1330, 1470)         # word captions band
@@ -51,8 +54,7 @@ AUDIO = {"sample_rate": 48_000, "target_lufs": -14.0, "true_peak_db": -1.0}
 
 
 def export_web(out_dir: Path = ROOT / "scenes" / "web") -> None:
-    css = [f"@font-face {{ font-family: 'Gelasio'; src: url('../../assets/fonts/{FONT_FILES[FONT_SANS][0]}'); "
-           f"font-weight: 100 900; font-style: normal; }}", ":root {"]
+    css = [f"@font-face {{ font-family: '{fam}'; src: url('../../assets/fonts/{f}'); font-weight: {w}; font-style: normal; }}" for (fam, w), f in FONT_FILES.items()] + [":root {"]
     css += [f"  --{k.replace('_', '-')}: {v};" for k, v in PALETTE.items()]
     css += ["}"]
     (out_dir / "style.css").write_text("\n".join(css) + "\n")

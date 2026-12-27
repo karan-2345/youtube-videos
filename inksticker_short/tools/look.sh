@@ -1,7 +1,7 @@
 #!/bin/bash
 # tools/look.sh -- stills at the given times, in 4 processes, laid out on one sheet with the caption band drawn on:
 #   Q="ss=1&samples=1" bash tools/look.sh out.png 0.5 2.3 ...
-cd "$(dirname "$0")/.."; out=$1; shift; n=${N:-4}; for ((i = 0; i < n; i++)); do ts=(); k=0; for t in "$@"; do [ $((k % n)) -eq $i ] && ts+=("$t"); k=$((k+1)); done
+cd "$(dirname "$0")/.."; for f in scenes/3d/*.js scenes/3d/lib/*.js scenes/web/runtime.js; do node --input-type=module --check < "$f" || { echo "syntax: $f"; exit 1; }; done; out=$1; shift; n=${N:-4}; for ((i = 0; i < n; i++)); do ts=(); k=0; for t in "$@"; do [ $((k % n)) -eq $i ] && ts+=("$t"); k=$((k+1)); done
 [ ${#ts[@]} -gt 0 ] && (node tools/capture.js stills "${ts[@]}" 2>&1 | grep -v -E "renderer:|renders/stills") & done; wait
 python3 - "$out" "$@" <<'PY'
 import sys, os; from PIL import Image, ImageDraw

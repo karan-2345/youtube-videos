@@ -43,7 +43,7 @@ def one(p) -> None:
     if f.exists() and f.stat().st_size:
         return
     t0, tmp = time.time(), FR / f"tmp_{name}_{j}.mp4"
-    env = {**os.environ, "Q": f"ss={1.6 if name in FINE else 1.25}"}
+    env = {**os.environ, "Q": f"ss={1.6 if name in FINE else 1.25}&type=none"}      # the lettering is a layer of its own (tools/typelayer.py)
     with open(FR / f"{name}_{j}.log", "w") as log:
         r = subprocess.run(["node", "tools/capture.js", "range", str(a), str(b), str(tmp)], cwd=ROOT, env=env, stdout=log, stderr=log)
     if r.returncode:

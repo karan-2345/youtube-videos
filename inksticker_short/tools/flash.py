@@ -29,6 +29,8 @@ cuts = json.load(open("renders/cache/scene.json"))["shots"]["cuts"]
 worst = 0
 for (n, t), e in zip(cuts, [t for _, t in cuts[1:]] + [len(P) / 60]):
     s = share[int(t * 60):int(e * 60)]
+    if not len(s):                       # a clip of the film, not all of it
+        continue
     worst = max(worst, s.max())
     if s.max() > 0:
         print(f"  {n:10s} {100 * s.max():3.0f} % of the picture, in the second from {t + s.argmax() / 60:.2f} s")
