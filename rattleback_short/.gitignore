@@ -31,3 +31,4 @@ renders/q*.png
 renders/asm.log
 renders/type/
 renders/type.log
+renders/_*
