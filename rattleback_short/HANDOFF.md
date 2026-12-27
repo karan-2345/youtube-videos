@@ -25,6 +25,9 @@ Order: facts, tts, export, `tools/rattle.py runs`, `tools.render_shots 4`, `tool
   in at most 6; energy never rises. With an untwisted base it doesn't reverse; the mirror image reverses from the opposite spin.
 - Stop at 1.82 s, 61 % of the starting energy is then rocking; the new spin holds at most 38 %. The bead (9 g, 11 cm) gives 1.8 rad/s.
 
+- Finished files: `tools/verify.py` ALL OK (2403 frames, -14.0 LUFS, true peak -3.9 dBTP, 27 MB); flash check 2 % at worst (limit 25 %); loop seam 0.62 against an ordinary step of 2.62.
+  `pops.py` lists the window glint crossing the polished top as it rocks (hook, still) and the bead tap: all meant.
+
 ## Decisions
 - The narration never says energy or angular momentum of the stone alone is kept. Friction and the table's push are what turn it round.
 - "Only when spun in one direction" is true for this stone and most others; the weak second reversal of some is in `upload.md`, not in the film.
