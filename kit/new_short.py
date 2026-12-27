@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.py", "tools/tts.py", "tools/align.py",
-          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/music.py", "tools/sfx.py",
+          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/mids.py", "tools/verify.py", "tools/music.py", "tools/sfx.py",
           "tools/director.py", "tools/shots.sh", "tools/errs.sh", "tools/mixcheck.py", "tools/flash.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
@@ -34,6 +34,9 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   capture.js   ram_short          prints shader errors after every stills run; `cost`: seconds a frame in every shot, before the full render; serves .webp too, on top of STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
 #   quickview.py inksticker_short   (ram_short's; makes its own folder) a fast whole-film preview in 4 processes; framesheet.py lays its frames out while it still renders;
 #                                   look.sh: stills at any times in 4 processes on one sheet with the caption band; look.py: stills side by side
+#   look.sh, mids.py  magnetgear_short  neighbouring times share a worker (half the time), a time limit instead of a hang, failures reported;
+#                                   mids.py prints times inside every shot for it
+#   verify.py    magnetgear_short   one check of the finished files (frames, loudness, captions, loop, sizes)
 #   overlay.css  nostril_short      Gelasio Bold only (no Inter, no Archivo), with the crimson title plaque (.plq)
 #   tts.py, director.py  valve_short (from lightbulb_short)  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
 #   render_shots.py  valve_short (from lightbulb_short)  the full render shot by shot (redo / skip / only a shot): ss 1.25 with jitter, and FINE for shots with thin lines; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders

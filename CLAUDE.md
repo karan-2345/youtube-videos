@@ -62,6 +62,7 @@ python3 tools/pops.py      # the finer scan: every small thing that jumps in a s
 python3 tools/flash.py     # flash safety: no large area may flash more than 3 times a second
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
+python3 tools/verify.py    # the finished files: frames, length, loudness, captions against the script, loop, sizes (ALL OK)
 node tools/capture.js eval 7.8 "dbg.cam(7.8)"   # inspect scene state at a time (window.dbg)
 node tools/capture.js eval 7.8 "shaderErrors()" # every shader program that failed to compile
 Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot, and what the full render will take
@@ -104,6 +105,9 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 ### Camera, shots and the loop
 - Camera hard cuts: a `'cut@T'` entry in the key list (`derinkuyu_short`) splits the spline into segments, each eased
+  on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change. A camera that starts to
+  ride along on a turning wheel eases its **speed** in, not its angle, or it whips round (`same` in `magnetgear_short/scenes/3d/MagnetGear.js`).
+- Look at the **first and last frame of every shot** on one sheet (`tools/look.sh out.png $(python3 tools/mids.py .03 .97)`): a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there.
   on its own. Cut instead of whip-panning through walls, or wherever a backdrop has to change.
 - Look at the **first and last frame of every shot** on one sheet: a lid whose insides poked through it, and a jump between two shots meant as one take, showed only there. A cut between two nearly equal framings reads as a hiccup: make it one move.
 - Check every camera move that passes near people, walls or girders over its whole length (stills every 3-4 frames). A camera that dives into a
@@ -116,7 +120,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
-- A label that states a number appears only once the counter on screen has passed it, and never covers that counter. Lettering on a prop must lie
+- A label that states a number appears only once the counter on screen has passed it, and never covers that counter. What the words promise
+  ("catches hold again", "5½ to 1") finishes on screen before the cut and stays up about half a second. Lettering on a prop must lie
   inside the sharp range of the depth of field.
 - A title must sit wholly on sky or wholly on ground, never across the horizon: tilt the camera to make room for it.
 
@@ -179,7 +184,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
   first frame's reflection comes out wrong, and frame 0 is the loop seam.
-- `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets: set the normals yourself.
+- Normals: `IcosahedronGeometry` has no shared vertices, so `computeVertexNormals` gives flat facets (set them yourself). Thin dotted "scratches" on a flat
+  face mean `toCreasedNormals` smoothed it into its bevel: keep the angle under the first bevel facet's (0.33, `geo.js` in `magnetgear_short`).
 - Whatever wilts, bends or swings must turn round the point that holds it (a rose at its neck, not at the model's origin, or the stem leaves
   the vase): look at four frames in a row of every time-lapse.
 - Steam and smoke: noise billows, small, fast fade, low alpha (`tesla_short/scenes/3d/lib/fx.js`), not soft white sprites.
@@ -190,6 +196,10 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   frame: merge static pieces (`freeze()` in `tunguska_short/scenes/3d/lib/common.js`). Grass, trees and stones as instances: keep
   only those the camera or the shadow map sees, every frame (`set.cull` in `ram_short/scenes/3d/lib/world.js`), draw the ground after what
   hides it (`renderOrder`), and branch round dear texture lookups that have no weight: 10 s a frame became 6.
+- A magnetic (or any linear) field: solve it once per harmonic, add the solutions up on the GPU for the angles of the instant, and draw contours
+  as lines (`tools/magnet.py`, `field.js`, `magnetgear_short`). Planes stacked in depth turn a gap to milk: one sharp plane in close-ups.
+  **Any fine repeating pattern that moves about half its spacing a frame strobes**, and stills never show it: measure it before the full render (`tools/strobe.py`),
+  then slow the shot, space the lines wider or drop two in three as it speeds up (`lodOf` in `field.js`).
 - Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity of the node before it
   (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it, so measure the motion per frame (`tools/tips.sh`).
 - Water in a channel: simulate it and play the recording back (`tools/lbm.py`, `tools/flow.py`, `valve_short`). Keep the fastest cell under ~0.2 a step (`hold`,
@@ -211,6 +221,10 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST` lists shots that need less supersampling.
 - Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
+  small ones: check that each is a cut or meant. Every glow, arrow and highlight has to rise from nothing over a few frames, and a wheel needs a run-up and a
+  slow-down. Interpolate a slow-motion simulation between its steps, or it stutters.
+- Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`,
+  and the word captions go up to 118 px (`font_px`).
   small ones: check that each is a cut or meant. Interpolate a slow-motion simulation between its steps, or it stutters.
 - Titles over a busy or pale picture (skin above all) go on a plaque: crimson `.plq` in `nostril_short/scenes/web/overlay.css`.
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
@@ -231,6 +245,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 |---|---|
 | `inksticker_short` | **a sticker built layer by layer** (`sticker.js`: adhesive, copper coil and chip on dark film, electrodes, ink, clear skin; opens, bends, turns clear along a scan line) with **e-paper that is written pixel by pixel** and shows its capsules up close (`EPAPER`), a modern phone with a live screen and a back that turns clear (`phone.js`), real magnetic field lines of a coil (Biot-Savart, `field.js`), ink capsules between electrodes with simulated pigment (`micro.js`, `tools/capsim.py`: swap, flip, drift), polymer chains that press particles together (`nano.js`), labelled tins, coffee beans, a big steel toggle switch (`shelf.js`), chip memory that fills bit by bit (`buildMemory`), 1-bit pictures and price labels (`tools/picture.py`), slate counter by a window with day, night and leaf shadow (`studio.js`). Music: E minor to G major, a low and a high piano note that take turns until both ring together. SFX: haptic tap, pixels turning over, field hum, electrons, code blips, oil, toggle switch |
 | `ram_short` | **a hydraulic ram that can be cut open anywhere** (`ram.js`, `tools/castings.py`: SDF castings with matching hatched sections), water that flows, spurts and carries pressure inside it (`flow.js`, `sim.js`: strokes by hand or a beat clock), pipes that open along any stretch (`pipe.js`), jets and drops of water (`streams.js`, `drops.js`), an alpine hillside in daylight with stream, weir, spruces, grass, chalets, water tank, snow and day-night (`world.js`; far peaks from real relief, `tools/range.py`), a Montgolfier balloon (`balloon.js`), old pipes on a kitchen wall (`house.js`). Music: G major alpine workshop (zither, plucked bass, short strings, horn) that gains a layer with every new part. SFX: ram beat, water hammer, pipe knock, rush in a pipe, brook, balloon burner |
+| `magnetgear_short` | **computed magnetic fields** (`tools/magnet.py`: 2D magnetostatics of a pair of wheels, a coupling, and a coaxial gear with or without its steel; torque, push on each magnet, flux in each piece; `field.js` draws live field lines with running pulses for any angle), magnet wheels, a rotor, rings of magnets that fly home one by one, 26 laminated steel pieces that light up with their flux, a housing that opens on hatched cut faces, brake jaws, flying arrows (`gears.js`), involute gears that glow, wear and take oil (`geo.js`: `toothRing`, `contacts`), brushed and turned steel with anisotropy, enamel magnets with pole letters (`metal.js`), dark studio (`studio.js`), one clock table for every angle (`clocks()` in `export.py`). Music: E major, two glass voices that never sound together, then eleven notes to two. SFX: hum from a wheel's own clock (`spin`), tooth clicks, grinding, oil, magnet snaps, attract, repel, slip, hop, brake |
 | `valve_short` | **real 2D fluid simulation of any channel** (`tools/lbm.py` lattice Boltzmann, `tools/flow.py`: one recorded sequence per shot with white dye, crimson dye for water a loop has turned back, and tracer particles), channel plans as distance fields (`tools/valve2d.py`), a milled steel block behind glass that shows the recording at depth (`valve.js`, ray-marched face, loops that can be cut one by one with `uCut`), stand, spout, jar, gauges, glass piston shaker with a crank, end mill with chips, flap valve that wears and is thrown out (`parts.js`), patent sheet that fills with water, phone whose back lifts off (`sets.js`), dim test hall in daylight (`studio.js`). Music: D major clockwork (harp runs that rise for forwards and trip over their echo for backwards, clarinet, marimba). SFX: milling, chips, flap slam, piston stroke, tangled water, pen, phone lid |
 | `inca_short` | walls of any cut from one tool (`tools/walls.py`: jigsaw, twelve-angled stone, cyclopean, square courses, paving, niches, broken plaster) as rigid stones moved by a small texture (`stone.js`, with an `ext` hook for other surfaces), rigid-body quakes and a collapsing building (`tools/shake.mjs`, Rapier, played back from `assets/sim`), colonial Cusco street with tiles, balcony and plaster (`street.js`), church front with bells and tiles that falls (`church.js`), Inca masons in woven tunics (`people.js`) who grip a stone in both palms, bend as far as they need and let it rebound (`mason()`, `swing()` in `Inca.js`, `armTo` in `body.js`), rough block that flakes into a dressed one, river cobbles, iron tools that rust away (`yard.js`), trial fitting with crushed-dust marks (`fit.js`), knife with a bending blade (`knife.js`), egg in a straw nest (`egg.js`), Andean sky, hills and bunch grass (`world.js`). Music: E minor pentatonic (quena, charango, bombo). SFX: stone knocks and seats, grinding, blade on stone, tremor, church bell |
 | `nostril_short` | **a realistic textured human** (`human.js`; MakeHuman CC0 base, built by `tools/human.py`, `mh.py`, `body.py`): 4K painted skin with light under it, nostrils you can fly into, strand hair, brows and lashes, wet eyes, face-muscle morphs, baby, child and old man, pointing hand, T-shirt, arms; inside of a nose with folds that swell, dry and crack, and a cutaway (`nose.js`, `tools/nasal.py`), vein with flowing red cells (`vein.js`), beating hairs with mucus and dust (`cilia.js`), glass head with a grown brain and nerve pulses (`xray.js`, `tools/brain.py`), visible air (`air.js`), rose, bed with a roll-over, 700 balloons (`props.js`, `tools/balloons.py`), white-and-red plaques. Music: A minor, marimba and plucked strings that trade places. SFX: sniffs (open or blocked), swelling tissue, balloons, bed sheets |
@@ -285,6 +300,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| These two gears never touch, yet one is turning the other (magnetic gears, four problems and the ring of steel) | `magnetgear_short/` | 72.0 s | delivered 2026-12-26 |
 | This sticker has no battery, yet the picture stays (battery-free E-ink sticker, three problems: power, picture, memory) | `inksticker_short/` | 72.5 s | delivered 2026-12-26 |
 | Tesla invented a valve with no moving parts (the Tesla valve, five problems and five fixes) | `valve_short/` | 69.3 s | delivered 2026-12-26 |
 | In 1990, a pilot was sucked halfway out of his cockpit window, and he lived (British Airways Flight 5390) | `windscreen_short/` | 71.9 s | delivered 2026-12-25 |
