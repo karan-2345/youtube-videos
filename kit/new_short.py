@@ -22,7 +22,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
-#   assemble.py  valve_short        (lightbulb_short's, with a plain music.bed(total) call) crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
+#   assemble.py  inksticker_short   the master is made from the wrapped loop and the limiter's delay is cut off (no click at the seam); on top of valve_short's: crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
 #   runtime.js   ram_short          `shaderErrors()` in every scene (stills print it), and inca_short's look.umber (yellow towards brown) and
 #                                   stage timing (window.PROF), on top of nostril_short's `post.jitter` (blur samples also smooth edges: ss 1.25 looks like ss 2) and `post.shadowOnce`,
 #                                   on top of jellyfish_short's `post.dofTaps`, seedvault_short's ambient occlusion
@@ -32,7 +32,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   pops.py      quiet_short        the finer scan: lists every small thing that jumps in a single frame (one object, a stutter)
 #   render.sh    taj_short          the full render as a queue of short ranges (balanced, restartable chunk by chunk)
 #   capture.js   ram_short          prints shader errors after every stills run; `cost`: seconds a frame in every shot, before the full render; serves .webp too, on top of STILLS=<dir> and PFX=<prefix> for side-by-side stills runs
-#   quickview.py ram_short          a fast whole-film preview in 4 processes; framesheet.py lays its frames out while it still renders;
+#   quickview.py inksticker_short   (ram_short's; makes its own folder) a fast whole-film preview in 4 processes; framesheet.py lays its frames out while it still renders;
 #                                   look.sh: stills at any times in 4 processes on one sheet with the caption band; look.py: stills side by side
 #   look.sh, mids.py  magnetgear_short  neighbouring times share a worker (half the time), a time limit instead of a hang, failures reported;
 #                                   mids.py prints times inside every shot for it
@@ -43,9 +43,9 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 #   fonts        mediterranean_short  Gelasio Bold (Georgia's metrics)
 # When a new Short improves a shared file, point its entry here at that Short.
-BEST = {"tools/assemble.py": "valve_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "ram_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "valve_short", "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
+BEST = {"tools/assemble.py": "inksticker_short", "scenes/web/overlay.css": "nostril_short", "scenes/web/runtime.js": "ram_short", "tools/render.sh": "taj_short", "tools/render_shots.py": "valve_short", "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": "valve_short", "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": "ram_short", "tools/quickview.py": "ram_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "magnetgear_short", "tools/mids.py": "magnetgear_short", "tools/verify.py": "magnetgear_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
+        "tools/capture.js": "ram_short", "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "ram_short", "tools/look.py": "jellyfish_short", "assets/fonts": "mediterranean_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
