@@ -49,7 +49,7 @@ export async function setup({ renderer, data, overlay: ov }) {
   }
   // ---------------------------------------------------------------- the bead: down on the copper disc, off again, away over the slab
   const bd = M.bead, vh = 27, topZ = M.shape.TOP - M.shape.DOME * (bd.x / M.shape.L) ** 2;
-  function beadAt(S) { const p0 = P.at('tap', bd.t - .02, TAP), hit = p0.pt(bd.x, bd.y, topZ + bd.r), d = p0.pt(1, 0, 0).sub(p0.pt(0, 0, 0)).setY(0).normalize(), u = S - bd.t, pos = hit.clone(); if (u < 0) { pos.y += -bd.vin * u - 490.5 * u * u; pos.addScaledVector(d, vh * u); return u > -.42 ? pos : null; }
+  function beadAt(S) { const p0 = P.at('tap', bd.t - .02, TAP), hit = p0.pt(bd.x, bd.y, topZ + bd.r), d = p0.pt(1, 0, 0).sub(p0.pt(0, 0, 0)).setY(0).normalize(), u = S - bd.t, pos = hit.clone(); if (u < 0) { pos.y += -bd.vin * u - 490.5 * u * u; pos.addScaledVector(d, vh * u); return u > -bd.vin / 981 ? pos : null; }      // it exists from the top of its fall (above the picture): earlier, the same parabola would throw it up from below
     pos.addScaledVector(d, vh * u); let v = bd.vout, y = hit.y, w = u; for (let i = 0; i < 6; i++) { const T = (v + Math.sqrt(v * v + 2 * 981 * Math.max(0, y - bd.r))) / 981; if (w < T) { pos.y = y + v * w - 490.5 * w * w; break; } w -= T; v = (Math.sqrt(v * v + 2 * 981 * Math.max(0, y - bd.r))) * .45; y = bd.r; pos.y = bd.r; if (v < 4) break; } return u < 1.6 ? pos : null; }
 
   let look = { f: 80, r: 60, m: 0 }; const info = {};
