@@ -7,6 +7,7 @@ import { ease } from '/scenes/web/runtime.js';
 const RGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, u) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * u)).join(',')})`;
 const out3 = (u) => 1 - (1 - cl(u)) ** 3, back = (u) => { u = cl(u); return 1 - Math.pow(1 - u, 3) * Math.cos(u * 2.2); };
 
+const DIM = .76;                                                                                       // a word that is still to come
 const LAYER = new URLSearchParams(location.search).get('layer');                                       // 'caps' | 'titles': one of the two alone (tools/typelayer.py)
 export function buildType({ ov, data, A, st, en, D, scr, camera, camera2, gap, X0, DV, bitAt, wave, coilAt, gapAt }) {
   const P = data.palette, INK = RGB(P.ink), HOT = RGB(P.accent), PALE = RGB(P.accent2), POS = RGB(P.pos), NEG = RGB(P.neg), root = ov.root;
@@ -21,19 +22,19 @@ export function buildType({ ov, data, A, st, en, D, scr, camera, camera2, gap, X
   caps.forEach((g, i) => { const n = caps[i + 1]; g.in = i ? g.a - .055 : g.a - .10; g.out = n ? Math.min(n.a - .055, g.b + .42) : D; g.W.forEach((w, j) => { w.n = j + 1 < g.W.length ? g.W[j + 1].a : Math.max(w.b, w.a + .22) + .06; }); });
   function word(w, t, g, line, tone) {
     const u = t - w.a, on = sm(t, w.a - .045, w.a + .055), act = on * (1 - sm(t, w.n - .02, w.n + .16)), col = w.fx === 'pos' ? POS : w.fx === 'neg' ? NEG : tone === 'orange' ? PALE : HOT, keep = w.k ? 1 : 0;
-    let x = 0, y = 0, k = 1 + (w.k ? .065 : .085) * act, o = mix(.60, 1, on); const lit = Math.max(act, keep * on);
+    let x = 0, y = 0, k = 1 + (w.k ? .065 : .085) * act, o = mix(DIM, 1, on); const lit = Math.max(act, keep * on);
     const each = (f) => { const n = w.ch.length; w.ch.forEach((c, i) => { const q = f(i, (i - (n - 1) / 2), n); c.style.transform = `translate(${(q.x || 0).toFixed(2)}px, ${(q.y || 0).toFixed(2)}px)`; if (q.o !== undefined) c.style.opacity = q.o.toFixed(3); if (q.c !== undefined) c.style.color = blend(INK, col, q.c); }); };
     switch (w.fx) {
       case 'drop': y = -30 * (u < 0 ? sm(u, -.16, 0) : 1 - back(u / .34)); break;                                   // down: it falls into place
       case 'rise': y = 30 * (u < 0 ? sm(u, -.16, 0) : 1 - back(u / .34)); break;
       case 'pop': k += .10 * Math.exp(-(((u - .07) / .07) ** 2)); break;
       case 'stay': k = 1 + .04 * act; break;                                                             // stays: the one word that does not move
-      case 'fade': o = mix(.60, 1, on) * mix(1, .55, sm(t, w.a + .24, w.a + .75)); break;                 // leaves, gone, power, nothing: it goes out
-      case 'step': each((i, c, n) => ({ o: u < 0 ? .60 : Math.floor(u / .055) >= i ? 1 : .25, c: u >= 0 && Math.floor(u / .055) >= i ? act : 0 })); o = 1; break;                       // pixel by pixel: letter by letter, in hard steps
-      case 'wake': each((i, c, n) => ({ c: sm(t, w.a - .02 + .30 * i / n, w.a + .10 + .30 * i / n), o: mix(.60, 1, sm(t, w.a - .04 + .30 * i / n, w.a + .06 + .30 * i / n)) })); o = 1; break;
+      case 'fade': o = mix(DIM, 1, on) * mix(1, .55, sm(t, w.a + .24, w.a + .75)); break;                 // leaves, gone, power, nothing: it goes out
+      case 'step': each((i, c, n) => ({ o: u < 0 ? DIM : Math.floor(u / .055) >= i ? 1 : .25, c: u >= 0 && Math.floor(u / .055) >= i ? act : 0 })); o = 1; break;                       // pixel by pixel: letter by letter, in hard steps
+      case 'wake': each((i, c, n) => ({ c: sm(t, w.a - .02 + .30 * i / n, w.a + .10 + .30 * i / n), o: mix(DIM, 1, sm(t, w.a - .04 + .30 * i / n, w.a + .06 + .30 * i / n)) })); o = 1; break;
       case 'apart': each((i, c, n) => ({ x: c * 5.2 * ease.inOut(cl(u / .75)), y: Math.sin(i * 2.4) * 9 * ease.inOut(cl(u / .75)) })); break;
       case 'press': each((i, c) => ({ x: c * 7.5 * (1 - out3(u / .30)) })); break;                          // attract, press: the letters close up
-      case 'flicker': each((i) => ({ o: u < 0 ? .60 : u > .62 ? 1 : mix(.35, 1, bitAt(t + i * .182, A.samefield)) })); o = 1; break;
+      case 'flicker': each((i) => ({ o: u < 0 ? DIM : u > .62 ? 1 : mix(.35, 1, bitAt(t + i * .182, A.samefield)) })); o = 1; break;
       case 'slosh': each((i) => ({ x: u < 0 ? 0 : 9 * Math.sin(u * 13) * Math.exp(-u * 3.2) })); break;      // electrons: pushed to and fro
       case 'flip': each((i) => ({ y: u < 0 ? 0 : (i % 2 ? 1 : -1) * 9 * Math.sin(u * 22) * Math.exp(-u * 5) })); break;
       default: }
@@ -46,8 +47,8 @@ export function buildType({ ov, data, A, st, en, D, scr, camera, camera2, gap, X
   const T = {
     q1: title([['Where’s the', 104], ['power?', 262, P.accent]]), q2: title([['Too little', 104], ['power', 262, P.accent, 1]]), q3: title([['What holds', 104], ['the picture?', 146]]),
     mhz: title([['13.56', 300], ['million times', 122], ['a second', 122]]), wake: title([['The chip', 118, '', 1], ['wakes up', 226, '', 1]]),
-    opp: title([['Opposites', 138]]), att: title([['attract', 138, P.accent]]), nop: title([['No', 128], ['power', 300, '', 1]]), bi: title([['Stable', 128], ['both ways', 214]]) };
-  const N = [1, 2, 3].map((n) => ({ num: E('num', String(n)), eye: E('eye', 'Problem') })), S = (cls, html) => E(cls, html);
+    opp: title([['Opposites', 124]]), att: title([['attract', 124, P.accent]]), nop: title([['No', 128], ['power', 300, '', 1]]), bi: title([['Stable', 128], ['both ways', 214]]) };
+  const N = [1, 2, 3].map((n) => ({ num: E(n === 3 ? 'num pale' : 'num', String(n)), eye: E('eye', 'Problem') })), S = (cls, html) => E(cls, html);
   const LB = { coil: S('lbl', 'the phone’s <b>NFC coil</b>'), bits: S('lbl', 'the picture, <b>bit by bit</b>'), nofit: S('lbl', '<b>too big</b> for the gap'),
     l4: S('lbl sm', '<b>clear skin</b>'), l3: S('lbl sm', '<b>ink capsules</b>'), l2: S('lbl sm', '<b>pixel electrodes</b>'), l1: S('lbl sm', '<b>antenna and chip</b>'), pos: S('lbl', `<b class="sg" style="color:${P.pos}">+</b><b>white</b>`), neg: S('lbl', `<b class="sg" style="color:${P.neg}">−</b><b>black</b>`) };
   const FT = { slow: S('foot', 'slowed down'), thick: S('foot', 'layers drawn thicker'), big: S('foot', 'particles drawn bigger'), what: S('foot', 'if nothing held them'), days: S('foot', 'days pass') };

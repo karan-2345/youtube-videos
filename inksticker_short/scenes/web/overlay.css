@@ -28,4 +28,5 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 .foot { font-family: 'Barlow Semi Condensed'; font-weight: 600; font-size: 38px; line-height: 1; letter-spacing: .01em; opacity: .9; }
 .eye { font-family: 'Barlow Semi Condensed'; font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: .02em; }
 .num { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 330px; line-height: .74; color: transparent; -webkit-text-stroke: 5px var(--copper); }
+.num.pale { -webkit-text-stroke-color: var(--ink); }         /* on the petrol blue copper would disappear */
 .dig { font-family: 'Barlow Condensed'; font-weight: 800; font-variant-numeric: tabular-nums; line-height: .86; }
