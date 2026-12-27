@@ -51,3 +51,16 @@ All of `renders/cache` is remade by these commands (about 1.5 h); it isn't in Gi
   ring gives every other part.
 - The wheel is a comparison: there is little rubbing at the rim, not none.
 - Etna: real relief (AWS Terrain Tiles), but the vent is modelled and the rings are bigger than life; they are mostly water vapour.
+
+## Measurements (final export, 2026-12-27)
+- 4,244 frames, 70.733 s, 1080 x 1920, 60 fps, H.264 + AAC 48 kHz; captioned 76.4 MB, clean 75.7 MB, silent 73.2 MB.
+- Master -14.0 LUFS, true peak -3.5 dBTP. SRT text equals the script. Facts: 14 claims, ALL PASS.
+- `tools.scan`: no black or frozen frames, no jumps that aren't cuts, loop seam 1.43 (an ordinary step there: 1.43). `tools/flash.py`: 0 %, OK.
+- The jump `tools/pops.py` reports at 18.8 s is meant: the slice passes through the tube's glass wall and then into the bore.
+- Full render about 3 h with 4 workers (the first hour of it beside the breakup's dye run).
+
+## Late fixes
+- The light shafts ran on the film's clock, so the loop seam jumped (10.8 against 1.4): in the last shot they run on t - D, like everything else.
+- The breakup's first dye was a round tube, which filled the hole within one turn and looked like a candy cane. It now lies along the ring's own streamlines, with
+  fine threads under a soft skin. Its picture per frame is one stored map (`Math.round`): blending two maps printed ladders.
+- The sound was checked by measurement only, not by ear.

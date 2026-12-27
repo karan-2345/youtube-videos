@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,10 +28,13 @@ def build() -> Path:
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
                    env={**os.environ, "Q": "cover=1&ss=2"}, stdout=subprocess.DEVNULL)
     im = Image.open(frame).convert("RGB")
+    low = 118                            # the ring a little lower, so that the title sits on open water above it
+    top = im.crop((0, 0, 1080, low)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    im = Image.fromarray(np.concatenate([np.asarray(top), np.asarray(im)[: 1920 - low]]))
     font_path = ROOT / "assets" / "fonts" / "Gelasio-Bold.ttf"
-    y = 262
+    y = 252
     for text in LINES:                   # white on a crimson plaque, as in the film
-        f = ImageFont.truetype(str(font_path), 134)
+        f = ImageFont.truetype(str(font_path), 126)
         x0, y0, x1, y1 = f.getbbox(text)
         w, h = x1 - x0 + 84, y1 - y0 + 62
         X = (1080 - w) // 2

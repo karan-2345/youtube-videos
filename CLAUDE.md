@@ -195,16 +195,20 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Water in a channel: simulate it and play the recording back (`tools/lbm.py`, `tools/flow.py`, `valve_short`). Keep the fastest cell under ~0.2 a step (`hold`,
   or it ripples), let the dye in as **dashes** at several places (washed-out dye hides the motion), each place replacing what drifts by **gradually** over
   about one channel width (a hard end draws a straight line across the water), sample dye a little inside the walls, and measure the change per frame of every recording: a stopped clock left the whole shaker scene standing still, and stills didn't show it.
+- Dye in a fluid that turns many times (`vortex_short`): paint it once and trace every pixel back (flow map), never smear it on a grid. In a cross-section carry the
+  **edges** of the dyed water forwards instead and fill the outline exactly (`tools/dyelines.py`): a spiral stays clean to its centre. In 3D read the dye grid anew only once per turn.
+- A spectral or grid flow solver that is fine for the calm part blows up when the flow breaks up: halve the step, drain the smallest eddies, and watch the peak vorticity.
+- Ray-marched dye: skip empty space in **whole steps** (or the jitter is lost and stacked slices show), and use `textureLod` inside branches (or dotted red contours appear).
+  A soft cloud needs no supersampling: `SOFT` in `vortex_short/tools/render_shots.py`. A ring of fluid must have a smooth outline and see-through streaks, or it reads as fur.
 - Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice.
 - A tiny bright glint far out of focus turns into a cluster of dots (one per blur tap): cap its brightness (`fish.js`, `props.js`).
 
 ### Rendering
-- When renders are slow, measure first: `prof()` and `window.PROF` (`inca_short`). What helped: triangles in vertex-cache order
-  (`tidy()`, `tools/walls.py`), one mesh per stone (unseen ones cost nothing), sky drawn last, blur samples by how fast things move.
-- Always review stills, then the preview video, before the full render. **Measure the cost of a frame in every shot first** (`node tools/capture.js
-  cost`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. `post.jitter` + `shadowOnce` at ss 1.25 with 2 blur
-  samples looks the same as ss 2 with 3.
-- `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST` lists shots that need less supersampling.
+- Always review stills, then the preview video, before the full render, and **measure the cost of a frame in every shot first** (`node tools/capture.js
+  cost`, `prof()` in `inca_short`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. What helped: `post.jitter` +
+  `shadowOnce` at ss 1.25 with 2 blur samples (looks like ss 2 with 3), triangles in vertex-cache order (`tidy()`, `tools/walls.py`), sky drawn last,
+  and never computing what a cutaway hides (31 -> 5 s a frame in `vortex_short`).
+- `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST`/`SOFT` list shots that need less supersampling.
 - Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
   small ones: check that each is a cut or meant. Interpolate a slow-motion simulation between its steps, or it stutters.
@@ -224,6 +228,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `vortex_short` | **a real vortex ring from solver to screen**: axisymmetric Navier-Stokes with a glass tube and piston (`tools/ring2d.py`), flow maps, threads, drifting specks and marked drops (`tools/ringmap.py`), dye outlines for perfect cross-sections (`tools/dyelines.py`), 3D breakup into turbulence (`tools/ring3d.py`), a ray-marched volume of dyed water that can be sliced by a sheet of light and turned back into 3D (`ring.js`), open deep-blue water with light shafts and streaking specks (`water.js`), glass tube, piston and clamp (`tube.js`), toroidal bubble seen from below (`bubble.js`), smoke ring, Mount Etna's crater from real relief with steam rings (`etna.js`), arrows, trails and lit drops of constant screen width (`marks.js`), `tools/st.sh` (a few stills side by side). Music: A major, a turning harp circle with celesta, cello and clarinet that loses its beat when the ring does. SFX: deep water, turning water, push, blade of light, rising bubble ring, puff |
 | `ram_short` | **a hydraulic ram that can be cut open anywhere** (`ram.js`, `tools/castings.py`: SDF castings with matching hatched sections), water that flows, spurts and carries pressure inside it (`flow.js`, `sim.js`: strokes by hand or a beat clock), pipes that open along any stretch (`pipe.js`), jets and drops of water (`streams.js`, `drops.js`), an alpine hillside in daylight with stream, weir, spruces, grass, chalets, water tank, snow and day-night (`world.js`; far peaks from real relief, `tools/range.py`), a Montgolfier balloon (`balloon.js`), old pipes on a kitchen wall (`house.js`). Music: G major alpine workshop (zither, plucked bass, short strings, horn) that gains a layer with every new part. SFX: ram beat, water hammer, pipe knock, rush in a pipe, brook, balloon burner |
 | `valve_short` | **real 2D fluid simulation of any channel** (`tools/lbm.py` lattice Boltzmann, `tools/flow.py`: one recorded sequence per shot with white dye, crimson dye for water a loop has turned back, and tracer particles), channel plans as distance fields (`tools/valve2d.py`), a milled steel block behind glass that shows the recording at depth (`valve.js`, ray-marched face, loops that can be cut one by one with `uCut`), stand, spout, jar, gauges, glass piston shaker with a crank, end mill with chips, flap valve that wears and is thrown out (`parts.js`), patent sheet that fills with water, phone whose back lifts off (`sets.js`), dim test hall in daylight (`studio.js`). Music: D major clockwork (harp runs that rise for forwards and trip over their echo for backwards, clarinet, marimba). SFX: milling, chips, flap slam, piston stroke, tangled water, pen, phone lid |
 | `inca_short` | walls of any cut from one tool (`tools/walls.py`: jigsaw, twelve-angled stone, cyclopean, square courses, paving, niches, broken plaster) as rigid stones moved by a small texture (`stone.js`, with an `ext` hook for other surfaces), rigid-body quakes and a collapsing building (`tools/shake.mjs`, Rapier, played back from `assets/sim`), colonial Cusco street with tiles, balcony and plaster (`street.js`), church front with bells and tiles that falls (`church.js`), Inca masons in woven tunics (`people.js`) who grip a stone in both palms, bend as far as they need and let it rebound (`mason()`, `swing()` in `Inca.js`, `armTo` in `body.js`), rough block that flakes into a dressed one, river cobbles, iron tools that rust away (`yard.js`), trial fitting with crushed-dust marks (`fit.js`), knife with a bending blade (`knife.js`), egg in a straw nest (`egg.js`), Andean sky, hills and bunch grass (`world.js`). Music: E minor pentatonic (quena, charango, bombo). SFX: stone knocks and seats, grinding, blade on stone, tremor, church bell |
@@ -279,6 +284,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |
 | Tesla invented a valve with no moving parts (the Tesla valve, five problems and five fixes) | `valve_short/` | 69.3 s | delivered 2026-12-26 |
 | In 1990, a pilot was sucked halfway out of his cockpit window, and he lived (British Airways Flight 5390) | `windscreen_short/` | 71.9 s | delivered 2026-12-25 |
 | This pump pushes water up a mountain with no motor, no fuel and no electricity (the hydraulic ram pump, six problems and six fixes) | `ram_short/` | 72.4 s | delivered 2026-12-25 |
