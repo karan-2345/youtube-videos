@@ -2,7 +2,7 @@
 tools/sfx.py -- synthesized sound effects (numpy/scipy only, no samples) and the cue sheet that places them (Harmonic Drive).
 
 Everything is placed on the measured word times (renders/cache/scene.json "anchors") and on the cut list ("shots").
-Beds (actuators and bearings) follow the shots; events land on their words.
+Short, damped contact sounds leave the gaps between actions clear.
 
     render_track(total_s) -> mono float32 at SR
 """
@@ -1188,37 +1188,14 @@ def birds(seed=1, dur=3.0):
     return _norm(_fade(x, 0.1), 0.35)
 
 
-def servo(seed=1, dur=1.4, pitch=175., rise=.64):
-    """A geared actuator under load. Speed winds up, then winds back down."""
+def contact(seed=1, f=390.0, soft=.022):
+    """A damped mechanical detent, no continuous motor or pitched tail."""
     r = np.random.default_rng(seed)
-    n, t = _t(dur)
-    u = t / dur
-    speed = np.sin(np.pi*u)**1.48
-    phase = np.cumsum(pitch * (.77 + rise * speed)) * (2*np.pi/SR)
-    drive = np.sin(phase) + .19*np.sin(phase*2.005) + .1*np.sin(phase*4.03 + .2*np.sin(t*57))
-    whir = _bp(r.normal(size=n), 350, 2400) * (.72 + .24*np.sin(.12*phase))
-    return _fade(_norm((drive*.4 + whir) * np.sin(np.pi*u)**.86, .34))
-
-
-def alloy(seed=1, f=660., decay=.19):
-    """A tap on a small turned piece. A short body below three decaying partials."""
-    r = np.random.default_rng(seed)
-    n,t = _t(decay*4.5)
-    x = _bp(r.normal(size=n), 1200, 5900) * _env(t,.0008,.006)
-    for mult, amp, life in [(1,.84,1),(1.57,.27,.45),(2.94,.18,.36),(4.3,.053,.28)]:
-        x += amp*np.sin(2*np.pi*t*f*mult)*_env(t,.0012,decay*life)
-    return _fade(_norm(x,.41))
-
-
-def bearing(seed=1, dur=1., rpm=38.):
-    """A soft rotating texture. The two opposed contact zones give two swells per turn."""
-    n,t = _t(dur)
-    r = np.random.default_rng(seed)
-    a = 2*np.pi*t*rpm/60.
-    roll = (_bp(r.normal(size=n),180,870) + .09*np.sin(202*a) + .034*np.sin(404*a))
-    amp = .76-.18*np.cos(a*2)+.045*np.sin(30*a*.48)
-    env = np.minimum(1,t/.28)*np.minimum(1,(dur-t)/.33)
-    return _fade(_norm(roll*amp*env,.28))
+    n, t = _t(.14)
+    attack = 1 - np.exp(-t/.0028)
+    body = np.sin(2*np.pi*f*t) + .24*np.sin(2*np.pi*1.63*f*t)
+    edge = _bp(r.standard_normal(n), 530, 2350) * np.exp(-t/.009)
+    return _fade(_norm(attack * (body * np.exp(-t/soft) + 1.55*edge), .29))
 
 
 SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name not in
@@ -1226,62 +1203,10 @@ SOUNDS = {name: fn for name, fn in globals().items() if callable(fn) and not nam
 
 
 def cue_sheet() -> list:
-    """[t, sound, dB, seed, kwargs]. Marker and count ticks are explanatory cues."""
+    """Only discrete contacts and the two educational count cues."""
     d = json.loads(SCENE.read_text())
-    A, D = d["anchors"], d["duration"]
-    S = dict(d["shots"]["cuts"])
-    C = []
-
-    def add(t, name, db, **kw):
-        C.append([t % D, name, db, 431 + len(C), kw])
-
-    for t, sound, gain, seed in d["cues"]:
-        C.append([t, sound, gain, seed, {}])
-
-    # The handoff between end and opening is one move, including its pass of air.
-    add(S["last"]-.03, "servo", -13, dur=D-S["last"]+1.48, pitch=131, rise=.38)
-    add(D-.28, "whoosh", -12, dur=1.39, lo=145, hi=1360)
-    add(A["bend"]+.03, "alloy", -12, f=417, decay=.18)
-    add(S["place"]-.08, "servo", -9, dur=A["precise"]-S["place"]+.50, pitch=210)
-    add(A["precise"]+.28, "clunk", -8)
-    add(A["precise"]+.32, "alloy", -15, f=822, decay=.12)
-
-    add(S["watch"]-.16, "bearing", -13, dur=S["explode"]-S["watch"]+.49, rpm=42)
-    add(A["dot"], "alloy", -13, f=1046.5, decay=.105)
-    add(S["dot"]-.30, "whoosh", -15, dur=.59, hi=1530)
-    add(A["reverse"], "servo", -16, pitch=167, dur=.91, rise=-.27)
-    add(A["why"]-.13, "slide", -11, dur=1.38)
-    add(A["name"]-.28, "whoosh", -11, dur=1.07, lo=130, hi=2100)
-    for j,f in enumerate((283,423,566)):
-        add(A["lift"]-.38+.19*j, "alloy", -13+j, f=f, decay=.17)
-
-    add(A["rigid"], "alloy", -13, f=293.66, decay=.32)
-    add(A["thin"]-.27, "whoosh", -14, dur=.73, hi=1850)
-    add(A["cup"], "alloy", -15, f=739.99, decay=.28)
-    for j in range(10):
-        add(A["tooth"]+.041*j+.0026*j*j, "tick", -14-j*.76)
-    add(S["input"]-.04, "servo", -11, dur=2.65, pitch=184)
-    add(A["inside"]-.23, "slide", -14, dur=.9)
-    add(A["flex"]-.18, "servo", -14, dur=1.08, pitch=229, rise=-.28)
-    add(A["seat"], "clunk", -10)
-    add(A["seat"]+.024, "alloy", -14, f=523.25, decay=.1)
-    add(S["mesh"]-.12, "bearing", -11, dur=S["count"]-S["mesh"]+.24, rpm=26)
-    for off,f in ((0,660),(.23,880)):
-        add(A["pair"]+off, "alloy", -15, f=f, decay=.09)
-    add(A["spin"]-.48, "whoosh", -14, dur=.95, hi=1250)
-    add(A["chase"]-.42, "servo", -14, dur=1.35, pitch=207, rise=.52)
-    add(S["count"]-.08, "slide", -10, dur=1.29)
-    add(A["small"], "alloy", -11, f=493.88, decay=.18)
-    add(A["large"], "alloy", -11, f=739.99, decay=.2)
-    add(A["fixed"]+.03, "clunk", -12)
-    add(A["once"]-.17, "servo", -13, pitch=132, dur=A["two"]-A["once"]+.36, rise=1.05)
-    add(A["back"]-.19, "whoosh", -17, dur=.59, hi=1070)
-    add(S["output"]-.08, "bearing", -13, dur=S["arm"]-S["output"]+.28, rpm=51.28)
-    add(A["hundred"], "alloy", -13, f=329.63, decay=.32)
-    add(A["single"], "alloy", -12, f=659.25, decay=.29)
-    add(S["arm"]-.04, "servo", -11, pitch=223, dur=S["last"]-S["arm"]+.03)
-    add(S["last"]-.23, "whoosh", -17, dur=.67, hi=1680)
-    return sorted(C)
+    return [[t, name, db, seed, {"f": f, "soft": decay}]
+            for t, name, db, seed, f, decay in d["cues"]]
 
 
 def render_track(total_s: float) -> np.ndarray:

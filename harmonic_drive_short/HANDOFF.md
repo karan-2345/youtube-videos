@@ -1,6 +1,6 @@
 # Harmonic Drive · Visual Curve
 
-## Stage A · preview review
+## Stage A · revised audio ready for review
 - New branch codex/harmonic-drive, folder from kit/new_short.py. No earlier handoff.
 - Latest direction takes precedence on duration. Aim for 35–45 s, 9:16 at 1080 × 1920 and 60 fps, exact supplied opening line, af_heart, continuous loop.
 - Read all three reference handoffs and compared covers together. Keep v2 kinetic type and full colour. No plaques, monochrome scenes or recolour pass.
@@ -12,7 +12,7 @@
 - New · deforming cup gear, rigid annulus, oval wave generator with bearing, exploded assembly, precision robot joint, camera blocking, workshop, light rig, score and sound placements. Copper, vermilion, blue, forest green and ivory.
 
 ## Next
-Await the owner’s OK. Stage B starts with frame cost in every shot and full-size 1:1 still crops. Then render, scan, run pops and flash, render type, assemble, cover and run verify to ALL OK. Finish upload notes, the small library and delivery updates, and the PR into main. Do not merge.
+Await the owner’s OK on [the revised preview](renders/Harmonic_Drive_Preview_v2.mp4). Stage B starts with frame cost in every shot and full-size 1:1 still crops. Then render, scan, run pops and flash, render type, assemble, cover and run verify to ALL OK. Finish upload notes, the small library and delivery updates, and the PR into main. Do not merge.
 
 ## Issues
 Direct manufacturer web pages are denied by the Cloud host list. Used the engineering references linked in facts.md. Kit setup runs in a workspace-only staging directory to leave every old Short untouched.
@@ -32,7 +32,7 @@ Direct manufacturer web pages are denied by the Cloud host list. Used the engine
 - Repeatable assembled-geometry test in tools/clearance.js reads the actual profiles in the Three.js scene. It sweeps one input turn in 405 poses, checks each flank corner against the opposite row, measures a minimum clearance of 0.003988 units and confirms a counterclockwise cup turn of 3.6 degrees for 360 degrees clockwise. It checks a section through the teeth, not a stress or contact-force simulation.
 - Shifted the cam insertion and cup separation timing to clear the parts before sliding across the axis.
 
-## Audio
+## Audio in the first preview
 - 54 synthesized cues including rolling bearings, servo, short metal resonances, pinion placement and a double tick at “two teeth”. All explanatory accents are illustrative.
 - Original 16-bar bed in tools/music.py. Electric tines, string pad and pulsing bass with middle percussion only. Wrapped reverb, downbeat on “bends”. Music sits 12 LU below the dry reference before ducking. SFX sit 8 LU below.
 - Master measured at −14.01 LUFS and −3.09 dBTP, 1,890,400 stereo frames at 48 kHz. Seam sample step 0.0037 versus 0.193 at p99. Mixcheck reports voice above the bed and effects in all 19 shots. No listening pass.
@@ -46,8 +46,16 @@ Direct manufacturer web pages are denied by the Cloud host list. Used the engine
 - Preview encoding uses 10 fps PNG input, H.264 CRF 20, max rate 12 Mb/s with 24 Mb buffer, BT.709 yuv420p, AAC 224 kb/s 48 kHz and faststart. Use the labelled preview, not the scratch encode.
 - Before the full production run check available disk space. This Cloud workspace has a small writable layer and two CPU cores. Only disposable preview imagery and measured stems are excluded from version control, along with the normal kit caches.
 
-## Stage A delivery
+## First Stage A delivery
 - Review copy at [renders/Harmonic_Drive_Preview.mp4](renders/Harmonic_Drive_Preview.mp4), 35.1 MB. Branch codex/harmonic-drive. Hold for approval.
 - Decoded the H.264 and AAC. 394 pictures, 1080 × 1920 at preview cadence (10 fps), 39.4 seconds. The 39.383-second audio measures −14.0 LUFS and −3.1 dBTP. One preview interval rounds up by one 60 fps frame. Production length is 2,363 frames.
 - The last-to-first luminance step measured 10.09, with adjacent steps of 10.05 and 11.86. Checked the edited titles and the loop on a final contact sheet.
 - Pending full-frame checks, production master and delivery assets. No PR until Stage B.
+
+
+## Stage A revision 2 · calmer narration and quiet effects
+- [Current review MP4](renders/Harmonic_Drive_Preview_v2.mp4). No changes to the picture, narration text, voice identity, music composition or shot design. Hold for approval before Stage B.
+- Re-directed all 29 phrases. Softer stress, narrower inflection, smaller pitch rises and a slightly lower register. Median voiced pitch went from 195 to 184 Hz, spread from 4.32 to 3.15 semitones. The mix now tames strong consonants, syllable peaks and loud sentence starts. The loudest 200 ms sentence opening was 5.94 dB above the median of the other word openings, now 1.84 dB.
+- Removed the sustained servo, bearing, sweeps, rumble and ringing effects. Only 10 short damped taps remain. Measured zero on the effects stem between those events. The effects-to-voice RMS ratio fell from −13.1 to −36.9 dB. Music waveform correlation 0.999989 before mastering, with the same score and speech ducking.
+- Rebuilt the narration, word times, anchors, effects and master. 124 words, 2,363 production frames. Largest word onset change 12 ms, under one 60 fps frame. The review MP4 copies all 394 picture samples from the first preview and replaces only the audio. Use the revised export and type timings for the full render.
+- Master −14.00 LUFS, −3.89 dBTP. Decoded review copy −13.9 LUFS, −4.0 dBTP. Master loop step 0.00029. Checked by measurement, no listening pass. Latest preview remains 10 fps.

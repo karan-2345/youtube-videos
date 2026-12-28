@@ -109,10 +109,17 @@ def shots(A: dict, D: float) -> dict:
 
 
 def cues(A: dict) -> list[list]:
-    """[t, sound, dB, seed] for everything the scene does on its own clock (more in tools/sfx.py)."""
-    return [[A["bend"] + .02, "whoomp", -10, 610], [A["lift"], "clunk", -10, 611],
-            [A["two"], "tick", -6, 612], [A["two"] + .153, "tick", -6, 613],
-            [A["hundred"] - .03, "whoomp", -12, 614]]
+    """Sparse, dry mechanical accents. Do not fill the gaps with a whir."""
+    events = [
+        ("bend", .04, 0, 305, .024), ("precise", .28, -2, 344, .018),
+        ("lift", 0, -3, 319, .019), ("seat", 0, -1, 370, .022),
+        ("small", 0, -4, 471, .014), ("large", 0, -4, 525, .014),
+        ("fixed", .03, -4, 276, .021),
+        ("two", 0, -2, 425, .015), ("two", .153, -2, 428, .015),
+        ("single", 0, -3, 305, .022),
+    ]
+    return [[A[key]+offset, "contact", db, 610+j, f, decay]
+            for j,(key,offset,db,f,decay) in enumerate(events)]
 
 
 _PLAIN = re.compile(r"[^a-z0-9']")
@@ -155,7 +162,7 @@ def export() -> dict:
         "shots": shots(A, tm["duration"]),
     }
     data["caps"] = caption_groups(data["words"])
-    data["cues"] = [[round(c[0], 4), c[1], round(c[2], 2), c[3]] for c in sorted(cues(A), key=lambda c: c[0])]
+    data["cues"] = [[round(c[0], 4), *c[1:]] for c in sorted(cues(A), key=lambda c: c[0])]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data))
     print(f"  scene.json: {len(A)} anchors, {len(data['cues'])} cues")

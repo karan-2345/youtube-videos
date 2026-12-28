@@ -127,11 +127,13 @@ class Voice:
                 shift[i], rng[i], loud[i] = o.get("pitch", 0), o.get("range", 1), o.get("loud", 0)
                 mid, wid = (t[s0] + t[s1]) / 2, max(2.6, (t[s1] - t[s0]) * 0.62)
                 bump = np.exp(-(((x - mid) / wid) ** 2))
-                hi, e = {"strong": (2.5, 0.42), "light": (1.2, 0.18), "dark": (-1.7, 0.40), "open": (1.3, 0.1)}.get(m, (0, 0))
+                # Keep the full timing of a stressed vowel, with a conversational lift.
+                hi, e = {"strong": (.68, .046), "light": (.31, .018),
+                         "dark": (-.48, .018), "open": (.42, .012)}.get(m, (0, 0))
                 acc += hi * bump
                 loud += e * bump
                 if m == "open":                                                    # it rises and stays up: the sentence goes on
-                    acc += 1.8 * np.clip((x - mid) / wid, 0, 1) * (x < t[b])
+                    acc += .48 * np.clip((x - mid) / wid, 0, 1) * (x < t[b])
             soft = lambda y: np.convolve(np.pad(y, 8, "edge"), np.hanning(17) / np.hanning(17).sum(), "same")[8:-8]
             lf2 = mean + (lf - mean) * soft(rng) + (soft(shift) + acc) / 12
             top = mean + 12.5 / 12                                                 # a soft ceiling, so stressed words never squeal

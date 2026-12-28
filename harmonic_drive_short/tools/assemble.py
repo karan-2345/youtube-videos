@@ -100,6 +100,40 @@ def duck(music_st: np.ndarray, voice: np.ndarray, depth_db=6.0, attack=0.04, rel
     return music_st * gain[:, None]
 
 
+def narration_level(x, timing):
+    """Tame hard sentence attacks and bright consonants, without raising gaps."""
+    from scipy.ndimage import uniform_filter1d
+    from scipy.signal import butter, sosfiltfilt
+
+    def smooth(y, seconds):
+        return uniform_filter1d(y, size=round(SR*seconds), mode="nearest")
+
+    def envelope(y, seconds):
+        return 10*np.log10(np.maximum(smooth(y**2, seconds), 1e-10))
+
+    x = sosfiltfilt(butter(2, 65, fs=SR, btype="highpass", output="sos"), x)
+    # Only loud sibilants cross the threshold. Preserve quiet consonants.
+    top = sosfiltfilt(butter(2, 4900, fs=SR, btype="highpass", output="sos"), x)
+    ess = smooth(np.clip((envelope(top, .023)+31)*.48, 0, 3.6), .018)
+    x -= top * (1 - 10**(-ess/20))
+    # Turn down the start only if the first syllables are louder than the body.
+    words = [w for b in timing["beats"].values() for s in b["sentences"] for w in s["words"]]
+    trim = np.zeros(len(x))
+    for j,(_,a,_) in enumerate(words):
+        if j and not words[j-1][0].endswith((".", "!", "?")):
+            continue
+        i = round(SR*a)
+        db = 10*np.log10(1e-10 + np.mean(x[i:i+round(.22*SR)]**2))
+        start = max(0, i-round(.055*SR))
+        end = min(len(x), i+round(.46*SR))
+        t = (np.arange(start,end)-i)/SR
+        fall = .5+.5*np.cos(np.pi*np.clip((t-.14)/.32,0,1))
+        rise = .5-.5*np.cos(np.pi*np.clip((t+.055)/.065,0,1))
+        trim[start:end] = np.clip((db+21.7)*.89,0,3.6)*rise*fall
+    peaks = smooth(np.clip((envelope(x,.055)+18)*.45,0,2.25),.055)
+    return (x * 10**(-(trim+peaks)/20)).astype(np.float32)
+
+
 def mix(timing: dict) -> tuple[Path, dict]:
     stems = STEMS
     stems.mkdir(parents=True, exist_ok=True)
@@ -109,6 +143,7 @@ def mix(timing: dict) -> tuple[Path, dict]:
     from scipy.signal import resample_poly
     voice = resample_poly(v24, SR // 8000, sr0 // 8000).astype(np.float32)
     voice = np.pad(voice, (0, max(0, n - len(voice))))[:n]
+    voice = narration_level(voice, timing)
     fx = sfx.render_track(total)[:n]
     fx = np.pad(fx, (0, n - len(fx)))
     A = json.loads((ROOT / "renders/cache/scene.json").read_text())["anchors"]
@@ -118,7 +153,8 @@ def mix(timing: dict) -> tuple[Path, dict]:
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     tmp = FINAL / "_lufs.wav"
     lv, ls, lm = lufs(voice, tmp), lufs(fx, tmp), lufs(mus, tmp)
-    gs = 10 ** ((lv - 8.0 - ls) / 20)              # SFX 8 LU under the voice
+    # With only brief touches, a loudness target alone can turn them into sharp pops.
+    gs = min(10**((lv-17-ls)/20), .12*np.max(abs(voice))/max(1e-8, np.max(abs(fx))))
     gm = 10 ** ((lv - 12.0 - lm) / 20)             # music 12 LU under the voice, then ducked 6 dB
     fx *= gs
     fx = duck(np.stack([fx, fx], 1), voice, depth_db=5.0)[:, 0]   # effects step back under speech too
