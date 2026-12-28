@@ -1,0 +1,17 @@
+{
+ "palette": {
+  "bg": "#0C1A18",
+  "ink": "#FFF6E8",
+  "accent": "#FF8A4C",
+  "accent2": "#BFE0F2",
+  "pos": "#FF6A3D",
+  "neg": "#8CC4E8",
+  "forest": "#193D38",
+  "ivory": "#EDE7DA",
+  "copper": "#C78150",
+  "graphite": "#202727",
+  "vermilion": "#D65332",
+  "sky": "#7399B5",
+  "cream": "#F5EBDD"
+ }
+}
