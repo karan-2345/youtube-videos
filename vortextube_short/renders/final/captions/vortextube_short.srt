@@ -1,0 +1,116 @@
+1
+00:00:00,180 --> 00:00:02,874
+How can the same air produce both heat and
+cold?
+
+2
+00:00:03,088 --> 00:00:05,076
+Room-temperature air goes into this tube,
+
+3
+00:00:05,186 --> 00:00:09,172
+and it comes out freezing at one end and
+hotter than boiling water at the other,
+
+4
+00:00:09,312 --> 00:00:12,144
+with no heater, no coolant, and no moving
+parts.
+
+5
+00:00:12,324 --> 00:00:16,376
+The first clue is spin, because compressed
+air is fired in from the side,
+
+6
+00:00:16,486 --> 00:00:19,433
+so it whirls along the wall at up to a
+million turns a minute.
+
+7
+00:00:19,611 --> 00:00:22,664
+At the far end, a cone lets only the outer
+air escape,
+
+8
+00:00:22,774 --> 00:00:24,747
+while the rest is forced back through the
+middle,
+
+9
+00:00:24,857 --> 00:00:27,011
+so now one whirl runs inside another.
+
+10
+00:00:27,207 --> 00:00:28,625
+The second clue is pressure,
+
+11
+00:00:28,755 --> 00:00:31,133
+because spinning squeezes the air against
+the wall,
+
+12
+00:00:31,243 --> 00:00:35,238
+so when some of it slips into the middle,
+it expands, and that makes it cold.
+
+13
+00:00:35,444 --> 00:00:37,033
+But that can't be the whole answer,
+
+14
+00:00:37,173 --> 00:00:41,370
+because air moving inwards also spins
+faster, like water round a drain,
+
+15
+00:00:41,480 --> 00:00:44,619
+and once it slowed down, it would be just
+as warm as before.
+
+16
+00:00:44,848 --> 00:00:46,551
+So the last clue is friction,
+
+17
+00:00:46,691 --> 00:00:50,324
+because the fast middle rubs against the
+air around it and drags it along,
+
+18
+00:00:50,434 --> 00:00:53,333
+which passes its energy outwards, layer by
+layer,
+
+19
+00:00:53,443 --> 00:00:56,759
+until the middle comes out cold and the
+outside comes out hot.
+
+20
+00:00:57,026 --> 00:01:00,002
+Nothing was created, and if you mixed both
+streams again,
+
+21
+00:01:00,112 --> 00:01:02,145
+you'd be almost back at room temperature.
+
+22
+00:01:02,336 --> 00:01:04,478
+Physicists still argue about the details,
+
+23
+00:01:04,588 --> 00:01:06,430
+but with nothing moving that could wear
+out,
+
+24
+00:01:06,540 --> 00:01:09,007
+it already cools cutting tools in
+factories,
+
+25
+00:01:09,137 --> 00:01:11,209
+and everyone who sees it still asks,

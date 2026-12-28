@@ -53,3 +53,7 @@ Colour on the air is its heat and nothing else: sky blue is colder than the air 
 - "3x FASTER" and AS WARM AS BEFORE are the ideal case without friction.
 - The sources were read through search summaries; the pages themselves couldn't be opened from the cloud session.
 
+## Measurements (2026-12-28)
+4285 frames in 153.6 min with 4 workers. `verify.py`: ALL OK. -14.0 LUFS, true peak -3.5 dBTP; captioned film 92.5 MB. Black or frozen frames: 0; jumps that aren't
+cuts: none (a drop that lands at 8.9 s is meant); one-frame lines left: 0; flash check worst 7 % of the picture. Loop: a step of 1.94 against ordinary ones of
+1.26 and 1.13. The sound was checked by measurement only, nobody has listened to it.
