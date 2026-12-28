@@ -35,7 +35,7 @@ SR, HOP = 24_000, 600
 # Names the phonemizer gets wrong: spoken from IPA (captions keep the spelling).
 IPA_FIXES: dict[str, str] = {}
 # How numbers are said (captions keep the digits).
-SAY: dict[str, str] = {}     # e.g. {"1990": "nineteen ninety"}
+SAY: dict[str, str] = {"1896": "eighteen ninety-six"}
 _IPA_RE = re.compile(r"\b(" + "|".join(IPA_FIXES) + r")('s)?\b") if IPA_FIXES else None
 MARK = {"*": "strong", "_": "light", "~": "dark", "^": "open"}
 VOWEL = set("aeiouæɑɐəɚɛɜɝɪɔʊʌᵻ")

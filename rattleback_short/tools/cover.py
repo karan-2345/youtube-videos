@@ -1,6 +1,6 @@
 """
-tools/cover.py -- the cover: the stone itself, in full tilt, with an arrow each way (its own camera in Rattleback.js, "?cover=1"), the name in Gelasio
-Bold capitals and one short question. Everything that matters is inside the middle 3:4 (Instagram's grid crop). -> renders/final/cover.png (+ cover_34_check.png)
+tools/cover.py -- the cover: the stone itself, in full tilt, with an arrow each way (its own camera in Rattleback.js, "?cover=1"), the hook in
+Barlow ExtraBold, the film's own type. Everything that matters is inside the middle 3:4 (Instagram's grid crop). -> renders/final/cover.png (+ cover_34_check.png)
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-LINES = [("RATTLEBACK", 128, 330, "ink"), ("Why does it reverse", 76, 1385, "ink"), ("its own spin?", 76, 1475, "accent")]      # text, size, top, colour
+LINES = [("IT REFUSES", 226, 262, "ink"), ("to spin", 128, 1330, "ink"), ("CLOCKWISE", 190, 1452, "accent")]      # text, size, top, colour
 
 
 def build() -> Path:
@@ -24,7 +24,7 @@ def build() -> Path:
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", "1"], check=True, cwd=ROOT, env={**os.environ, "Q": "cover=1&ss=2&samples=4&type=none", "PFX": "cover"}, stdout=subprocess.DEVNULL)
     im = Image.open(ROOT / "renders" / "stills" / "cover001.00.png").convert("RGB"); sh = Image.new("L", im.size, 0); ds = ImageDraw.Draw(sh); L = []
     for s, px, y, col in LINES:
-        f = ImageFont.truetype(str(ROOT / "assets/fonts/Gelasio-Bold.ttf"), px); x = 540 - ds.textlength(s, font=f) / 2; assert x > 48, s; L.append((s, f, x, y, col)); ds.text((x, y + 5), s, font=f, fill=255)
+        f = ImageFont.truetype(str(ROOT / "assets/fonts/BarlowSemiCondensed_800ExtraBold.ttf"), px); x = 540 - ds.textlength(s, font=f) / 2; assert x > 48, s; L.append((s, f, x, y, col)); ds.text((x, y + 5), s, font=f, fill=255)
     for r, o in ((34, .62), (7, .55)):
         im = Image.composite(Image.new("RGB", im.size, (20, 15, 10)), im, sh.filter(ImageFilter.GaussianBlur(r)).point(lambda v: min(255, int(v * o * (2.7 if r > 20 else 1.2)))))
     d = ImageDraw.Draw(im)

@@ -1,44 +1,86 @@
 """
 config/captions.py -- how the narration is set on screen: short groups of 2 to 6 words, at most two lines ( | ), written by hand so that a phrase is never torn.
-The words are the script's own, in order (tools/export.py checks it).   *word*  a word that matters: it turns copper as it is spoken. Everything else
-stays warm white, and nothing jumps: words only brighten when the voice reaches them.
+The words are the script's own, in order (tools/export.py checks it).
+
+    *word*   a word that matters: bigger, and it keeps its colour        {fx}  right after a word: how it moves as it is spoken (scenes/3d/lib/type.js)
+             stay  stands still      shake  trembles      rock  tips to and fro and settles      turn  comes round      twist  ends up five degrees askew
+             drop  falls into place  slide  comes in from the side         pop  one beat bigger       fade  goes out
+Every spoken word lights up in copper and grows a little as the voice reaches it.
 """
 
 CAPTIONS = {
     "hook": """
-        This stone can | *reverse* its own spin.
-        Watch closely.
+        This stone | *refuses*{pop}
+        to spin | *clockwise,*
+        so it *stops,*{stay}
+        *shakes*{shake}
+        and turns | itself *around.*{turn}
     """,
     "both": """
-        Strangely, it only | does this when spun
-        in *one* direction.
+        But if you | spin it
+        the *other* way,
+        it just | *keeps going,*{slide}
+        like any | ordinary *stone.*
     """,
-    "under": """
-        The secret | is *underneath,*
-        because its | curved base
-        is *twisted* slightly | out of line
-        with its *weight.*
+    "axe": """
+        Some *prehistoric* | stone axes
+        do the | *same thing,*{pop}
+        and *nobody* | could explain it
+        @tone=light until *1896,*
+        when a physicist
+        found the *secret* | *underneath.*{drop}
     """,
-    "touch": """
-        So when it spins | the wrong way,
-        *friction* at this | tiny contact point
-        nudges it, | and the stone
-        starts to *rock.*
+    "flat": """
+        So let's | *build one*{pop}
+        from the | bottom up,
+        starting with | a *flat* base,
+        which just | *scrapes*{slide} along
+        and *stops.*{stay}
     """,
-    "drain": """
-        As the rocking *grows,*
-        it takes energy | from the spin,
-        until the spin | runs *out.*
+    "round": """
+        If we *round*{rock} | that base,
+        the stone balances
+        on one | *small point,*{pop}
+        so now it can | *spin*{turn} and *rock,*{rock}
+        but it still
+        *never* turns back.
+    """,
+    "twist": """
+        The trick is
+        to *twist*{twist} | the curve
+        by about | *five degrees,*{pop}
+        so that it | no longer
+        *lines up*{twist}
+        with the *weight* | above it.
+    """,
+    "push": """
+        Now each time | the stone *rocks,*{rock}
+        the table | *pushes*{slide} it
+        slightly | *sideways,*{slide}
+        and that push
+        *always* turns it
+        the *same way.*{turn}
+    """,
+    "fight": """
+        So when it spins | the *wrong* way,
+        every *rock*{rock} | slows it down,
+        and the energy | it loses
+        makes the *rocking*{rock}
+        even | *stronger.*{pop}
     """,
     "back": """
-        But the stone | is *still* rocking,
-        and the same twist
-        turns that rocking | into *spin,*
-        the other way.
+        Soon the spin | is *gone,*{fade}
+        but the stone | is *still rocking,*{rock}
+        so the | same pushes
+        carry on
+        and turn it | *around.*{turn}
     """,
     "name": """
-        This is called | a *rattleback.*
-        Even a gentle | rocking motion
-        can make it *spin.*
+        It's called | a *rattleback,*{rock}
+        and if you just | *tap*{drop} one end,
+        the rocking alone
+        will make | it *turn,*{turn}
+        but only ever | *one way,*
+        because
     """,
 }

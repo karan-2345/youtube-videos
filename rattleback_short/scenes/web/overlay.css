@@ -1,21 +1,28 @@
-/* On-screen type: Gelasio Bold (Georgia's metric twin), warm white straight on the picture. Nothing has a box behind it; a soft dark shadow holds it off the picture. */
+/* On-screen type: Barlow Condensed ExtraBold for titles, Barlow Semi Condensed ExtraBold for the captions, warm white straight on the picture.
+   Nothing has a box behind it; a thin dark edge and a soft shadow hold it off the picture (tools/typelayer.py renders this layer by itself). */
 html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
 #gl { position: absolute; inset: 0; }
-#overlay { position: absolute; inset: 0; pointer-events: none; color: var(--ink); -webkit-font-smoothing: antialiased; font-family: 'Gelasio'; font-weight: 700; }
+#overlay { position: absolute; inset: 0; pointer-events: none; color: var(--ink); -webkit-font-smoothing: antialiased; font-family: 'Barlow Semi Condensed'; }
 #leaders { position: absolute; inset: 0; overflow: visible; }
 .ty { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform, opacity; font-kerning: normal; }
 .hot { color: var(--accent); }
-.cap { font-size: 88px; line-height: 100px; letter-spacing: -.008em; text-align: center; width: 1080px; }
-.cap .cl { display: flex; justify-content: center; align-items: baseline; gap: 23px; }
-.cap .w { display: inline-block; -webkit-text-stroke: 6px rgba(26, 19, 13, .58); paint-order: stroke fill; text-shadow: 0 2px 5px rgba(20, 15, 10, .62), 0 5px 26px rgba(20, 15, 10, .66), 0 0 60px rgba(20, 15, 10, .40); }
-.ttl { font-size: 176px; line-height: 1; letter-spacing: -.012em; }
-.ttl .ln { display: block; overflow: hidden; padding: 10px 30px 34px; margin: 0 -30px; }
+.cap { font-weight: 800; font-size: 96px; line-height: 104px; letter-spacing: -.004em; text-align: center; width: 1080px; }
+.cap .cl { display: flex; justify-content: center; align-items: baseline; gap: 30px; }
+.cap .w.k { margin: 0 13px; }
+.cap .w { display: inline-block; transform-origin: 50% 68%; will-change: transform; -webkit-text-stroke: 8px rgba(24, 15, 8, .56); paint-order: stroke fill; text-shadow: 0 3px 5px rgba(20, 12, 6, .45), 0 6px 28px rgba(20, 12, 6, .60); }
+.cap .k { font-size: 116px; letter-spacing: 0; }
+.ttl { font-family: 'Barlow Condensed'; font-weight: 800; line-height: .86; text-transform: uppercase; transform-origin: 50% 60%; filter: drop-shadow(0 2px 3px rgba(20, 12, 6, .42)) drop-shadow(0 6px 24px rgba(20, 12, 6, .52)); }
+.ttl .ln { display: block; overflow: hidden; padding: 14px 40px 10px; margin: -12px -40px; }
 .ttl .in { display: inline-block; will-change: transform; }
-.ttl, .dir, .lbl, .foot, .bn { text-shadow: 0 2px 4px rgba(20, 15, 10, .50), 0 5px 26px rgba(20, 15, 10, .60); }
-.dir { font-size: 76px; line-height: 1; letter-spacing: -.004em; }
-.lbl { font-size: 54px; line-height: 1; }
-.foot { font-size: 36px; line-height: 1; opacity: .9; letter-spacing: .01em; }
+.lbl, .foot, .eye, .bn { text-shadow: 0 2px 4px rgba(20, 12, 6, .50), 0 6px 28px rgba(20, 12, 6, .62); }
+.lbl { font-weight: 600; font-size: 60px; line-height: 1; letter-spacing: .002em; }
+.lbl b { font-weight: 800; }
+.lbl .dg { font-size: 128px; font-family: 'Barlow Condensed'; }
+.foot { font-weight: 600; font-size: 38px; line-height: 1; letter-spacing: .01em; opacity: .9; }
+.eye { font-weight: 600; font-size: 50px; line-height: 1; letter-spacing: .01em; }
+.num { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 330px; line-height: .74; color: transparent; -webkit-text-stroke: 6px var(--accent); filter: drop-shadow(0 3px 10px rgba(20, 12, 6, .5)); }
 .bar { width: 888px; }
-.bn { display: block; font-size: 54px; line-height: 1; margin-bottom: 14px; }
-.tr { display: block; position: relative; width: 888px; height: 14px; border-radius: 7px; background: rgba(255, 247, 234, .16); }
-.fl { display: block; position: absolute; left: 0; top: 0; height: 14px; border-radius: 7px; background: currentColor; }
+.bn { display: block; font-weight: 800; font-size: 60px; line-height: 1; margin-bottom: 12px; }
+.tr { display: block; position: relative; width: 888px; height: 18px; border-radius: 9px; background: rgba(255, 247, 234, .20); }
+.fl { display: block; position: absolute; left: 0; top: 0; height: 18px; border-radius: 9px; background: currentColor; }
+.cap.light .w { -webkit-text-stroke: 11px rgba(30, 20, 12, .74); text-shadow: 0 3px 6px rgba(24, 15, 8, .60), 0 6px 34px rgba(24, 15, 8, .80), 0 0 70px rgba(24, 15, 8, .50); }

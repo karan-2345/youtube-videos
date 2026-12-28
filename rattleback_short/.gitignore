@@ -32,3 +32,4 @@ renders/asm.log
 renders/type/
 renders/type.log
 renders/_*
+renders/*.log

@@ -104,7 +104,25 @@ def scribe(seed=1, dur=0.6):
     r = np.random.default_rng(seed); n, t = _t(dur); return _norm(_bp(r.normal(0, 1, n), 1800, 5200) * (np.sin(np.pi * t / dur) ** 1.2) * (.7 + .3 * np.sin(2 * np.pi * 23 * t)), .3)
 
 
-SOUNDS = {"whoosh": whoosh, "glass": glass, "inhale": inhale, "knock": knock, "bead": bead, "scribe": scribe}
+def grind(seed=1, dur=1.2, f0=1.0, f1=1.0):
+    """stone being worked: gritty, low, a little uneven, its colour gliding from f0 to f1"""
+    r = np.random.default_rng(seed); n, t = _t(dur); x = r.normal(0, 1, n); g = np.zeros(n); k = 10; w = np.hanning(2 * (n // k) + 2)
+    for i in range(k + 1):                                                          # overlapping slices, each with its own band
+        c = f0 + (f1 - f0) * i / k; y = _bp(x, 160 * c, 780 * c) + .45 * _bp(x, 900 * c, 2600 * c); a = (i - 1) * (n // k); j0, j1 = max(0, a), min(n, a + len(w)); g[j0:j1] += y[j0:j1] * w[j0 - a:j1 - a]
+    grit = 1 + .55 * _norm(_lp(r.normal(0, 1, n), 38), 1.); return _fade(_norm(g * grit * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** .7, .4))
+
+
+def thud(seed=1, f=1.0):
+    """a heavy stone set down flat on a slab"""
+    r = np.random.default_rng(seed); n, t = _t(.4); return _norm(_fade((np.sin(_glide(118 * f, 62 * f, t, .05)) * np.exp(-t / .07) + .5 * _bp(r.normal(0, 1, n), 300, 1900) * np.exp(-t / .012)) * np.minimum(1, t / .001)), .5)
+
+
+def paper(seed=1, dur=.5):
+    """a sheet of paper laid down"""
+    r = np.random.default_rng(seed); n, t = _t(dur); e = _lp(np.abs(r.normal(0, 1, n)), 24); return _norm(_fade(_bp(r.normal(0, 1, n), 1500, 7200) * (e / e.max()) ** 2 * np.sin(np.pi * t / dur) ** .8), .35)
+
+
+SOUNDS = {"grind": grind, "thud": thud, "paper": paper, "whoosh": whoosh, "glass": glass, "inhale": inhale, "knock": knock, "bead": bead, "scribe": scribe}
 COLS = 15
 
 
@@ -116,6 +134,7 @@ def shot_clock(d):
     """for every shot: film times (1/960 s apart), the simulated time at each, and the speed of its clock"""
     cuts, D = d["shots"]["cuts"], d["duration"]
     for i, (n, a) in enumerate(cuts):
+        if d["shots"]["run"][n][0] == "rest": continue
         b = cuts[i + 1][1] if i + 1 < len(cuts) else D; t = np.arange(a, b, 1 / 960); k, K = d["shots"]["run"][n]; K = np.array(K); f = lambda x: np.interp(x, K[:, 0], K[:, 1])
         st = np.mean([f(t + j * .05) for j in range(-3, 4)], 0) if len(K) > 2 else f(t); yield n, k, t, st, np.gradient(st, t)
 
@@ -123,11 +142,14 @@ def shot_clock(d):
 def stone_track(d, total):
     """the stone itself, from the recording"""
     n = int(total * SR); out = np.zeros(n + SR); r = np.random.default_rng(3); C = []
-    level = {"hook": 1.0, "both": .85, "under": .35, "wrong": .8, "contact": 1.25, "rock": 1.1, "drain": .8, "still": 1.2, "back": .8, "name": 1.0}
+    level = {"hook": 1.0, "halt": 1.25, "turn": 1.0, "both": .8, "smooth": .95, "tray": .45, "celt": .55, "dive": .25, "scrape": 1.0, "swell": .5, "spins": 1.0, "never1": .7, "boat": 1.1, "nudge": 1.15, "always1": .8, "drain": .85, "pound": 1.35, "halt2": 1.2, "alive": 1.15, "again": .85, "tap": 1.0}; felt = ("tray", "celt")
     for name, k, t, st, rate in shot_clock(d):
         a = _sim(k); T = np.arange(len(a)) / 480; g = lambda c: np.interp(st, T, a[:, c]); v = np.hypot(np.gradient(np.convolve(a[:, 7], np.ones(5) / 5, "same")), np.gradient(np.convolve(a[:, 8], np.ones(5) / 5, "same"))) * 480
         v[:4] = v[4]; v[-4:] = v[-5]; sp = np.interp(st, T, v) * np.sqrt(np.clip(rate, .1, 1)); turn = np.abs(g(12)) * np.sqrt(np.clip(rate, .1, 1))
         i0, i1 = int(t[0] * SR), int(t[-1] * SR); x = np.arange(i0, i1) / SR; e1, e2 = np.interp(x, t, np.clip(sp / 45, 0, 1.6)), np.interp(x, t, np.clip(turn / 6.5, 0, 1.2)); m = i1 - i0; q = .55 + .45 * float(np.mean(rate))
+        if name == "scrape":                                                      # the whole flat base grinds over the slab: as loud as it is fast, gone when it stops
+            w0 = np.interp(x, t, np.abs(g(12))); y = (_bp(r.normal(0, 1, m), 240, 1250) + .55 * _bp(r.normal(0, 1, m), 1500, 5200)) * (1 + .5 * _norm(_lp(r.normal(0, 1, m), 46), 1.)) * np.clip(w0 / 14, 0, 1) ** .7 * .30; out[i0:i1] += y * np.minimum(1, np.minimum(np.arange(m), np.arange(m)[::-1]) / (.03 * SR)); continue
+        if name in felt: q *= .42
         y = _bp(r.normal(0, 1, m), 900 * q, 4200 * q) * e1 * .090 + _bp(r.normal(0, 1, m), 170 * q, 620 * q) * e2 * .085; w = np.minimum(1, np.minimum(np.arange(m), np.arange(m)[::-1]) / (.03 * SR)); out[i0:i1] += y * w * level[name]
         N = a[:, 9] / np.median(a[-600:, 9]); pk = [i for i in range(2, len(N) - 2) if N[i] > 1.03 and N[i] >= N[i - 1] and N[i] > N[i + 1]]
         for i in pk:                                                              # the hardest push of every rock
@@ -141,13 +163,18 @@ def cue_sheet() -> list:
     """[t, sound, dB, seed, kwargs]: everything that is not the stone itself"""
     d = json.loads(SCENE.read_text()); A, D = d["anchors"], d["duration"]; S = {n: t for n, t in d["shots"]["cuts"]}; tap = d["shots"]["tap"]; C = []
     add = lambda t, name, db=0.0, seed=1, **kw: C.append([t, name, db, seed, kw])
-    add(S["under"] + .10, "whoosh", -21, 2, dur=1.7, lo=120, hi=900)                               # the camera dives under the plate
-    add(A["beneath"] + .22, "glass", -27, 1, f=1174.7, dur=2.2)
-    add(A["curved"] - .10, "scribe", -19, 1, dur=.9); add(A["twisted"] - .05, "scribe", -16, 2, dur=.6); add(A["line"], "scribe", -16, 3, dur=.7); add(A["weight"] + .02, "glass", -26, 2, f=1318.5, dur=1.8)
-    add(A["out"] - .15, "inhale", -23, 1, dur=.8, strength=.6)                                      # the spin runs out
+    add(A["stops"] - .02, "scribe", -9, 1, dur=.30)                                                # the word is crossed out
+    add(S["desk"] - .02, "paper", -11, 1, dur=.55); [add(S["desk"] + a, "scribe", -13, 2 + i, dur=b) for i, (a, b) in enumerate([(.02, .5), (.55, .45), (1.0, .55)])]
+    add(S["dive"] + .02, "whoosh", -20, 2, dur=1.5, lo=120, hi=900); add(A["secret"] - .20, "scribe", -13, 6, dur=.8); add(A["beneath"] + .05, "glass", -26, 1, f=1174.7, dur=2.0)
+    add(A["flat"] - .05, "grind", -7, 1, dur=max(1., A["up"] - A["flat"] + .3), f0=.7, f1=1.25); add(A["flatw"], "thud", -8, 1)
+    add(A["roundw"] - .08, "grind", -7, 3, dur=1.15, f0=1.3, f1=.8); add(A["point"] + .08, "glass", -25, 2, f=1046.5, dur=1.8)
+    add(S["skew"] + .05, "whoosh", -23, 4, dur=1.1, lo=140, hi=800); add(S["skew"] + .15, "scribe", -13, 7, dur=.7); add(A["twistw"] - .05, "grind", -6, 5, dur=A["degrees"] - A["twistw"] + .25, f0=.75, f1=1.6); add(A["degrees"] + .05, "glass", -25, 3, f=1318.5, dur=1.8)
+    add(A["weight"] - .10, "scribe", -14, 8, dur=.6); add(A["pushes"] - .02, "thud", -14, 2, f=1.5); add(A["sideways"], "whoosh", -24, 5, dur=.7, lo=200, hi=1500)
+    add(A["gone"] - .05, "inhale", -23, 1, dur=.8, strength=.6)                                     # the spin runs out
+    for i in range(7): add(A["rattle"] - .10 + .092 * i * (1 + .02 * i), "knock", -8 - 2.1 * i, 30 + i, f=1.15 + .1 * (i % 2), d=.9)      # its name, rattled
     add(tap, "bead", -9, 1); add(tap + .004, "knock", -9, 3, f=.8, d=1.4)
     # the bead's hops over the slab, from its own flight (drawn by the same numbers in Rattleback.js)
-    b = json.loads((ROOT / "assets/sim/meta.json").read_text()); K = np.array(d["shots"]["run"]["name"][1]); bd, sh = b["bead"], b["shape"]; y = sh["TOP"] - sh["DOME"] * (bd["x"] / sh["L"]) ** 2 + bd["r"]; v, s = bd["vout"], bd["t"]
+    b = json.loads((ROOT / "assets/sim/meta.json").read_text()); K = np.array(d["shots"]["run"]["tap"][1]); bd, sh = b["bead"], b["shape"]; y = sh["TOP"] - sh["DOME"] * (bd["x"] / sh["L"]) ** 2 + bd["r"]; v, s = bd["vout"], bd["t"]
     for i in range(4):
         e = np.sqrt(v * v + 2 * 981 * (y - bd["r"])); s += (v + e) / 981; v = e * .45; y = bd["r"]; add(float(np.interp(s, K[:, 1], K[:, 0])), "bead", -15 - 5 * i, 4 + i, f=.92)
     return C

@@ -1,36 +1,38 @@
 # Rattleback Short: handoff
 
-**Hook (the user's words):** "This stone can reverse its own spin. Watch closely."
-40.05 s (2403 frames), 1080 x 1920, 60 fps, 104 words. It loops: the last shot's camera and stone meet the hook's first frame.
+**Hook:** "This stone refuses to spin clockwise, so it stops, shakes and turns itself around."
+64.85 s (3891 frames), 1080 x 1920, 60 fps, 207 words. It loops through the sentence: "...but only ever one way, because" -> "This stone refuses...".
 
-The brief: 35 to 45 s, premium, dark polished stone on a warm stone table, most effort in the first 2-3 seconds, real rigid-body motion, no formulas, no
-people, a Georgia-like bold serif (Gelasio Bold) in warm white with one accent, name only after the strange behaviour, notes for YouTube, Instagram and Facebook.
+This is the second version. The first (40 s, 104 words, from a pasted brief) had good pictures, but its script read as separate captions: "no connection
+between sentences, no prepositions". The user asked for the storytelling of `ram_short` and `seedvault_short`, at the usual length: so one connected story, in which
+we build the stone ourselves in three tries, each one failing in a way that leads to the next.
 
-## Story and shots (`tools/export.py`, `shots()`)
-hook (top-down: clockwise, rocks, stops at 1.82 s of the run, anticlockwise) -> both (two identical stones, one spun each way: only one turns back) -> under
-(from below through a glass plate: height rings of the bowl, then the stone goes see-through and the base's axis and the weight's axis show 5.3 degrees) ->
-wrong, contact (macro of the contact point, friction arrow) -> rock -> drain (two bars: spin and rocking) -> still (the stop) -> back -> name (RATTLEBACK;
-a copper bead taps one end and the stone starts to turn).
+## Story and shots (`tools/export.py`, `shots()`, 26 shots)
+- hook, halt, turn: clockwise, stops on the word "stops", shakes, comes back. both, smooth: the other way it just keeps going.
+- tray, celt, desk, dive: stone axes in a museum tray, one spins and turns back; the paper of 1896 draws itself; under the axe, where the rings of the base show.
+- First try, flat (build1, scrape). Second try, round (swell, spins, never1). Third try, twisted (skew, apart).
+- boat, nudge, always1: each rock makes the table push sideways, and always the same way round. drain, pound: spin turns into rocking (two bars).
+- halt2, alive, again: spin gone, still rocking, turned round. title, tap: its name, and a copper bead that taps one end.
 
 ## How it works
-1. `python3 tools/rattle.py runs` simulates the stone and writes `assets/sim` (wrong, right, glass, tap at 480 Hz, the mesh, the grains). `check` tests it.
-2. The stone is one implicit solid. The same function gives mass, inertia, contact (Python) and shadow, reflection and shape (GLSL, `lib/stone.js`), so they can't disagree.
-3. Everything that moves reads the recording: pose, friction arrow, bars, bead, and the sound (`stone_track` in `tools/sfx.py`: contact speed gives the slide, load peaks give the rock).
-4. `run` in `export.py` maps film time to simulation time in every shot (that is the slow motion).
+1. `python3 tools/rattle.py runs` simulates four shapes (the stone, the same with an untwisted base, a flat one, an axe) and writes `assets/sim` (nine recordings at 480 Hz, three
+   meshes, the grains). `check` tests them. `hook_tilt()` solves the hook's small disturbance so that the stone stands still on the word "stops": after a new voice, run `runs` again.
+2. Each stone is one implicit solid. The same function gives mass, inertia, contact (Python), shadow, reflection and shape (GLSL, `lib/stone.js`) and the mesh that changes from
+   flat to round to twisted (`lib/shape.js`), so they can't disagree.
+3. Everything that moves reads the recording: pose, push arrow, bars, bead, and the sound (`stone_track` in `tools/sfx.py`).
+4. `run` in `export.py` maps film time to simulation time in every shot (that is the slow motion, always labelled).
 
-Order: facts, tts, export, `tools/rattle.py runs`, `tools.render_shots 4`, `tools.typelayer`, `tools.assemble`, `tools.cover`, `tools/verify.py`.
+Order: facts, tts, `tools/rattle.py runs`, export, `tools.render_shots 4`, `tools.typelayer`, `tools.assemble`, `tools.cover`, `tools/verify.py`.
 
 ## Measured
-- Simulation: half the time step changes the heading by at most 0.15 degrees in 4 s; the stone stays on the table (the bead's tap lifts it 27 micrometres) and sinks
-  in at most 6; energy never rises. With an untwisted base it doesn't reverse; the mirror image reverses from the opposite spin.
-- Stop at 1.82 s, 61 % of the starting energy is then rocking; the new spin holds at most 38 %. The bead (9 g, 11 cm) gives 1.8 rad/s.
-
-- Finished files: `tools/verify.py` ALL OK (2403 frames, -14.0 LUFS, true peak -3.9 dBTP, 27 MB); flash check 2 % at worst (limit 25 %); loop seam 0.62 against an ordinary step of 2.62.
-  `pops.py` lists the window glint crossing the polished top as it rocks (hook, still) and the bead tap: all meant.
+- Simulation (`rattle.py check`, ALL OK): half the time step changes the heading by at most 0.23 degrees in 4 s; it sinks in at most 6 micrometres; energy never rises. With an untwisted base,
+  rocking just as hard, it never reverses; the mirror image reverses from the opposite spin; 17 half rocks from rest and 19 around the stop all turn it the same way.
+- Finished files: render running; see the next commit.
 
 ## Decisions
-- The narration never says energy or angular momentum of the stone alone is kept. Friction and the table's push are what turn it round.
-- "Only when spun in one direction" is true for this stone and most others; the weak second reversal of some is in `upload.md`, not in the film.
-- The window's mirror direction lies at camera azimuth about -39 degrees: from there the reflection washes out the copper marker, so no camera looks from there.
-- The bead's tap runs at 0.4 x speed, or it is over in two frames.
+- "Refuses" is a figure of speech, explained in `facts.md`. The narration never says that energy or angular momentum of the stone alone is kept.
+- Only the sideways part of the friction is drawn, because that is the part that turns the stone.
+- "Some prehistoric stone axes do the same thing" rests on secondary sources (Linda Hall Library, Iowa's demonstration page, the title of Walker's paper of 1895); 1896 is the first satisfactory analysis.
+- The 1896 page is an illustration with our own words, not a facsimile.
+- The window's mirror direction lies at camera azimuth about -39 degrees: from there the reflection washes out the copper marker.
 - Sources were read through search summaries (the pages are not on the cloud session's network list).

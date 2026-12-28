@@ -2,9 +2,9 @@
  "palette": {
   "bg": "#1B1A18",
   "ink": "#FFF7EA",
-  "accent": "#F0B68C",
-  "accent2": "#F0B68C",
-  "pos": "#F0B68C",
+  "accent": "#FF9C5B",
+  "accent2": "#FFC79A",
+  "pos": "#FF9C5B",
   "neg": "#FFF7EA",
   "copper": "#C78150",
   "charcoal": "#2A2A2B",

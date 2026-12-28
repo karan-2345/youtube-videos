@@ -60,11 +60,16 @@ def at(tm: dict, beat: str, phrase: str | None = None, end: bool = False, off: f
 
 
 ANCHORS = [
-    ("reverse", "hook", "reverse"), ("watch", "hook", "Watch"), ("strangely", "both", "Strangely"), ("one", "both", "one"), ("direction", "both", "direction"),
-    ("beneath", "under", "underneath"), ("curved", "under", "curved"), ("twisted", "under", "twisted"), ("line", "under", "line"), ("weight", "under", "weight"),
-    ("wrong", "touch", "wrong"), ("friction", "touch", "friction"), ("point", "touch", "point"), ("nudges", "touch", "nudges"), ("rock", "touch", "rock"),
-    ("grows", "drain", "grows"), ("energy", "drain", "energy"), ("out", "drain", "out"), ("still", "back", "still"), ("same", "back", "and the same"), ("turns", "back", "turns"), ("spin2", "back", "spin"), ("other", "back", "other"),
-    ("rattle", "name", "rattleback"), ("even", "name", "Even"), ("gentle", "name", "gentle"), ("make", "name", "make"),
+    ("refuses", "hook", "refuses"), ("clockwise", "hook", "clockwise,"), ("soit", "hook", "so it"), ("stops", "hook", "stops,"), ("shakes", "hook", "shakes"), ("turns", "hook", "and turns"), ("around", "hook", "around."),
+    ("other", "both", "other"), ("keeps", "both", "keeps"), ("like", "both", "like"), ("ordinary", "both", "ordinary"),
+    ("prehist", "axe", "prehistoric"), ("axes", "axe", "axes"), ("same1", "axe", "same"), ("nobody", "axe", "nobody"), ("until", "axe", "until"), ("year", "axe", "1896,"), ("physicist", "axe", "when a"), ("secret", "axe", "secret"), ("beneath", "axe", "underneath."),
+    ("build", "flat", "build"), ("bottom", "flat", "bottom"), ("up", "flat", "up,"), ("starting", "flat", "starting"), ("flatw", "flat", "flat"), ("which", "flat", "which"), ("scrapes", "flat", "scrapes"), ("stops2", "flat", "stops."),
+    ("roundw", "round", "round"), ("balances", "round", "balances"), ("onone", "round", "on one"), ("point", "round", "point,"), ("sonow", "round", "so now"), ("spin1", "round", "spin"), ("rock1", "round", "rock,"), ("butit", "round", "but it"), ("never", "round", "never"),
+    ("trick", "twist", "trick"), ("twistw", "twist", "twist"), ("five", "twist", "five"), ("degrees", "twist", "degrees,"), ("sothat", "twist", "so that"), ("lines", "twist", "lines"), ("weight", "twist", "weight"),
+    ("rocks", "push", "rocks,"), ("table", "push", "the table"), ("pushes", "push", "pushes"), ("sideways", "push", "sideways,"), ("andthat", "push", "and that"), ("always", "push", "always"), ("same2", "push", "same"),
+    ("wrong", "fight", "wrong"), ("every", "fight", "every"), ("slows", "fight", "slows"), ("energy", "fight", "and the energy"), ("rocking", "fight", "rocking"), ("stronger", "fight", "stronger."),
+    ("spin2", "back", "spin"), ("gone", "back", "gone,"), ("butst", "back", "but the stone"), ("still", "back", "still"), ("carry", "back", "so the same"), ("turnit", "back", "turn"), ("around2", "back", "around."),
+    ("rattle", "name", "rattleback,"), ("andif", "name", "and if"), ("tapw", "name", "tap"), ("alone", "name", "the rocking"), ("turn2", "name", "turn,"), ("oneway", "name", "one way"), ("because", "name", "because"),
 ]
 
 
@@ -79,29 +84,43 @@ def anchors(tm: dict) -> dict:
     return A
 
 
-STOP = json.loads((ROOT / "assets/sim/meta.json").read_text())["runs"]["wrong"]["stop"]          # simulated seconds until the stone stands still
-BEAD = json.loads((ROOT / "assets/sim/meta.json").read_text())["bead"]
+META = json.loads((ROOT / "assets/sim/meta.json").read_text())
+STOP = {k: v["stop"] for k, v in META["runs"].items()}                          # simulated seconds until the stone stands still
+BEAD = META["bead"]
 
 
 def shots(A: dict, D: float) -> dict:
     """The film's shots, [name, start], and for every shot how film time runs through the recording: [[film, simulated], ...], linear between."""
-    cut = [["hook", 0.0], ["both", A["strangely"] - .24], ["under", A["under"] - .22], ["wrong", A["touch"] - .16], ["contact", A["friction"] - .12], ["rock", A["nudges_e"] + .02],
-           ["drain", A["drain"] - .20], ["still", A["back"] - .16], ["back", A["same"] - .10], ["name", A["name"] - .34]]
+    b = .11                                                                        # a cut comes just before its word
+    cut = [["hook", 0.0], ["halt", A["soit"] - .02], ["turn", A["turns"] - .03],
+           ["both", A["both"] - .15], ["smooth", A["like"] - b],
+           ["tray", A["axe"] - .15], ["celt", A["axes"] - b], ["desk", A["until"] - b], ["dive", A["physicist"] - b],
+           ["build1", A["flat"] - .15], ["scrape", A["which"] - b],
+           ["swell", A["round"] - .15], ["spins", A["sonow"] - b], ["never1", A["butit"] - b],
+           ["skew", A["twist"] - .15], ["apart", A["sothat"] - b],
+           ["boat", A["push"] - .15], ["nudge", A["table"] - b], ["always1", A["andthat"] - b],
+           ["drain", A["fight"] - .15], ["pound", A["energy"] - b],
+           ["halt2", A["back"] - .15], ["alive", A["butst"] - b], ["again", A["carry"] - b],
+           ["title", A["name"] - .15], ["tap", A["andif"] - b]]
     s, e = dict(cut), {n: (cut[i + 1][1] if i + 1 < len(cut) else D) for i, (n, _) in enumerate(cut)}
-    tap = A["gentle"] - .30                                                       # film time at which the bead touches the stone
+    tap = A["tapw"] + .06                                                         # film time at which the bead touches the stone
+    real = lambda n, k, s0, r=1.: [k, [[s[n], s0], [e[n], s0 + r * (e[n] - s[n])]]]
+    W = STOP["wrong"]; back0 = W + .05 + .30 * (e["alive"] - s["alive"])
     run = {
-        "hook": ["wrong", [[0, 0], [e["hook"], e["hook"]]]],                       # real time
-        "both": ["wrong", [[s["both"], 0], [e["both"], e["both"] - s["both"]]]],    # real time (and "right" beside it)
-        "under": ["glass", [[s["under"], .10], [A["beneath"], .55], [A["curved"], .72], [e["under"], .86]]],
-        "wrong": ["wrong", [[s["wrong"], .05], [e["wrong"], .05 + .45 * (e["wrong"] - s["wrong"])]]],
-        "contact": ["wrong", [[s["contact"], .62], [e["contact"], .62 + .17 * (e["contact"] - s["contact"])]]],
-        "rock": ["wrong", [[s["rock"], 1.00], [e["rock"], 1.00 + .24 * (e["rock"] - s["rock"])]]],
-        "drain": ["wrong", [[s["drain"], .30], [A["out"] + .25, STOP - .05], [e["drain"], STOP + .02]]],
-        "still": ["wrong", [[s["still"], STOP - .05], [e["still"], STOP - .05 + .16 * (e["still"] - s["still"])]]],
-        "back": ["wrong", [[s["back"], STOP - .02], [A["spin2"], STOP + .50], [e["back"], STOP + 1.75]]],
-        "name": ["tap", [[s["name"], BEAD["t"] - .20 - (tap - .5 - s["name"])], [tap - .5, BEAD["t"] - .20], [tap + .9, BEAD["t"] + .36], [e["name"], BEAD["t"] + .36 + (e["name"] - tap - .9)]]],      # the tap at 0.4 of its speed, then real time
+        "hook": real("hook", "hook", s["hook"]), "halt": real("halt", "hook", s["halt"]), "turn": real("turn", "hook", s["turn"]),      # one recording in real time, seen from three places
+        "both": real("both", "wrong", .30), "smooth": real("smooth", "right", 1.2),                                                       # real time ("right" beside "wrong" in "both")
+        "tray": real("tray", "axe", .05), "celt": real("celt", "axe", STOP["axe"] - (A["same1"] + .15 - s["celt"])), "desk": real("desk", "rest", 0), "dive": real("dive", "axe", STOP["axe"] - .1, .12),
+        "build1": real("build1", "rest", 0), "scrape": ["flat", [[s["scrape"], 0.], [A["stops2"] + .10, .245], [e["scrape"], .30]]],
+        "swell": real("swell", "sway", 0., .20), "spins": real("spins", "round", .10), "never1": real("never1", "round", 4.2),
+        "skew": real("skew", "rest", 0), "apart": real("apart", "rest", 0),
+        "boat": real("boat", "rock", .02, .42), "nudge": real("nudge", "rock", .03, .10), "always1": real("always1", "rock", .30, .18),
+        "drain": ["wrong", [[s["drain"], .25], [e["drain"], 1.28]]], "pound": ["wrong", [[s["pound"], 1.05], [e["pound"], 1.72]]],
+        "halt2": ["wrong", [[s["halt2"], W - .12], [A["gone"] + .10, W], [e["halt2"], W + .10]]], "alive": real("alive", "wrong", W + .05, .30),
+        "again": ["wrong", [[s["again"], back0], [A["turnit"], back0 + .45], [e["again"], back0 + 1.75]]],
+        "title": real("title", "rest", 0),
+        "tap": ["tap", [[s["tap"], BEAD["t"] - .20 - max(0., tap - .5 - s["tap"])], [tap - .5, BEAD["t"] - .20], [tap + .9, BEAD["t"] + .36], [D, BEAD["t"] + .36 + (D - tap - .9)]]],      # the tap at 0.4 of its speed, then real time
     }
-    return {"cuts": [[n, round(t, 4)] for n, t in cut], "run": run, "tap": tap, "stop": STOP}
+    return {"cuts": [[n, round(t, 4)] for n, t in cut], "run": run, "tap": tap, "stop": W, "stopH": STOP["hook"], "stopA": STOP["axe"]}
 
 
 def cues(A: dict) -> list[list]:
