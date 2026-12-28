@@ -38,6 +38,7 @@ Colour on the air is its heat and nothing else: sky blue is colder than the air 
 - Coverage above 1 (`a * uCov` with brightness 2) subtracts what lies behind and leaves white patches with black edges: clamp it.
 - Seven frames of the first render had a pale line for one frame each (a triangle of the cut-off glass tube, seen edge-on): found with `tools/glint.py`, fixed in
   `glassMat`, and only those frames rendered again (`tools/patch_frames.py`).
+- The last frames get extra bits in `assemble.py` (`zones`), or the loop shows a jump in sharpness that the render doesn't have.
 - Shots with nearly the same framing were joined into one take (squeeze + slip, layers + rubbing + handon).
 - Captions wider than 940 px shrink to fit (`g.k` in `lib/type.js`).
 - Music: B minor to D major; a celesta (cold) and a cello (hot) start on one note and always move apart. SFX: the whirl turns at the picture's rate.

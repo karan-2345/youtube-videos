@@ -183,8 +183,10 @@ def assemble() -> dict:
     pre.unlink()
     print(f"    master: {mst['input_i']:.2f} -> {mst['output_i']:.2f} LUFS, TP {mst['output_tp']:.2f} dBTP ({mst['type']})")
     total = timing["frames"] / style.FPS
+    # x264 starves the last frames (nothing after them builds on them), then frame 0 is a fresh key frame: the picture softened and snapped sharp at every loop
+    n = timing["frames"]; zones = f"zones={n - 90},{n - 41},b=1.3/{n - 40},{n - 1},b=2.0"
     def enc(*rate):
-        return ["-c:v", "libx264", "-preset", "slow", *rate, "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+        return ["-c:v", "libx264", "-preset", "slow", "-x264-params", zones, *rate, "-pix_fmt", "yuv420p", "-colorspace", "bt709",
                 "-color_primaries", "bt709", "-color_trc", "bt709"]
     aud = ["-c:a", "aac", "-b:a", "256k", "-ar", str(SR), "-movflags", "+faststart"]
     tag = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"

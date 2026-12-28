@@ -122,6 +122,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   dissolve two whole pictures (`look.mix` with `camera2: camera` and `select`, `quiet_short`). A hero or a uniform shared between sets: reset
   pose, `.visible` and every value whenever the set changes (a door-cut uniform left on cut a field in half in `seedvault_short`).
 - Micro and molecular shots in portrait read best as a **cutaway** seen from the side (`gecko_short`), framed on its working end.
+- x264 starves the last frames of a film, so the picture softens and snaps sharp at every loop although the render is seamless: give the end more bits (`zones` in
+  `vortextube_short/tools/assemble.py`). A camera that arrives and then drifts back before the cut reads as a bounce: let it settle one way.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
 - A label that states a number appears only once the counter on screen has passed it, and never covers that counter. What the words promise
   ("catches hold again", "5½ to 1") finishes on screen before the cut and stays up about half a second. Lettering on a prop must lie
@@ -316,7 +318,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | being rendered 2026-12-28 |
+| How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28 |
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |
 | These two gears never touch, yet one is turning the other (magnetic gears, four problems and the ring of steel) | `magnetgear_short/` | 72.0 s | delivered 2026-12-26 |
 | This sticker has no battery, yet the picture stays (battery-free E-ink sticker, three problems: power, picture, memory) | `inksticker_short/` | 72.5 s | delivered 2026-12-26; new look as `inksticker_short_v2.mp4` 2026-12-27 |

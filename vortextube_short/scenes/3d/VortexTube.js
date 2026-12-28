@@ -60,7 +60,8 @@ export async function setup({ renderer, data, overlay: ov }) {
     case 'slow': return track(t, soft([C(a - .1, [0, YC + .30, 0], 5.8, -.10, 1.05), C(b + .1, [.05, YC + .55, -.1], 5.0, -.16, .88)]));
     case 'drain': return track(t, soft([C(a - .1, [0, -.35, 0], 14.5, -.25, .95), C(b + .1, [0, -.45, 0], 11.5, .05, .80)]));
     case 'layers': case 'rubbing': case 'handon': return track(t, soft([C(st('layers') - .1, [0, YC + .1, 0], 9.4, -.46, .66), C(st('rubbing'), [0, YC + .2, 0], 7.3, -.20, .60), C(A.rubs + .1, [0, YC + .2, 0], 6.0, .06, .72), C(A.drags + .2, [0, YC + .2, 0], 5.6, .20, .74), C(A.energy, [0, YC + .2, 0], 5.8, .10, .92), C(en('handon') + .1, [0, YC + .1, 0], 7.3, -.24, .72)]));     // one take
-    case 'result': return track(t, soft([C(a - .1, [-.6, 4.4, 0], 13.5, -.34, .16), C(A.cold3 - .15, [-.75, -.55, 0], 15.5, -.20, .02), C(A.outside - .18, [-.65, -.35, 0], 15.8, -.12, .02), C(A.hot - .05, [0, 9.6, 0], 17.5, .10, .12), C(b + .1, [0, 9.9, 0], 16.8, .14, .14)]));
+    case 'result': { const K = soft([C(a - .1, [-.6, 4.4, 0], 13.5, -.34, .16), C(A.cold3 - .15, [-.75, -.55, 0], 15.5, -.20, .02), C(A.outside - .18, [-.65, -.35, 0], 15.8, -.12, .02), C(A.hot - .05, [0, 9.6, 0], 17.5, .10, .12), C(b + .1, [0, 9.9, 0], 16.8, .14, .14)]);
+      const T = A.hot - .05; if (t <= T) return track(t, K); const e = track(T, K), f = track(T - .01, K), k = .14 * (1 - Math.exp(-(t - T) / .14)); return e.map((x, j) => x + (x - f[j]) / .01 * k); }      // it arrives and settles, without swinging back
     case 'argue': return track(t, [C(a - .1, [-1.75, 4.9, 0], 20.5, .34, .05), C(b + .1, [-1.9, 5.3, 0], 18.8, .14, .04)]);
     case 'still': return track(t, [C(a - .1, [-1.45, 1.9, 0], 16, -.46, .20), C(b + .1, [-1.55, 1.7, 0], 14.2, -.20, .16)]);
     case 'mix': return track(t, soft([C(a - .1, [0, 3.4, 0], 27, .20, .05), C(b + .1, [0, 1.75, 0], 23, .04, .03)]));

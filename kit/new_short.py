@@ -17,12 +17,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.py", "tools/tts.py", "tools/align.py",
-          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/mids.py", "tools/verify.py", "tools/music.py", "tools/sfx.py",
+          "tools/assemble.py", "tools/capture.js", "tools/render.sh", "tools/render_shots.py", "tools/scan.py", "tools/pops.py", "tools/glint.py", "tools/patch_frames.py", "tools/cover.py", "tools/sheet.py", "tools/quickview.py", "tools/framesheet.py", "tools/look.py", "tools/look.sh", "tools/mids.py", "tools/verify.py", "tools/music.py", "tools/sfx.py",
           "tools/director.py", "tools/shots.sh", "tools/errs.sh", "tools/mixcheck.py", "tools/flash.py", "tools/typelayer.py", "tools/refs.py",
           "scenes/web/runtime.js", "scenes/web/player.html", "scenes/web/overlay.css", "scenes/web/package.json",
           "scenes/web/package-lock.json", "scenes/3d/lib/common.js", "scenes/3d/lib/type.js"]
 # the best version of a shared file, where one Short improved it (everything else comes from --from):
-#   assemble.py  inksticker_short   the master is made from the wrapped loop and the limiter's delay is cut off (no click at the seam); on top of valve_short's: crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
+#   assemble.py  vortextube_short   more bits for the last frames, or the picture snaps sharp at the loop; on top of inksticker_short's: the master is made from the wrapped loop and the limiter's delay is cut off (no click at the seam); on top of valve_short's: crf 18, or two passes aimed at 92 MB when that is too big (GitHub's limit is 100 MB)
 #   runtime.js   ram_short          `shaderErrors()` in every scene (stills print it), and inca_short's look.umber (yellow towards brown) and
 #                                   stage timing (window.PROF), on top of nostril_short's `post.jitter` (blur samples also smooth edges: ss 1.25 looks like ss 2) and `post.shadowOnce`,
 #                                   on top of jellyfish_short's `post.dofTaps`, seedvault_short's ambient occlusion
@@ -36,8 +36,9 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #                                   look.sh: stills at any times in 4 processes on one sheet with the caption band; look.py: stills side by side
 #   look.sh, mids.py  magnetgear_short  neighbouring times share a worker (half the time), a time limit instead of a hang, failures reported;
 #                                   mids.py prints times inside every shot for it
+#   glint.py, patch_frames.py  vortextube_short  thin lines that exist for one frame only, and single frames rendered again into a finished piece
 #   verify.py    magnetgear_short   one check of the finished files (frames, loudness, captions, loop, sizes)
-#   style.py, export.py, assemble.py, capture.js, runtime.js, overlay.css, typelayer.py, lib/type.js, fonts   inksticker_short (its version 2)
+#   style.py, export.py, capture.js, runtime.js, overlay.css, typelayer.py, lib/type.js, fonts   inksticker_short (its version 2)
 #                                   captions and titles as moving type without boxes (Barlow): config/captions.py sets the groups, export.py gives them the
 #                                   measured word times, type.js draws them, `type=none` / `type=only` render picture and lettering apart, typelayer.py makes the
 #                                   transparent layers and assemble.py lays them over the picture; runtime.js also has a neutral tone map that keeps colours true.
@@ -47,7 +48,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 # When a new Short improves a shared file, point its entry here at that Short.
 INK = "inksticker_short"
-BEST = {"tools/assemble.py": INK, "scenes/web/overlay.css": INK, "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "scenes/3d/lib/type.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "config/style.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": INK, "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
+BEST = {"tools/assemble.py": "vortextube_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "vortextube_short", "scenes/web/overlay.css": INK, "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "scenes/3d/lib/type.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "config/style.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": INK, "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
         "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": INK, "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "tools/cover.py": INK, "assets/fonts": INK}
 

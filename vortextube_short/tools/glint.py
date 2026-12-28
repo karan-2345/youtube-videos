@@ -1,9 +1,9 @@
 """tools/glint.py -- finds what flickers in one frame only, however thin (a see-through triangle that crosses the camera's plane): tools/pops.py works on big blocks
-and misses it.   python3 tools/glint.py renders/scene.mp4 | renders/frames/*_[0-9].mp4      (every cut shows up too)
+and misses it.   python3 tools/glint.py renders/scene.mp4 | renders/frames/*_[0-9].mp4      (cuts are left out of scene.mp4's list)
 
 A pixel sparks when it is brighter than in the frame before and the frame after. Moving edges spark in every frame, so a block counts only where its share of
 sparks is far above that of the same place, and the places beside it, in the five frames on either side."""
-import subprocess, sys
+import json, subprocess, sys
 import numpy as np
 from scipy.ndimage import maximum_filter
 W, H, B = 540, 960, 20
@@ -26,4 +26,6 @@ def run(f):
 
 if __name__ == "__main__":
     for f in sys.argv[1:]:
-        n, o = run(f); print(f"  {f.split('/')[-1]:16s} {n:5d} frames  {len(o)} sparks (frame, blocks, x and y, size)", *o[:10])
+        n, o = run(f)
+        if f.endswith("scene.mp4"): cut = {int(np.ceil(x[1] * 60 - 1e-6)) for x in json.load(open("renders/cache/scene.json"))["shots"]["cuts"]}; o = [x for x in o if not {x[0], x[0] + 1} & cut]
+        print(f"  {f.split('/')[-1]:16s} {n:5d} frames  {len(o)} sparks (frame, blocks, x and y, size)", *o[:40])
