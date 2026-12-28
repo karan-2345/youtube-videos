@@ -36,6 +36,8 @@ Colour on the air is its heat and nothing else: sky blue is colder than the air 
 - See-through things leave no depth, so the lens blur smeared the inside of the tube: every ribbon has a twin that writes only its depth, drawn last.
 - The views from above have forest green under the ivory streaks; on black the film's middle 17 s looked black and white.
 - Coverage above 1 (`a * uCov` with brightness 2) subtracts what lies behind and leaves white patches with black edges: clamp it.
+- Seven frames of the first render had a pale line for one frame each (a triangle of the cut-off glass tube, seen edge-on): found with `tools/glint.py`, fixed in
+  `glassMat`, and only those frames rendered again (`tools/patch_frames.py`).
 - Shots with nearly the same framing were joined into one take (squeeze + slip, layers + rubbing + handon).
 - Captions wider than 940 px shrink to fit (`g.k` in `lib/type.js`).
 - Music: B minor to D major; a celesta (cold) and a cello (hot) start on one note and always move apart. SFX: the whirl turns at the picture's rate.

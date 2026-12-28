@@ -63,6 +63,7 @@ python3 tools/quickview.py 6       # every 6th frame, small, with the voice (~5 
 nohup python3 -m tools.render_shots 4 > renders/render.log 2>&1 &   # the real render, shot by shot (`redo leak` redoes one)
 python3 -m tools.scan      # every frame: black or frozen frames, things that pop in or out, the loop seam
 python3 tools/pops.py      # the finer scan: every small thing that jumps in a single frame
+python3 tools/glint.py renders/scene.mp4   # finer still: a thin line that exists for one frame only (`vortextube_short`)
 python3 tools/flash.py     # flash safety: no large area may flash more than 3 times a second
 python3 -m tools.assemble  # mix, master (-14 LUFS, -1 dBTP), captions -> renders/final/ (each final kept under 95 MB)
 python3 -m tools.cover     # cover.png
@@ -184,6 +185,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
   from it (`tools/castings.py`, `ram_short`), so they always fit. Draw the cut face as soon as the cut starts to open. Look at joints at 1:1
   from outside too and count each mesh's separate pieces: a valve body floated 4 cm above its foot, in the hook.
+- A tube cut off by `discard` in the shader still has long triangles that run up past the camera: seen edge-on, one flashes as a pale line for a single frame. Clamp the
+  vertices to the cut as well (`glassMat` in `vortextube_short/scenes/3d/lib/rig.js`).
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane
   where the count is not zero (`buildCap`, `taj_short/scenes/3d/lib/taj.js`); every part must be a closed solid.
 - A mirror pass (water reflections) must draw its own shadow map (`shadowMap.autoUpdate` on): with none drawn yet, the
@@ -223,6 +226,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   `shadowOnce` at ss 1.25 with 2 blur samples (looks like ss 2 with 3), triangles in vertex-cache order (`tidy()`, `tools/walls.py`), one mesh per stone
   (unseen ones cost nothing), sky drawn last, and never computing what a cutaway hides (31 -> 5 s a frame in `vortex_short`).
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST`/`SOFT` list shots that need less supersampling.
+  A few bad frames: `python3 -m tools.patch_frames jets_0:82,85` renders only those and puts them into the finished piece (`vortextube_short`, minutes).
 - Render the picture without its lettering (`type=none`) and the lettering as transparent layers (`tools/typelayer.py`, `inksticker_short`): a caption can then be
   changed in minutes, not hours, and the film without captions comes free.
 - Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings).
