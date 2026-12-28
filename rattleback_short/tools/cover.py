@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-LINES = [("IT REFUSES", 226, 262, "ink"), ("to spin", 128, 1330, "ink"), ("CLOCKWISE", 190, 1452, "accent")]      # text, size, top, colour
+LINES = [("IT REFUSES", 206, 270, "accent"), ("to spin", 128, 1330, "ink"), ("CLOCKWISE", 190, 1452, "ink")]      # text, size, top, colour
 
 
 def build() -> Path:
