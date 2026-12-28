@@ -1,46 +1,92 @@
 1
-00:00:00,159 --> 00:00:03,160
-This stone can reverse its own spin. Watch
-closely.
+00:00:00,164 --> 00:00:05,340
+This stone refuses to spin clockwise, so
+it stops, shakes and turns itself around.
 
 2
-00:00:04,385 --> 00:00:07,505
-Strangely, it only does this when spun in
-one direction.
+00:00:05,590 --> 00:00:09,737
+But if you spin it the other way, it just
+keeps going, like any ordinary stone.
 
 3
-00:00:08,585 --> 00:00:09,880
-The secret is underneath,
+00:00:10,043 --> 00:00:12,984
+Some prehistoric stone axes do the same
+thing,
 
 4
-00:00:10,110 --> 00:00:13,915
-because its curved base is twisted
-slightly out of line with its weight.
+00:00:13,094 --> 00:00:16,093
+and nobody could explain it until 1896,
 
 5
-00:00:14,381 --> 00:00:18,699
-So when it spins the wrong way, friction
-at this tiny contact point nudges it,
+00:00:16,203 --> 00:00:18,410
+when a physicist found the secret
+underneath.
 
 6
-00:00:18,859 --> 00:00:20,367
-and the stone starts to rock.
+00:00:18,736 --> 00:00:21,877
+So let's build one from the bottom up,
+starting with a flat base,
 
 7
-00:00:20,704 --> 00:00:25,250
-As the rocking grows, it takes energy from
-the spin, until the spin runs out.
+00:00:21,987 --> 00:00:24,023
+which just scrapes along and stops.
 
 8
-00:00:25,931 --> 00:00:30,351
-But the stone is still rocking, and the
-same twist turns that rocking into spin,
+00:00:24,316 --> 00:00:27,779
+If we round that base, the stone balances
+on one small point,
 
 9
-00:00:30,521 --> 00:00:31,283
-the other way.
+00:00:27,889 --> 00:00:31,271
+so now it can spin and rock, but it still
+never turns back.
 
 10
-00:00:32,572 --> 00:00:37,951
-This is called a rattleback. Even a gentle
-rocking motion can make it spin.
+00:00:31,561 --> 00:00:34,725
+The trick is to twist the curve by about
+five degrees,
+
+11
+00:00:34,835 --> 00:00:37,560
+so that it no longer lines up with the
+weight above it.
+
+12
+00:00:37,879 --> 00:00:42,216
+Now each time the stone rocks, the table
+pushes it slightly sideways,
+
+13
+00:00:42,326 --> 00:00:44,672
+and that push always turns it the same
+way.
+
+14
+00:00:44,998 --> 00:00:48,270
+So when it spins the wrong way, every rock
+slows it down,
+
+15
+00:00:48,380 --> 00:00:51,508
+and the energy it loses makes the rocking
+even stronger.
+
+16
+00:00:51,859 --> 00:00:55,118
+Soon the spin is gone, but the stone is
+still rocking,
+
+17
+00:00:55,228 --> 00:00:57,736
+so the same pushes carry on and turn it
+around.
+
+18
+00:00:58,086 --> 00:01:00,783
+It's called a rattleback, and if you just
+tap one end,
+
+19
+00:01:00,893 --> 00:01:04,805
+the rocking alone will make it turn, but
+only ever one way, because
