@@ -27,12 +27,16 @@ Order: facts, tts, `tools/rattle.py runs`, export, `tools.render_shots 4`, `tool
 ## Measured
 - Simulation (`rattle.py check`, ALL OK): half the time step changes the heading by at most 0.23 degrees in 4 s; it sinks in at most 6 micrometres; energy never rises. With an untwisted base,
   rocking just as hard, it never reverses; the mirror image reverses from the opposite spin; 17 half rocks from rest and 19 around the stop all turn it the same way.
-- Finished files: render running; see the next commit.
+- Finished files (`tools/verify.py`, ALL OK): 3891 frames, 64.85 s; -14.0 LUFS, true peak -4.0 dBTP; captions 207 of 207 words, the same as the script; 45.9 MB captioned, 42.7 MB clean,
+  40.6 MB silent. `tools.scan`: no black or frozen frames, no jumps but the cuts; loop seam 0.58 against 2.87 for an ordinary step there. `tools/flash.py`: 2 % of the picture at worst (limit 25 %).
+  `tools/pops.py` lists only real motion (fast rocking, the window's reflection sweeping over the glass plate, the bead).
+- Sound (`tools/mixcheck.py`): voice -22.2 LUFS in the mix, effects about 8 dB and music about 16 dB under it. Measured only; nobody has listened to it here.
+- The render took 139 minutes with 4 workers.
 
 ## Decisions
 - "Refuses" is a figure of speech, explained in `facts.md`. The narration never says that energy or angular momentum of the stone alone is kept.
 - Only the sideways part of the friction is drawn, because that is the part that turns the stone.
 - "Some prehistoric stone axes do the same thing" rests on secondary sources (Linda Hall Library, Iowa's demonstration page, the title of Walker's paper of 1895); 1896 is the first satisfactory analysis.
-- The 1896 page is an illustration with our own words, not a facsimile.
+- The 1896 page is an illustration with our own words, not a facsimile: it says "page re-created" on screen.
 - The window's mirror direction lies at camera azimuth about -39 degrees: from there the reflection washes out the copper marker.
 - Sources were read through search summaries (the pages are not on the cloud session's network list).
