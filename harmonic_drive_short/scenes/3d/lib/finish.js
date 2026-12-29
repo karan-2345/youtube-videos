@@ -39,7 +39,7 @@ vec3 bend(vec3 p) {
 
 export function finishes() {
   const tex=stock(), bend={uAngle:{value:0},uBend:{value:AMP}}, zone={uWave:{value:0},uSee:{value:0}};
-  const brush=(color,m,r,params={})=>metal({color,metalness:m,roughness:r,anisotropy:.38},
+  const brush=(color,m,r,params={})=>metal({color,metalness:m,roughness:r+.022,anisotropy:.38},
     {tex,kind:'turn',bump:.008,dirt:.068,rough:.078,rings:.045,...params});
   const mat=(color,m=.52,r=.3)=>new T.MeshStandardMaterial({color,metalness:m,roughness:r});
   const glow=`
@@ -55,7 +55,7 @@ export function finishes() {
     inner:brush('#d46d38',.74,.38,flex), liner:brush('#a3c8e6',.8,.23,hot),
     red:brush('#ed4722',.48,.28), blue:brush('#285d98',.66,.28), copper:brush('#e78349',.73,.26),
     silver:brush('#d6e1e6',.89,.23), dark:brush('#385169',.8,.31),
-    ceramic:mat('#f5e7d1',.14,.26), enamel:mat('#126953',.28,.32), bolt:mat('#b0c2cf',.85,.23),
+    ceramic:mat('#f5e7d1',.14,.26), enamel:mat('#126953',.28,.32), bolt:mat('#b0c2cf',.85,.255),
     black:mat('#14202b',.4,.32), rubber:mat('#10191d',.04,.58), steel:mat('#95abc1',.82,.24),
     glass:mat('#153448',.51,.11), orange:mat('#fc5826',.28,.23), brass:mat('#ffa063',.64,.27),
     pearl:new T.MeshStandardMaterial({color:0xfff6e1,emissive:0xfffbea,emissiveIntensity:1.1,roughness:.25}),

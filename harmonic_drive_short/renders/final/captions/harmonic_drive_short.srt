@@ -1,0 +1,55 @@
+1
+00:00:00,162 --> 00:00:03,659
+This gear bends to make robots move with
+incredible precision.
+
+2
+00:00:03,851 --> 00:00:08,524
+But watch the white dot. As the middle
+spins clockwise, the dot creeps backwards.
+
+3
+00:00:08,755 --> 00:00:11,121
+To see why, take a harmonic drive apart.
+
+4
+00:00:11,325 --> 00:00:15,381
+Inside a rigid ring sits a thin metal cup
+with teeth around its rim.
+
+5
+00:00:15,563 --> 00:00:17,613
+The motor turns an oval inside the cup,
+
+6
+00:00:17,723 --> 00:00:20,796
+bending it until the teeth mesh on two
+opposite sides.
+
+7
+00:00:21,007 --> 00:00:24,516
+As the oval spins, those two contact
+points travel around the ring.
+
+8
+00:00:24,736 --> 00:00:29,104
+Now count the teeth. The cup has 200, but
+the ring has 202.
+
+9
+00:00:29,348 --> 00:00:30,631
+So with the ring held still,
+
+10
+00:00:30,741 --> 00:00:33,930
+one turn of the oval walks the cup back
+exactly two teeth.
+
+11
+00:00:34,249 --> 00:00:38,336
+That means the motor turns 100 times for
+just one turn at the joint.
+
+12
+00:00:38,523 --> 00:00:39,173
+And that's how

@@ -30,7 +30,7 @@ export async function setup({ renderer, data, overlay: ov }) {
   }
   function look(){
     const {d,h,robot,s}=cur,macro=h<3.2;
-    return {bloom:.078,bloomThreshold:1.48, exposure:['hero','last','index','mesh','flank'].includes(s)?.78:.88,vignette:.245,
+    return {bloom:.062,bloomThreshold:1.58, exposure:['hero','last','index','mesh','flank'].includes(s)?.78:.88,vignette:.245,
       dof:{focus:d-(robot?.1:0),range:d*(macro?.29:.52),max:(macro?9:6)*ss},
       ao:{radius:Math.min(.18,h*.027),strength:1.53,bias:.055}};
   }

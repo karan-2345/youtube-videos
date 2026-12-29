@@ -1,6 +1,7 @@
 # Harmonic Drive · Visual Curve
 
-## Stage A · revised audio ready for review
+## Stage B · final ready
+- [Captioned MP4](renders/final/harmonic_drive_short.mp4) · [Clean MP4](renders/final/harmonic_drive_short_clean.mp4) · [Cover](renders/final/cover.png) · [Upload notes](renders/final/upload.md) · [Subtitles](renders/final/captions/harmonic_drive_short.srt)
 - New branch codex/harmonic-drive, folder from kit/new_short.py. No earlier handoff.
 - Latest direction takes precedence on duration. Aim for 35–45 s, 9:16 at 1080 × 1920 and 60 fps, exact supplied opening line, af_heart, continuous loop.
 - Read all three reference handoffs and compared covers together. Keep v2 kinetic type and full colour. No plaques, monochrome scenes or recolour pass.
@@ -12,7 +13,7 @@
 - New · deforming cup gear, rigid annulus, oval wave generator with bearing, exploded assembly, precision robot joint, camera blocking, workshop, light rig, score and sound placements. Copper, vermilion, blue, forest green and ivory.
 
 ## Next
-Await the owner’s OK on [the revised preview](renders/Harmonic_Drive_Preview_v2.mp4). Stage B starts with frame cost in every shot and full-size 1:1 still crops. Then render, scan, run pops and flash, render type, assemble, cover and run verify to ALL OK. Finish upload notes, the small library and delivery updates, and the PR into main. Do not merge.
+Owner review and merge of `codex/harmonic-drive` into `main`. The captioned MP4 is the publishing copy. The clean version retains the animated titles and audio. The silent copy, stems and intermediate footage stay out of Git.
 
 ## Issues
 Direct manufacturer web pages are denied by the Cloud host list. Used the engineering references linked in facts.md. Kit setup runs in a workspace-only staging directory to leave every old Short untouched.
@@ -54,8 +55,22 @@ Direct manufacturer web pages are denied by the Cloud host list. Used the engine
 
 
 ## Stage A revision 2 · calmer narration and quiet effects
-- [Current review MP4](renders/Harmonic_Drive_Preview_v2.mp4). No changes to the picture, narration text, voice identity, music composition or shot design. Hold for approval before Stage B.
+- [Approved review MP4](renders/Harmonic_Drive_Preview_v2.mp4). No changes to the picture, narration text, voice identity, music composition or shot design.
 - Re-directed all 29 phrases. Softer stress, narrower inflection, smaller pitch rises and a slightly lower register. Median voiced pitch went from 195 to 184 Hz, spread from 4.32 to 3.15 semitones. The mix now tames strong consonants, syllable peaks and loud sentence starts. The loudest 200 ms sentence opening was 5.94 dB above the median of the other word openings, now 1.84 dB.
 - Removed the sustained servo, bearing, sweeps, rumble and ringing effects. Only 10 short damped taps remain. Measured zero on the effects stem between those events. The effects-to-voice RMS ratio fell from −13.1 to −36.9 dB. Music waveform correlation 0.999989 before mastering, with the same score and speech ducking.
 - Rebuilt the narration, word times, anchors, effects and master. 124 words, 2,363 production frames. Largest word onset change 12 ms, under one 60 fps frame. The review MP4 copies all 394 picture samples from the first preview and replaces only the audio. Use the revised export and type timings for the full render.
 - Master −14.00 LUFS, −3.89 dBTP. Decoded review copy −13.9 LUFS, −4.0 dBTP. Master loop step 0.00029. Checked by measurement, no listening pass. Latest preview remains 10 fps.
+
+## Stage B · approved
+- Keep the revised voice, music and quiet effects. Softened the strip light reflections by 12%, nudged metal roughness up 0.022 and reduced bloom, leaving exposure and base colours alone.
+- Facts rechecked and the approved audio timings exported. The owner requested the final with no further preview.
+- Production driver on this Cloud computer uses CHROMIUM_PATH=/usr/bin/chromium, EGL_PLATFORM=surfaceless, LIBGL_ALWAYS_SOFTWARE=1, ANGLE_BACKEND=gl-egl and LP_NUM_THREADS=1 per worker. Shot timing at ss=1.25 on 2 workers estimated 123 minutes. No shader errors.
+- Inspected 1:1 crops from every shot, softened the macro tooth bevel and rechecked the changed shot. Started the full 2,363-frame render. Follow with scan, pops, flash, type, assembly and cover.
+- The first render took 177.1 minutes. No blank frames, stalls or unexpected cuts. Flash passed. A detail sheet around a motion flag at 25.78 s showed the ring passing through the cup for a few frames. Paused before encoding. In `lib/shots.js` the cup now moves fully forward before the two parts move apart vertically, then eases back once their projected radii clear.
+- Reviewed the fix at 1:1. Ran `python3 -m tools.render_shots redo count` for its 278 frames (13.9 min), then scan, pops and flash in order. All 2,363 frames present, no black frames, freezes or unexpected jumps. Seam 2.13, adjacent step 2.14. Checked the remaining non-cut flags on sheets. They track normal detail motion and the cup sliding out and easing back. Flash worst 12%, OK. Resumed the type layers and two-pass encode using temporary storage for the transparent layers.
+
+## Final checks
+- `python3 tools/verify.py` reported **ALL OK**. Each MP4 decodes all 2,363 frames at 1080 × 1920, 60 fps, 39.383 s. Captioned and clean each 92.2 MB, silent 90.9 MB. BT.709 H.264 with stereo 48 kHz AAC on both sound versions.
+- Matched all 124 words in 39 groups to the narration. All 12 SRT cards match the script. Reviewed 60 frames from the captioned file in five contact sheets, including both ends, and checked the 1080 × 1920 cover with its 3:4 crop. The captioned flash check returned OK at 5%.
+- Captioned seam 4.33 against 4.12 and 4.13 adjacent steps. Sound loop step 0.0003. Decoded level −13.9 LUFS, true peak −3.9 dBTP, preview v2 and final mix correlation 0.9999. Audio checked by measurement only.
+- The fixed 202-tooth ring and 200-tooth cup give the example its 100:1 reduction. The bend is enlarged and labelled. The colour, dot and contact arcs help track motion. Tooth profiles and bearing travel are simplified. See [facts.md](facts.md) for sources and limitations.

@@ -19,7 +19,7 @@ function reflectors(){
     for(const [a,b,l,k,r,g,B] of cards) {
       const d=Math.max(Math.abs((x-a)/l),Math.abs((y-b)/k));
       if(d>1.35)continue;
-      const f=.78/(1+d**12); rgb[q]+=f*r; rgb[q+1]+=f*g; rgb[q+2]+=f*B;
+      const f=.69/(1+d**12); rgb[q]+=f*r; rgb[q+1]+=f*g; rgb[q+2]+=f*B;
     }
   }
   const t=new T.DataTexture(rgb,w,h,T.RGBAFormat,T.FloatType);
@@ -102,9 +102,11 @@ export function atelier(scene,M){
     cell.visible=robot;
     panes.offset.set(.255+Math.sin(az)*.155+.008*u,.094+Math.sin(el)*.066);
     const macro=['flank','dot','index','chase'].includes(s);
+    // Grazing reflection on the macro bevel was breaking into isolated specks.
+    M.teeth.roughness=s==='flank'?.345:.262;
     scene.backgroundIntensity=robot?.75:macro?.45:s==='count'?.42:.64;
     scene.environmentRotation.y=.45+az*.12;
     key.position.set(-3+az,4,4.7); key.intensity=robot?1.72:macro?1.93:2.12;
-    edge.intensity=robot?1.75:2.55;
+    edge.intensity=robot?1.62:2.33;
   };
 }

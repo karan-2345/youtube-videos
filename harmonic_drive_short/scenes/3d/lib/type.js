@@ -75,6 +75,26 @@ export function buildType({ ov, data, A, st, en, D, bitAt = (t) => Math.floor(t 
   // a problem: its number as a tall copper outline, a hairline that draws itself, and the question
   const problem = (i, q, t, a, b, y = 300) => { const { num, eye } = N[i]; const on = t >= a && t < b; if (!on) { num.style.display = eye.style.display = q.style.display = 'none'; return; } size(num); size(eye); size(q); const o = 1 - sm(t, b - .16, b), u = out3((t - a) / .5), X = 96; put(num, X - 6, y + 40 * (1 - u), o * cl((t - a) / .12)); put(eye, X + num._w + 34, y - 6, o * sm(t, a + .10, a + .30)); line(5, [[X + num._w + 34 + eye._w + 22, y + 20], [mix(X + num._w + 34 + eye._w + 22, 984, out3((t - a - .08) / .6)), y + 20]], o * sm(t, a + .08, a + .2), P.copper, 4); reveal(q, t, a + .10, b, X + num._w + 34, y + 58, { gapT: .10 }); };
 
+  // Cover only. The baseline curves slightly like the rim of the cup.
+  if (new URLSearchParams(location.search).has('cover')) {
+    const head=title([['IT BENDS',204,P.ink,true]]);
+    head.style.textAlign='center';
+    head.style.fontFamily='"Barlow Semi Condensed"';
+    head.style.letterSpacing='-.024em';
+    head.firstChild.style.overflow='visible';
+    const glyphs=head.C[0];
+    glyphs.forEach((c,i)=>{
+      const k=(i-3.5)/3.5;
+      c.style.transform=`translateY(${26*k*k}px) rotate(${k*6.3}deg)`;
+      if(i>=3)c.style.color=P.accent;
+    });
+    return {draw(){
+      size(head);
+      const scale=Math.min(1,908/head._w);
+      head.style.transformOrigin='50% 0';
+      put(head,540-head._w/2,246,1,scale);
+    }};
+  }
   function draw(t, s, mixNow) {
     if (LAYER !== 'titles') captions(t); if (LAYER === 'caps') return; lines.forEach((l) => l.setAttribute('opacity', 0)); dots.forEach((c) => c.setAttribute('opacity', 0)); const E_ = (n) => en(n) - .015;
     problem(0,T.q1,t,st('watch'),E_('watch'),248);

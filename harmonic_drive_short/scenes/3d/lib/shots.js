@@ -78,9 +78,11 @@ export function blocking({A,D,st,en,camera,G,arm,light}){
       c=[1.48*Math.cos(q),1.48*Math.sin(q),0,2.76+v*1.26,.65*Math.cos(q),.64*Math.sin(q),30,.14-.33*v];break;}
     case 'count':{
       p.showCam=false;p.deform=0;
-      const d=sm(t,A.count+.01,A.inner+.04);
+      // Pull the cup clear of the ring before separating their axes.
+      const clear=A.count+.13, apart=A.inner+.04;
+      const d=sm(t,clear,apart);
       G.outer.position.y=1.995*d;G.cup.position.y=-1.893*d;
-      p.cupZ=.72+.99*sm(t,A.count-.14,A.count+.13)*(1-sm(d,.77,1));
+      p.cupZ=.72+1.05*sm(t,A.count-.14,clear)*(1-sm(t,apart,apart+.53));
       c=take([0,-.11,.21,9.1,.63,-.36,29,-.10],[0,-.38,.2,12.58,-.21,-.78,21,.04]);break;}
     case 'turn': case 'index':{
       const w=sm(t,A.once-.16,A.two+.19);

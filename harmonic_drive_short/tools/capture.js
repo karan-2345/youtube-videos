@@ -35,7 +35,7 @@ function serve() {
 
 async function open() {
   const srv = await serve();
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-gl=angle', '--use-angle=' + (process.env.ANGLE_BACKEND || 'swiftshader'), process.env.ANGLE_BACKEND === 'gl-egl' ? '--disable-features=Vulkan' : '--enable-unsafe-swiftshader',
     '--ignore-gpu-blocklist', '--force-color-profile=srgb', '--hide-scrollbars'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|program not valid|too many errors/.test(m.text())) console.log(`    [page ${m.type()}] ${m.text()}`); });
@@ -149,13 +149,18 @@ async function render(workers, f0 = 0, f1 = FRAMES) {
   else if (cmd === 'cost') {                       // run it with the Q of the real render, before the real render
     const cuts = SCENE.shots.cuts.map(([name, t], i, L) => [name, t, i + 1 < L.length ? L[i + 1][1] : FRAMES / FPS]);
     const jobs = (a.length ? a.map(Number) : cuts.map(([, p, q]) => (p + q) / 2)).map((t) => [t, cuts.findLast((c) => c[1] <= t + 1e-6)]);
-    const next = [...jobs], sum = {}, W = 4;
+    const next = [...jobs], sum = {}, W = +(process.env.COST_WORKERS || 4);
+    const review = process.env.COST_STILLS;
+    if (review) fs.mkdirSync(review, {recursive:true});
     await Promise.all(Array.from({ length: W }, async () => {
       const { srv, browser, page, cdp } = await open();
       for (let j; (j = next.shift());) {
         const [t, [name]] = j; await page.evaluate(`window.setTime(${t})`); await shot(cdp);      // the first one builds the set and its shaders
-        const t0 = Date.now(); await page.evaluate(`window.setTime(${t + 1 / FPS})`); await shot(cdp);
+        const t0 = Date.now(); await page.evaluate(`window.setTime(${t + 1 / FPS})`); const sample = await shot(cdp);
         (sum[name] ??= []).push((Date.now() - t0) / 1000); console.log(`  ${name.padEnd(12)} t=${t.toFixed(2)}  ${sum[name].at(-1).toFixed(1)} s a frame`);
+        if (review) fs.writeFileSync(path.join(review, name + '.png'), sample);
+        const errors = await page.evaluate('window.shaderErrors ? window.shaderErrors() : []');
+        if (errors.length) throw Error(name + ': ' + errors.join('\n'));
       }
       await browser.close(); srv.close();
     }));

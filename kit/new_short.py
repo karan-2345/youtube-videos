@@ -37,7 +37,8 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 #   look.sh, mids.py  magnetgear_short  neighbouring times share a worker (half the time), a time limit instead of a hang, failures reported;
 #                                   mids.py prints times inside every shot for it
 #   verify.py    magnetgear_short   one check of the finished files (frames, loudness, captions, loop, sizes)
-#   style.py, export.py, assemble.py, capture.js, runtime.js, overlay.css, typelayer.py, lib/type.js, fonts   inksticker_short (its version 2)
+#   capture.js   harmonic_drive_short   adds optional Mesa rendering and saves the measured frame per shot with COST_STILLS
+#   style.py, export.py, assemble.py, runtime.js, overlay.css, typelayer.py, lib/type.js, fonts   inksticker_short (its version 2)
 #                                   captions and titles as moving type without boxes (Barlow): config/captions.py sets the groups, export.py gives them the
 #                                   measured word times, type.js draws them, `type=none` / `type=only` render picture and lettering apart, typelayer.py makes the
 #                                   transparent layers and assemble.py lays them over the picture; runtime.js also has a neutral tone map that keeps colours true.
@@ -49,7 +50,7 @@ SHARED = ["build.py", "config/__init__.py", "config/style.py", "tools/__init__.p
 INK = "inksticker_short"
 BEST = {"tools/assemble.py": INK, "scenes/web/overlay.css": INK, "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "scenes/3d/lib/type.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "config/style.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": INK, "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": INK, "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "tools/cover.py": INK, "assets/fonts": INK}
+        "tools/capture.js": "harmonic_drive_short", "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": INK, "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "tools/cover.py": INK, "assets/fonts": INK}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.
