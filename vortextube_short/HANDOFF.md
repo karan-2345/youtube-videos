@@ -66,3 +66,8 @@ glass, one muted brass fitting and a grey-blue studio.
 - "3x FASTER" and AS WARM AS BEFORE are the ideal case without friction.
 - The sources were read through search summaries; the pages themselves couldn't be opened from the cloud session.
 
+## Measurements (the remake, 2026-12-29)
+4285 frames in 199.9 min with 4 workers. `verify.py`: ALL OK. 71.42 s, -14.0 LUFS, true peak -3.5 dBTP; captioned film 92.6 MB. Black or frozen frames: 0; jumps that aren't
+cuts: none; one-frame lines: none (the one spark at 8.5 s is the drop that falls in); flash check worst 8 % of the picture. `colours.py`: coloured 11 % (limit 30), backdrop 4 % (22),
+three or more colours 0 % (10). Loop: a step of 1.14 against ordinary ones of 0.81 and 0.76. After the full render, `rubbing_0:23-47` (the marks start from rest) and the whole of
+`handon_0` (no purple) were rendered again with `tools/patch_frames.py`. The sound was checked by measurement only, nobody has listened to it.
