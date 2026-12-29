@@ -50,6 +50,9 @@ glass, one muted brass fitting and a grey-blue studio.
   `glassMat`, and only those frames rendered again (`tools/patch_frames.py`).
 - The last frames get extra bits in `assemble.py` (`zones`), or the loop shows a jump in sharpness that the render doesn't have.
 - Shots with nearly the same framing were joined into one take (squeeze + slip, layers + rubbing + handon).
+- The glass has a stand-in that writes only depth, a hair wider than itself (`depth` in `glass()`): 1 % narrower, and every edge had a ghost beside it. The shots
+  with the whole tube in view (`FINE` in `tools/render_shots.py`) are rendered at 1.7 x supersampling.
+- Steam and mist reach zero inside their cards (`PUFF` in `lib/fx.js`); before that they had flat tops.
 - Captions: `tools/captions.py`, burnt in; titles: `lib/type.js`, white with a dark edge and no box.
 - Music: B minor to D major; a celesta (cold) and a cello (hot) start on one note and always move apart. SFX: the whirl turns at the picture's rate.
 - Other hooks that would fit: "This tube blows freezing air out of one end and boiling hot air out of the other." / "There is no heater in this tube. So why is one

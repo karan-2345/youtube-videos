@@ -163,7 +163,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Grazing-angle specular (F90 = 1) turns land and dark liquids into a mirror of the sky: lower `specularF90` and tint
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - See-through streaks and ribbons: clamp their coverage to 1 (more subtracts what lies behind: white patches with black edges), and give each a twin that
-  writes only depth, drawn last, or the lens blur smears everything inside a glass (`depthTwin`, `vortextube_short/scenes/3d/lib/air.js`).
+  writes only depth, drawn last, or the lens blur smears everything inside a glass (`depthTwin`, `vortextube_short/scenes/3d/lib/air.js`); the glass itself too, a hair **wider** than it is, or its edge gets a ghost.
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
 - Fade every noise octave (and any weave) by its wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or it shimmers.
@@ -205,7 +205,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   face mean `toCreasedNormals` smoothed it into its bevel: keep the angle under the first bevel facet's (0.33, `geo.js` in `magnetgear_short`).
 - Whatever wilts, bends or swings must turn round the point that holds it (a rose at its neck, not at the model's origin, or the stem leaves
   the vase): look at four frames in a row of every time-lapse.
-- Steam and smoke: noise billows, small, fast fade, low alpha (`tesla_short/scenes/3d/lib/fx.js`), not soft white sprites.
+- Steam and smoke: small billows of warped gradient noise, fast fade, low alpha (`PUFF` in `vortextube_short/scenes/3d/lib/fx.js`), not soft white sprites; they must reach zero inside their card, or it shows as flat-topped clouds.
 - Things under a floor seen from a low camera need an x-ray window. Lines narrower than a pixel vanish: widen them for wide shots, and say
   so on screen ("PIPE DRAWN THICKER"). Macro through foliage: discard fragments near the lens (`uNear`).
 - Build each set the first time a shot needs it (`update(t)` may be async, `seedvault_short`): stills and chunks start faster.
