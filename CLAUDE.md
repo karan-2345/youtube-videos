@@ -153,7 +153,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   contour lines like wood grain: blend a few fixed directions instead (wool, foam, fibres).
 - A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers.
 - A front that changes a colour (blue water turning red) reads its time from `frameT`, not from each blur sample's `t`, sits at the same place in
-  every mesh that shows it, and fades as a moving edge: anything else mixes the two into a third colour, purple (`ram_short`).
+  every mesh that shows it, and fades as a moving edge: anything else mixes the two into a third colour, purple (`ram_short`); where red has to pass over blue, let the blue go grey first (`hand()` in `vortextube_short/scenes/3d/lib/air.js`).
 - `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs it adds it to `vHead`. A patch by plain
   string can silently match nothing: match with `\s+` and throw (`must()` in `nostril_short/scenes/3d/lib/human.js`).
 - A texture painted by numpy on (u, v) = (column, row) needs `flipY = false`, or the mesh reads the unpainted filler: streaks and seams.

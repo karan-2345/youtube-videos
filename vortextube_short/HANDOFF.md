@@ -43,7 +43,7 @@ glass, one muted brass fitting and a grey-blue studio.
 - **What the cross-section's colour shows in clue 2** is what the pressure alone would do (`squeezed(p)` in `lib/air.js`: neutral at the wall, blue in the middle). The
   solver's static temperature is colder at the wall, where the air is fastest: true, but it would contradict the sentence being spoken. From `handon` on, the
   colour is the total temperature again, which is what a thermometer in each stream reads.
-- Red added to blue is purple: the energy that is handed on takes the place of the colour below it (`uHand`).
+- Red over blue is purple: before the energy that is handed on (`hand()` in `lib/air.js`) touches a cold ring, that ring and the air on it go grey first.
 - Red turns salmon once it is brighter than about 0.8 after exposure (neutral tone mapping): keep the lit value of unlit air colours below that.
 - Coverage above 1 (`a * uCov` with brightness 2) subtracts what lies behind and leaves white patches with black edges: clamp it.
 - Seven frames of the first render had a pale line for one frame each (a triangle of the cut-off glass tube, seen edge-on): found with `tools/glint.py`, fixed in
@@ -66,7 +66,3 @@ glass, one muted brass fitting and a grey-blue studio.
 - "3x FASTER" and AS WARM AS BEFORE are the ideal case without friction.
 - The sources were read through search summaries; the pages themselves couldn't be opened from the cloud session.
 
-## Measurements (2026-12-28)
-4285 frames in 153.6 min with 4 workers. `verify.py`: ALL OK. -14.0 LUFS, true peak -3.5 dBTP; captioned film 92.5 MB. Black or frozen frames: 0; jumps that aren't
-cuts: none (a drop that lands at 8.9 s is meant); one-frame lines left: 0; flash check worst 7 % of the picture. Loop: a step of 1.94 against ordinary ones of
-1.26 and 1.13. The sound was checked by measurement only, nobody has listened to it.

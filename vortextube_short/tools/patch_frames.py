@@ -17,7 +17,7 @@ raw = lambda f: subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(f
 def shoot(job):
     p, name, a, k0, k1 = job; tmp = FR / f"tmp_{p}_f{k0}.mp4"
     subprocess.run(["node", "tools/capture.js", "range", str(a + k0), str(a + k1 + 1), str(tmp)], cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
-                   env={**os.environ, "Q": f"ss={1.6 if name in FINE else 1.25}&type=none"})
+                   env={**os.environ, "Q": f"ss={1.7 if name in FINE else 1.25}&type=none"})
     b = raw(tmp); assert len(b) == S * (k1 - k0 + 1), tmp; tmp.unlink(); print(f"  {p} frames {k0}-{k1}", flush=True)
     return {(p, k0 + i): b[i * S:(i + 1) * S] for i in range(k1 - k0 + 1)}
 

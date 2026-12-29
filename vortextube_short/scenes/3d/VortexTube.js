@@ -13,6 +13,7 @@ import { buildMixer, buildMill, buildDrain } from './lib/sets.js';
 import { buildType } from './lib/type.js';
 
 const Q = new URLSearchParams(location.search), SS = +(Q.get('ss') || 1.25), PI = Math.PI;
+const runUp = (x, h) => x <= 0 ? 0 : x < h ? x * x * (2 * h - x) / (h * h) : x;      // a clock that starts from rest and has caught up after h seconds: a mark must not jerk into full speed
 
 export async function setup({ renderer, data, overlay: ov }) {
   const A = data.anchors, D = data.duration, CUTS = data.shots.cuts; for (const k of Object.keys(A)) if (!Number.isFinite(A[k])) throw new Error('bad anchor ' + k);
@@ -115,8 +116,8 @@ export async function setup({ renderer, data, overlay: ov }) {
       if (s === 'faster' || s === 'slow') { below({ warmth: .25, haze: .4, a: .35 }); const r = RF(t), th = thF(t), sp = spdF(t), w = sm(t, A.slowed - .02, A.warm + .10); discOn(t * 4.5, { beads: .40, bw: .009, tail: .5, bn: 1100, press: 1, pack: 1, stat: 1, sep: 1 - w }); disc.U.uLitD.value = .38; const y = YC + .16, g = sm(t, F0, F1); ball.group.visible = true; const size = .115 * mix(1, 1.6, g * (1 - w)); ball.set({ p: [r * Math.cos(th), y, -r * Math.sin(th)], size, x: -g * (1 - w), t }); trail.mesh.visible = true; trail.set((q) => { const tt = Math.max(F0 - .2, t - q * .85), rr = RF(tt), hh = thF(tt); return [rr * Math.cos(hh), y - .04, -rr * Math.sin(hh)]; }, size * .62, camera, { a: .85 * cl(sp / 1.4), x: -g * (1 - w) }); }
       const ST = .135;
       if (s === 'layers') { below({ warmth: 0 }); const u = sm(t, A.friction - .40, A.friction + .50); discOn(t * 5, { lay: sm(t, A.friction - .55, A.friction - .15), rise: ST * u, beads: mix(.6, .35, sm(t, a, b)), tail: .5, bw: .010 }); disc.U.uLitD.value = .46; }
-      if (s === 'rubbing') { below({ warmth: 0 }); discOn(t * 5, { lay: 1, rise: ST, rub: sm(t, A.rubs - .15, A.rubs + .15), dye: sm(t, a + .02, a + .25), wind: Math.max(0, (t - A.fast + .10)) * 3.4, beads: .35, tail: .5, bw: .010 }); disc.U.uLitD.value = .46; }
-      if (s === 'handon') { below({ warmth: sm(t, A.energy, b) }); const e = (t - A.energy + .15) / 1.5; discOn(t * 5, { lay: 1, rise: ST * mix(1, .45, v), rub: 1 - .6 * v, e: Math.max(-1, e), hand: 1, dye: 1 - sm(t, a, a + .35), wind: (t - A.fast + .10) * 3.4, sep: sm(t, A.energy + .1, b), beads: .35, tail: .5, bw: .010 }); disc.U.uLitD.value = .46; }
+      if (s === 'rubbing') { below({ warmth: 0 }); discOn(t * 5, { lay: 1, rise: ST, rub: sm(t, A.rubs - .15, A.rubs + .15), dye: sm(t, a + .02, a + .25), wind: runUp(t - A.fast + .10, .4) * 3.4, beads: .35, tail: .5, bw: .010 }); disc.U.uLitD.value = .46; }
+      if (s === 'handon') { below({ warmth: sm(t, A.energy, b) }); const e = (t - A.energy + .15) / 1.5; discOn(t * 5, { lay: 1, rise: ST * mix(1, .45, v), rub: 1 - .6 * v, e: Math.max(-1, e), hand: sm(t, a, a + .35), dye: 1 - sm(t, a, a + .35), wind: (t - A.fast + .10) * 3.4, sep: sm(t, A.energy + .1, b), beads: .35, tail: .5, bw: .010 }); disc.U.uLitD.value = .46; }
       if (!['squeeze', 'slip', 'doubt', 'faster', 'slow', 'layers', 'rubbing', 'handon'].includes(s)) disc.U.uLitD.value = .46; }
     if (set === 'mix') { light(LIT.room, [0, 0, 0], .4); made.mix.set(t, { a: st('mix'), mixed: A.mixed, again: A.again, room: A.room, end: en('dial') }, camera); }
     if (set === 'drain') { light(LIT.top, [0, 0, 0], .30); made.drain.set(t, a); }

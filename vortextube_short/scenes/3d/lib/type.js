@@ -57,7 +57,7 @@ export function buildType({ ov, data, A, st, en, D, scr }) {
     // ---- the last clue
     clue(3, T.friction, t, A.clue3 - .16, E_('layers')); if (s === 'rubbing') { label(L.fm, t, A.fast, E_(s), 320, 360, scr(-.05, 3.69, .02)); label(L.sl, t, A.around, E_(s), 750, 470, scr(.74, 3.15, -.50)); foot(F.sim, t, st(s) + .15, E_(s)); }
     show(T.energy, t, A.energy - .05, E_('handon'));
-    if (s === 'result') { temp(K.rc, t, A.cold3 - .12, A.outside + .08, -9, 270, 900); temp(K.rh, t, A.hot - .14, E_(s), 127, 270, 400); }
+    if (s === 'result') { temp(K.rc, t, A.cold3 - .12, A.outside + .02, -9, 270, 1060); temp(K.rh, t, A.hot - .14, E_(s), 127, 270, 400); }
     // ---- mixed again
     if (s === 'mix') { show(T.nothing, t, A.nothing - .10, A.mixed - .12); label(L.c4, t, A.mixed - .10, E_(s), 372, 340); label(L.h1, t, A.mixed + .06, E_(s), 752, 340); }
     if (s === 'dial') { temp(K.mx, t, A.almost - .05, E_(s), 18, 850, 420); foot(F.mk, t, A.almost, E_(s)); }
