@@ -17,6 +17,7 @@ Owner review and merge of `codex/harmonic-drive` into `main`. The captioned MP4 
 
 ## Issues
 Direct manufacturer web pages are denied by the Cloud host list. Used the engineering references linked in facts.md. Kit setup runs in a workspace-only staging directory to leave every old Short untouched.
+- After verification the duplicate scene intermediate was cleared for disk space. In this workspace `python3 -m tools.render_shots 2` joins the retained shot pieces without rendering them again. Rebuild the transparent layers if re-encoding.
 
 ## Research and narration
 - Eight claims checked against Harvard Edge teaching notes, Robot Hardware 03-1 and a published actuator calculation via GitHub. Direct vendor pages were unavailable. config/facts.py generates facts.md with ALL PASS.
