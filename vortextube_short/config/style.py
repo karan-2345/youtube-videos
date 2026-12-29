@@ -1,9 +1,9 @@
 """
-config/style.py -- the visual, voice and audio contract for the vortex tube Short.
+config/style.py -- the visual, voice and audio contract of a Short (from kit/look, the house look: see "Colour" and "Type" in CLAUDE.md).
 
-Look: one glass and nickel tube with forest-green, cream and copper fittings on a terrazzo bench in a warm workshop. Colour on the air means its heat and
-nothing else: sky blue is colder than the air that went in, ivory is as it was, orange and vermilion are hotter. The bench goes dark green for the views from
-above. No neon, no indigo, no cyan. Type is Barlow (Condensed for titles, Semi Condensed for captions), warm ivory, with nothing behind it.
+Look: the magnetic gears film. A plain neutral studio, real materials in their own quiet tones, matte to satin, and one or two signal colours
+that each mean one thing. Neither black and white nor colourful. Type is Gelasio Bold (a Georgia-like serif, OFL), white with a dark edge, no box
+behind any of it; the spoken word in the captions has a crimson edge.
 """
 
 from __future__ import annotations
@@ -15,26 +15,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 60
-SCENE = "VortexTube"                    # one continuous 3D scene
+SCENE = "VortexTube"                 # one continuous 3D scene
 
 PALETTE = {
-    "bg":          "#0C1A18",
-    "ink":         "#FFF6E8",    # warm ivory: titles and captions
-    "accent":      "#FF8A4C",    # the spoken word: vermilion, light enough to read on green, petrol and graphite
-    "accent2":     "#BFE0F2",    # the spoken word where the picture itself is orange: a pale sky blue
-    "pos":         "#FF6A3D",    # hot
-    "neg":         "#8CC4E8",    # cold
-    "forest":      "#193D38", "ivory": "#EDE7DA", "copper": "#C78150", "graphite": "#202727", "vermilion": "#D65332", "sky": "#7399B5", "cream": "#F5EBDD",
+    "bg":      "#0C0E10",            # near black: the edge round every letter
+    "ink":     "#FFFFFF",            # every title and caption
+    "spoken":  "#B8101F",            # the edge of the word being spoken
+    # signal colours: use one, or two that are opposites (north / south, hot / cold, in / out), only on the parts that carry that meaning
+    "accent":  "#8E0D18", "accent2": "#143A6E",
+    # the stage and the materials: quiet, everything that is not a signal
+    "wall": "#33383D", "floor": "#24282B", "steel": "#B4B9BD", "iron": "#2A2F33", "brass": "#B9A88A", "copper": "#B58A72", "oak": "#8A7459", "plaster": "#CFCBC3", "rubber": "#17191B",
 }
 
-FONT_SANS = "Barlow Condensed"           # titles (OFL)
-FONT_CAPTIONS = "Barlow Semi Condensed"
-FONT_FILES = {("Barlow Condensed", 800): "BarlowCondensed_800ExtraBold.ttf", ("Barlow Condensed", 600): "BarlowCondensed_600SemiBold.ttf",
-              ("Barlow Semi Condensed", 800): "BarlowSemiCondensed_800ExtraBold.ttf", ("Barlow Semi Condensed", 600): "BarlowSemiCondensed_600SemiBold.ttf",
-              ("Gelasio", 700): "Gelasio-Bold.ttf"}
+FONT_SANS = FONT_CAPTIONS = "Gelasio"
+FONT_FILES = {("Gelasio", 700): "Gelasio-Bold.ttf"}
 
-SAFE_34_Y = (240, 1680)          # Instagram grid crop: every number and caption stays inside
-CAPTION_Y = (1330, 1470)         # word captions band
+SAFE_34_Y = (240, 1680)              # Instagram grid crop: every number and caption stays inside
+CAPTION_Y = (1330, 1470)             # word captions band
+CAPTION = {"font_px": 118, "max_words": 3, "max_chars": 17}      # one line (tools/captions.py)
 
 # ---------------------------------------------------------------- voice (Kokoro, user's pick: af_heart)
 VOICE = "af_heart"
@@ -44,10 +42,8 @@ MODELS = Path(os.environ.get("KOKORO_MODELS", "/home/user/models"))
 SENTENCE_GAP_S = 0.14
 COMMA_GAP_S = 0.16
 BEAT_GAP_S = 0.26
-SCENE_HEAD_S = 0.12              # picture before the first word (the air is already turning)
-SCENE_TAIL_S = 0.22              # hold after the last word: the loop back to the first frame
-
-CAPTION = {"max_chars_per_line": 42, "max_lines": 2, "font_px": 84}
+SCENE_HEAD_S = 0.12                  # picture before the first word (something is already moving)
+SCENE_TAIL_S = 0.22                  # hold after the last word: the loop back to the first frame
 
 AUDIO = {"sample_rate": 48_000, "target_lufs": -14.0, "true_peak_db": -1.0}
 

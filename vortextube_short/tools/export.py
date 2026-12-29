@@ -13,7 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from config import captions, facts, style  # noqa: E402
+from config import style  # noqa: E402
+from tools import captions  # noqa: E402
 from tools.tts import SAY  # noqa: E402
 
 TIMINGS = ROOT / "renders" / "cache" / "timings.json"
@@ -104,35 +105,6 @@ def cues(A: dict) -> list[list]:
     return []
 
 
-_PLAIN = re.compile(r"[^a-z0-9']")
-
-
-def caption_groups(words: list) -> list[dict]:
-    """config/captions.py with the measured times: every group as lines of words {w, a, b, k: strong, fx}; the words must be the script's own, in order"""
-    out, i = [], 0
-    for beat, text in captions.CAPTIONS.items():
-        for raw in filter(None, (x.strip() for x in text.splitlines())):
-            opt = dict(re.findall(r"@(\w+)=(\S+)", raw))
-            lines, strong = [], False
-            for ln in re.sub(r"@\w+=\S+\s*", "", raw).split("|"):
-                row = []
-                for tok in re.sub(r"\}(?=\S)", "} ", ln).split():
-                    fx = re.search(r"\{(\w+)\}", tok); tok = re.sub(r"\{\w+\}", "", tok)
-                    if tok.startswith("*"): strong, tok = True, tok[1:]
-                    end = tok.endswith("*"); w = tok[:-1] if end else tok
-                    src = words[i]; assert _PLAIN.sub("", w.lower()) == _PLAIN.sub("", src[0].lower()), (beat, raw, w, src)
-                    row.append({"w": w, "a": src[1], "b": src[2], "k": strong, "fx": fx.group(1) if fx else ""}); i += 1
-                    if end: strong = False
-                lines.append(row)
-            assert not strong, raw; assert len(lines) <= 2, raw; n = sum(map(len, lines)); assert n <= 7, (n, raw)
-            for row in lines:                                        # an effect on the last word of a strong phrase holds for the whole phrase
-                for j in range(len(row) - 2, -1, -1):
-                    if row[j]["k"] and row[j + 1]["k"] and row[j + 1]["fx"] and not row[j]["fx"]: row[j]["fx"] = row[j + 1]["fx"]
-            out.append({"beat": beat, "a": lines[0][0]["a"], "b": lines[-1][-1]["b"], "y": int(opt.get("y", 1400)), "tone": opt.get("tone", "dark"), "lines": lines})
-    assert i == len(words), (i, len(words))
-    return out
-
-
 def export() -> dict:
     tm = json.loads(TIMINGS.read_text())
     A = anchors(tm)
@@ -143,7 +115,7 @@ def export() -> dict:
         "facts": {}, 
         "shots": shots(A, tm["duration"]),
     }
-    data["caps"] = caption_groups(data["words"])
+    data["caps"] = captions.groups(data["words"])
     data["cues"] = [[round(c[0], 4), c[1], round(c[2], 2), c[3]] for c in sorted(cues(A), key=lambda c: c[0])]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data))

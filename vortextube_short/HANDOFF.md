@@ -8,15 +8,20 @@ The user asked for compressed air that enters a tube and splits into a hot and a
 paths inside visible, and for an explanation that isn't oversimplified. So the film is a mystery with three clues, and the second clue is the answer most
 videos stop at ("it expands"): the film shows it and then says why it can't be the whole answer.
 
+**Remade 2026-12-29 in the calm house look** (same script, voice, sound and cuts). The user on the first version: "too much colourful", "even colour the floor man",
+"everything too much shine and glossy", "remove the big red background" of the upper titles, and "make it now like same quality as the magnetic gear, hydraulic ram
+pump and tesla valve". The first version is in the Git history (pull request 35).
+
 ## Story and shots
-hero (127 / -9 °C) -> enter (21 °C, down the inlet) -> frost (-9 °C) -> boil (127 °C, drops hiss away) -> parts (HEATER, COOLANT, MOVING PARTS struck out)
+hero (both ends read 21 °C on "the same air", then race apart to 127 and -9 °C on "heat" and "cold") -> enter (21 °C, down the inlet) -> frost (-9 °C) -> boil (127 °C, drops hiss away) -> parts (HEATER, COOLANT, MOVING PARTS struck out)
 -> **clue 1 SPIN** inlet, jets (six slots), climb (1,000,000 turns a minute) -> cone, dive (back through the middle), twin (one whirl inside another)
 -> **clue 2 PRESSURE** squeeze + slip (one take: the air crowds at the wall; a parcel slips into the middle, swells and turns blue) -> doubt (NOT THE WHOLE
 ANSWER), faster (3x FASTER), drain (water round a drain), slow (AS WARM AS BEFORE) -> **clue 3 FRICTION** layers + rubbing + handon (one take: six rings lift
 out, rub, and hand their energy outwards) -> result (one ride: cold end, hot end) -> mix, dial (4 parts cold and 1 part hot: 18 °C) -> argue (STILL
-DEBATED: friction? pressure? sound waves?) -> still (NOTHING MOVES BUT THE AIR), mill (cutting tool) -> last.
+DEBATED: friction? pressure? sound waves?) -> still (ONLY THE AIR MOVES), mill (cutting tool) -> last.
 
-Colour on the air is its heat and nothing else: sky blue is colder than the air that went in, ivory as it was, orange and vermilion hotter.
+Colour belongs to the air and means its heat, nothing else: blue is colder than the air that went in, white as it was, red hotter. Everything else is steel, black iron,
+glass, one muted brass fitting and a grey-blue studio.
 
 ## How it works
 1. `python3 -m tools.vt2d run real` solves the air in the tube: compressible, swirling, axially symmetric (finite volumes, HLLC, second order), eddy viscosity,
@@ -27,20 +32,25 @@ Colour on the air is its heat and nothing else: sky blue is colder than the air 
 3. `lib/air.js` draws it: ribbons that run along the streamlines (vertex texture), six whole streamlines with pulses, a ray-marched haze, the round
    cross-section with its six rings (`buildDisc`), a parcel of air, streams in any pipe (`buildStream`).
 4. `lib/rig.js` (tube, slotted ring, plates, cone, frost, dial), `lib/sets.js` (mixer, milling, whirlpool), `lib/fx.js` (drops, steam, trail, mist),
-   `lib/studio.js` (workshop, terrazzo bench).
+   `lib/studio.js` (the house studio of `kit/look`), `lib/materials.js` (its satin metals; new here: `axis`, `ext`, `hgt`, also in the kit).
 
 ## Decisions
 - **The numbers on screen are a maker's, not the simulation's** (EXAIR: 100 psig, 80 % cold: 54 F below, 191 F above; from 21 °C that is -9 and 127 °C). The
   simulated tube is short and coarse, and splits less.
 - A few hundred streaks and six strong lines read as a whirl; 5,000 streaks merged into fog.
 - See-through things leave no depth, so the lens blur smeared the inside of the tube: every ribbon has a twin that writes only its depth, drawn last.
-- The views from above have forest green under the ivory streaks; on black the film's middle 17 s looked black and white.
+- The views from above have dark slate under white streaks, and the colour rises only when the voice speaks of cooling, or the middle of the film is black and white.
+- **What the cross-section's colour shows in clue 2** is what the pressure alone would do (`squeezed(p)` in `lib/air.js`: neutral at the wall, blue in the middle). The
+  solver's static temperature is colder at the wall, where the air is fastest: true, but it would contradict the sentence being spoken. From `handon` on, the
+  colour is the total temperature again, which is what a thermometer in each stream reads.
+- Red added to blue is purple: the energy that is handed on takes the place of the colour below it (`uHand`).
+- Red turns salmon once it is brighter than about 0.8 after exposure (neutral tone mapping): keep the lit value of unlit air colours below that.
 - Coverage above 1 (`a * uCov` with brightness 2) subtracts what lies behind and leaves white patches with black edges: clamp it.
 - Seven frames of the first render had a pale line for one frame each (a triangle of the cut-off glass tube, seen edge-on): found with `tools/glint.py`, fixed in
   `glassMat`, and only those frames rendered again (`tools/patch_frames.py`).
 - The last frames get extra bits in `assemble.py` (`zones`), or the loop shows a jump in sharpness that the render doesn't have.
 - Shots with nearly the same framing were joined into one take (squeeze + slip, layers + rubbing + handon).
-- Captions wider than 940 px shrink to fit (`g.k` in `lib/type.js`).
+- Captions: `tools/captions.py`, burnt in; titles: `lib/type.js`, white with a dark edge and no box.
 - Music: B minor to D major; a celesta (cold) and a cello (hot) start on one note and always move apart. SFX: the whirl turns at the picture's rate.
 - Other hooks that would fit: "This tube blows freezing air out of one end and boiling hot air out of the other." / "There is no heater in this tube. So why is one
   end hotter than boiling water?"

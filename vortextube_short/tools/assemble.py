@@ -2,7 +2,7 @@
 tools/assemble.py -- the final Short: rendered picture + lettering + voice + SFX + music, mastered.
 
 Writes renders/final/
-  vortextube_short.mp4          captions and titles laid over the picture (renders/type, made by tools/typelayer.py)
+  vortextube_short.mp4          titles (renders/type, made by tools/typelayer.py) and captions (tools/captions.py)
   vortextube_short_clean.mp4    titles, no captions
   vortextube_short_silent.mp4   no captions, no audio
   captions/vortextube_short.srt sentence cards for the upload
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from config import style  # noqa: E402
-from tools import music, sfx  # noqa: E402
+from tools import captions, music, sfx  # noqa: E402
 from tools.export import spoken  # noqa: E402
 
 FINAL = ROOT / "renders" / "final"
@@ -177,6 +177,7 @@ def assemble() -> dict:
     video = ROOT / "renders" / "scene.mp4"
     FINAL.mkdir(parents=True, exist_ok=True)
     srt = write_captions(timing)
+    captions.write_ass(json.loads((ROOT / "renders/cache/scene.json").read_text())["caps"])
     pre, levels = mix(timing)
     mst_path = STEMS / "master.wav"
     mst = master(pre, mst_path)
@@ -196,9 +197,9 @@ def assemble() -> dict:
     # the lettering is straight (not premultiplied) RGB with alpha: taken to BT.709 by name, blended at full colour resolution, then subsampled once
     letters = lambda k: f"[{k}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p"
     base, end = "[0:v]scale=in_range=tv:out_range=tv,format=yuv444p", f"format=yuv420p,{tag}[v]"
-    both = f"{base}[p];{letters(2)}[t];{letters(3)}[c];[p][t]overlay=format=yuv444[q];[q][c]overlay=format=yuv444,{end}"
+    both = f"{base}[p];{letters(2)}[t];[p][t]overlay=format=yuv444,format=yuv444p,{captions.video_filter()},{end}"
     one = f"{base}[p];{letters(2)}[t];[p][t]overlay=format=yuv444,{end}"
-    for suffix, vf, extra in (("", both, ["titles", "caps"]), ("_clean", one, ["titles"])):
+    for suffix, vf, extra in (("", both, ["titles"]), ("_clean", one, ["titles"])):
         out = FINAL / f"{NAME}{suffix}.mp4"
         tmp = ROOT / "renders" / f"_enc{suffix}.mp4"          # finished files only ever appear in renders/final
         ff = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(mst_path), *[a for x in extra for a in ("-i", str(TYPE / f"{x}.mov"))], "-filter_complex", vf, "-t", f"{total:.4f}"]
