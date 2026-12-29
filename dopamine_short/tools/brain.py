@@ -19,7 +19,7 @@ from scipy import ndimage as ni
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "brain"
-MRI = Path(os.environ.get("MRI", "/tmp/claude-0/s/454959934498/scratchpad/brain"))
+MRI = Path(os.environ.get("MRI", str(Path.home() / ".cache" / "ds002179")))
 
 
 def ss(a, b, x):
