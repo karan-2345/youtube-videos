@@ -19,14 +19,17 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
   each other by camera moves or clean hard cuts, never jumps that feel random.
   A pasted brief (often written by another AI) gives the topic, not the script: write it in this style anyway, about a minute long, like `ram_short`
   and `seedvault_short`. The first rattleback followed its brief in 40 s of separate captions, and it read as "AI slop, not connection between sentences".
+- **The standard for every new Short** is `ram_short`, `magnetgear_short` and `valve_short` ("make these a new standard for every new reel should be this level okay"): story, script and
+  picture at that level or above; put frames beside theirs before the full render.
 - **Quality:** "don't compromise with animations... give me the best video possible". Detailed, finished 3D with top
   colour, texture and detail, motion blur, a glow pass, film grain and careful lighting. Every visual beat lands on
   its word.
 - **People:** never "stick and ball" figurines. **Faces: "proper good detailed texture face animation like Zack D. Films", not the
   old sculpted heads:** any face seen close uses `nostril_short/scenes/3d/lib/human.js` (textured skin, strand hair, wet eyes, face
-  muscles, four ages). Whole people with that face: `windscreen_short/scenes/3d/lib/crew.js`; plainer bodies: `quiet_short/scenes/3d/lib/person.js` in modern dress, `tunguska_short/scenes/3d/lib/human.js`
+  muscles, four ages). Whole people with that face: `windscreen_short/scenes/3d/lib/crew.js`; both newest, with a woman, in `dopamine_short`; plainer bodies: `quiet_short/scenes/3d/lib/person.js` in modern dress, `tunguska_short/scenes/3d/lib/human.js`
   in period dress and for crowds. The older hero head (`quiet_short/scenes/3d/lib/head.js`) only a few metres away.
   "Try to show the expression on face too": act each close-up on its words with `MOOD` mixes and skin folds (`lightbulb_short/scenes/3d/lib/hero.js`, `human.js`).
+  **A brain is solid and real**, "not just hollow transparent one": folded, with vessels, cut open like a specimen (`dopamine_short/scenes/3d/lib/brain.js`, from a real MRI).
   **Never mix male and female faces**: a woman or girl must not get the man's face, stubble or moustache paint.
 - **Colour: calm, like the magnetic gears film** (`magnetgear_short`), "not black and white and nor extra colourful. specially in machine and
   engineering related shorts". A plain neutral stage (wall, floor, bench, stand), real materials in their own quiet tones (steel, iron, muted brass, copper, oak,
@@ -97,12 +100,17 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 ## Safe areas and framing
 
+- Keep eyes and mouths (animals' too) out of the caption band: check the first and last frame of every shot with the band drawn on.
 - Top text in y 240 to 700; captions in y 1330 to 1470; bottom labels ("SWAY EXAGGERATED") at y 1625 at most;
   keep numbers inside the 3:4 crop (y 240 to 1680).
 - Clamp side labels by `el.offsetWidth` so none run off the frame; wide titles shrink to fit.
 - Overlay widths: a title (98 px) fits ~15 capitals a line, `long` (82 px) ~18.
 
 ## Lessons learned (don't relearn these)
+
+### Facts
+- Check the storyteller too, not only the story: a famous case (Oliver Sacks' slow patients) was dropped because its author had admitted inventing details. Papers behind a wall
+  are often open on PMC, and a source goes into `upload.md` copied from `facts.py`, never from memory (one got the wrong authors that way).
 
 ### Voice, timing and anchors
 - Kokoro reads years and some numbers badly ("1173" -> "one thousand..."): put the spoken form in `SAY`; fix stress with `IPA_FIXES` (check with
@@ -166,7 +174,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   writes only depth, drawn last, or the lens blur smears everything inside a glass (`depthTwin`, `vortextube_short/scenes/3d/lib/air.js`).
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
-- Fade every noise octave (and any weave) by its wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or it shimmers.
+- Fade every noise octave (and any weave) by its wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or it shimmers: gone by about
+  2.5 pixels a stitch, or cloth shows contour rings like a map.
   Glitter from `h21(floor(p))` falls into rows and squares: use a better hash and a round falloff.
 - Screen-space AO (`look.ao`) needs near/far tight around the set: outdoors its depth is too coarse and shows bands (off there).
 - Baked bounced light (`gi.js`) holds a mean colour and a **direction**: never add the direction vector as a colour.
@@ -178,6 +187,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - three.js draws opaque before transparent whatever the `renderOrder`; a transparent object with `depthTest: false`
   draws over everything: give backdrops `depthTest: true` and push them far away.
 - `LatheGeometry` faces point outward only when the profile runs bottom-up. Start every `THREE.Path` hole with `moveTo`.
+- A `THREE.Vector4()` starts with w = 1, not 0. A cut face drawn `DoubleSide` still takes its light from the winding: turn the index order round if it stays dark.
+- A loose jumper is one smooth hanging shape (the body's outline by height and angle, widest part carried down), never the body's own surface pushed outwards (`tools/crew.py`, `dopamine_short`).
 - Clothes: each garment its own closed SDF mesh round the body, skinned together (`person.js`). Two legs must be cut
   apart in the field **and** follow only their own side's bones, or the inner thigh shreds in a stride. Judge a walk
   from the film's own camera: a high camera makes wide shoulders and splayed arms look like a bodybuilder's.
@@ -271,6 +282,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `dopamine_short` | **a real human brain** from a 100-micron MRI (`tools/brain.py` -> `brain.js`: folded surface with vessels on a stand, a cut that sinks through the 3D texture and ends on a sharp slice with the black substance), a head cut open with the brain inside, its lid and a steel toggle switch (`home.js`), **a woman and a man who act** (`tools/people.py`, `human.py`, `hair.py`, `crew.py`: `PERSON=woman python3 -m tools.human`, moods, laughter, blinks and an old patient in `people.js`; tied-back hair, knitted jumper, shirt), eye and ear close-ups, coffee that hangs in the air (`tools/splash.py`), clocks and mugs (`props.js`), **a furry mouse** with whiskers, ears and a fibre on its head, a test box with loudspeaker and ports (`tools/mouse.py`, `mouse.js`), pigmented nerve cells, an axon tree of 17,000 branches that grows, light that switches cells on (blue) or silences them (crimson), a dopamine molecule that builds itself (`tools/neuron.py`, `cells.js`), a rail with a coil spring that shows felt against real length (`rail.js`), waiting room, evening table with candle and cake, window from night to dawn (`table.js`), operating theatre with drapes and a live monitor (`theatre.js`). Music: D minor to F major, one steady pulse whose number of notes follows felt time (sixteenths fly, half notes drag). SFX: toggle switch, clock that races or halts, light in a fibre, nerve cells firing, coil spring, test beeps, sniffing |
 | `rattleback_short` | **a rigid-body stone from solver to screen and sound**: one implicit solid gives mass, inertia, stiff contact with friction (`tools/rattle.py`: `runs`, `check` with half-step, energy, mirror-image and untwisted tests) and the GLSL shape with its own soft shadows, reflections and occlusion (`stone.js`, up to six stones at once); **a body that changes shape on screen** (flat, round, twisted: `shape.js`), axes of jade, flint, slate and jasper on green baize with tags, a printed page whose figure draws itself (`papers.js`), polished basalt, limestone slab with window light, a view from below through a glass plate with height rings, a see-through mode with two axes, a live push arrow, energy bars read from the simulation, a copper bead that taps (`marks.js`), numbered "tries" as titles and a word that is struck out (`type.js`). Music: D dorian marimba, harp and reed whose figure runs backwards after each reversal and thins out as the spin drains. SFX: `stone_track` (slide and rock from the simulated contact speed and load), stone being worked, pen, paper, bead |
 | `vortex_short` | **a real vortex ring from solver to screen**: axisymmetric Navier-Stokes with a glass tube and piston (`tools/ring2d.py`), flow maps, threads, drifting specks and marked drops (`tools/ringmap.py`), dye outlines for perfect cross-sections (`tools/dyelines.py`), 3D breakup into turbulence (`tools/ring3d.py`), a ray-marched volume of dyed water that can be sliced by a sheet of light and turned back into 3D (`ring.js`), open deep-blue water with light shafts and streaking specks (`water.js`), glass tube, piston and clamp (`tube.js`), toroidal bubble seen from below (`bubble.js`), smoke ring, Mount Etna's crater from real relief with steam rings (`etna.js`), arrows, trails and lit drops of constant screen width (`marks.js`), `tools/st.sh` (a few stills side by side). Music: A major, a turning harp circle with celesta, cello and clarinet that loses its beat when the ring does. SFX: deep water, turning water, push, blade of light, rising bubble ring, puff |
 | `vortextube_short` | **a compressible gas that spins and splits into hot and cold** (`tools/vt2d.py`: 2D swirling Navier-Stokes with energy, 3 min; `tools/bake.py`: streamlines and flow maps), drawn as ribbons, pulsing streamlines and haze inside glass, a cross-section whose six rings lift out, rub and hand on energy, a parcel of air that swells and cools, streams in any pipe (`air.js`), a vortex tube that explodes into its parts, grows frost and can be cut, and a dial (`rig.js`), pipes that mix two streams, a milling cutter with chips, a whirlpool with a leaf (`sets.js`), drops that hiss away on hot brass, steam, cold mist, a trail (`fx.js`), a green workshop with a terrazzo bench (`studio.js`: **too colourful and too glossy for the user, don't reuse it or its metals**), numbered clues, struck-out words and temperatures that count (`type.js`), cover type drawn by PIL (`tools/cover.py`). Music: B minor to D major, celesta (cold) and cello (hot) that start on one note and move apart. SFX: air that circles (`whirl`), flame, ice, frost, sizzling drop, jet, clue, layers that rub, milling, dial needle |
@@ -331,6 +343,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| Imagine a switch inside your head: flick it up and time flies, flick it down and time almost stops (dopamine and the sense of time) | `dopamine_short/` | 72.9 s | delivered 2026-12-29 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |
 | These two gears never touch, yet one is turning the other (magnetic gears, four problems and the ring of steel) | `magnetgear_short/` | 72.0 s | delivered 2026-12-26 |

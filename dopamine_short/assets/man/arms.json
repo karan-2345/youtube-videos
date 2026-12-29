@@ -1,0 +1,1 @@
+{"arrays": {"pos": {"off": 0, "len": 48744, "type": "float32", "shape": [16248, 3]}, "nor": {"off": 194976, "len": 48744, "type": "float32", "shape": [16248, 3]}, "ao": {"off": 389952, "len": 16248, "type": "float32", "shape": [16248]}, "tri": {"off": 454944, "len": 97008, "type": "uint32", "shape": [32336, 3]}}}

@@ -1,0 +1,1 @@
+{"arrays": {"pos": {"off": 0, "len": 30417, "type": "float32", "shape": [10139, 3]}, "rad": {"off": 121668, "len": 10139, "type": "float32", "shape": [10139]}, "kind": {"off": 162224, "len": 10139, "type": "uint8", "shape": [10139]}, "len": {"off": 172364, "len": 285, "type": "uint32", "shape": [285]}}}

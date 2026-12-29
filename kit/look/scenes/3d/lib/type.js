@@ -18,7 +18,7 @@ export function buildType({ ov, data, A, st, en, D, scr }) {
   /** the name of a part with a thin line that draws itself to p = [x, y] on the screen */
   const label = (e, t, a, b, x, y, p) => { const o = show(e, t, a, b, y, x); if (!o || !p || used >= lines.length) return; const i = used++, s = p[1] > y ? 1 : -1, y0 = y + s * (e.offsetHeight / 2 + 12), u = out3((t - a - .08) / .4);
     lines[i].setAttribute('points', `${x},${y0} ${mix(x, p[0], u).toFixed(1)},${mix(y0, p[1], u).toFixed(1)}`); lines[i].setAttribute('opacity', o.toFixed(3)); dots[i].setAttribute('cx', p[0].toFixed(1)); dots[i].setAttribute('cy', p[1].toFixed(1)); dots[i].setAttribute('opacity', (o * cl((u - .8) * 5)).toFixed(3)); };
-  const count = (e, t, a, b, v, y, x) => { e.querySelector('b').textContent = String(v); show(e, t, a, b, y, x); };
+  const count = (e, t, a, b, v, y, x) => { const B = e.querySelector('b'); B.textContent = String(v); B.style.fontSize = Math.min(230, 1640 / Math.max(5, String(v).length)) + 'px'; show(e, t, a, b, y, x); };
 
   const N = [1, 2, 3, 4, 5, 6].map((n) => tag(`PROBLEM ${n}`));
   const X = { q1: ttl('WHAT IS<br>THE PROBLEM?') };                          // TODO: the film's titles, labels, counters and foot notes: ttl('IN CAPITALS'), ttl('A LONGER ONE', 'long'), lab('the coil'), cnt('INSIDE'), tag('SLOW MOTION')
