@@ -1,0 +1,16 @@
+@font-face { font-family: 'Barlow Condensed'; src: url('../../assets/fonts/BarlowCondensed_800ExtraBold.ttf'); font-weight: 800; font-style: normal; }
+@font-face { font-family: 'Barlow Semi Condensed'; src: url('../../assets/fonts/BarlowSemiCondensed_800ExtraBold.ttf'); font-weight: 800; font-style: normal; }
+@font-face { font-family: 'Barlow Semi Condensed'; src: url('../../assets/fonts/BarlowSemiCondensed_600SemiBold.ttf'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'Gelasio'; src: url('../../assets/fonts/Gelasio-Bold.ttf'); font-weight: 700; font-style: normal; }
+:root {
+  --bg: #1B1A18;
+  --ink: #FFF7EA;
+  --accent: #FF9C5B;
+  --accent2: #FFC79A;
+  --pos: #FF9C5B;
+  --neg: #FFF7EA;
+  --copper: #C78150;
+  --charcoal: #2A2A2B;
+  --ivory: #EDE4D3;
+  --limestone: #A8998A;
+}
