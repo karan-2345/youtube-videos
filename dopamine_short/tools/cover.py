@@ -16,9 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 1.00                       # TODO: the frame of the hook that says it best
-LINES = ["TWO WORDS", "OR THREE"]    # TODO
-PX, TOP = 128, 300                   # size, and the top of the first line
+T_FRAME = 2.75                                       # the switch has just been flicked up
+CAM = "56,108,66,0.4,86.4,6.6,27.5"                  # the hook's view from a little higher, so the clock leaves a plain wall for the title
+LINES = ["TIME HAS", "A SWITCH"]
+PX, TOP = 132, 270                                   # size, and the top of the first line
 
 
 def title(im: Image.Image, lines, px=PX, top=TOP) -> Image.Image:
@@ -39,7 +40,7 @@ def title(im: Image.Image, lines, px=PX, top=TOP) -> Image.Image:
 def build() -> Path:
     out = ROOT / "renders" / "final" / "cover.png"
     subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
-                   env={**os.environ, "Q": "cover=1&ss=2&type=none", "PFX": "cover"}, stdout=subprocess.DEVNULL)
+                   env={**os.environ, "Q": f"cover=1&ss=2&type=none&dof=0&cam={CAM}", "PFX": "cover"}, stdout=subprocess.DEVNULL)
     im = title(Image.open(ROOT / "renders" / "stills" / f"cover{T_FRAME:06.2f}.png"), LINES)
     im.save(out); im.crop((0, style.SAFE_34_Y[0], 1080, style.SAFE_34_Y[1])).resize((540, 720)).save(out.with_name("cover_34_check.png"))
     return out

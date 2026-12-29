@@ -79,6 +79,6 @@ export async function buildHome(X) {
   }
   const foc = (c, x, y, z) => c.pos.distanceTo(V3(x, y, z));
   return { scene, p, sw, clock, cam: (s, t) => CAM[s](t), up,
-    look: (s, t, c) => ({ exposure: 1.18, bloom: s === 'flies' ? .04 : .06, dof: s === 'eye' ? { focus: foc(c, 2.9, 81.4, 14.4), range: 1.2, max: 5 } : s === 'smile' ? { focus: mix(foc(c, 0, 80, 14), foc(c, -56, 111, -62), sm(t, A.blame + .10, A.clock + .05)), range: 9, max: 6 } : s === 'flies' || s === 'stops' ? { focus: foc(c, 2, 66, 26), range: 34, max: 3 } : s === 'down' ? { focus: foc(c, 2, 87.4, 7.2), range: 3.4, max: 5 } : s === 'ear' ? { focus: foc(c, 7.6, 79.5, 6), range: 4, max: 5 } : { focus: foc(c, 1.5, 83, 11), range: 9, max: 5 } }),
+    look: (s, t, c) => ({ exposure: 1.18, bloom: s === 'flies' ? .04 : .06, dof: s === 'eye' ? { focus: foc(c, 2.9, 81.4, 14.4), range: 1.2, max: 5 } : s === 'smile' ? { focus: foc(c, 0, 80, 14), range: 9, max: mix(6, .9, sm(t, A.blame + .10, A.clock + .05)) } : s === 'flies' || s === 'stops' ? { focus: foc(c, 2, 66, 26), range: 34, max: 3 } : s === 'down' ? { focus: foc(c, 2, 87.4, 7.2), range: 3.4, max: 5 } : s === 'ear' ? { focus: foc(c, 7.6, 79.5, 6), range: 4, max: 5 } : { focus: foc(c, 1.5, 83, 11), range: 9, max: 5 } }),
     blur: (s, t) => (s === 'flies' ? 4 : s === 'hook' && Math.abs(t - UP) < .12 ? 5 : s === 'down' && Math.abs(t - DOWN) < .12 ? 5 : 2) };
 }
