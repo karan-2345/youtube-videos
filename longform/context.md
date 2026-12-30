@@ -1974,7 +1974,7 @@ export async function setup({ renderer, data, overlay }) {
   const W_ = mesh(new THREE.PlaneGeometry(LX, LY).translate(0, 0, -.22), new THREE.ShaderMaterial({ uniforms: water.uniforms, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `varying vec2 vUv; ${REC} void main(){ vec4 q = rec(vUv); float v = length(q.ba * 2. - 1.), e = min(vUv.y, 1. - vUv.y); vec3 c = vec3(.009, .030, .072) * (.55 + 1.5 * v) + vec3(.02, .04, .07) * abs(q.g - .5) * 1.4;      // deep natural blue, lighter where it is fast or turning
       c = mix(c, vec3(.62, .66, .70), smoothstep(.08, .85, q.r) * .92); c *= .35 + .65 * smoothstep(0., .10, e) * (.8 + .2 * smoothstep(1., .6, vUv.y)); gl_FragColor = vec4(c, 1.); }` }), false, false); scene.add(W_); calm(scene);
-  const cam = (t, n = shotAt(t)) => (n === 'wide' ? key(t, [C(0, -.22, .10, 0, 2.70, -.36, .18, 24), C(st('wake'), -.35, .16, 0, 2.35, -.12, .07, 24)]) : key(t, [C(st('wake'), -.45, 0, 0, 1.62, .06, .03, 20), C(D, .35, 0, 0, 1.70, .10, .03, 20)]));
+  const cam = (t, n = shotAt(t)) => (n === 'wide' ? key(t, [C(0, -.36, .10, 0, 2.42, -.24, .15, 24), C(st('wake'), -.35, .16, 0, 2.35, -.12, .07, 24)]) : key(t, [C(st('wake'), -.45, 0, 0, 1.62, .06, .03, 20), C(D, .35, 0, 0, 1.70, .10, .03, 20)]));
   const type = buildType(overlay, data, camera), X = { t: type.make.ttl('IT LETS GO'), f: type.make.foot('SIMULATED FLOW, IN SLOW MOTION') }; let dist = 5;
   async function update(t, { frameT = t, typeOnly = false } = {}) {
     dist = aim(camera, cam(t, shotAt(frameT)), { t, drift: .001 }); if (!typeOnly) await water.at(t); scene.updateMatrixWorld(true); type.begin();
