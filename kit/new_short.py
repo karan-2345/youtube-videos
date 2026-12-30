@@ -50,11 +50,11 @@ LOOK = REPO / "kit" / "look"
 #                                   transparent layer and assemble.py lays it over the picture; runtime.js also has a neutral tone map that keeps colours true
 #   geo.js, fonts  magnetgear_short  turned, chamfered and drilled machine parts, involute gears; Gelasio Bold
 #   tts.py, director.py  valve_short (from lightbulb_short)  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
-#   render_shots.py  valve_short (from lightbulb_short)  the full render shot by shot (redo / skip / only a shot): ss 1.25 with jitter, and FINE for shots with thin lines; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
+#   render_shots.py  vortextube_short (from lightbulb_short; same supersampling as its patch_frames.py)  the full render shot by shot (redo / skip / only a shot): ss 1.25 with jitter, and FINE for shots with thin lines; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
 #                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 # When a new Short improves a shared file, point its entry here at that Short.
 INK = "inksticker_short"
-BEST = {"tools/assemble.py": "vortextube_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "vortextube_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": INK, "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
+BEST = {"tools/assemble.py": "vortextube_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "vortextube_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": "vortextube_short", "tools/tts.py": "valve_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
         "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": INK, "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "scenes/3d/lib/geo.js": "magnetgear_short", "assets/fonts": "magnetgear_short"}
 

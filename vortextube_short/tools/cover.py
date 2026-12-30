@@ -1,7 +1,6 @@
 """
-tools/cover.py -- the Reels / Shorts cover: the hook's own frame at full quality, the two temperatures at the two ends and "SAME AIR" under it, set in the
-film's own type with nothing behind it. Everything that matters lies inside the middle 3:4 (Instagram's grid crop).
--> renders/final/cover.png (+ cover_34_check.png)
+tools/cover.py -- the Reels / Shorts cover: a frame of the hook with a two-line title in the film's own type (white Gelasio Bold with a dark edge, no box),
+everything inside the middle 3:4 (Instagram's grid crop). -> renders/final/cover.png (+ cover_34_check.png)
 """
 
 from __future__ import annotations
@@ -17,28 +16,32 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 2.55
-P, FONTS = style.PALETTE, ROOT / "assets" / "fonts"
+T_FRAME = 1.90                       # the hook, seen from further back (`cover` in scenes/3d/VortexTube.js) so that the title has plain wall behind it
+LINES = ["SAME AIR,", "HOT AND COLD"]
+PX, TOP = 128, 300                   # size, and the top of the first line
 
 
-def text(im: Image.Image, xy, s: str, px: int, col: str, anchor="ls", font="BarlowCondensed_800ExtraBold.ttf") -> None:
-    """a word with the film's soft shadow and dark hairline, no box"""
-    f = ImageFont.truetype(str(FONTS / font), px); sh = Image.new("RGBA", im.size); d = ImageDraw.Draw(sh)
-    d.text((xy[0], xy[1] + 8), s, font=f, fill=(5, 18, 16, 235), anchor=anchor, stroke_width=10, stroke_fill=(5, 18, 16, 235))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(20))); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)).point(lambda v: v * .45))
-    ImageDraw.Draw(im).text(xy, s, font=f, fill=col, anchor=anchor)
+def title(im: Image.Image, lines, px=PX, top=TOP) -> Image.Image:
+    im = im.convert("RGBA"); sh = Image.new("RGBA", im.size); font = lambda n: ImageFont.truetype(str(ROOT / "assets" / "fonts" / style.FONT_FILES[("Gelasio", 700)]), n)
+    rows = []
+    for i, s in enumerate(lines):
+        n = px
+        while font(n).getlength(s) > 940: n -= 2
+        rows.append((s, font(n), top + round(i * px * 1.06)))
+    for s, f, y in rows:
+        ImageDraw.Draw(sh).text((540, y + 6), s, font=f, anchor="ma", fill=(6, 8, 10, 190), stroke_width=8, stroke_fill=(6, 8, 10, 190))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    for s, f, y in rows:
+        ImageDraw.Draw(im).text((540, y), s, font=f, anchor="ma", fill=style.PALETTE["ink"], stroke_width=8, stroke_fill=style.PALETTE["bg"])
+    return im.convert("RGB")
 
 
 def build() -> Path:
-    out = ROOT / "renders" / "final" / "cover.png"; still = ROOT / "renders" / "stills" / f"cover{T_FRAME:06.2f}.png"
-    if "--keep" not in sys.argv or not still.exists():
-        subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
-                       env={**os.environ, "Q": "cover=1&ss=2&type=none", "PFX": "cover"}, stdout=subprocess.DEVNULL)
-    im = Image.open(still).convert("RGBA")
-    for v, y, col in (("127", 500, P["pos"]), ("−9", 1440, P["neg"])):
-        text(im, (1016, y - 74), "°C", 120, col, "rs"); text(im, (904, y), v, 232, col, "rs")
-    text(im, (540, 1656), "SAME AIR", 262, P["ink"], "ms")
-    im = im.convert("RGB"); im.save(out); im.crop((0, style.SAFE_34_Y[0], 1080, style.SAFE_34_Y[1])).resize((540, 720)).save(out.with_name("cover_34_check.png"))
+    out = ROOT / "renders" / "final" / "cover.png"
+    subprocess.run(["node", str(ROOT / "tools" / "capture.js"), "stills", str(T_FRAME)], check=True, cwd=ROOT,
+                   env={**os.environ, "Q": "cover=1&ss=2&type=none", "PFX": "cover"}, stdout=subprocess.DEVNULL)
+    im = title(Image.open(ROOT / "renders" / "stills" / f"cover{T_FRAME:06.2f}.png"), LINES)
+    im.save(out); im.crop((0, style.SAFE_34_Y[0], 1080, style.SAFE_34_Y[1])).resize((540, 720)).save(out.with_name("cover_34_check.png"))
     return out
 
 

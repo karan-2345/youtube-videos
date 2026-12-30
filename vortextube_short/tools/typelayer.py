@@ -1,10 +1,9 @@
 """
-tools/typelayer.py -- the lettering as layers of its own: captions and titles, every frame, with real transparency, straight from the page that
+tools/typelayer.py -- the lettering as layers of its own: titles, labels and counters, every frame, with real transparency, straight from the page that
 draws them (scenes/3d/lib/type.js). The picture is rendered without a letter on it, so a change of wording or timing costs three minutes, not a
-new render, and a version without captions costs nothing. -> renders/type/caps.mov, titles.mov (tools/assemble.py lays them over the picture)
+new render. -> renders/type/titles.mov (tools/assemble.py lays it over the picture and burns the captions in)
 
-    python3 -m tools.typelayer               # both layers, 4 browsers
-    python3 -m tools.typelayer caps          # one of them
+    python3 -m tools.typelayer               # 4 browsers
 """
 from __future__ import annotations
 
@@ -20,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "renders" / "type"
 
 
-def build(layers=("caps", "titles"), workers=4) -> None:
+def build(layers=("titles",), workers=4) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     n, t0 = json.loads((ROOT / "renders/cache/scene.json").read_text())["frames"], time.time()
     P = workers * 2
@@ -44,4 +43,4 @@ def build(layers=("caps", "titles"), workers=4) -> None:
 
 
 if __name__ == "__main__":
-    build(tuple(sys.argv[1:]) or ("caps", "titles"))
+    build(tuple(sys.argv[1:]) or ("titles",))

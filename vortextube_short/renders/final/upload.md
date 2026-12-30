@@ -18,7 +18,7 @@ Does it break the laws of physics? No. A compressor somewhere else does the work
 than a refrigerator. People use it because it is small, instant and can't wear out the way a machine with moving parts does.
 
 The air in this video isn't drawn by hand: the whirls, the streams and their colours follow a computer simulation of a spinning, compressible gas in a
-tube, and that simulation really does split into a cold and a hot stream.
+tube, and that simulation really does split into a cold and a hot stream. Red air is hotter than the air that went in, blue air is colder.
 
 Sources:
 - EXAIR and Vortec (makers of vortex tubes): performance tables, speed, uses

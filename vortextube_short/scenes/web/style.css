@@ -1,20 +1,17 @@
-@font-face { font-family: 'Barlow Condensed'; src: url('../../assets/fonts/BarlowCondensed_800ExtraBold.ttf'); font-weight: 800; font-style: normal; }
-@font-face { font-family: 'Barlow Condensed'; src: url('../../assets/fonts/BarlowCondensed_600SemiBold.ttf'); font-weight: 600; font-style: normal; }
-@font-face { font-family: 'Barlow Semi Condensed'; src: url('../../assets/fonts/BarlowSemiCondensed_800ExtraBold.ttf'); font-weight: 800; font-style: normal; }
-@font-face { font-family: 'Barlow Semi Condensed'; src: url('../../assets/fonts/BarlowSemiCondensed_600SemiBold.ttf'); font-weight: 600; font-style: normal; }
 @font-face { font-family: 'Gelasio'; src: url('../../assets/fonts/Gelasio-Bold.ttf'); font-weight: 700; font-style: normal; }
 :root {
-  --bg: #0C1A18;
-  --ink: #FFF6E8;
-  --accent: #FF8A4C;
-  --accent2: #BFE0F2;
-  --pos: #FF6A3D;
-  --neg: #8CC4E8;
-  --forest: #193D38;
-  --ivory: #EDE7DA;
-  --copper: #C78150;
-  --graphite: #202727;
-  --vermilion: #D65332;
-  --sky: #7399B5;
-  --cream: #F5EBDD;
+  --bg: #0C0E10;
+  --ink: #FFFFFF;
+  --spoken: #B8101F;
+  --accent: #8E0D18;
+  --accent2: #143A6E;
+  --wall: #33383D;
+  --floor: #24282B;
+  --steel: #B4B9BD;
+  --iron: #2A2F33;
+  --brass: #B9A88A;
+  --copper: #B58A72;
+  --oak: #8A7459;
+  --plaster: #CFCBC3;
+  --rubber: #17191B;
 }
