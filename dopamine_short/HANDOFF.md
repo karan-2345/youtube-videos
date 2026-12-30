@@ -32,3 +32,14 @@ Film convention: blue = switched on, dopamine, time flies; crimson = silenced, t
 The switch is an image and its place in the head is schematic; "almost stops" exaggerates; "seemed" for mice means how they chose; drug studies often point the other way; the million is an estimate;
 the colours of the light are simplified (on screen: COLOURS SIMPLIFIED). The Science paper of 2016 was read
 through its abstract and press coverage, the Brain paper of 2026 in full only as a preprint.
+
+## Measurements
+- 4373 frames, 72.88 s. Full render 148 min with 4 workers at ss 1.25; `stops`, `laugh`, `theatre`, `surge` and half of `smile` redone (32 min); titles layer 85 s; assembly 7 min.
+- `tools/verify.py` ALL OK: -14.0 LUFS, true peak -2.3 dBTP, 224 of 224 words captioned, captions equal the script, picture step at the loop 1.94 (ordinary 1.82-1.85).
+- `tools.scan`: nothing black or frozen; the "jumps" at 4.43 s and 43.2 s are the switch and the light going on. `flash.py` 2 %. `colours.py` 26 / 17 / 0 %: OK.
+- `dopamine_short.mp4` 66.5 MB, `dopamine_short_clean.mp4` 64.5 MB (no captions).
+- The sound was only measured, never listened to.
+
+## Found in the finished shots and fixed
+Dust in front of her face read as spots; a friend's hand beside hers read as a second hand; the weave on the drapes drew rings; focus pulled to the clock broke her hair into dots;
+the lid of the head jumped 2 cm in its first frame; one pink frame as the switch turned blue.

@@ -41,7 +41,7 @@ export async function setup({ renderer, data, overlay: ov, W, H: HH }) {
   async function update(t, { frameT = t, typeOnly = false } = {}) {
     const s = shotAt(frameT), q = await set(NEED[s]); active = q; const c = camAt(q, s, t);
     camera.fov = c.fov; camera.near = c.near ?? 1; camera.far = c.far ?? 900; camera.position.copy(c.pos); camera.up.copy(c.up || V3(0, 1, 0)); camera.lookAt(c.tgt); if (c.roll) camera.rotateZ(c.roll); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
-    if (typeOnly) { q.labels?.(s, t, c); type.draw(t, s, q); return; }
+    if (typeOnly) { type.draw(t, s, q); return; }
     q.up(s, t, c, frameT); q.scene.updateMatrixWorld(true); q.after?.(s, t, c); if (Q.get('type') !== 'none') type.draw(t, s, q); else document.getElementById('overlay')?.style.setProperty('display', 'none');
   }
   function look(t) { const s = shotAt(t), q = S[NEED[s]]; if (!q) return {}; const l = q.look ? q.look(s, t, camAt(q, s, t)) : {}; if (l.dof) l.dof = Q.get('dof') === '0' ? undefined : { ...l.dof, max: l.dof.max * SS }; return { bloom: .05, exposure: 1.2, ...l }; }

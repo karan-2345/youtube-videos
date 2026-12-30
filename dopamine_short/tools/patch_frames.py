@@ -25,7 +25,7 @@ def shoot(job):
 def main() -> None:
     P = {f"{n}_{j}": (n, j, a, b) for n, j, a, b in pieces()}; want, jobs = {}, []
     for q in sys.argv[1:]:
-        p, ks = q.split(":"); want[p] = []
+        p, ks = q.split(":"); want.setdefault(p, [])
         for r in ks.split(","):
             k0, k1 = (int(x) for x in (r.split("-") * 2)[:2]); want[p] += range(k0, k1 + 1); n = -(-(k1 - k0 + 1) // 4) if k1 - k0 > 7 else k1 - k0 + 1
             jobs += [(p, P[p][0], P[p][2], k, min(k + n - 1, k1)) for k in range(k0, k1 + 1, n)]

@@ -201,6 +201,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   edge-on blade against black vanishes: put a soft glowing card behind it.
 - An eyeball never fills the lids at the outer corner: put a wider white shell just behind it, or the white stops at a straight edge.
 - Depth of field on a face looking up: focus on the nose, not the camera's target, or the strand hair is sharp and the face soft.
+  Never pull the focus off a face with strand hair (the hair breaks into dots): let the blur behind it fade away instead (`smile` in `dopamine_short/scenes/3d/lib/home.js`).
 - Rounding the end of a sweep by shrinking its rings to a point only works if the point is inside the outline: a curled outline gives a
   sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
 - A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
@@ -343,7 +344,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| Imagine a switch inside your head: flick it up and time flies, flick it down and time almost stops (dopamine and the sense of time) | `dopamine_short/` | 72.9 s | delivered 2026-12-29 |
+| Imagine a switch inside your head: flick it up and time flies, flick it down and time almost stops (dopamine and the sense of time) | `dopamine_short/` | 72.9 s | delivered 2026-12-30 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |
 | These two gears never touch, yet one is turning the other (magnetic gears, four problems and the ring of steel) | `magnetgear_short/` | 72.0 s | delivered 2026-12-26 |
