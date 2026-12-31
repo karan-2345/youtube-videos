@@ -152,7 +152,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Reserved words in GLSL ES: `half`, `flat`. `pow` of a negative is NaN: write `x * x`, `pow(max(1. - ndv, 0.), k)`.
 - Never hash an interpolated varying (it speckles): round it first. Noise whose direction turns with position draws
   contour lines like wood grain: blend a few fixed directions instead (wool, foam, fibres).
-- A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers.
+- A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers. The same goes for shadows: a part bent in its vertex shader needs a `customDepthMaterial` with the same bend, or it sinks into the
+  shadow of its own unbent copy and flashes grey (`bendDepth`, `soundbeam_short/scenes/3d/sets/engine.js`). A thing hidden once it is out of the picture may still throw a shadow into it: slide it away first.
 - A front that changes a colour (blue water turning red) reads its time from `frameT`, not from each blur sample's `t`, sits at the same place in
   every mesh that shows it, and fades as a moving edge: anything else mixes the two into a third colour, purple (`ram_short`); where red has to pass over blue, let the blue go grey first (`hand()` in `vortextube_short/scenes/3d/lib/air.js`).
 - `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs it adds it to `vHead`. A patch by plain
@@ -335,7 +336,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| At this party, only one person can clearly hear the music (directional sound: a beam of ultrasound that the air turns back into music; the long video is still to come) | `soundbeam_short/` | 71.5 s | full render running (2026-12-30), not delivered yet |
+| At this party, only one person can clearly hear the music (directional sound: a beam of ultrasound that the air turns back into music; the long video is still to come) | `soundbeam_short/` | 71.5 s | delivered 2026-12-31 |
 | How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28; remade in the calm house look 2026-12-29 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |

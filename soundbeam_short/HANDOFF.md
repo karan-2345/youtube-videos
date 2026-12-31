@@ -40,4 +40,11 @@ exaggerated (said on screen). Real beams leak a little, have weak side beams and
 row. Every source was read through search summaries, since the pages couldn't be opened from the session.
 
 ## Measurements
-To be filled in once the full render has been checked.
+- 4291 frames, 71.52 s, 1080 x 1920, 60 fps. Captioned file 93.3 MB, clean one 91.9 MB. `python3 tools/verify.py`: ALL OK (2026-12-31).
+- Sound -13.8 LUFS, true peak -3.9 dBTP. Checked by measurement only. The song is about -25 to -27 dB where it is heard and -45 to -47 beside the beam; effects and music are silent on "nobody hears a thing".
+- `tools.scan`: no black or frozen frames, no jump that isn't a cut; picture seam 4.61 against ordinary steps of 4.36 and 4.58. `tools/flash.py`: 0 %.
+- `tools/colours.py`: coloured 21 % (limit 30), backdrop 16 % (limit 22), three or more colours 0 %.
+- Fine lines and dots move at most 0.26 of their spacing a frame (no strobing).
+- Captions: 220 of 220 words; the .srt equals the script.
+- Full render 123 min with 4 workers (ss 1.25). The dearest shots are hook, step, joy, along and end (9 to 13 s a frame: nine people).
+- Found after the full render and fixed (`redo disc strange`, 7 min): the ceramic discs flashed grey because their shadow map was cast by an unbent disc, and the circuit's shadow vanished in one frame when the box was hidden.
