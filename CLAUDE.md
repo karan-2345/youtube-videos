@@ -338,7 +338,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| If you've seen a hundred ram pump videos, this one is for you (the Wirtz spiral pump, four problems: height, one loop, shrinking air, twisting pipe) | `spiralpump_short/` | 68.8 s | built 2026-12-31, full render running, not delivered yet |
+| If you've seen a hundred ram pump videos, this one is for you (the Wirtz spiral pump, four problems: height, one loop, shrinking air, twisting pipe) | `spiralpump_short/` | 68.8 s | delivered 2026-12-31 |
 | How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28; remade in the calm house look 2026-12-29 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |
 | This ring is made of nothing but water, so why doesn't it fall apart? (vortex rings, bubble rings, Etna's smoke rings) | `vortex_short/` | 70.7 s | delivered 2026-12-27 |

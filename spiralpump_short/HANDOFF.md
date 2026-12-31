@@ -32,6 +32,12 @@ rams (RAM PUMP VIDEO No. 1 to 100, THIS ONE IS FOR YOU) -> climb -> nomotor, nov
 - **Sound**: `paddles()` dips on the wheel's real angle, `glug`/`airgulp` when the mouth goes in and out, `slug` when water reaches the tank, `twist` for the hose. Music: D
   major 6/8, a harp that goes round, one more harp for each loop that is wound on, and three tunes that fit on each other.
 
+## Measurements (final files, 2026-12-31)
+- 4125 frames, 68.75 s, 1080 x 1920 at 60 fps; captioned 93.2 MB, clean 92.4 MB. -14.0 LUFS, true peak -3.5 dBTP. `tools/verify.py`: ALL OK.
+- Loop seam 3.50 against an ordinary step of 3.48. No black or frozen frames, no jumps that aren't cuts. Flash check: worst 2 % of the picture (limit 25 %).
+- Colours: coloured 21 % (limit 30), backdrop 17 % (limit 22), three or more colours 2 % (limit 10).
+- Render: about 3 h 20 min with 4 workers, then an hour of redone shots (tank base, blur samples, jets, shadow of the unseen wheel, finer shadow in `gulp`).
+
 ## Decisions
 - Colours: blue is water, crimson is push. Everything else keeps quiet.
 - Hooks not used: "You've seen the ram pump everywhere, so here's the one nobody is showing you..." and "If your feed is full of ram pumps, then meet the pump that
