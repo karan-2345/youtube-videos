@@ -256,6 +256,9 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   slow-down. Interpolate a slow-motion simulation between its steps, or it stutters.
 - A shot that shows a movement (rocking, tipping) needs the whole object in frame and two or more full swings: the hook's stop cut the stone in half, and only a strip of the preview showed it.
 - Polished tops facing a window: work out the camera azimuth of the window's mirror image first (`rattleback_short`: -39 degrees) and keep every camera off it, or the marker washes out.
+- A jet of water drawn as a chain of rings: each ring must be one bit of water that falls with the clock (born on a fixed grid of moments), with finer ones where the water starts, stops and lands. Rings at
+  fixed ages make every tail flicker or fall in steps (`streams.js`: take it from `spiralpump_short`, `ram_short` has the old one).
+- Something that spins fast outside the picture still throws its shadow into it, and that flickers: turn the unseen part slowly (`wring` in `spiralpump_short`).
 - Something that drops into a shot exists only from the top of its fall: the same parabola run further back throws it up out of nowhere (the bead in `rattleback_short`; only frame-by-frame strips of the finished shot showed it).
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
 
