@@ -29,3 +29,5 @@ renders/*.jpg
 renders/preview.mp4
 renders/q*.png
 renders/asm.log
+renders/type/
+renders/render*.log
