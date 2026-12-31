@@ -242,7 +242,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   A few bad frames: `python3 -m tools.patch_frames jets_0:82,85` renders only those and puts them into the finished piece (`vortextube_short`, minutes).
 - Render the picture without its lettering (`type=none`) and the lettering as transparent layers (`tools/typelayer.py`, `inksticker_short`): words can then be
   changed in minutes, not hours, and the film without captions comes free.
-- Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings).
+- Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings). A scene that returns no `blurSamples` gets 2 everywhere: copy `pxMove` from `spiralpump_short/scenes/3d/SpiralPump.js` (it works with any camera).
   Focus, light and set belong to the frame's own shot, never to the blur sample's, or the frame next to a cut is half blurred (`cur`, `inksticker_short`).
 - A big floor made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
 - A tiny bright glint or a swarm of small balls far out of focus turns into clusters of dots, like little flowers (one per blur tap): cap its brightness (`fish.js`, `props.js`) or
