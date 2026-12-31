@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 1.00                       # TODO: the frame of the hook that says it best
-LINES = ["TWO WORDS", "OR THREE"]    # TODO
+T_FRAME = 1.50                       # eyes closed in the beam, the guests watching her
+LINES = ["ONLY SHE", "HEARS IT"]
 PX, TOP = 128, 300                   # size, and the top of the first line
 
 

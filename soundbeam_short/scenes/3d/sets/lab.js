@@ -62,9 +62,10 @@ export async function buildLab(X) {
 
   function up(sn, t) {
     const q = P(t), out = sm(t, A.music3 - .05, A.out + .1); S.value = q.s; SG.value = q.sg * (1 - .7 * out); MO.value = q.m; AM.value = 2.2 * (1 - .93 * out); air.visible = false;
-    const late = t > st('strange') + .3, thin = sm(t, st('strange') - .1, A.strange), hug = sm(t, A.exact - .3, A.shape + .1) * (1 - thin); GO.value = late ? 0 : 1; circuit.visible = !late; UB.uX0.value = late ? -99 : -30;
+    const s0 = st('strange'), late = t > s0 + 2, away = 16 * sm(t, s0, s0 + 1.9), thin = sm(t, st('strange') - .1, A.strange), hug = sm(t, A.exact - .3, A.shape + .1) * (1 - thin); GO.value = 1 - sm(t, s0, s0 + 1.4); circuit.visible = !late; circuit.position.x = -away;      // the box is out of the picture by now, but its shadow isn't: it slides out too
+    UB.uX0.value = late ? -99 : -30;
     if (out > .002) { UR.uX1.value = 99; UR.uOff.value = 3.5 * out; UR.uGain.value = 2.5 * out; UR.uW.value = 1.5 * sm(t, A.music3 - .05, A.music3 + .35); UR.uTh.value = .055 * sm(t, A.music3 - .05, A.music3 + .2); red.visible = true; }
-    else { UR.uX1.value = GX; UR.uOff.value = 5.2; UR.uGain.value = 1.45; UR.uW.value = 1.5; UR.uTh.value = .055; red.visible = !late; }
+    else { UR.uX1.value = GX - away; UR.uOff.value = 5.2; UR.uGain.value = 1.45; UR.uW.value = 1.5; UR.uTh.value = .055; red.visible = !late; }
     for (const U of [UT, UR2]) { U.uX0.value = GX + 1.2; U.uX1.value = GX + 1.2 + 34 * sm(t, A.exact - .35, A.song + .2); U.uW.value = U.uTh.value = .085 * hug; } redT.visible = red2.visible = hug > .01; lamp.emissiveIntensity = 1.2 * (.2 + .8 * song(GX - q.s));
     const g = sm(t, A.strange - .3, A.strange + .5) * (1 - sm(t, A.music3 - .3, A.music3 + .2)); air.visible = g > .002; UG.uR.value = .060 * g;
     const ka = sm(t, A.peaks - .05, A.peaks + .22) * (1 - sm(t, A.bends - .1, A.bends + .25)), kd = sm(t, A.dips - .12, A.dips + .15) * (1 - sm(t, A.bends - .1, A.bends + .25)), la = .42 + .52 * sm(t, A.faster - .2, A.faster + .35); for (let i = 0; i < 3; i++) { const a = at(near - 1 + i, t), b = dipAt(near - 2 + i, t); AU[i].position.set(a[0] - .1, a[1] + .42, 1.2); AU[i].userData.set(la, ka); AD[i].position.set(b[0] - .1, b[1] - .36, 1.2); AD[i].userData.set(.42, kd); }
