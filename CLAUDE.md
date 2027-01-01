@@ -264,6 +264,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A jet of water drawn as a chain of rings: each ring must be one bit of water that falls with the clock (born on a fixed grid of moments), with finer ones where the water starts, stops and lands. Rings at
   fixed ages make every tail flicker or fall in steps (`streams.js`: take it from `spiralpump_short`, `ram_short` has the old one).
 - Something that spins fast outside the picture still throws its shadow into it, and that flickers: turn the unseen part slowly (`wring` in `spiralpump_short`).
+- Something the eye must follow (a ball of heat through a wall) needs an even speed (`steady()` in `vortexac_short/scenes/3d/VortexAC.js`), 1.5 s or more and 5 blur samples: cubic easing along a long pipe
+  did it in six frames of ghost dots, which stills hid. Look at 8 frames in a row of every shot with a fast part.
 - Something that drops into a shot exists only from the top of its fall: the same parabola run further back throws it up out of nowhere (the bead in `rattleback_short`; only frame-by-frame strips of the finished shot showed it).
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
 
@@ -344,7 +346,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| If this tiny tube can produce freezing air without a single moving part, why aren't we using it instead of air conditioners? (vortex tube against air conditioner, three problems: the hidden compressor, cold isn't cooling, the bill; answers the vortex tube film's comments) | `vortexac_short/` | 66.8 s | in production 2027-01-01 |
+| If this tiny tube can produce freezing air without a single moving part, why aren't we using it instead of air conditioners? (vortex tube against air conditioner, three problems: the hidden compressor, cold isn't cooling, the bill; answers the vortex tube film's comments) | `vortexac_short/` | 66.8 s | delivered 2027-01-01 |
 | If you've seen a hundred ram pump videos, this one is for you (the Wirtz spiral pump, four problems: height, one loop, shrinking air, twisting pipe) | `spiralpump_short/` | 68.8 s | delivered 2026-12-31 |
 | How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28; remade in the calm house look 2026-12-29 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |

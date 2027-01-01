@@ -43,3 +43,11 @@ Colour: blue is cold, crimson is hot, white is compressed air or electricity. Ev
 - "3 moved, 1 used": 3.66 at the rated point, less on the hottest days.
 - "Nothing to wear out": no moving parts, but the air has to be filtered. Compressed air costs a factory money too, which is why energy advisers want tubes used sparingly.
 - The sources were read through search summaries; the pages themselves couldn't be opened from the cloud session.
+
+## Measurements (2027-01-01)
+4009 frames in 107.7 min with 4 workers at 1.25 x supersampling; `moves`, `three`, `mill` and the first 192 frames of `hose` were rendered again after the full render:
+- `moves`, `three`: the portions of heat ran on a cubic ease and crossed the wall in six frames, two ghost dots each. Now an even speed (`steady()`), 5 blur samples, and they enter at the end of
+  the coil, because the coils run in depth and a ball inside them looks as if it stands still.
+- `mill`: the tube's own cold streak pinched into a leaf and stopped short of the cutter; now a soft jet lands on its foot and runs round it (`cj` in `lib/sets.js`).
+- `hose`: the tube slid up behind PROBLEM 1. The camera now waits for the title, and never swings back before it dives (`oneWay()` in `VortexAC.js`).
+`colours.py`: coloured 11 % (limit 30), backdrop 8 % (22), three or more colours 0 % (10). Flash check: worst 7 % of the picture. Black or frozen frames: 0; jumps that aren't cuts: none.

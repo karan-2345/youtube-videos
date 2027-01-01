@@ -36,7 +36,7 @@ export function buildType({ ov, data, A, st, en, D, scr, pts }) {
     if (s === 'duo') { temp(K.tube, t, .30, E_(s), mix(21, -9, run(.36, .80)), 205, 590, .10); temp(K.ac, t, .55, E_(s), mix(21, 13, run(.61, .60)), 742, 236, .10); foot(G.typ, t, A.freezing - .1, E_(s)); }
     show(T.nomove, t, A.without - .04, E_('inside'), 430, 330);
     // ---- the first problem
-    problem(1, T.hidden, t, A.first - .12, A.otherend + .30);
+    problem(1, T.hidden, t, A.first - .20, A.otherend + .04);
     if (s === 'hose') label(L.comp, t, A.compressor - .02, E_(s), 800, 1640, pts().comp);
     // ---- the second
     problem(2, T.cooling, t, A.second - .12, E_('thin'), 335); if (s === 'thin') { foot(G.lapse, t, st(s) + .12, A.cold1 - .12, 1610); const o = A.cold1 - .02; temp(K.r1, t, o, E_(s), pts().T[0], 290, 1610); temp(K.r2, t, o, E_(s), pts().T[1], 800, 1610); } foot(G.lapse, t, st('room') + .3, A.theroom - .1); foot(G.lapse, t, st('breeze') + .05, A.ten - .55);
