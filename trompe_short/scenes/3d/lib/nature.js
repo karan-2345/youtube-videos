@@ -9,6 +9,10 @@ import { noiseTex } from './flow.js';
 const mix = (a, b, u) => a + (b - a) * u;
 export const SUN = new THREE.Vector3(.72, .58, .52).normalize();
 export const SNOW = { value: 0 }, GOLD = { value: 0 };
+// rock and ground that stand in the lower river, seen through the cut at z = CUTZ: the water between the cut and them tints them, as section.js does for its own walls
+export const CUTZ = { value: 99 };
+const DROWN = { head: 'uniform float uCutZ;', frag: `if (uCutZ < 50. && vW.y < -5. && vW.z < uCutZ) { vec3 rdw = normalize(vW - cameraPosition); float Lw = (uCutZ - vW.z) / max(-rdw.z, .05); vec3 exw = exp(-vec3(1.36, .68, .35) * Lw);
+      outgoingLight = mix(outgoingLight, outgoingLight * exw + vec3(.0135, .070, .178) * (1. - exw), smoothstep(-5., -5.05, vW.y)); }\n#include <opaque_fragment>` };
 /** takes some colour out of a material: the meadow is the stage here, and the blue in the pipe has to be the strongest colour in the picture */
 export const dull = (k, m) => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f(sh, r); const c = '#include <lights_physical_fragment>'; if (!sh.fragmentShader.includes(c)) throw new Error('dull: no light chunk'); sh.fragmentShader = sh.fragmentShader.replace(c, `diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722))), diffuseColor.rgb, ${k});\n` + c); }; return m; };
 
@@ -36,8 +40,8 @@ export const ROCKC = `vec3 rockCol(vec3 p, vec3 wn, out vec3 dn, out float rh, f
   dn = na * 1.5 + nb * 1.3; float m = texture2D(tN, p.xz * .05 + p.y * .03).r; vec3 c = mix(vec3(.235, .235, .240), vec3(.345, .322, .290), m) * (.22 + 2.5 * l); float strat = texture2D(tN, vec2(p.x * .02 + p.z * .015, p.y * .16)).b; return c * (.80 + .35 * strat); }`;
 
 export function groundMaterial(T, U) {
-  return dull('.66', patch(new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }), { uniforms: { ...T, ...U }, vHead: V.vHead + ' attribute vec2 aWet; varying vec2 vWet;', vert: { ...V.chunk(), '#include <begin_vertex>': '#include <begin_vertex>\n vWet = aWet;' },
-    fHead: `varying vec3 vW, vWN; varying vec2 vWet; uniform float uSnow; ${TRI} ${ROCKC} vec3 gN = vec3(0.); float gR = .95; uniform vec2 uHole;`,
+  return dull('.66', patch(new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }), { uniforms: { ...T, ...U, uCutZ: CUTZ }, vHead: V.vHead + ' attribute vec2 aWet; varying vec2 vWet;', vert: { ...V.chunk(), '#include <begin_vertex>': '#include <begin_vertex>\n vWet = aWet;' },
+    fHead: `varying vec3 vW, vWN; varying vec2 vWet; uniform float uSnow; ${TRI} ${ROCKC} vec3 gN = vec3(0.); float gR = .95; uniform vec2 uHole; ${DROWN.head}`,
     frag: { '#include <color_fragment>': `#include <color_fragment>
       if (uHole.x > .5 && length(vW.xz - vec2(-1.5, 0.)) < 1.06 || uHole.y > .5 && length(vW.xz - vec2(4.3, 0.)) < 1.48) discard;      // the bell mouth and the second shaft go through it
       { float dist = length(vViewPosition), far = smoothstep(18., 70., dist); vec3 wn = normalize(vWN); float slope = 1. - wn.y; float big = texture2D(tN, vW.xz * .011).r, mid = texture2D(tN, vW.xz * .07 + 3.1).r, fin = texture2D(tN, vW.xz * .6).g;
@@ -49,15 +53,15 @@ export function groundMaterial(T, U) {
         float wet = vWet.y; { float k = smoothstep(1. - uSnow * 1.25, 1.12 - uSnow * 1.25, wn.y * .75 + .25 * mid + .12 * fin) * step(.001, uSnow); c = mix(c, vec3(.80, .84, .90), k * (1. - wet)); gN *= 1. - .7 * k; } c *= mix(1., .42, wet); gR = mix(mix(.96, .82, rk), .46, wet); c *= .72 + .40 * rh * rk + .28 * (1. - rk);
         diffuseColor.rgb = c; }`,
       '#include <roughnessmap_fragment>': '#include <roughnessmap_fragment>\n roughnessFactor = gR;',
-      '#include <normal_fragment_maps>': '#include <normal_fragment_maps>\n normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz * 1.3);' } }));
+      '#include <normal_fragment_maps>': '#include <normal_fragment_maps>\n normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz * 1.3);', '#include <opaque_fragment>': DROWN.frag } }));
 }
 export function rockMaterial(T, { moss = .6, wetY = -99, tint = '#ffffff', scale = 1, local = false } = {}) {
-  return patch(new THREE.MeshStandardMaterial({ color: tint, roughness: .9 }), { uniforms: { ...T, uMoss: { value: moss }, uWetY: { value: wetY }, uSnow: SNOW }, vHead: V.vHead, vert: V.chunk(),
-    fHead: `varying vec3 vW, vWN; uniform float uMoss, uWetY, uSnow; ${TRI} ${ROCKC} vec3 gN = vec3(0.); float gR = .9;`,
+  return patch(new THREE.MeshStandardMaterial({ color: tint, roughness: .9 }), { uniforms: { ...T, uMoss: { value: moss }, uWetY: { value: wetY }, uSnow: SNOW, uCutZ: CUTZ }, vHead: V.vHead, vert: V.chunk(),
+    fHead: `varying vec3 vW, vWN; uniform float uMoss, uWetY, uSnow; ${DROWN.head} ${TRI} ${ROCKC} vec3 gN = vec3(0.); float gR = .9;`,
     frag: { '#include <color_fragment>': `#include <color_fragment>
       { vec3 wn = normalize(vWN); float rh; vec3 c = rockCol(vW, wn, gN, rh, ${scale.toFixed(2)}); float n = texture2D(tN, vW.xz * .9 + vW.y * .5).r, f = texture2D(tN, vW.xz * 5. + vW.y * 3.).g; float m = uMoss * smoothstep(.50, .66, n * .62 + wn.y * .28 + rh * .12); c = mix(c, mix(vec3(.040, .075, .010), vec3(.15, .205, .035), f), m); gN *= 1. - .6 * m;
         float wet = smoothstep(uWetY + .16, uWetY - .02, vW.y + (n - .5) * .22); c *= mix(1., .40, wet); gR = mix(.88, .22, wet); c = mix(c, vec3(.80, .84, .90), step(.001, uSnow) * smoothstep(1. - uSnow * 1.2, 1.15 - uSnow * 1.2, wn.y * .8 + .2 * n) * (1. - wet)); diffuseColor.rgb *= c; }`,
-      '#include <roughnessmap_fragment>': '#include <roughnessmap_fragment>\n roughnessFactor = gR;', '#include <normal_fragment_maps>': '#include <normal_fragment_maps>\n normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz * 1.5);' } });
+      '#include <roughnessmap_fragment>': '#include <roughnessmap_fragment>\n roughnessFactor = gR;', '#include <normal_fragment_maps>': '#include <normal_fragment_maps>\n normal = normalize(normal + (viewMatrix * vec4(gN, 0.)).xyz * 1.5);', '#include <opaque_fragment>': DROWN.frag } });
 }
 export function rockGeo(seed, det = 4, cuts = 9) {
   const g = mergeVertices(new THREE.IcosahedronGeometry(1, det * 3).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position, R = mulberry(seed), C = []; for (let i = 0; i < cuts; i++) { const a = R() * 6.283, y = R() * 2 - 1, r = Math.sqrt(1 - y * y); C.push([Math.cos(a) * r, y, Math.sin(a) * r, .50 + .32 * R()]); }

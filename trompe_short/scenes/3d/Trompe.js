@@ -8,7 +8,7 @@ import { grainTex } from './lib/studio.js';
 import { buildMats, calm } from './lib/materials.js';
 import { buildWorld, S0, S1 } from './lib/world.js';
 import { buildSection } from './lib/section.js';
-import { SUN, GOLD, SNOW, rockGeo } from './lib/nature.js';
+import { CUTZ, SUN, GOLD, SNOW, rockGeo } from './lib/nature.js';
 import { buildBubbles, stream, LT, LP, YO, RT, TUBES, tubeAngle, redness } from './lib/bubbles.js';
 import { buildRig, buildHead } from './lib/rig.js';
 import { buildComp } from './lib/comp.js';
@@ -150,7 +150,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     // the seasons go by over the mines
     SNOW.value = 0; GOLD.value = .22; if (s === 'mines') { const y = lin(t, A.canada - .1, A.seventy + .55) * 4.0, f = y - Math.floor(y); SNOW.value = sm(f, .50, .66) * (1 - sm(f, .88, 1)); GOLD.value = mix(.10, .62, sm(f, .25, .45) * (1 - sm(f, .55, .75))); }
     // ---- the cut face
-    sec.set(c); Object.assign(sU.uPipe, { value: m.pipe }); sU.uBell.value = m.bell; sU.uCh.value = m.ch; sU.uPas.value = m.pas; sU.uRis.value = m.ris; sU.uMain.value = m.main; sU.uLev.value = m.lev; sU.uRw.value = m.rw; sU.uAir.value = m.air; sU.uT.value = u; sU.uX.value = m.X ?? m.S * 1.1; sU.uXr.value = m.Xr; sU.uFoam.value = m.foam; sU.uGlowW.value = m.glow || 0; sU.uFun.value = m.fun;
+    sec.set(c); CUTZ.value = c === null ? 99 : c; Object.assign(sU.uPipe, { value: m.pipe }); sU.uBell.value = m.bell; sU.uCh.value = m.ch; sU.uPas.value = m.pas; sU.uRis.value = m.ris; sU.uMain.value = m.main; sU.uLev.value = m.lev; sU.uRw.value = m.rw; sU.uAir.value = m.air; sU.uT.value = u; sU.uX.value = m.X ?? m.S * 1.1; sU.uXr.value = m.Xr; sU.uFoam.value = m.foam; sU.uGlowW.value = m.glow || 0; sU.uFun.value = m.fun;
     // ---- the ironwork
     rig.set({ pipe: c === null ? 9 : m.pipe, glass: c === null ? 0 : sm(Math.abs(c), .5, .02), band: c === null || c > .25 ? 0 : 1 }); rig.tubes.visible = m.tubes > .01 && !deep && (m.fun > .01); rig.tubes.position.y = 2.6 * (1 - m.tubes) ** 2; rig.tubes.userData.ring.visible = true; rig.airU.uSp.value = 1.6 * u; rig.airU.uOn.value = s === 'tubes' ? m.sBub : 1; rig.deep.visible = c !== null && m.ch > .9 && cam.tgt.y < -6;
     head.group.visible = m.head && !deep; head.group.userData.cut = c; const ope = s === 'valve' ? sm(t, A.open1 - .10, A.open1 + .45) : s === 'nomotor' ? 1 : s === 'mines' ? 1 : 0; head.wheel.rotation.y = ope * 5.2; head.bar(4.1 - .5 * ope + .05 * Math.sin(t * 31) * ope); head.noz.visible = s !== 'mines';
