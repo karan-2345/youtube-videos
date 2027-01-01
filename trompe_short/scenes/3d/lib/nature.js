@@ -30,6 +30,7 @@ export const V = { vHead: 'varying vec3 vW; varying vec3 vWN;', chunk: (inst) =>
 
 export async function loadTextures() {
   const L = new THREE.TextureLoader(), t = {}; await Promise.all([['tG', 'grass_ground'], ['tR', 'rock_face_04'], ['tC', 'cliff_side']].flatMap(([k, n]) => [[k, n, true], [k + 'n', n + '_n', false]]).map(async ([k, n, srgb]) => { const x = await L.loadAsync(`/assets/materials/${n}.webp`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 2; if (srgb) x.colorSpace = THREE.SRGBColorSpace; t[k] = { value: x }; })); t.tN = { value: noiseTex() }; t.tN.value.minFilter = THREE.LinearMipmapNearestFilter; t.tN.value.needsUpdate = true;   // blending two sizes of the noise cost a third of every frame
+  { const c = t.tN.value.clone(); c.minFilter = THREE.LinearMipmapLinearFilter; c.needsUpdate = true; t.tNL = { value: c }; }      // for the water, where the jump from one size to the next draws a line across the river
   return t;
 }
 export const ROCKC = `vec3 rockCol(vec3 p, vec3 wn, out vec3 dn, out float rh, float sc){ vec3 w = pow(abs(wn), vec3(4.)); w /= w.x + w.y + w.z; vec4 a = vec4(0.), b = vec4(0.); vec3 na = vec3(0.), nb = vec3(0.), P = p * .55 * sc, Q = p * .16 * sc + .3, n;   // colour, height and slope in one visit to each texture
