@@ -231,6 +231,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   mean one thing only (heat, `vortextube_short`).
 - A spectral or grid flow solver that is fine for the calm part blows up when the flow breaks up: halve the step, drain the smallest eddies, and watch the peak vorticity.
 - A rippled river that mirrors clouds reads as camouflage: give water its own environment map of plain soft sky, and keep the ripples' normals low (`trompe_short/scenes/3d/Trompe.js`).
+  Seen through a cut, every rock and bank under water needs the water's tint too, or the river seems to float over dry stone (`DROWN` in its `nature.js`).
 - Ray-marched dye: skip empty space in **whole steps** (or the jitter is lost and stacked slices show), and use `textureLod` inside branches (or dotted red contours appear).
   A soft cloud needs no supersampling: `SOFT` in `vortex_short/tools/render_shots.py`. A ring of fluid must have a smooth outline and see-through streaks, or it reads as fur.
 
@@ -240,7 +241,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   `shadowOnce` at ss 1.25 with 2 blur samples (looks like ss 2 with 3), triangles in vertex-cache order (`tidy()`, `tools/walls.py`), one mesh per stone
   (unseen ones cost nothing), sky drawn last, and never computing what a cutaway hides (31 -> 5 s a frame in `vortex_short`).
 - Landscapes: rock and grass textures sampled once per axis, noise with `LinearMipmapNearestFilter`, and trees and grass drawn nearest first (`rockCol`, `addCull` in `trompe_short/scenes/3d/lib/nature.js`) took more than a
-  third off every frame. Shots that get 4 or more blur samples anyway can render at ss 1.0 (`FAST` in `render_shots.py`).
+  third off every frame (water keeps trilinear noise, or a line crosses the river where the detail level changes). Shots that get 4 or more blur samples anyway can render at ss 1.0 (`FAST` in `render_shots.py`).
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST`/`SOFT` list shots that need less supersampling.
   A few bad frames: `python3 -m tools.patch_frames jets_0:82,85` renders only those and puts them into the finished piece (`vortextube_short`, minutes).
 - Render the picture without its lettering (`type=none`) and the lettering as transparent layers (`tools/typelayer.py`, `inksticker_short`): words can then be
