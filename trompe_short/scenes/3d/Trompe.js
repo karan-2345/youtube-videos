@@ -83,7 +83,7 @@ export async function setup({ renderer, data, overlay: ov }) {
       case 'climb': { const y = Math.max(-43.5, climbY(t) + 1.4), e = cl((t - a) / (b - a)), v = mix(12.6, 14.5, sm(t, a, A.lets1)), x = mix(.5, 2.1, sm(t, a, A.lets1)); return spline(t, [MV(t, x, Math.min(y, -3.6), 0, v, mix(-.02, .05, e), mix(.03, .08, e), 36), [t + 1, 0, 0, 0, 0, 0, 0, 36]]); }
       case 'weight': return k(MV(a_, 1.2, -25.0, 0, 52, .05, .01, 40), MV(b_, .9, -26.0, 0, 47.5, .0, .01, 40));
       case 'valve': return k([a_, -7.3, head.Y + 1.05, 3.1, -5.80, head.Y + .30, 0, 41], [b_, -8.3, head.Y + .66, 3.7, -6.28, head.Y + .16, 0, 42]);
-      case 'drill': { const y = height(DR.x, DR.z) + .98; return k([a_, DR.x + .75, y + .85, DR.z + 5.2, DR.x - .44, y - .06, DR.z, 38], [b_, DR.x - .25, y + .55, DR.z + 4.7, DR.x - .50, y - .03, DR.z, 38]); }
+      case 'drill': { const y = height(DR.x, DR.z) + .98; return k([a_, DR.x + 2.05, y + .66, DR.z + 2.60, DR.x - .21, y - .05, DR.z, 35], [b_, DR.x + 1.45, y + .46, DR.z + 2.62, DR.x - .21, y - .03, DR.z, 35]); }
       case 'mines': return k([a_, -3.6, 2.3, 6.2, -9.6, 2.35, -4.6, 48], [b_, -5.6, 3.3, 7.2, -10.8, 2.75, -5.4, 48]);
       case "notfree": case "pays": { const p0 = st('notfree') - .05, p1 = st('pays'); return spline(t, [MV(p0, -.3, -1.7, 0, 10.5, .22, .14, 34), MV(A.because1 - .1, .5, -2.0, 0, 12.5, .14, .10, 34), MV(p1, 2.4, -2.5, 0, 15.5, .02, .05, 34), MV(en('pays') + .05, 4.1, -2.55, 0, 11.0, -.05, .04, 34)]); }
       case 'pays': return k(MV(a_, 1.9, -2.5, 0, 15.5, .02, .05, 34), MV(b_, 4.0, -2.55, 0, 11.0, -.06, .04, 34));
