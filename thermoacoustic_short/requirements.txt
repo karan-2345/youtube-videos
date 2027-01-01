@@ -1,0 +1,8 @@
+# Use the repo Kokoro and Playwright installations as described in HANDOFF.md.
+moderngl>=5.11,<6
+kokoro-onnx==0.6.1
+onnx>=1.17
+soundfile
+scipy
+numpy
+pillow
