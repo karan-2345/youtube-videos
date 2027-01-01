@@ -51,3 +51,5 @@ Colour: blue is cold, crimson is hot, white is compressed air or electricity. Ev
 - `mill`: the tube's own cold streak pinched into a leaf and stopped short of the cutter; now a soft jet lands on its foot and runs round it (`cj` in `lib/sets.js`).
 - `hose`: the tube slid up behind PROBLEM 1. The camera now waits for the title, and never swings back before it dives (`oneWay()` in `VortexAC.js`).
 `colours.py`: coloured 11 % (limit 30), backdrop 8 % (22), three or more colours 0 % (10). Flash check: worst 7 % of the picture. Black or frozen frames: 0; jumps that aren't cuts: none.
+`verify.py`: ALL OK. 66.82 s, -13.9 LUFS, true peak -3.8 dBTP, 222 of 222 words captioned; captioned film 65.5 MB. Loop: a step of 1.71 against ordinary ones of 1.43 and 1.48. The sound was
+checked by measurement only, nobody has listened to it.
