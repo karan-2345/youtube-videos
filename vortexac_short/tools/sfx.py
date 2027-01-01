@@ -374,8 +374,8 @@ def cue_sheet() -> list:
     add(A["third"] - 0.14, "clue", -5, 3, n_=3); add(S["meter"], "whirr", -6, 2, dur=L("meter") + 0.1, rate=0.9); add(S["meter"] + 0.05, "mains", -14, 2, dur=L("meter"))
     add(S["moves"] - 0.15, "whoosh", -12, 9, dur=0.8); add(S["moves"], "breeze", -11, 5, dur=S["soak"] - S["moves"] + 0.1, a=0.2, b=0.2)
     for i in range(5):                                                                    # each portion of heat: taken up indoors, let go outside
-        q = A["make"] - 0.55 + i * 0.34; add(q + 0.06 * 1.75, "layer", -13, 1 + i, k=min(5, i)) if q + 0.1 < E["moves"] else None
-        if q + 0.84 * 1.75 < E["moves"] - 0.05: add(q + 0.82 * 1.75, "handon", -11, 1 + i, k=i)
+        q = S["moves"] - 0.02 + i * 0.42; add(q + 0.10 * 2.75, "layer", -13, 1 + i, k=min(5, i)) if q + 0.1 < E["moves"] else None
+        if q + 0.90 * 2.75 < E["moves"] - 0.05: add(q + 0.88 * 2.75, "handon", -11, 1 + i, k=i)
     add(A["moves1"] - 0.10, "thud", -9, 5)
     add(S["soak"] - 0.2, "whoosh", -15, 10, dur=0.7); add(S["soak"], "gurgle", -8, 1, dur=L("soak") + 0.1); add(S["soak"], "breeze", -14, 6, dur=L("soak") + 0.1, a=0.1, b=0.1); add(A["soaks"] - 0.1, "flame", -12, 1, dur=1.0)
     add(S["boil"] - 0.02, "boil", -2, 1, dur=L("boil") + 0.1, k=70); add(A["boils"] - 0.05, "swell", -13, 2, dur=0.7)
@@ -385,8 +385,8 @@ def cue_sheet() -> list:
     # ---- three moved for one used
     add(S["three"] - 0.1, "whoosh", -15, 12, dur=0.7); add(S["three"], "breeze", -14, 7, dur=L("three") + 0.1, a=0.15, b=0.2)
     for i in range(3):
-        add(S["three"] - 0.55 + 0.22 * i + 1.50, "handon", -6, 6 + i, k=(0, 1, 2)[i])
-    add(A["energy"] - 0.05, "mains", -13, 4, dur=A["uses"] - A["energy"] + 0.25); add(A["uses"] + 0.06, "clink", -8, 2, f=1480.0)
+        add(S["three"] - 1.62 + 0.22 * i + 2.53, "handon", -6, 6 + i, k=(0, 1, 2)[i])
+    add(A["energy"] - 0.28, "mains", -13, 4, dur=A["uses"] - A["energy"] + 0.45); add(A["uses"] + 0.06, "clink", -8, 2, f=1480.0)
     add(S["same"], "whirr", -13, 3, dur=L("same"), rate=0.35); add(S["same"] + 0.15, "whirr", -4, 4, dur=L("same") - 0.1, rate=2.4); add(A["same"] - 0.14, "thud", -9, 6)
     # ---- thirty of them, one after another, until they are one chord
     T1 = A["thirty"] + 0.22; add(S["thirty"] - 0.05, "fanon", -10, 1, dur=E["thirty"] - S["thirty"] + 0.1, f=98.0, b=0.16); add(A["need"] - 0.1, "whoosh", -7, 13, dur=1.9, lo=110, hi=1500)

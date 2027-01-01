@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
 FINE = set()    # the whole tube in view, with thin glass edges: 1.7 x supersampling; the rest 1.25 (jittered)
-PIECE, SPLIT = 110, {}                       # frames in a piece; shots that need more pieces than that gives
+PIECE, SPLIT = 110, {"mill": 4}                       # frames in a piece; shots that need more pieces than that gives
 
 
 def pieces() -> list:
