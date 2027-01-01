@@ -16,7 +16,6 @@ import os
 import re
 import subprocess
 import sys
-import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +24,7 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from config.narration import SRT_LINES
 from config import style  # noqa: E402
 from tools import captions, music, sfx  # noqa: E402
 from tools.export import spoken  # noqa: E402
@@ -48,27 +48,25 @@ def _ts(t, sep=","):
 def write_captions(timing: dict) -> Path:
     caps = FINAL / "captions"
     caps.mkdir(parents=True, exist_ok=True)
-    # SRT: sentence cards of up to 2 x 42 characters, timed by spoken share
-    srt, i = [], 1
-    for beat in timing["beats"].values():
-        for sen in beat["sentences"]:
-            chunks, cur = [], ""
-            for clause in re.split(r"(?<=,)\s+", sen["text"]):
-                trial = f"{cur} {clause}".strip()
-                if len(textwrap.wrap(trial, 42)) <= 2:
-                    cur = trial
-                else:
-                    if cur:
-                        chunks.append(cur)
-                    cur = clause
-            chunks.append(cur)
-            k, W = 0, sen["words"]                                       # the exact times of each card's first and last word
-            for c in chunks:
-                m = len(c.split())
-                srt.append(f"{i}\n{_ts(W[k][1])} --> {_ts(W[min(k + m, len(W)) - 1][2] + 0.05)}\n" + "\n".join(textwrap.wrap(c, 42)) + "\n")
-                i += 1
-                k += m
-            assert k == len(W), (k, len(W), sen["text"])
+    # Sentence cards can break on a phrase without stranding a single word.
+    srt = []
+    for name,beat in timing['beats'].items():
+        w = [word for sen in beat['sentences'] for word in sen['words']]
+        text = ' '.join(s['text'] for s in beat['sentences']).split()
+        assert len(w) == len(text)
+        k = 0
+        for card in SRT_LINES.get(name, [(len(w),)]):
+            start, lines = k, []
+            for end in card:
+                assert k < end <= len(w)
+                lines.append(' '.join(text[k:end]))
+                k = end
+            assert len(lines) <= 2 and all(len(line) <= 42 for line in lines), (name, lines)
+            t0, t1 = w[start][1], w[k-1][2] + .05
+            if k < len(w):
+                t1 = min(t1, w[k][1])
+            srt.append(f"{len(srt)+1}\n{_ts(t0)} --> {_ts(t1)}\n" + "\n".join(lines) + "\n")
+        assert k == len(w), (name, w[k:])
     srt_path = caps / f"{NAME}.srt"
     srt_path.write_text("\n".join(srt), encoding="utf-8")
 

@@ -19,3 +19,13 @@ BEATS = [
     ("use", "With two heat exchangers, one end absorbs heat from the fridge and the other releases it into the room."),
     ("end", "This thermoacoustic refrigerator has few moving parts and uses plain air, but friction wastes some of the electrical power driving that speaker."),
 ]
+
+# Word at the end of each line in each optional upload subtitle. The spoken
+# text and the house three-word, burned-in captions come from BEATS above.
+SRT_LINES = {
+    'push': [(5,12)], 'pull': [(4,9)], 'cancel': [(4,9)], 'tube': [(5,10)],
+    'tune': [(5,10), (14,)], 'rock': [(7,16)], 'insert': [(7,12)],
+    'hot': [(7,), (12,16)], 'cold': [(6,), (11,17)],
+    'relay': [(8,), (13,18)], 'split': [(7,12)],
+    'use': [(4,), (11,), (19,)], 'end': [(3,11), (17,22)],
+}

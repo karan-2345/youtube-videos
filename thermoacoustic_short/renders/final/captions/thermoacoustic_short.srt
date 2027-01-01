@@ -1,0 +1,112 @@
+1
+00:00:00,174 --> 00:00:02,101
+This speaker isn't playing music.
+
+2
+00:00:02,319 --> 00:00:04,369
+It's being used to build a refrigerator.
+
+3
+00:00:04,566 --> 00:00:06,416
+But how can sound make things cold?
+
+4
+00:00:06,616 --> 00:00:09,891
+When the cone pushes forward,
+it squeezes the air, which warms up.
+
+5
+00:00:10,214 --> 00:00:12,734
+As it pulls back,
+the air expands and cools.
+
+6
+00:00:12,912 --> 00:00:14,832
+But the next squeeze
+warms it right back up.
+
+7
+00:00:15,157 --> 00:00:18,014
+So we attach a tube
+and play one powerful tone.
+
+8
+00:00:18,266 --> 00:00:21,475
+At just the right pitch,
+the reflections reinforce the sound,
+
+9
+00:00:21,585 --> 00:00:22,860
+building a standing wave.
+
+10
+00:00:23,154 --> 00:00:26,913
+Now the air swings back and forth,
+but how do we move heat just one way?
+
+11
+00:00:27,103 --> 00:00:30,292
+We slide in a stack of plates
+with tiny gaps between them.
+
+12
+00:00:30,495 --> 00:00:32,045
+Watch this little patch of air.
+
+13
+00:00:32,273 --> 00:00:34,296
+As it moves right, it gets squeezed,
+
+14
+00:00:34,406 --> 00:00:36,376
+grows hotter than the wall
+and gives it heat.
+
+15
+00:00:36,589 --> 00:00:38,233
+On the way back, it expands,
+
+16
+00:00:38,343 --> 00:00:41,150
+gets colder than the wall
+and picks up heat farther left.
+
+17
+00:00:41,365 --> 00:00:43,123
+So the air ends up where it started,
+
+18
+00:00:43,233 --> 00:00:45,485
+but the heat has moved
+one step to the right.
+
+19
+00:00:45,688 --> 00:00:47,484
+And the next patch takes it another step.
+
+20
+00:00:47,800 --> 00:00:51,036
+As that repeats, one end cools down
+while the other heats up.
+
+21
+00:00:51,315 --> 00:00:52,713
+With two heat exchangers,
+
+22
+00:00:52,823 --> 00:00:54,920
+one end absorbs heat from the fridge
+
+23
+00:00:55,030 --> 00:00:56,696
+and the other releases it into the room.
+
+24
+00:00:56,892 --> 00:01:01,442
+This thermoacoustic refrigerator
+has few moving parts and uses plain air,
+
+25
+00:01:01,552 --> 00:01:05,263
+but friction wastes some of the
+electrical power driving that speaker.
