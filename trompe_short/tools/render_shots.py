@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
 FAST = {"piston", "switch", "drill", "dive", "deep", "last"}    # four or more jittered blur samples anyway (LEAST in Trompe.js): these need no supersampling; the rest 1.25
+quality = lambda name: 1.0 if name in FAST else 1.25           # supersampling of a shot; patch_frames.py reads it here too
 PIECE, SPLIT = 110, {}                       # frames in a piece; shots that need more pieces than that gives
 
 
@@ -43,7 +44,7 @@ def one(p) -> None:
     if f.exists() and f.stat().st_size:
         return
     t0, tmp = time.time(), FR / f"tmp_{name}_{j}.mp4"
-    env = {**os.environ, "Q": f"ss={1.0 if name in FAST else 1.25}&type=none"}      # the lettering is a layer of its own (tools/typelayer.py)
+    env = {**os.environ, "Q": f"ss={quality(name)}&type=none"}      # the lettering is a layer of its own (tools/typelayer.py)
     with open(FR / f"{name}_{j}.log", "w") as log:
         r = subprocess.run(["node", "tools/capture.js", "range", str(a), str(b), str(tmp)], cwd=ROOT, env=env, stdout=log, stderr=log)
     if r.returncode:

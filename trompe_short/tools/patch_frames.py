@@ -8,7 +8,7 @@ from __future__ import annotations
 import os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
-from tools.render_shots import FINE, FR, ROOT, pieces
+from tools.render_shots import FR, ROOT, pieces, quality
 
 S = 1080 * 1920 * 3 // 2
 raw = lambda f: subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(f), "-pix_fmt", "yuv420p", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
@@ -17,7 +17,7 @@ raw = lambda f: subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(f
 def shoot(job):
     p, name, a, k0, k1 = job; tmp = FR / f"tmp_{p}_f{k0}.mp4"
     subprocess.run(["node", "tools/capture.js", "range", str(a + k0), str(a + k1 + 1), str(tmp)], cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
-                   env={**os.environ, "Q": f"ss={1.7 if name in FINE else 1.25}&type=none"})
+                   env={**os.environ, "Q": f"ss={quality(name)}&type=none"})
     b = raw(tmp); assert len(b) == S * (k1 - k0 + 1), tmp; tmp.unlink(); print(f"  {p} frames {k0}-{k1}", flush=True)
     return {(p, k0 + i): b[i * S:(i + 1) * S] for i in range(k1 - k0 + 1)}
 
