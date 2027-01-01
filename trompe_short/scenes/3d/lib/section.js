@@ -46,15 +46,15 @@ export function buildSection(T) {
           vec3 N = normalize(vec3(0., 0., 1.) + dn * 1.15); float dd = mix(1., .74, smoothstep(-2., -26., ro.y)); col *= (sunC * max(dot(N, normalize(uSun + vec3(-.5, .25, .30))), 0.) + amb) * dd; }
         else {                                                                                                                                  // ---- a hole: follow the ray to its back wall
           float t = 0., s = 0.; for (int i = 0; i < 30; i++) { s = -sdA(ro + rd * t); if (s < .008 + .002 * t) break; t += max(s * .92, .012); if (t > 11.) break; } P = ro + rd * t;
-          float pd = dPipe(P - rd * .03), kind = pd < .03 && P.y > uPipe - .02 ? 0. : 1.; bool pool = air || P.y > -6.;
+          float pd = dPipe(P - rd * .03), kind = pd < .03 && P.y > uPipe - .02 ? 0. : 1.; float pool = air ? 1. : smoothstep(-15., -3.5, P.y);          // daylight from above fades with the depth
           vec2 e = vec2(.03, -.03); vec3 N = kind < .5 ? normalize(vec3(XD - P.x, 0., -P.z) + 1e-5) : vec3(0.); if (kind > .5) N = -normalize(e.xyy * sdA(P + e.xyy) + e.yyx * sdA(P + e.yyx) + e.yxy * sdA(P + e.yxy) + e.xxx * sdA(P + e.xxx) + 1e-6);
           vec3 dn; vec3 w = wallCol(P, N, kind, dn); vec3 Nb = normalize(N + dn * 1.0); float ao = clamp(-sdA(P + N * .5) / .5, 0., 1.), ao2 = clamp(-sdA(P + N * 1.6) / 1.6, 0., 1.); float dz = exp(-max(0., ro.z - P.z) * .16);
           vec3 L1 = normalize(vec3(-.35, .55, .75)); float dayl = exp(min(0., P.y) * .16); vec3 lit = w * (vec3(1.05, 1.02, .98) * (.22 + .85 * max(dot(Nb, L1), 0.)) * (.35 + .65 * ao) * (.45 + .55 * ao2) * dz + vec3(.20, .30, .36) * (.5 + .5 * Nb.y) * ao);
-          lit = mix(lit, w * (sunC * .55 + amb), pool ? .6 : 0.);
+          lit = mix(lit, w * (sunC * .55 + amb), .6 * pool);
           // what fills it: water up to a level, air above
           float inP = min(dPipe(ro), 1.) < 0. ? 1. : 0., top = inP > .5 ? max(wl, -1.05) * uFun + .07 + .06 * (texture2D(tN, vec2(ro.x * .5 + uT * .2, uT * .31)).r - .5) : air ? wl : (ro.x > ${f(CH.x1 - .1)} ? (ro.y > LIPY ? uRw : 99.) : uLev); if (dMain(ro) < 0.) top = -99.; top += (ro.x < ${f(CH.x1)} && !air ? 1. : 0.) * .035 * sin(ro.x * 2.1 - uT * 1.7) * sin(ro.x * 3.7 + uT * 1.1);
           float tc = abs(rd.y) > 1e-4 ? (top - ro.y) / rd.y : 1e5; bool under = ro.y < top; float Lw, La = 0., surf = -1.; if (under) { Lw = tc > 0. ? min(t, tc) : t; La = t - Lw; if (tc > 0. && tc < t) surf = tc; } else { La = tc > 0. ? min(t, tc) : t; Lw = t - La; if (tc > 0. && tc < t) surf = tc; }
-          col = lit; vec3 sig = vec3(1.05, .52, .27) * (air ? 1.3 : inP > .5 ? 2.1 : ro.x > XR - 1.6 && ro.y > LIPY ? 1.5 : .66); vec3 Sc = mix(vec3(.009, .052, .150), vec3(.018, .088, .205), pool ? .5 : inP * .8); Sc *= mix(1., .62 + .6 * exp(-abs(ro.y) * .05), 1. - inP);
+          col = lit; vec3 sig = vec3(1.05, .52, .27) * (air ? 1.3 : inP > .5 ? 2.1 : ro.x > XR - 1.6 && ro.y > LIPY ? 1.5 : .66); vec3 Sc = mix(vec3(.009, .052, .150), vec3(.018, .088, .205), mix(inP * .8, .5, pool)); Sc *= mix(1., .62 + .6 * exp(-abs(ro.y) * .05), 1. - inP);
           float fl = 0.;                                                                                                                       // the water moves: streaks that travel with it
           if (Lw > 0.) { vec3 q = ro + rd * min(Lw, .35), q2 = ro + rd * min(Lw, .9); float a, b; 
             if (inP > .5) { a = texture2D(tN, vec2(q.x * .55, (q.y + uX) * .085)).b; b = texture2D(tN, vec2(q2.x * 1.3 + .4, (q2.y + uX) * .17)).g; fl = smoothstep(.46, .80, a * .6 + b * .4) * (.34 + .5 * uFoam * exp(ro.y * .12)); }

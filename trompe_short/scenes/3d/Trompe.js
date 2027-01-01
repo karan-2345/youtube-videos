@@ -23,7 +23,7 @@ export async function setup({ renderer, data, overlay: ov }) {
   const st = (n) => { const c = CUTS.find((x) => x[0] === n); if (!c) throw new Error('no shot ' + n); return c[1]; }, en = (n) => { const i = CUTS.findIndex((x) => x[0] === n); return i + 1 < CUTS.length ? CUTS[i + 1][1] : D; };
   const shotAt = (t) => { let s = CUTS[0][0]; for (const [n, a] of CUTS) if (t >= a - 1e-6) s = n; return s; };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1080 / 1920, .08, 6000); scene.fog = new THREE.FogExp2('#8fb0d2', .0010);
-  THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'vec3 oLc = outgoingLight; if (any(isnan(oLc))) oLc = vec3(0.); gl_FragColor = vec4(clamp(oLc, vec3(0.), vec3(48.)), diffuseColor.a);');      // no NaN or Inf pixels
+  THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'vec3 oLc = outgoingLight; if (any(isnan(oLc))) oLc = vec3(0.); gl_FragColor = vec4(clamp(oLc, vec3(0.), vec3(2.5)), diffuseColor.a);');      // no NaN or Inf pixels, and no sun glint so bright that the lens blur turns it into a cluster of dots
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; GOLD.value = .22;
   const W = await buildWorld({ renderer }), wU = W.U; scene.add(W.group); const sec = buildSection(W.T), sU = sec.U; scene.add(sec.mesh);
   scene.environment = (() => { const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); s.add(W.set.sky.clone()); return pm.fromScene(s, 0, .1, 100).texture; })();
