@@ -39,3 +39,18 @@ The valve and the drill that use the air do move; the compressor itself has no m
 pressure close to that of the first big plant (Magog, 1896, 52 psi); Ragged Chutes went down 107 m. The one bubble is drawn bigger (labelled), SIZE is its volume, and the
 hook's dive runs faster than the water. "Fewer than twenty" counts the big plants of 1896 to about 1929 (lists give 17 or 18). Every source was read through search
 summaries, since the pages couldn't be opened from the session.
+
+## Measurements (2027-01-01, the delivered film)
+- 3993 frames, no black or frozen ones; loop seam 4.10 against 4.07 for an ordinary step there.
+- Flashing: worst 8 % of the picture (limit 25 %). Before `uRush` the two fast runs past the rock layers came to 32 and 40 %.
+- Colour: 28 % coloured (limit 30), backdrop 16 % (22), three or more colours 0 % (10).
+- Sound: -13.9 LUFS, true peak -3.8 dBTP; water and air 6.5 LU under the voice and spread round the listener (`wide()`), music 10 LU under.
+- `tools/scan.py` lists jumps between 48 and 52 s: the seasons going by over the mines, as meant.
+- Cost: about 10 to 16 s a frame for the landscape shots with 4 workers, 3 to 5 s underground; the whole render takes about 3 hours.
+
+## Corrected after the first full render (don't bring these back)
+- Everything that turns up has to grow or arrive: the concrete collar (`uBell`), the white of the whirl (`uFun`), the air tubes (they come from above the frame) and the cone and
+  hangers (`rig.deep.userData.grow`) each appeared in one frame.
+- The pool's water, the funnel and the hole in the river open on one value (`uFun`), or the pool looks empty for a third of a second.
+- SIZE on screen follows one atmosphere more every 10 m, so 1/5 comes with 40 m and has time to be read.
+- Foam and ripples on the river follow a slope that is blended from one reach to the next, or a line crosses the water.

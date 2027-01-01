@@ -36,7 +36,8 @@ export function buildType({ ov, data, A, st, en, D, scr }) {
       case 'tubes': show(X.sucks, t, A.sucks - .06, E_(s), 330); break;
       case 'rise': problem(2, X.p2, t, st(s) + .06, E_(s)); break;
       case 'faster': show(X.faster, t, A.fall1 - .10, E_(s)); break;
-      case 'one': { const d = window.dbg ? -window.dbg.heroY(t) : 0, n = Math.max(1, Math.floor(d / 10.33 + 1.02)); count(X.depth, t, A.themore - .05, E_(s), Math.round(d) + ' m', 300, 300); count(X.size, t, A.themore - .05, E_(s), n === 1 ? '1' : '1/' + n, 300, 790); foot(X.bigger, t, A.themore, E_(s)); break; }
+      case 'one': { const d = window.dbg ? -window.dbg.heroY(t) : 0, n = 1 + Math.max(0, Math.floor(Math.round(d) / 10));      // one atmosphere more every 10 m: 1/2 at 10 m ... 1/5 at 40 m (config/facts.py)
+        count(X.depth, t, A.themore - .05, E_(s), Math.round(d) + ' m', 300, 300); count(X.size, t, A.themore - .05, E_(s), n === 1 ? '1' : '1/' + n, 300, 790); foot(X.bigger, t, A.themore, E_(s)); break; }
       case 'stuck': problem(3, X.p3, t, A.still1 - .45, E_(s)); break;
       case 'carve': show(X.carve, t, A.carve1 - .30, E_(s), 360); break;
       case 'gather': show(X.gather, t, A.gather1 - .35, E_(s), 330); break;
