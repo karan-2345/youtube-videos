@@ -32,3 +32,5 @@ renders/asm.log
 renders/type/
 renders/render*.log
 renders/quick.log
+renders/type.log
+renders/patch.log

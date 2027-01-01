@@ -8,7 +8,7 @@ import { noiseTex } from './flow.js';
 
 const mix = (a, b, u) => a + (b - a) * u;
 export const SUN = new THREE.Vector3(.72, .58, .52).normalize();
-export const SNOW = { value: 0 }, GOLD = { value: 0 };
+export const SNOW = { value: 0 }, GOLD = { value: 0 }, GOLDW = { value: .001 };
 // rock and ground that stand in the lower river, seen through the cut at z = CUTZ: the water between the cut and them tints them, as section.js does for its own walls
 export const CUTZ = { value: 99 };
 const DROWN = { head: 'uniform float uCutZ;', frag: `if (uCutZ < 50. && vW.y < -5. && vW.z < uCutZ) { vec3 rdw = normalize(vW - cameraPosition); float Lw = (uCutZ - vW.z) / max(-rdw.z, .05); vec3 exw = exp(-vec3(1.36, .68, .35) * Lw);
@@ -84,10 +84,10 @@ export function spruceGeo(seed, tiers, per, segs, wide = .30) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aIn', new THREE.Float32BufferAttribute(C, 1)); g.setIndex(I); return g;
 }
 export function spruceMat(tex, U) {
-  return dull('.82', patch(new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), { uniforms: { tLeaf: { value: tex }, uGold: GOLD, ...U }, vHead: 'attribute float aIn; varying float vIn; varying vec2 vU; varying float vH, vTi; uniform float uWind;', vert: { '#include <begin_vertex>': `#include <begin_vertex>
+  return dull('.82', patch(new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), { uniforms: { tLeaf: { value: tex }, uGold: GOLD, uGoldW: GOLDW, ...U }, vHead: 'attribute float aIn; varying float vIn; varying vec2 vU; varying float vH, vTi; uniform float uWind;', vert: { '#include <begin_vertex>': `#include <begin_vertex>
       vIn = aIn; vU = uv; vH = position.y; vec4 ip = instanceMatrix[3]; vTi = fract(sin(dot(ip.xz, vec2(12.98, 78.23))) * 437.5); transformed.x += position.y * position.y * .012 * sin(uWind * 6.2832 + ip.x * .3 + ip.z * .2); transformed.y += .004 * aIn * sin(uWind * 2. * 6.2832 + position.x * 30. + ip.x);`, '#include <beginnormal_vertex>': '#include <beginnormal_vertex>' },
-    fHead: 'varying float vIn; varying vec2 vU; varying float vH, vTi; uniform sampler2D tLeaf; uniform float uSnow, uGold;', frag: { '#include <color_fragment>': `#include <color_fragment>
-      if (vU.x < -.5) diffuseColor.rgb = vec3(.10, .070, .048); else { vec4 l = texture2D(tLeaf, vU); if (l.a < .60) discard; float s = dot(l.rgb, vec3(.33)); vec3 a = mix(vec3(.006, .017, .009), vec3(.055, .100, .036), s * s * 2.6); a = mix(a, a * vec3(1.35, 1.10, .70), vTi * .7); if (vTi > 1. - uGold) a = mix(vec3(.050, .034, .008), vec3(.40, .245, .045), s * s * 2.4) * (.8 + .5 * fract(vTi * 37.)); diffuseColor.rgb = a * mix(.34, 1.45, vIn) * mix(.75, 1.1, vH); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .86), .8 * uSnow * smoothstep(.25, .8, vIn)); }`,
+    fHead: 'varying float vIn; varying vec2 vU; varying float vH, vTi; uniform sampler2D tLeaf; uniform float uSnow, uGold, uGoldW;', frag: { '#include <color_fragment>': `#include <color_fragment>
+      if (vU.x < -.5) diffuseColor.rgb = vec3(.10, .070, .048); else { vec4 l = texture2D(tLeaf, vU); if (l.a < .60) discard; float s = dot(l.rgb, vec3(.33)); vec3 a = mix(vec3(.006, .017, .009), vec3(.055, .100, .036), s * s * 2.6); a = mix(a, a * vec3(1.35, 1.10, .70), vTi * .7); if (vTi > 1. - uGold) a = mix(a, mix(vec3(.050, .034, .008), vec3(.40, .245, .045), s * s * 2.4) * (.8 + .5 * fract(vTi * 37.)), smoothstep(0., uGoldW, vTi - 1. + uGold)); diffuseColor.rgb = a * mix(.34, 1.45, vIn) * mix(.75, 1.1, vH); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .86), .8 * uSnow * smoothstep(.25, .8, vIn)); }`,
       '#include <normal_fragment_begin>': 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;' } }));
 }
 // ---------------------------------------------------------------- grass with a few small flowers

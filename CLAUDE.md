@@ -254,7 +254,9 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Generated geometry that looks thin or washed out may be inside out, so only its edges are drawn (`trace()`, `inksticker_short`). Metal also needs something dark under
   it and its own dark environment with a few warm strips (`metal` in `inksticker_short/scenes/3d/lib/studio.js`), or copper turns pale pink.
 - A fast dive into a black-and-white pattern fails the flash check (47 % of the picture): aim it at a calm area and lower the contrast on the way in (`uSoft`, `inksticker_short`), and test it at ss 0.4 first.
-  `tools/flash.py` counts in frames of 1/60 s: turn a `quickview` (10 fps) into 60 fps first, or it raises a false alarm.
+  A fast camera run along striped rock flickers too (40 %): even out the layers' brightness, not their colours, while it races (`uRush`, `trompe_short/scenes/3d/lib/section.js`).
+  A 10 fps `quickview` tells `flash.py` nothing (false alarms, and real flicker missed): **run `python3 tools/quickview.py 1` once before the full render** (every frame, ~25 min) and put it
+  through `flash.py` and `pops.py`. In the trompe film they found six mistakes only after three hours of rendering (parts that appeared in mid-air, a cone that popped up, the flicker).
 - Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
   small ones: check that each is a cut or meant. Every glow, arrow and highlight has to rise from nothing over a few frames, and a wheel needs a run-up and a

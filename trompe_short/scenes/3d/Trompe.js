@@ -8,7 +8,7 @@ import { grainTex } from './lib/studio.js';
 import { buildMats, calm } from './lib/materials.js';
 import { buildWorld, S0, S1 } from './lib/world.js';
 import { buildSection } from './lib/section.js';
-import { CUTZ, SUN, GOLD, SNOW, rockGeo } from './lib/nature.js';
+import { CUTZ, SUN, GOLD, GOLDW, SNOW, rockGeo } from './lib/nature.js';
 import { buildBubbles, stream, LT, LP, YO, RT, TUBES, tubeAngle, redness } from './lib/bubbles.js';
 import { buildRig, buildHead } from './lib/rig.js';
 import { buildComp } from './lib/comp.js';
@@ -148,11 +148,12 @@ export async function setup({ renderer, data, overlay: ov }) {
     sun.color.copy(SUNC).lerp(LOW, warm); scene.environmentIntensity = .9; const [sh, sc] = SHADOW[s] || [12, [0, -1, -1]], K = sun.shadow.camera; if (K.right !== sh) { K.left = K.bottom = -sh; K.right = K.top = sh; K.near = 1; K.far = 140; K.updateProjectionMatrix(); } sun.shadow.normalBias = sh * .0012; sun.shadow.bias = -.0004; sun.target.position.set(...sc); sun.position.set(...sc).addScaledVector(sunD, 70);
     W.group.visible = !deep; if (!deep) W.set.cull(camera, { target: sc, dir: sunD, half: sh }, c === null ? 1e9 : c + .05); const sk = W.set.sky.material.uniforms; sk.uDrift.value = u * .004; sk.uSun.value = sunD; sk.uWarm.value = warm * .8; W.set.range.material.uniforms.uSun.value = sunD; wU.uT.value = u + 40; wU.uWind.value = u / 6; wU.uFun.value = m.fun; wU.uHole.value.set(m.bell > .6 && m.fun > .05 ? 1 : 0, m.ris > YL - .5 && c !== null ? 1 : 0); W.set.range.scale.y = .62; W.set.cut(c); W.set.funnel.visible = m.fun > .01;
     // the seasons go by over the mines
-    SNOW.value = 0; GOLD.value = .22; if (s === 'mines') { const y = lin(t, A.canada - .1, A.seventy + .55) * 4.0, f = y - Math.floor(y); SNOW.value = sm(f, .50, .66) * (1 - sm(f, .88, 1)); GOLD.value = mix(.10, .62, sm(f, .25, .45) * (1 - sm(f, .55, .75))); }
+    SNOW.value = 0; GOLD.value = .22; GOLDW.value = s === 'mines' ? .18 : .001; if (s === 'mines') { const y = lin(t, A.canada - .1, A.seventy + .55) * 4.0, f = y - Math.floor(y); SNOW.value = sm(f, .50, .66) * (1 - sm(f, .88, 1)); GOLD.value = mix(.10, .62, sm(f, .25, .45) * (1 - sm(f, .55, .75))); }
     // ---- the cut face
     sec.set(c); CUTZ.value = c === null ? 99 : c; Object.assign(sU.uPipe, { value: m.pipe }); sU.uBell.value = m.bell; sU.uCh.value = m.ch; sU.uPas.value = m.pas; sU.uRis.value = m.ris; sU.uMain.value = m.main; sU.uLev.value = m.lev; sU.uRw.value = m.rw; sU.uAir.value = m.air; sU.uT.value = u; sU.uX.value = m.X ?? m.S * 1.1; sU.uXr.value = m.Xr; sU.uFoam.value = m.foam; sU.uGlowW.value = m.glow || 0; sU.uFun.value = m.fun;
+    sU.uRush.value = s === 'dive' || s === 'climb' ? .65 * sm(Math.abs(cameraFor(s, t + .05).pos.y - cameraFor(s, t - .05).pos.y) * 10, 5, 14) : 0;
     // ---- the ironwork
-    rig.set({ pipe: c === null ? 9 : m.pipe, glass: c === null ? 0 : sm(Math.abs(c), .5, .02), band: c === null || c > .25 ? 0 : 1 }); rig.tubes.visible = m.tubes > .01 && !deep && (m.fun > .01); rig.tubes.position.y = 2.6 * (1 - m.tubes) ** 2; rig.tubes.userData.ring.visible = true; rig.airU.uSp.value = 1.6 * u; rig.airU.uOn.value = s === 'tubes' ? m.sBub : 1; rig.deep.visible = c !== null && m.ch > .9 && cam.tgt.y < -6;
+    rig.set({ pipe: c === null ? 9 : m.pipe, glass: c === null ? 0 : sm(Math.abs(c), .5, .02), band: c === null || c > .25 ? 0 : 1 }); rig.tubes.visible = m.tubes > .01 && !deep && (m.fun > .01); rig.tubes.position.y = 5.6 * (1 - m.tubes) ** 2; rig.tubes.userData.ring.visible = true; rig.airU.uSp.value = 1.6 * u; rig.airU.uOn.value = s === 'tubes' ? m.sBub : 1; rig.deep.visible = c !== null && m.ch > .9 && cam.tgt.y < -6; rig.deep.userData.grow(sm(m.ch, .9, .995));
     head.group.visible = m.head && !deep; head.group.userData.cut = c; const ope = s === 'valve' ? sm(t, A.open1 - .10, A.open1 + .45) : s === 'nomotor' ? 1 : s === 'mines' ? 1 : 0; head.wheel.rotation.y = ope * 5.2; head.bar(4.1 - .5 * ope + .05 * Math.sin(t * 31) * ope); head.noz.visible = s !== 'mines';
     // ---- the bubbles
     bub.U.uT.value = hero.U.uT.value = u; if (c !== null && m.bub && c < 1.5) { const vis = cam.fov * Math.PI / 360, hh = Math.tan(vis) * dist + 1.5, yc = cam.pos.y + Math.tan(pitch) * dist; stream(bub, { S: m.S, chamber: m.chamber, ch: m.ch, lev: m.lev, pipe: m.pipe, y0: yc - hh, y1: yc + hh, fade: (m.sBub ?? 1) * sm(c, 1.2, .1) * (s === 'one' ? .62 : 1), size: s === 'noparts' || s === 'weight' ? 1.9 : 1, zMax: c > .1 ? c : RD, n: s === 'one' ? 1700 : 3500 }); }
@@ -179,7 +180,7 @@ export async function setup({ renderer, data, overlay: ov }) {
   const cA = new THREE.PerspectiveCamera(45, 1080 / 1920, .1, 100), cB = cA.clone(), PQ = V3(), aim = (c, q) => { c.fov = q.fov; c.position.copy(q.pos); c.lookAt(q.tgt); c.updateProjectionMatrix(); c.updateMatrixWorld(true); };
   const pxMove = (t) => { const s = shotAt(t), h = 1 / 240, q = cameraFor(s, t), f = q.pos.distanceTo(q.tgt); aim(cA, cameraFor(s, Math.max(st(s), t - h))); aim(cB, cameraFor(s, Math.min(en(s) - 1e-4, t + h))); let m = 0;
     for (const x of [-.7, 0, .7]) for (const y of [-.7, 0, .7]) for (const d of [.8, 1, 2]) { PQ.set(x, y, .5).unproject(cA); const p = PQ.sub(cA.position).normalize().multiplyScalar(f * d).add(cA.position).clone(); PQ.copy(p).project(cA); const X = PQ.x, Y = PQ.y; PQ.copy(p).project(cB); m = Math.max(m, Math.sqrt(((PQ.x - X) * 540) ** 2 + ((PQ.y - Y) * 960) ** 2)); } return m; };
-  const LEAST = { piston: 4, switch: 4, drill: 4, dive: 4, deep: 4, last: 4 }, blurSamples = (t) => (Q.get('samples') ? +Q.get('samples') : Math.min(8, Math.max(LEAST[shotAt(t)] || 2, Math.ceil(pxMove(t) / 2.6))));
+  const LEAST = { piston: 4, switch: 4, drill: 4, dive: 4, deep: 4, last: 4 }, blurSamples = (t) => (Q.get('samples') ? +Q.get('samples') : Math.min(8, Math.max(shotAt(t) === 'tubes' && t < st('tubes') + .5 ? 7 : LEAST[shotAt(t)] || 2, Math.ceil(pxMove(t) / 2.6))));
   window.dbg = { W, sec, rig, bub, cam: (t) => cameraFor(shotAt(t), t), pxMove, blurSamples, machine, heroY, climbY, scene, head };
   return { scene, camera, update, look, blurSamples, post: { ss: SS, msaa: 0, grain: .016, vignette: .20, bloom: .08, samples: +(Q.get('samples') || 2), jitter: true, shadowOnce: true, dofTaps: 48, exposure: 1 } };
 }
