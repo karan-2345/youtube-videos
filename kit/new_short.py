@@ -52,9 +52,10 @@ LOOK = REPO / "kit" / "look"
 #   tts.py, director.py  valve_short (from lightbulb_short)  af_heart directed word by word from config/direction.py; exact word times (align.py is no longer needed)
 #   render_shots.py  trompe_short (same supersampling as its patch_frames.py)  the full render shot by shot (redo / skip / only a shot): ss 1.25 with jitter, and FAST (ss 1.0) for shots that get 4 or more blur samples anyway; shots.sh (stills in 4 browsers on one sheet), errs.sh (shaders
 #                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
+#   export.py    geothermal_short   inksticker_short's, and an anchor can name the second of two equal words: "crack after |crack"
 # When a new Short improves a shared file, point its entry here at that Short.
 INK = "inksticker_short"
-BEST = {"tools/assemble.py": "muscle_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "trompe_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": "trompe_short", "tools/tts.py": "spiralpump_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
+BEST = {"tools/assemble.py": "muscle_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "trompe_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": "geothermal_short", "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": "trompe_short", "tools/tts.py": "spiralpump_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
         "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "ionwind_short", "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "scenes/3d/lib/geo.js": "magnetgear_short", "assets/fonts": "magnetgear_short"}
 
@@ -211,6 +212,7 @@ def main():
     ex = (REPO / BEST["tools/export.py"] / "tools" / "export.py").read_text()
     ex = re.sub(r"ANCHORS = \[.*?\n\]\n", "ANCHORS = [\n    # (\"name\", \"beat\", \"phrase\"),   TODO\n]\n", ex, flags=re.S)
     ex = re.sub(r"def regular\(.*?(?=def cues)", "", ex, flags=re.S)
+    ex = re.sub(r"def crack_times\(.*?(?=def cues)", "", ex, flags=re.S).replace(' "cracks": crack_times(A),', "")
     ex = ex.replace('        "breath": breath_cycles(A, tm["duration"]), "jog": jog(A),\n', "")
     ex = re.sub(r'        "facts": \{.*?\},\n', '        "facts": {},\n', ex, flags=re.S)
     ex = re.sub(r"(def shots\(.*?\n    \"\"\".*?\"\"\"\n)    cut = \[.*?\]\]\n(?:    assert [^\n]*\n)?", r'\1    cut = [["hook", 0.0]]                # TODO: one [name, start] per shot, e.g. ["map", A["across"] - 0.3]\n',
