@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FR = ROOT / "renders" / "frames"
-FAST = set()      # four or more jittered blur samples anyway (LEAST in Trompe.js): these need no supersampling; the rest 1.25
+FAST = {"bump", "flow"}      # four or more jittered blur samples anyway (LEAST in Trompe.js): these need no supersampling; the rest 1.25
 quality = lambda name: 1.0 if name in FAST else 1.25           # supersampling of a shot; patch_frames.py reads it here too
 PIECE, SPLIT = 110, {}                       # frames in a piece; shots that need more pieces than that gives
 
