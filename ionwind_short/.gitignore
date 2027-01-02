@@ -31,3 +31,6 @@ renders/q*.png
 renders/asm.log
 renders/*.png
 renders/*.log
+renders/type/
+renders/_enc*
+renders/_2pass*
