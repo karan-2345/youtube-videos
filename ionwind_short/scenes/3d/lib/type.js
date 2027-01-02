@@ -37,7 +37,7 @@ export function buildType({ ov, data, A, st, en, D, scr }) {
     if (s === 'wire') { show(C.volt0, t, A.v40 - .08, A.thin - .12, 380); }
     if (s === 'wire' || s === 'field') { label(L.wire, t, A.thin - .08, A.field + .05, 250, 470, scr(0, 0, 0)); label(L.strip, t, A.wider - .08, A.field + .05, 800, 470, scr(9, .5, 0)); }
     if (s === 'slam' && H.el) { const q = H.el(t); label(L.el, t, st('slam') + .10, A.slams - .06, 640, 520, q ? scr(...q) : null); foot(F.slow, t, st('slam') + .3, E_(s)); }
-    if (s === 'ions') { show(L.ion, t, A.ions1 - .62, E_(s), 400); }
+    if (s === 'ions') { show(L.ion, t, A.ions1 - .62, E_(s), 268); }
     if (s === 'few') { problem(3, X.q3, t, A.third - .05, E_(s)); foot(F.rare, t, A.few - .05, E_(s)); }
     if (s === 'across') label(L.neg, t, A.negative - .62, E_(s), 760, 430, scr(8.2, .6, 0));
     if (s === 'bump') { const b = H.bumps(t); count(C.bump, t, A.bumps - .25, E_(s), b, 420); foot(F.slow2, t, st('bump') + .2, E_(s)); }

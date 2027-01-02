@@ -100,6 +100,13 @@ def duck(music_st: np.ndarray, voice: np.ndarray, depth_db=6.0, attack=0.04, rel
     return music_st * gain[:, None]
 
 
+def wide(x: np.ndarray, gain=.45, ms=22) -> np.ndarray:
+    """The side signal that spreads the air round the listener: the effects above 250 Hz, smeared by a short burst of noise. Mono stays as it was; wraps round the loop."""
+    n = len(x); m = int(SR * ms / 1000); h = np.random.default_rng(5).standard_normal(m) * np.exp(-np.arange(m) / (m / 4)); h /= np.sqrt((h ** 2).sum())
+    f = np.fft.rfftfreq(n, 1 / SR); X = np.fft.rfft(x) * np.fft.rfft(h, n) * (f ** 2 / (f ** 2 + 250.0 ** 2))
+    return (gain * np.fft.irfft(X, n)).astype(np.float32)
+
+
 def mix(timing: dict) -> tuple[Path, dict]:
     stems = STEMS
     stems.mkdir(parents=True, exist_ok=True)
@@ -115,13 +122,13 @@ def mix(timing: dict) -> tuple[Path, dict]:
     mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     tmp = FINAL / "_lufs.wav"
     lv, ls, lm = lufs(voice, tmp), lufs(fx, tmp), lufs(mus, tmp)
-    gs = 10 ** ((lv - 8.0 - ls) / 20)              # SFX 8 LU under the voice
+    gs = 10 ** ((lv - 7.0 - ls) / 20)              # SFX 7 LU under the voice: the loud engines against the quiet wind are the point of this film
     gm = 10 ** ((lv - 10.0 - lm) / 20)             # music 10 LU under the voice, then ducked 5 dB
     fx *= gs
     fx = duck(np.stack([fx, fx], 1), voice, depth_db=5.0)[:, 0]   # effects step back under speech too
     mus = duck(mus * gm, voice, depth_db=5.0)
     vst = np.stack([voice, voice], 1)
-    fxst = np.stack([fx, fx], 1)
+    side = wide(fx); fxst = np.stack([fx + side, fx - side], 1)
     for name, x in (("voice", vst), ("sfx", fxst), ("music", mus)):
         sf.write(stems / f"{name}.wav", x, SR, subtype="PCM_24")
     premix = vst + fxst + mus

@@ -45,6 +45,6 @@ export function buildStudio(G, y = -7) {
   const m = new THREE.MeshStandardMaterial({ color: '#1b1f22', roughness: .80, metalness: 0, envMapIntensity: .55 }); m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, F, { tG: { value: G } }); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vW = (modelMatrix * vec4(position, 1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform sampler2D tG; uniform float uFloor; ${BACK}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor += (texture2D(tG, vW.xz * .05).g - .5) * .14 + (texture2D(tG, vW.xz * .21).b - .5) * .08;')
       .replace('#include <opaque_fragment>', '{ float d = length(vW.xz); vec3 v = normalize(vW - cameraPosition); outgoingLight = mix(outgoingLight * uFloor, back(normalize(vec3(v.x, .004, v.z))), smoothstep(9., 34., d)); }\n#include <opaque_fragment>'); };
-  const floor = new THREE.Mesh(new THREE.RingGeometry(.01, 92, 96, 10).rotateX(-Math.PI / 2), m); floor.position.y = y; floor.receiveShadow = true; g.add(floor);
+  const floor = new THREE.Mesh(new THREE.RingGeometry(0, 92, 96, 10).rotateX(-Math.PI / 2), m); floor.position.y = y; floor.receiveShadow = true; g.add(floor);
   return { group: g, floor, dome, U, F };
 }

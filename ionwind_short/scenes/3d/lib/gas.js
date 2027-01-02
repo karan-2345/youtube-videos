@@ -5,7 +5,7 @@ import { V3, cl, mix, sm, lin, hsh, mesh } from './common.js';
 import { metal } from './materials.js';
 import { buildBalls } from './balls.js';
 
-export const GREY = [.235, .250, .268], RED = [.30, .013, .026], EL = [.13, .27, .56], R0 = .52;
+export const GREY = [.235, .250, .268], RED = [.30, .013, .026], EL = [.14, .235, .42], R0 = .52;
 const TAU = Math.PI * 2, S2 = (i, k) => hsh(i, k) * 2 - 1;
 export async function buildGas({ G }) {
   const HIT = {}, g = new THREE.Group(), J = await (await fetch('/assets/phys/gas.json')).json(), B = new Uint16Array(await (await fetch('/assets/phys/gas.bin')).arrayBuffer()), N = J.n, NF = J.nf, lo = J.box.map((b) => b[0]), sz = J.box.map((b) => b[1] - b[0]); const balls = buildBalls(26000, { near: 24, far: 70 }); g.add(balls.mesh);
@@ -34,7 +34,7 @@ export async function buildGas({ G }) {
     /** times: [t1, t2, t3, t4] when each generation is hit; the last electrons run on into the wire */
     avalanche(t, TM, { drift = .8, more = 0 } = {}) { tm = TM; wall.visible = true; wall.position.set(-52.0, 0, 0); plus.length = 0; balls.U.uFr.value.set(26, 74); balls.begin(); av.forEach((p, i) => { const w = wan(i + 900, t, .28); mol(p[0] + w[0], p[1] + w[1], p[2] + w[2], axis(i + 900, t, .4), GREY); });
       for (const h of hits) { const T1 = TM[h.k] + (h.k ? .05 * S2(h.i + h.k * 9, 45) : 0), w = wan(h.i + h.k * 17 + 3000, Math.min(t, T1), .10), d = Math.max(0, t - T1), fl = d > 0 ? Math.exp(-d * 6.5) : 0, x = h.p[0] + (d > 0 ? drift * d * d / (d + .5) : 0), y = h.p[1], ax = axis(h.i + 3000, d > 0 ? T1 + d * 2.4 : t, .4); const on = cl(d * 14); mol(x + w[0], y + w[1], h.p[2] + w[2], ax, GREY.map((c, k) => mix(c, RED[k], on)), on * .10 + 1.1 * fl); if (d > 0) plus.push([x, y, h.p[2], cl(d * 3)]);
-        const T0 = h.k ? TM[h.k - 1] + .05 * (h.k > 1 ? S2((h.i >> 1) + (h.k - 1) * 9, 45) : 0) : T1 - .95, fly = (u, f, to) => { const e = u * u * (1.6 - .6 * u), bend = ((h.i % 2) * 2 - 1) * .9 * Math.sin(Math.PI * Math.min(1, u)); return [mix(f[0], to[0], e), mix(f[1], to[1], e) + bend * .5, mix(f[2], to[2], e)]; }, el = (T0, T1, f, to) => { for (let j = 0; j < 16; j++) { const q = (t - j * .0075 - T0) / (T1 - T0); if (q <= .02 || q > 1) continue; const p = fly(q, f, to); balls.put(p[0], p[1], p[2], j ? .085 * (1 - j / 16) : .20, EL, j ? .9 : .7); } };
+        const T0 = h.k ? TM[h.k - 1] + .05 * (h.k > 1 ? S2((h.i >> 1) + (h.k - 1) * 9, 45) : 0) : T1 - .95, fly = (u, f, to) => { const e = u * u * (1.6 - .6 * u), bend = ((h.i % 2) * 2 - 1) * .9 * Math.sin(Math.PI * Math.min(1, u)); return [mix(f[0], to[0], e), mix(f[1], to[1], e) + bend * .5, mix(f[2], to[2], e)]; }, el = (T0, T1, f, to) => { for (let j = 0; j < 30; j++) { const q = (t - j * .004 - T0) / (T1 - T0); if (q <= .02 || q > 1) continue; const p = fly(q, f, to); balls.put(p[0], p[1], p[2], j ? .085 * (1 - j / 30) : .20, EL, j ? .9 : .7); } };
         el(T0, T1, h.from, h.p); if (h.k === GEN.length - 1) for (const s of [-1, 1]) el(T1, T1 + .30 + .08 * hsh(h.i, 47 + s), h.p, [-12.2, h.p[1] + s * (.5 + .5 * hsh(h.i, 48)), h.p[2] + s * .4]); }
       balls.end(); },
     /** the great crowd: one in some hundreds is red. In truth fewer than one in a billion */
