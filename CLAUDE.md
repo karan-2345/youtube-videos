@@ -257,7 +257,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   changed in minutes, not hours, and the film without captions comes free. That mode builds no sets: a label that points at a moving part must build and pose it itself (`poseMotor`, `muscle_short`).
 - Blur samples from how far the picture moves while the shutter is open (`blurSamples`, `valve_short`): 2 where it is calm, 8 in a fly-by, or every bubble shows twice. Count what moves by itself too (electrons became bead strings). A scene that returns no `blurSamples` gets 2 everywhere: copy `pxMove` from `spiralpump_short/scenes/3d/SpiralPump.js` (it works with any camera).
   Focus, light and set belong to the frame's own shot, never to the blur sample's, or the frame next to a cut is half blurred (`cur`, `inksticker_short`).
-- A big floor made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
+- A big floor or wall made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
 - A tiny bright glint or a swarm of small balls far out of focus turns into clusters of dots, like little flowers (one per blur tap): cap its brightness (`fish.js`, `props.js`) or
   keep the blur small (`electrons` in `inksticker_short`).
 - Never put a `//` comment in the middle of one of our long lines: it silently swallows the rest (a meter lost its disc, and no check complained). Use `/* */`.
@@ -280,6 +280,10 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Something the eye must follow (a ball of heat through a wall) needs an even speed (`steady()` in `vortexac_short/scenes/3d/VortexAC.js`), 1.5 s or more and 5 blur samples: cubic easing along a long pipe
   did it in six frames of ghost dots, which stills hid. Look at 8 frames in a row of every shot with a fast part.
 - Something that drops into a shot exists only from the top of its fall: the same parabola run further back throws it up out of nowhere (the bead in `rattleback_short`; only frame-by-frame strips of the finished shot showed it).
+- What goes slack or buckles must not bow out by the plain square root of its slack: that is infinitely fast at first, so the bend stands there in one frame. Ease the first bit of slack
+  (`bow` in `muscle_short/scenes/3d/lib/joint.js`). `tools/pops.py` shows it as a jump whose frames **after** it stay as calm as those before.
+- A film that `colours.py` calls nearly black and white, or that looks dull, needs no new render: `GRADE` in `config/style.py` (`muscle_short`) gives `assemble.py` and `cover.py` a little more colour and lighter
+  middle tones under the lettering. Never ffmpeg's `eq=saturation`: it tints everything green.
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
 
 ### Sound
@@ -361,7 +365,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| Pump air into this tube and it pulls itself shorter, like a muscle, hard enough to lift a car engine (the McKibben artificial muscle, four problems: stiff motors, rubber that only swells, turning swelling into pulling, a muscle can't push) | `muscle_short/` | 69.4 s | in progress: built, full render running (2027-01-02) |
+| Pump air into this tube and it pulls itself shorter, like a muscle, hard enough to lift a car engine (the McKibben artificial muscle, four problems: stiff motors, rubber that only swells, turning swelling into pulling, a muscle can't push) | `muscle_short/` | 69.4 s | delivered 2027-01-02 |
 | If this tiny tube can produce freezing air without a single moving part, why aren't we using it instead of air conditioners? (vortex tube against air conditioner, three problems: the hidden compressor, cold isn't cooling, the bill; answers the vortex tube film's comments) | `vortexac_short/` | 66.8 s | delivered 2027-01-01 |
 | If you've seen a hundred ram pump videos, this one is for you (the Wirtz spiral pump, four problems: height, one loop, shrinking air, twisting pipe) | `spiralpump_short/` | 68.8 s | delivered 2026-12-31 |
 | How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28; remade in the calm house look 2026-12-29 |

@@ -54,3 +54,13 @@ def export_web(out_dir: Path = ROOT / "scenes" / "web") -> None:
     css += ["}"]
     (out_dir / "style.css").write_text("\n".join(css) + "\n")
     (out_dir / "style.json").write_text(json.dumps({"palette": PALETTE}, indent=1))
+
+
+def _grade(sat=1.18, curve="0/0 0.25/0.272 0.5/0.54 0.8/0.83 1/1"):
+    """A light grade over the finished picture (tools/assemble.py and tools/cover.py), never over the lettering: a little more colour, round each pixel's own
+    brightness, and slightly lighter middle tones. In RGB with the BT.709 weights: ffmpeg's plain `eq=saturation` turns everything a little green."""
+    lum = (.2126, .7152, .0722); m = [f"{a}{b}={(1 - sat) * lum[j] + (sat if a == b else 0):.5f}" for a in "rgb" for j, b in enumerate("rgb")]
+    return "format=gbrp12le,colorchannelmixer=" + ":".join(m) + f",curves=all='{curve}'"
+
+
+GRADE = _grade()

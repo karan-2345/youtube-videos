@@ -203,7 +203,8 @@ def assemble() -> dict:
     # bitrate that gives 92 MB (snow and grain: this Short is 200 MB at crf 18). TWO_PASS=1 skips the crf try.
     # the lettering is straight (not premultiplied) RGB with alpha: taken to BT.709 by name, blended at full colour resolution, then subsampled once
     letters = lambda k: f"[{k}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p"
-    base, end = "[0:v]scale=in_range=tv:out_range=tv,format=yuv444p", f"format=yuv420p,{tag}[v]"
+    grade = f"scale=in_color_matrix=bt709:in_range=tv:out_range=pc,{style.GRADE},scale=out_color_matrix=bt709:out_range=tv," if getattr(style, "GRADE", "") else "scale=in_range=tv:out_range=tv,"
+    base, end = f"[0:v]{grade}format=yuv444p", f"format=yuv420p,{tag}[v]"
     both = f"{base}[p];{letters(2)}[t];[p][t]overlay=format=yuv444,format=yuv444p,{captions.video_filter()},{end}"
     one = f"{base}[p];{letters(2)}[t];[p][t]overlay=format=yuv444,{end}"
     for suffix, vf, extra in (("", both, ["titles"]), ("_clean", one, ["titles"])):

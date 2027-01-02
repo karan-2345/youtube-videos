@@ -36,3 +36,9 @@ Colour: crimson is the rubber that pulls (and the flesh it copies), blue the thr
 - The sources were read through search summaries; the pages themselves couldn't be opened from the cloud session.
 
 ## Measurements
+- Full render 119 min with 4 workers (4162 frames); about 120 frames were rendered again afterwards with `tools/patch_frames.py`: one pale flash of the wall (frame 367, a wall made of two triangles),
+  the moments the muscle goes slack (it used to bend in a single frame), and the shot with the 5 kg weight (its lettering lay under the captions).
+- Picture: no black or frozen frame, no jump that isn't a cut, the loop seam moves as much as any ordinary frame (13.3 against 12.9), flashes cover at most 5 % of the picture, no single frame that
+  differs from both its neighbours.
+- Colour: a light grade (`GRADE` in `config/style.py`, 1.18 times the colour and slightly lighter middle tones) over the picture, not the lettering.
+- Sound: -14.0 LUFS, true peak -3.3 dBTP in the finished file. Checked by measurement only, not by ear.

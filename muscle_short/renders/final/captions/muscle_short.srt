@@ -1,0 +1,102 @@
+1
+00:00:00,160 --> 00:00:03,770
+Pump air into this tube and it pulls
+itself shorter, like a muscle,
+
+2
+00:00:03,910 --> 00:00:05,637
+hard enough to lift a car engine.
+
+3
+00:00:05,880 --> 00:00:09,322
+Most robots move with motors and gears,
+which are strong,
+
+4
+00:00:09,432 --> 00:00:11,024
+but also stiff and heavy,
+
+5
+00:00:11,174 --> 00:00:15,080
+so engineers wanted something soft that
+pulls the way our own muscles do.
+
+6
+00:00:15,277 --> 00:00:18,047
+A rubber tube full of air sounds like a
+good start,
+
+7
+00:00:18,157 --> 00:00:22,097
+but it only bulges out like a balloon, and
+the load stays where it is.
+
+8
+00:00:22,310 --> 00:00:27,041
+So in the 1950s, Joseph McKibben wraps the
+rubber in a sleeve of strong threads,
+
+9
+00:00:27,171 --> 00:00:28,877
+woven in crossing spirals.
+
+10
+00:00:29,101 --> 00:00:32,675
+These threads hardly stretch, so when the
+rubber pushes outwards,
+
+11
+00:00:32,785 --> 00:00:37,257
+all they can do is swing round, and every
+little diamond between them gets wider,
+
+12
+00:00:37,417 --> 00:00:38,528
+but also shorter.
+
+13
+00:00:38,759 --> 00:00:40,454
+And because they all shorten together,
+
+14
+00:00:40,564 --> 00:00:42,854
+the tube pulls in by up to a quarter of
+its length,
+
+15
+00:00:42,994 --> 00:00:44,823
+while the compressed air does the work.
+
+16
+00:00:45,066 --> 00:00:48,548
+Now bolt it to an arm, let the air in, and
+up comes the load,
+
+17
+00:00:48,698 --> 00:00:52,350
+but let the air out and the muscle just
+goes limp, because it can pull,
+
+18
+00:00:52,460 --> 00:00:53,666
+but it can never push.
+
+19
+00:00:53,908 --> 00:00:57,624
+So we add a second one on the other side,
+like your biceps and triceps,
+
+20
+00:00:57,754 --> 00:01:01,815
+and while one fills, the other empties,
+and the joint moves both ways.
+
+21
+00:01:02,025 --> 00:01:05,541
+Do that for every joint, and you get a
+robot arm that's strong,
+
+22
+00:01:05,651 --> 00:01:09,153
+yet springy enough to give way when you
+bump it, and it all starts when you

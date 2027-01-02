@@ -8,7 +8,7 @@ export const WALL_Z = -46;
 export function buildHall(G, m) {
   const g = new THREE.Group(), U = { uWarm: { value: 1 }, uDim: { value: 1 } }, W = [[-27, 11.5, 15, 29], [27, 11.5, 15, 29]];      // windows: x, y of the sill, width, height
   // the wall: painted plaster, a darker band at the foot, daylight that falls off from the windows; bricks where the plaster has never been
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(220, 80).translate(0, 40, WALL_Z), new THREE.ShaderMaterial({ uniforms: { ...U, tG: { value: G } }, vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(220, 80, 22, 8).translate(0, 40, WALL_Z), new THREE.ShaderMaterial({ uniforms: { ...U, tG: { value: G } }, vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `varying vec3 vP; uniform float uWarm, uDim; uniform sampler2D tG; ${NOISE}
       float win(vec2 p, vec2 c, vec2 h){ vec2 d = max(abs(p - c) - h, 0.); return exp(-dot(d, d) * .006); }
       void main(){ vec2 p = vP.xy; vec3 up = vec3(.205, .196, .176), low = vec3(.060, .082, .082); float gr = texture2D(tG, p * .021).r * .5 + texture2D(tG, p * .09).g * .5; vec3 c = mix(low, up, smoothstep(9.2, 9.5, p.y)); c *= .86 + .28 * gr; c *= mix(1., .72, smoothstep(.35, .0, abs(p.y - 9.35)));

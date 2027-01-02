@@ -10,7 +10,7 @@ import { buildGauge } from './gauge.js';
 import { clearMat } from './mats.js';
 
 export const RHO = 1.15, EY = 6.6, MT = 14.6, ML = 6.4, QMIN = -.60, FL = 4.7, SLACK = .18;
-export const bow = (L0, L) => Math.sqrt(Math.max(0, (L0 - L) * 4 * L / (Math.PI ** 2)));
+export const bow = (L0, L, s0 = .15) => { const s = Math.max(0, L0 - L), u = Math.min(1, s / s0), e = u * u * (3 - 2 * u); return e * Math.sqrt(s * 4 * L / (Math.PI ** 2)); };      /* how far a slack muscle bows out; eased over the first bit of slack, where the plain square root would snap it sideways in one frame */
 /** a centre line that starts at p0, runs down to p1 and bows out sideways because the muscle is longer than the gap */
 export function sagCurve(p0, p1, L0, side = [1, 0, 0]) { const d = V3(...p1).sub(V3(...p0)), L = d.length(), A = bow(L0, L), s = V3(...side), n = 120, P = [], S = [0]; let len = 0; for (let i = 0; i <= n; i++) { const u = i / n; P.push(V3(...p0).addScaledVector(d, u).addScaledVector(s, A * Math.sin(Math.PI * u) ** 2 * 1.0)); if (i) { len += P[i].distanceTo(P[i - 1]); S.push(len); } } return (z, T) => { const q = z / T * len; let i = 0; while (i < n - 1 && S[i + 1] < q) i++; const f = (q - S[i]) / (S[i + 1] - S[i]); return { p: P[i].clone().lerp(P[i + 1], f).toArray(), t: P[i + 1].clone().sub(P[i]).toArray() }; }; }
 
