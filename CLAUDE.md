@@ -166,7 +166,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Grazing-angle specular (F90 = 1) turns land and dark liquids into a mirror of the sky: lower `specularF90` and tint
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - See-through streaks and ribbons: clamp their coverage to 1 (more subtracts what lies behind: white patches with black edges), and give each a twin that
-  writes only depth, drawn last, or the lens blur smears everything inside a glass (`depthTwin`, `vortextube_short/scenes/3d/lib/air.js`); the glass itself too, a hair **wider** than it is, or its edge gets a ghost.
+  writes only depth, drawn last, or the lens blur smears everything inside a glass (`depthTwin`, `vortextube_short/scenes/3d/lib/air.js`) and a jet of sprites turns into a white blob (`jetCone`, `trompe_short/scenes/3d/Trompe.js`); the glass itself too, a hair **wider** than it is, or its edge gets a ghost.
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
 - Fade every noise octave (and any weave) by its wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or it shimmers.
@@ -230,6 +230,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Air in a glass tube reads as a whirl with a few hundred streaks and about six whole streamlines with running pulses; thousands of streaks merge into fog. Let its colour
   mean one thing only (heat, `vortextube_short`).
 - A spectral or grid flow solver that is fine for the calm part blows up when the flow breaks up: halve the step, drain the smallest eddies, and watch the peak vorticity.
+- A rippled river that mirrors clouds reads as camouflage: give water its own environment map of plain soft sky, and keep the ripples' normals low (`trompe_short/scenes/3d/Trompe.js`).
+  Seen through a cut, every rock and bank under water needs the water's tint too, or the river seems to float over dry stone (`DROWN` in its `nature.js`).
 - Ray-marched dye: skip empty space in **whole steps** (or the jitter is lost and stacked slices show), and use `textureLod` inside branches (or dotted red contours appear).
   A soft cloud needs no supersampling: `SOFT` in `vortex_short/tools/render_shots.py`. A ring of fluid must have a smooth outline and see-through streaks, or it reads as fur.
 
@@ -238,6 +240,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   cost`, `prof()` and `window.PROF` in `inca_short`): about 6 s a frame with 4 workers is 2 h, and more workers than cores don't help. What helped: `post.jitter` +
   `shadowOnce` at ss 1.25 with 2 blur samples (looks like ss 2 with 3), triangles in vertex-cache order (`tidy()`, `tools/walls.py`), one mesh per stone
   (unseen ones cost nothing), sky drawn last, and never computing what a cutaway hides (31 -> 5 s a frame in `vortex_short`).
+- Landscapes: rock and grass textures sampled once per axis, noise with `LinearMipmapNearestFilter`, and trees and grass drawn nearest first (`rockCol`, `addCull` in `trompe_short/scenes/3d/lib/nature.js`) took more than a
+  third off every frame (water keeps trilinear noise, or a line crosses the river where the detail level changes). Shots that get 4 or more blur samples anyway can render at ss 1.0 (`FAST` in `render_shots.py`).
 - `tools/render_shots.py` renders shot by shot: `redo`, `skip` and `only` take shot names; `FAST`/`SOFT` list shots that need less supersampling.
   A few bad frames: `python3 -m tools.patch_frames jets_0:82,85` renders only those and puts them into the finished piece (`vortextube_short`, minutes).
 - Render the picture without its lettering (`type=none`) and the lettering as transparent layers (`tools/typelayer.py`, `inksticker_short`): words can then be
@@ -250,6 +254,9 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Generated geometry that looks thin or washed out may be inside out, so only its edges are drawn (`trace()`, `inksticker_short`). Metal also needs something dark under
   it and its own dark environment with a few warm strips (`metal` in `inksticker_short/scenes/3d/lib/studio.js`), or copper turns pale pink.
 - A fast dive into a black-and-white pattern fails the flash check (47 % of the picture): aim it at a calm area and lower the contrast on the way in (`uSoft`, `inksticker_short`), and test it at ss 0.4 first.
+  A fast camera run along striped rock flickers too (40 %): even out the layers' brightness, not their colours, while it races (`uRush`, `trompe_short/scenes/3d/lib/section.js`).
+  A 10 fps `quickview` tells `flash.py` nothing (false alarms, and real flicker missed): **run `python3 tools/quickview.py 1` once before the full render** (every frame, ~25 min) and put it
+  through `flash.py` and `pops.py`. In the trompe film they found six mistakes only after three hours of rendering (parts that appeared in mid-air, a cone that popped up, the flicker).
 - Before the full render, look at one still per shot **at full size (1:1 crops)**: contact sheets hide dotted lines, bands and sparkles. Look at
   the first pieces while the rest renders. After it, `tools.scan` finds pops (a `.visible` that switches mid-shot) and `tools/pops.py` the
   small ones: check that each is a cut or meant. Every glow, arrow and highlight has to rise from nothing over a few frames, and a wheel needs a run-up and a
@@ -264,6 +271,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 ### Sound
 - Effects under the voice: SFX normalised 8 LU under it and ducked 5 dB; music 12 LU under and ducked 6 dB.
+  Where water or machines are the star: 6.5 LU, and spread round the listener (`wide()` in `trompe_short/tools/assemble.py`; mono stays the same).
 - Keep music in whole phrases: lock the tempo to a scene clock that is a whole number of bars, and wrap the reverb
   and SFX tails round onto the start. The limiter delays the sound by 5 ms, which clicks at the loop: `master()` in `inksticker_short` feeds it the loop and cuts the delay off.
 - A simulated object can play its own sound: slide from the recorded contact speed, knocks from the load's peaks (`stone_track` in `rattleback_short/tools/sfx.py`), so sound and picture can't drift.
@@ -277,6 +285,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 
 | Folder | What's in `scenes/3d/lib/` and `tools/` |
 |---|---|
+| `trompe_short` | **an underground machine and its landscape from one plan** (`plan.js`: levels, radii, river bed, rock profile, shared by JS and GLSL), a cut face that follows a ray into every hole it meets (`section.js`: strata, concrete, hatched steel, water, air; a pipe, a chamber, a passage and a second shaft that are dug on screen), 3500 bubbles that sink, shrink by Boyle's law and turn crimson, drift out in the chamber and gather under its roof (`bubbles.js`), a mountain river with a pool, a whirl into a bell mouth, a five-metre fall and a gorge, spruces, golden larches, snow that comes and goes with the years (`world.js`, `nature.js`), glass pipe with a ring of air tubes, air main with valve and jet (`rig.js`), a piston compressor cut open (`comp.js`), a rock drill cut open, timber headframes and pipeline (`works.js`). Music: E flat major, a falling piano (water) and a rising marimba (air). SFX: river, falls, funnel, water in a pipe with bubbles whose pitch rises with depth, tubes that suck, cavern, air jet, rock drill, compressor |
 | `spiralpump_short` | **a spiral pump from solver to screen** (`plugs.js`: plugs of water and pockets of air as a chain of manometers for any number of loops, angle and height, with spilling; `tools/plugcheck.mjs`), a clear pipe bent in the vertex shader that grows loop by loop and shows water, crimson air, a running push or one pocket alone (`buildCoil` in `wheel.js`), timber paddle wheel with buckets that fly off, scoop, bearing, a rotary sleeve cut open with twine packing, a clear hill pipe with slugs, a hose that wrings itself (`wheel.js`), `ram_short`'s hillside with a cliff, a tank and **a stream that can be cut open** (`world.js`: `cutOpen`; `dull(k, material)` takes colour out of a meadow), a wet cabbage field (`field.js`), a ram's beat in 8 lines (`rambeat.js`). Music: D major 6/8, a harp that goes round, one more for each loop. SFX: paddles on the wheel's real angle, a mouth that gulps water and air, slugs, a hose being wrung |
 | `rattleback_short` | **a rigid-body stone from solver to screen and sound**: one implicit solid gives mass, inertia, stiff contact with friction (`tools/rattle.py`: `runs`, `check` with half-step, energy, mirror-image and untwisted tests) and the GLSL shape with its own soft shadows, reflections and occlusion (`stone.js`, up to six stones at once); **a body that changes shape on screen** (flat, round, twisted: `shape.js`), axes of jade, flint, slate and jasper on green baize with tags, a printed page whose figure draws itself (`papers.js`), polished basalt, limestone slab with window light, a view from below through a glass plate with height rings, a see-through mode with two axes, a live push arrow, energy bars read from the simulation, a copper bead that taps (`marks.js`), numbered "tries" as titles and a word that is struck out (`type.js`). Music: D dorian marimba, harp and reed whose figure runs backwards after each reversal and thins out as the spin drains. SFX: `stone_track` (slide and rock from the simulated contact speed and load), stone being worked, pen, paper, bead |
 | `vortex_short` | **a real vortex ring from solver to screen**: axisymmetric Navier-Stokes with a glass tube and piston (`tools/ring2d.py`), flow maps, threads, drifting specks and marked drops (`tools/ringmap.py`), dye outlines for perfect cross-sections (`tools/dyelines.py`), 3D breakup into turbulence (`tools/ring3d.py`), a ray-marched volume of dyed water that can be sliced by a sheet of light and turned back into 3D (`ring.js`), open deep-blue water with light shafts and streaking specks (`water.js`), glass tube, piston and clamp (`tube.js`), toroidal bubble seen from below (`bubble.js`), smoke ring, Mount Etna's crater from real relief with steam rings (`etna.js`), arrows, trails and lit drops of constant screen width (`marks.js`), `tools/st.sh` (a few stills side by side). Music: A major, a turning harp circle with celesta, cello and clarinet that loses its beat when the ring does. SFX: deep water, turning water, push, blade of light, rising bubble ring, puff |
@@ -338,6 +347,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
+| What if I told you that falling water can compress air without a motor or a single moving part? (the trompe, four problems: squeezing, floating, stuck in the water, no way out) | `trompe_short/` | 66.6 s | delivered 2027-01-01 |
 | If you've seen a hundred ram pump videos, this one is for you (the Wirtz spiral pump, four problems: height, one loop, shrinking air, twisting pipe) | `spiralpump_short/` | 68.8 s | delivered 2026-12-31 |
 | How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28; remade in the calm house look 2026-12-29 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |
