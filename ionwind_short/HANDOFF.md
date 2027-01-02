@@ -39,3 +39,12 @@ In side views the plane always flies to the left and the air goes to the right.
 - Wires, strips and field lines are drawn thicker in the close-ups, and the air is made visible.
 - The launcher, the hall and the team are in the style of the photographs, not copies of them.
 - The sources were read through search summaries; the pages themselves couldn't be opened from the cloud session. The paper's figure 1 and the photographs came from the user.
+- In the collision shot a molecule that comes between the eye and the ion shrinks out of the way (`run()` in `gas.js`), so the ion is never lost in the crowd.
+
+## Measurements (2027-01-02)
+4157 frames in 80.6 min with 4 workers at 1.25 x supersampling (1.0 for `bump` and `flow`). Rendered again afterwards: `prop`, `cart`, `still` (air paths had corners, `ease()` in `rig.js`; the slowing blades
+need 8 blur samples) and `bump` (the ion was hidden at 39.4 s). The slowest shots are the jet (15 s a frame) and the converter (10 s).
+`colours.py`: coloured 6 % (its hint starts under 7: 17 s of the film are grey air with a few red ions, which is meant), backdrop 5 % (limit 22), three or more colours 0 %. Flash check: worst 22 % of the picture
+(the flight between the wires in the hook; limit 25). Black or frozen frames: 0; jumps that aren't cuts: none. Loop: a step of 1.95 against an ordinary one of 1.83.
+Sound: -14.0 LUFS, true peak -4.6 dBTP; the engines are 13 to 20 dB louder than the quiet plane. The sound was checked by measurement only, nobody has listened to it.
+The cover has a camera of its own (`CAM` in `tools/cover.py`); the plane is sharp and the hall soft.

@@ -29,7 +29,7 @@ Sources:
 - Scientific American, Physics World and Smithsonian Air & Space on the flights; AFP graphic after Nature (5 m span, 55 m at 4.8 m/s)
 - Work on corona discharge and the mobility of ions in air
 
-Simplified for a short video: electrons, ions and molecules are slowed down and not to scale, and far more ions are drawn than there really are. Wires are drawn thicker in the close-ups. Crimson means
+Simplified for a short video: electrons, ions and molecules are slowed down and not to scale, and far more ions are drawn than there really are. Wires are drawn thicker in the close-ups. Molecules that would hide the ion we follow shrink out of the way. Crimson means
 positive, blue means negative, and the white streaks are air made visible. The layout inside the nose is our own, based on the circuit in the paper. The plane's rudder and elevator do move: "no moving
 parts" is only true of the propulsion. It was launched by a bungee, so the first metres were on the launcher (that is why you will find both 55 and 60 metres). The push of about 300 grams is worked out from the
 published power and efficiency.

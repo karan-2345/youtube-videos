@@ -1,0 +1,102 @@
+1
+00:00:00,176 --> 00:00:05,354
+This plane can fly without a propeller or
+a conventional jet engine. So what's
+pushing it forward?
+
+2
+00:00:05,579 --> 00:00:08,090
+Normally, spinning blades throw air
+backwards,
+
+3
+00:00:08,200 --> 00:00:09,788
+and that pushes the plane forwards,
+
+4
+00:00:09,928 --> 00:00:14,430
+so the first problem is how to throw air
+when nothing spins. Electricity could do
+it,
+
+5
+00:00:14,540 --> 00:00:16,475
+because it pulls on anything with a
+charge.
+
+6
+00:00:16,656 --> 00:00:18,057
+But air has no charge,
+
+7
+00:00:18,167 --> 00:00:24,449
+and that's the second problem. So
+engineers at MIT put 40,000 volts between
+a thin wire and a wider strip,
+
+8
+00:00:24,579 --> 00:00:28,377
+and the strong field at the wire slams
+electrons into air molecules,
+
+9
+00:00:28,507 --> 00:00:31,696
+which knocks out more and leaves positive
+ions behind.
+
+10
+00:00:31,876 --> 00:00:36,009
+The third problem is how a few ions can
+move a plane. The strip is negative,
+
+11
+00:00:36,119 --> 00:00:37,276
+so it pulls them across,
+
+12
+00:00:37,386 --> 00:00:41,024
+and on the way each one bumps into air
+molecules millions of times,
+
+13
+00:00:41,164 --> 00:00:44,956
+until all that air flows backwards. This
+is ionic wind,
+
+14
+00:00:45,086 --> 00:00:46,666
+and it pushes the plane forwards.
+
+15
+00:00:46,846 --> 00:00:49,425
+But it pushes no harder than a can of soda
+weighs,
+
+16
+00:00:49,555 --> 00:00:52,620
+so the last problem is weight. The wings
+do the lifting,
+
+17
+00:00:52,730 --> 00:00:54,491
+rows of electrodes hang below,
+
+18
+00:00:54,601 --> 00:00:59,996
+and the nose holds only batteries and a
+converter that turns 200 volts into
+40,000.
+
+19
+00:01:00,182 --> 00:01:03,545
+And in 2018, it flew level for almost 60
+metres,
+
+20
+00:01:03,655 --> 00:01:07,680
+ten times. It would need far more thrust
+and efficiency to carry people,
+
+21
+00:01:07,810 --> 00:01:09,080
+but it did prove one thing:
