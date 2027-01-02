@@ -1,0 +1,18 @@
+{
+ "palette": {
+  "bg": "#0C0E10",
+  "ink": "#FFFFFF",
+  "spoken": "#B8101F",
+  "accent": "#8E0D18",
+  "accent2": "#143A6E",
+  "wall": "#33383D",
+  "floor": "#24282B",
+  "steel": "#B4B9BD",
+  "iron": "#2A2F33",
+  "brass": "#B9A88A",
+  "copper": "#B58A72",
+  "oak": "#8A7459",
+  "plaster": "#CFCBC3",
+  "rubber": "#17191B"
+ }
+}

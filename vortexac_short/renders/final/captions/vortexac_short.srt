@@ -1,0 +1,97 @@
+1
+00:00:00,169 --> 00:00:04,457
+If this tiny tube can produce freezing air
+without a single moving part,
+
+2
+00:00:04,567 --> 00:00:06,885
+why aren't we using it instead of air
+conditioners?
+
+3
+00:00:07,075 --> 00:00:09,546
+The first problem is at the other end of
+its hose,
+
+4
+00:00:09,686 --> 00:00:11,535
+because it leads back to a compressor,
+
+5
+00:00:11,745 --> 00:00:15,214
+and that's where all the moving parts and
+the electricity were hiding.
+
+6
+00:00:15,404 --> 00:00:18,226
+The second is that cold isn't the same as
+cooling,
+
+7
+00:00:18,366 --> 00:00:22,791
+because this freezing jet is so thin that
+the room hardly notices it,
+
+8
+00:00:22,886 --> 00:00:27,043
+while an air conditioner's breeze is
+milder, but there's ten times more of it.
+
+9
+00:00:27,238 --> 00:00:30,743
+And the third is the bill, because an air
+conditioner doesn't make cold,
+
+10
+00:00:30,853 --> 00:00:31,912
+it only moves heat.
+
+11
+00:00:32,141 --> 00:00:35,446
+Indoors, a cold liquid soaks up heat until
+it boils,
+
+12
+00:00:35,596 --> 00:00:38,182
+then a small compressor pushes the vapour
+outside,
+
+13
+00:00:38,292 --> 00:00:40,934
+where it gives that heat away and turns
+liquid again.
+
+14
+00:00:41,156 --> 00:00:45,203
+So it moves three times more energy than
+it uses, but for the same cooling,
+
+15
+00:00:45,313 --> 00:00:49,130
+the tube would need as much electricity as
+thirty air conditioners.
+
+16
+00:00:49,399 --> 00:00:54,054
+So why does the tube exist at all? Because
+factories already have compressed air in
+their pipes,
+
+17
+00:00:54,164 --> 00:00:57,848
+so it can chill a cutting tool, or a
+cabinet of hot electronics,
+
+18
+00:00:57,958 --> 00:01:00,258
+right where it's needed, with nothing to
+wear out.
+
+19
+00:01:00,494 --> 00:01:04,459
+So it isn't a bad air conditioner, it's a
+good answer to a different problem,
+
+20
+00:01:04,609 --> 00:01:06,615
+and that's what to say when someone asks,
