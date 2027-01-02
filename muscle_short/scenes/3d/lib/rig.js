@@ -9,6 +9,17 @@ import { clearMat } from './mats.js';
 import { hsh } from './common.js';
 
 export const TOP = 19, LEN = 8, HOOK = 1.25, VX = 2.15, VY = 20.05, VZ = 1.15;
+/** a forged crane hook: one bar that grows out of the shank, thickest in the bowl, with a rounded tip that leans out, and a safety latch across its mouth */
+function forged() {
+  const P = [[0, -.40], [.02, -.54], [.17, -.64], [.325, -.80], [.315, -1.00], [.17, -1.145], [-.02, -1.185], [-.20, -1.125], [-.325, -.98], [-.37, -.82], [-.43, -.69]], R = [.10, .105, .118, .128, .132, .130, .122, .108, .092, .076, .058], c = new THREE.CatmullRomCurve3(P.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
+  const N = 90, K = 28, pos = [], idx = [], rad = (u) => { const f = u * (R.length - 1), i = Math.min(R.length - 2, Math.floor(f)); return R[i] + (R[i + 1] - R[i]) * (f - i); };
+  for (let i = 0; i <= N + 8; i++) { const cap = Math.max(0, i - N) / 8, u = Math.min(1, i / N), p = c.getPoint(u), d = c.getTangent(u), r0 = rad(u), r = Math.max(1e-4, r0 * Math.cos(cap * Math.PI / 2)), e = r0 * Math.sin(cap * Math.PI / 2);
+    for (let j = 0; j <= K; j++) { const a = j / K * Math.PI * 2, n = Math.cos(a) * r; pos.push(p.x + d.x * e - d.y * n, p.y + d.y * e + d.x * n, Math.sin(a) * r * .86); } }
+  for (let i = 0; i < N + 8; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); const nn = q.attributes.normal, uv = []; for (let i = 0; i <= N + 8; i++) { const a = i * (K + 1), b = a + K, x = nn.getX(a) + nn.getX(b), y = nn.getY(a) + nn.getY(b), z = nn.getZ(a) + nn.getZ(b), l = Math.sqrt(x * x + y * y + z * z) || 1; nn.setXYZ(a, x / l, y / l, z / l); nn.setXYZ(b, x / l, y / l, z / l); for (let j = 0; j <= K; j++) uv.push(j / K, i / N); } q.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const A = [.17, -.655], B = [-.36, -.735], L = Math.hypot(A[0] - B[0], A[1] - B[1]); return [q, new THREE.CylinderGeometry(.032, .032, L, 16).rotateZ(Math.PI / 2 + Math.atan2(A[1] - B[1], A[0] - B[0])).translate((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 0), new THREE.CylinderGeometry(.045, .045, .27, 20).rotateX(Math.PI / 2).translate(.17, -.655, 0)];
+}
+
 const SLING = 1.65, LOOSE = .58, ENGTOP = TOP - LEN - HOOK - SLING + LOOSE,      /* LOOSE: how much the sling hangs slack before it takes the weight */ 
   ENG0 = ENGTOP - EYES[0][1];
 export function buildRig({ G, m }) {
@@ -17,7 +28,7 @@ export function buildRig({ G, m }) {
   const B = TOP + 2.35; g.add(mesh(merge([box(70, .30, 2.6, 0, B - 1.4, 0), box(70, .30, 2.6, 0, B + 1.4, 0), box(70, 2.6, .26, 0, B, 0)]), m.frame), mesh(merge([box(1.9, .24, 3.2, 0, B - 1.68, 0, .05), box(1.0, .55, 1.0, 0, B - 1.98, 0, .08)]), m.aluDark)); for (const x of [-.72, .72]) for (const z of [-1.42, 1.42]) g.add(mesh(merge([cyl(.09, 1.2, x, B - 1.5, z), cyl(.19, .16, x, B - 1.10, z, 'y', 6), cyl(.19, .16, x, B - 1.88, z, 'y', 6)]), m.screw));
   const posts = []; for (const x of [-14, 14]) posts.push(box(2.0, B, .3, x, B / 2, -1), box(2.0, B, .3, x, B / 2, 1), box(.26, B, 2, x, B / 2, 0), box(5, .4, 5, x, .2, 0, .05)); g.add(mesh(merge(posts), m.frame));
   // the hook, the sling, the engine and its stand
-  const hk = new THREE.Group(); hk.add(mesh(merge([new THREE.TorusGeometry(.20, .07, 16, 36).rotateY(Math.PI / 2).translate(0, .10, 0), cyl(.13, .42, 0, -.30, 0), new THREE.TorusGeometry(.33, .11, 18, 40, Math.PI * 1.45).rotateZ(-Math.PI * 1.05).translate(.0, -.85, 0)]), m.screw)); g.add(hk); const ch = EYES.map(() => buildChain(m.screw, 11)); g.add(...ch.map((c) => c.mesh));
+  const hk = new THREE.Group(); hk.add(mesh(merge([new THREE.TorusGeometry(.20, .07, 16, 36).rotateY(Math.PI / 2).translate(0, .10, 0), cyl(.13, .42, 0, -.30, 0), cyl(.175, .11, 0, -.47, 0), ...forged()]), m.ferrule)); g.add(hk); bot.traverse((o) => { if (o.material === m.shaft) o.material = m.ferrule; }); const ch = EYES.map(() => buildChain(m.screw, 11)); g.add(...ch.map((c) => c.mesh));
   const eng = buildEngine(m); g.add(eng); const stand = new THREE.Group(), y0 = ENG0; stand.add(mesh(merge([box(5.6, .34, .5, 0, y0 - .85, -1.2, .04), box(5.6, .34, .5, 0, y0 - .85, 1.2, .04), box(.5, .34, 3.0, -2.5, y0 - .87, 0, .04), box(.5, .34, 3.0, 2.5, y0 - .87, 0, .04), ...[-2.5, 2.5].flatMap((x) => [-1.2, 1.2].map((z) => box(.42, y0 - 1.5, .42, x, (y0 - 1) / 2 + .2, z, .04))), box(5, .25, .25, 0, 1.2, 1.2), box(5, .25, .25, 0, 1.2, -1.2)]), m.frame), mesh(merge([box(.9, .68, 3.2, -1.1, y0 - .34, 0, .05), box(.9, .68, 3.2, 1.45, y0 - .34, 0, .05)]), m.oak)); g.add(stand);
   for (const x of [-2.5, 2.5]) for (const z of [-1.2, 1.2]) stand.add(mesh(cyl(.38, .30, x, .38, z, 'x', 32), m.black));
   // the air: main, valve, gauge, clear hose into the muscle's head
