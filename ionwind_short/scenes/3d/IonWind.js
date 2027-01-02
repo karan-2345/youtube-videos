@@ -60,7 +60,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     case 'pull': return track(t, soft([C(a, [.15, 2.55, 0], 17.5, -.50, .10, 36), C(A.pulls1, [.15, 2.6, 0], 15.5, -.30, .07, 36), C(b, [.95, 2.75, 0], 8.6, -.02, .03, 36)]));
     case 'fly2': { const F = flyAt(4 + t - a); return inAir(track(t, soft([C(a, [.0, -.24, 0], 4.6, -.62, .05, 40, -.05), C(b, [.1, -.24, 0], 4.0, -.24, .11, 40, -.02)])), F); }
     case 'soda': return track(t, soft([C(a, [-1.0, 1.02, 0], 3.5, -.84, .10, 38), C(A.can - .05, [-1.52, .93, 0], 1.30, -.74, .10, 34), C(b, [-1.56, .925, 0], 1.08, -.66, .10, 34)]));
-    case 'weight': return track(t, soft([C(a, [.05, BY - .54, .0], 5.0, -.80, .50, 38, -.50), C(b, [.10, BY - .50, .20], 3.7, -.62, .62, 38, -.42)]));
+    case 'weight': return track(t, soft([C(a, [.05, BY - .42, .0], 4.9, -.52, .50, 38, -.38), C(b, [.06, BY - .36, .05], 4.1, -.38, .60, 38, -.33)]));
     case 'lift': return track(t, soft([C(a, [0, BY - .22, .15], 4.9, -.80, .36, 38, -.30), C(b, [.03, BY - .24, .50], 4.2, -.52, .25, 38, -.19)]));
     case 'rows': return track(t, soft([C(a, [0, BY - .42, .1], 4.1, -.72, .02, 38, -.20), C(b, [0, BY - .46, .2], 3.3, -.42, -.07, 38, -.06)]));
     case 'pod': return track(t, soft([C(a, [-.12, BY + POD.y + .05, 0], 1.75, -.66, .12, 32), C(b, [-.36, BY + POD.y + .0, 0], 1.02, -.36, .30, 32)]));
@@ -97,7 +97,7 @@ export async function setup({ renderer, data, overlay: ov }) {
     if (s === 'lift') { air.set(t, camera, { w: sm(t, A.wings - .1, A.wings + .4) }); arrows.set(sm(t, A.lifting - .35, A.lifting + .35)); } if (s === 'pod' || s === 'volts') { conv.group.visible = true; P.U.uHalf.value = .04; P.U.uCut.value = s === 'pod' ? mix(-.67, .30, sm(t, A.nose - .05, A.holds + .55)) : .30; conv.set(s === 'volts' ? mix(.12, 1, sm(t, A.conv - .2, A.v40b + .15)) : 0, s === 'volts' ? 1 : 0); P.U.uPos.value = P.U.uNeg.value = s === 'volts' ? sm(t, A.v40b, A.v40b + .5) : 0; for (const p of P.pairs) p.visible = true; light(LIT.nose, [-.2, BY + POD.y, 0]); } else { light(LIT.bench, [0, BY - .1, 0]); } };
   // ---------------------------------------------------------------- and in the hall
   const hallAt = async (t, s) => { if (made.launch) made.launch.group.visible = s === 'launch'; if (made.trails) made.trails.group.visible = false; if (s === 'launch') { const L = await need('launch'), x = launchX(t), d = Math.max(0, x); L.group.visible = true; L.set(t, d, [LX + x - LX, 1.4, 0]); const u = Math.max(0, -x); fly({ x: LX + x - .25, y: L.at(x) + .305 - POD.y + .10 * sm(u, 0, 4), z: 0, rx: .03 * sm(u, 0, 1) * Math.sin(u * 2), ry: 0, rz: -.035 - .02 * sm(u, 0, 1) }); light(LIT.hall, [LX + 1.5, 1.2, -.6], 4.6); return; }
-    if (s === 'level') { const F = levelAt(t); fly(F); air.set(t, camera, { j: .5 }); light(LIT.hall, [F.x, F.y - .3, F.z]); return; }
+    if (s === 'level') { const F = levelAt(t); fly(F); air.set(t, camera, { j: 0 }); light(LIT.hall, [F.x, F.y - .3, F.z]); return; }
     if (s === 'ten') { const T = await need('trails'), a = st('ten'), g = (i) => sm(t, a - .75 + i * .135, a + .12 + i * .085); T.set(g); T.group.visible = true; const u = mix(0, 1, lin(t, a - .2, en('ten') + .35)); fly({ x: 2 - 11 * u, y: FY, z: -.2, rx: .02, ry: 0, rz: -.03 }); light(LIT.hall, [-4, 1.2, 0], 6); return; }
     const F = s === 'fly2' ? flyAt(4 + t - st('fly2')) : flyAt(uOf(s, t)); fly(F); light(LIT.hall, [F.x, F.y - .3, F.z]); };
   // ---------------------------------------------------------------- the cart on its rails. prop, cart, still: the engine;  cart2: the electrodes
