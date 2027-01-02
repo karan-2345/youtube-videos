@@ -1,0 +1,73 @@
+// scenes/3d/lib/sets.js -- the small demonstrations: the bare rubber tube that only swells, the close-ups of the weave, two threads on a pull, the relaxed muscle beside
+// the filled one, the muscle cut open with the air inside, and the muscle that pulls two blocks together but buckles when it has to push.
+import * as THREE from 'three';
+import { box, cyl, merge, mesh, turned, lathe, buildHose, V3, sm, cl, mix, lin, hsh, plate } from './parts.js';
+import { screwGeo, ringHoles } from './geo.js';
+import { buildMuscle, buildEnd, seat, buildAir, A0 } from './braid.js';
+import { buildBench } from './hall.js';
+import { buildLoad } from './motor.js';
+import { buildGauge, buildValve } from './gauge.js';
+import { clearMat } from './mats.js';
+import { buildArrow } from './marks.js';
+
+/** a steel ruler, upright, its zero line at y = 0, going down; 1 unit = 10 cm */
+function buildRuler(m, L = 9) { const c = document.createElement('canvas'); c.width = 128; c.height = 2048; const x = c.getContext('2d'); x.fillStyle = '#aeb2b4'; x.fillRect(0, 0, 128, 2048); x.fillStyle = '#15171a'; x.font = '700 40px Gelasio'; x.textBaseline = 'middle'; for (let i = 0; i <= L * 10; i++) { const y = 2048 * i / (L * 10), w = i % 10 === 0 ? 62 : i % 5 === 0 ? 46 : 28; x.fillRect(0, y - 2, w, 4); if (i % 10 === 0 && i && i < L * 10) x.fillText(String(i), 70, y); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.Group(); g.add(mesh(box(.62, L + .4, .07, 0, -L / 2, 0, .02), m.ferrule), mesh(new THREE.PlaneGeometry(.58, L).translate(0, -L / 2, .037), new THREE.MeshStandardMaterial({ map: t, roughness: .5, metalness: .35 }), false)); return g; }
+
+// ================================================================== problem 2: a bare rubber tube
+export const RT = 16.2, RL = 7;
+export function buildRubber({ G, m }) {
+  const g = new THREE.Group(), M = buildMuscle(G, { L0: RL, r0: .40, sleeve: false, rubber: '#8d1420', ferr: .42 }), top = buildEnd(m, .40, { kind: 'rod' }), bot = buildEnd(m, .40, { kind: 'eye' }); g.add(M.group, top, bot);
+  g.add(mesh(merge([box(.9, 21, .9, -3.6, 9.2, -1.4, .06), box(7.4, .8, .9, -.6, RT + 1.05, -1.4, .06), box(1.0, .5, 2.4, 0, RT + .78, -.4, .06)]), m.frame), mesh(merge([box(8, .5, 6, -.6, .25, -.6, .08)]), m.aluDark));
+  const load = buildLoad(m, .92, '5 kg'); g.add(load); const rul = buildRuler(m, 9); rul.position.set(2.35, 9.2, -.55); g.add(rul, mesh(merge([box(.9, .5, .5, 2.35, 9.35, -.85, .04), cyl(.11, 9.6, 2.35, 4.6, -.85), turned([[0, .5], [.8, .5], [.8, .7], [.2, .85], [0, .85]], .03).translate(2.35, 0, -.85)]), m.ferrule));
+  const ptr = mesh(merge([box(1.15, .07, .05, 1.55, 0, 0, .01), cyl(.10, .16, 1.0, 0, 0, 'x', 20)]), m.ink); g.add(ptr);
+  const V = buildValve(m, .8), ga = buildGauge(m, .62); V.group.position.set(2.4, RT + 1.0, .2); ga.group.position.set(3.55, RT + 2.0, .2); g.add(V.group, ga.group, mesh(merge([cyl(.13, 6, 6.0, RT + 1.0, .2, 'x', 24), cyl(.2, .4, 3.55, RT + 1.0, .2, 'x', 6), cyl(.14, .36, .58, RT + .14, 0, 'x', 20)]), m.brass));
+  const hose = buildHose(.12, clearMat({ edge: .8, a: .16 })), HP = [[1.9, RT + 1.0, .2], [1.45, RT + .95, .2], [1.15, RT + .5, .12], [.95, RT + .16, .02], [.55, RT + .14, 0]]; hose.set(HP); hose.mesh.castShadow = false; hose.mesh.renderOrder = 7; g.add(hose.mesh); const hc = new THREE.CatmullRomCurve3(HP.map((p) => V3(...p))), air = buildAir(40, { pts: 10, w: .015 }), q = V3(); g.add(air.mesh);
+  const s5 = (x) => { x = cl(x); return x * x * x * (x * (6 * x - 15) + 10); };
+  return { group: g, M, load, ptr, /** f: how far the tube has filled (0..1, firm), b: the bulge (0..1) */ set(t, f, b, open) {
+    const W = mix(.13, .285, sm(b, .05, .75)), R = .40 * (.75 * sm(b, 0, .4) + 2.35 * b * b * (1.6 - .6 * b)), wob = 1 + .010 * Math.sin(t * 11) * b * Math.exp(-Math.max(0, b - .9) * 2); const shape = (u, s) => { const d = Math.min(s - .45, M.S - .45 - s), e = s5(d / .9), fr = s5((f * 1.3 - u) / .3 + .2); return .40 * (1 + .16 * fr * e) + R * wob * e * Math.max(0, Math.cos(Math.min(Math.PI / 2, Math.abs(u - .47) / W * Math.PI / 2))) ** 1.45; };
+    M.set({ shape, from: [0, RT, 0] }); const len = RL + .03 * f + .05 * b, k = len / M.len; M.set({ shape, from: [0, RT, 0], stretch: k }); seat(top, M.ends[0]); seat(bot, M.ends[1]); const y = M.ends[1].p.y - bot.userData.eye + .05; load.position.set(0, y, 0); ptr.position.set(.0, y - 1.60 * .92, 0); V.set(open); ga.set(.9 * f + .5 * sm(b, 0, .2) - .35 * sm(b, .25, .8));
+    air.set(t, (i, u, o) => { hc.getPointAt(u, q); const a = hsh(i, 7) * 6.28, r = .08 * Math.sqrt(hsh(i, 8)); o[0] = q.x + r * Math.cos(a) * .4; o[1] = q.y + r * Math.sin(a); o[2] = q.z + r * Math.cos(a); }, { rate: 1.5, tail: .22, a: .9 * open }); return y; } };
+}
+
+// ================================================================== the weave, close up. Thread +I and thread -J cross in the middle, right at the front.
+export function buildMacro({ G, m }) {
+  const g = new THREE.Group(), N = 28, M = buildMuscle(G, { L0: 8, N, per: 9, cs: 16 }), top = buildEnd(m, M.r0, { kind: 'eye' }), bot = buildEnd(m, M.r0, { kind: 'eye' }); g.add(M.group, top, bot); const arr = Array.from({ length: 6 }, () => buildArrow(.05)); g.add(...arr.map((a) => a.mesh)); const ghost = Array.from({ length: 4 }, () => buildArrow(.008)); g.add(...ghost.map((a) => a.mesh));
+  const dl = 2 * Math.PI / N, h = dl / (2 * M.k), u0 = Math.round(M.S / 2 / h), I = 3, J = I + u0, mod = (x) => ((x % N) + N) % N, sm0 = u0 * h, thX = I * dl + M.k * sm0, thC = thX + dl / 2;
+  const upFor = (th) => [Math.sin(th), 0, Math.cos(th)];      // so that the angle th looks at +z (the tube runs down, its angle grows towards -x)
+  return { group: g, M, top, bot, arr, ghost, h, sm0, I, J, N, mod, thX, thC, dl, /** cell: put the middle of a diamond in front instead of a crossing */ set({ cell = false, ...o }) { const th = cell ? thC : thX; M.set({ ...o, from: [0, 4, 0], up: upFor(th) }); const y = M.at(th, sm0).y; M.set({ ...o, from: [0, 4 - y, 0], up: upFor(th) }); seat(top, M.ends[0]); seat(bot, M.ends[1]); },
+    corners: (out = .03) => [M.at(thC, sm0 - h, out), M.at(thC + dl / 2, sm0, out), M.at(thC, sm0 + h, out), M.at(thC - dl / 2, sm0, out)],
+    cellHi: () => { const e = .020, p = (i, a, b) => [i, a - e, b + e]; return [p(mod(I) + 1, sm0, sm0 + h), p(mod(I + 1) + 1, sm0 - h, sm0), p(-(mod(J) + 1), sm0 - h, sm0), p(-(mod(J + 1) + 1), sm0, sm0 + h)]; } };
+}
+
+// ================================================================== a strip of rubber and one thread of the sleeve with the same weight on each
+export function buildHang({ G, m }) {
+  const g = new THREE.Group(), TY = 15; g.add(mesh(merge([box(30, 1.0, 1.2, 0, TY + .9, 0, .08)]), m.frame)); const cl1 = []; for (const x of [-1.55, 1.55]) cl1.push(box(.8, .9, .8, x, TY + .1, 0, .07), screwGeo(.12).translate(x, TY + .1, .40)); g.add(mesh(merge(cl1), m.ferrule));
+  const rub = mesh(new THREE.CylinderGeometry(1, 1, 1, 40, 60, false).translate(0, -.5, 0), m.rubberRed), yarn = new THREE.MeshStandardMaterial({ color: '#1a4a96', roughness: .6, metalness: 0 }); yarn.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vY = uv;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vY;').replace('#include <color_fragment>', '#include <color_fragment>\n float q = .5 + .5 * cos((vY.x * 7. + vY.y * 34.) * 6.28318); diffuseColor.rgb *= mix(.55, 1.15, q);'); }; yarn.customProgramCacheKey = () => 'yarnHang'; const thr = mesh(new THREE.CylinderGeometry(.085, .085, 1, 28, 1).translate(0, -.5, 0), yarn); g.add(rub, thr); rub.position.set(-1.55, TY - .3, 0); thr.position.set(1.55, TY - .3, 0);
+  const cp = [-1, 1].map(() => { const q = new THREE.Group(); q.add(mesh(merge([box(.66, .7, .66, 0, -.2, 0, .06), cyl(.12, .4, 0, -.65, 0)]), m.ferrule)); g.add(q); return q; }), L = [buildLoad(m, .82, '5 kg'), buildLoad(m, .82, '5 kg')]; g.add(...L);
+  return { group: g, /** x: how far the rubber has stretched (1 = its own length again), d: a hair for the thread */ set(x, d, sw = 0) { const l1 = 3.2 * (1 + x), l2 = 3.2 * (1 + d); rub.scale.set(.17 / Math.sqrt(1 + x), l1, .17 / Math.sqrt(1 + x)); thr.scale.set(1, l2, 1); [l1, l2].forEach((l, i) => { const X = i ? 1.55 : -1.55, y = TY - .3 - l; cp[i].position.set(X, y, 0); L[i].position.set(X, y - .62, 0); L[i].rotation.z = sw * (i ? .3 : 1); }); }, TY };
+}
+
+// ================================================================== relaxed and filled, side by side
+export const TW = 2.05, TTOP = 15.6;
+export function buildTwins({ G, m }) {
+  const g = new THREE.Group(), L = [0, 1].map(() => buildMuscle(G, { L0: 9, r0: .40, N: 28, w: .056, per: 5, cs: 12 })), E = L.map(() => [buildEnd(m, .40, { kind: 'rod' }), buildEnd(m, .40, { kind: 'eye' })]); L.forEach((q, i) => g.add(q.group, ...E[i])); g.add(mesh(merge([box(40, 1.1, 1.3, 0, TTOP + 1.25, 0, .08)]), m.frame), mesh(merge([-TW, TW].map((x) => box(.95, .5, 1.0, x, TTOP + .55, 0, .06))), m.aluDark)); const A = [buildArrow(.085), buildArrow(.05), buildArrow(.05)]; g.add(...A.map((a) => a.mesh));
+  return { group: g, L, E, A, /** e: how much shorter the right one is; o: the marks */ set(e, press, o) { L.forEach((q, i) => { q.set({ len: i ? 9 * (1 - e) : 9, from: [i ? TW : -TW, TTOP, 0], press: i ? press : 0 }); seat(E[i][0], q.ends[0]); seat(E[i][1], q.ends[1]); q.hi([[20]], 1); }); const y0 = TTOP - 9, y1 = L[1].ends[1].p.y, z = .9; A[1].set([-TW + .75, y0, z], [TW + 1.15, y0, z], o, { head: 0 }); A[2].set([TW + .35, y1 - .0, z], [TW + 1.15, y1, z], o * sm(e, .02, .05), { head: 0 }); A[0].set([TW + .95, y0, z], [TW + .95, y1, z], o * sm(e, .05, .09)); return [y0, y1]; } };
+}
+
+// ================================================================== cut open: the air rushes in, presses on the wall, and the two ends come together
+export function buildInside({ G, m }) {
+  const g = new THREE.Group(), M = buildMuscle(G, { L0: 7.4, r0: .52, N: 30, w: .066, th: .026, per: 5, cs: 12, wall: .07, ferr: .5 }), top = buildEnd(m, .52, { kind: 'hose', ferr: .5 }), bot = buildEnd(m, .52, { kind: 'eye', ferr: .5 }); g.add(M.group, top, bot); const pipe = mesh(cyl(.24, 6, 0, 3, 0), clearMat({ edge: .85, a: .14 }), false); pipe.renderOrder = 7; g.add(pipe, mesh(merge([cyl(.33, .36, 0, .9, 0, 'y', 6), cyl(.28, .2, 0, 1.15, 0)]), m.brass)); const nut = g.children[g.children.length - 1];
+  const arr = Array.from({ length: 6 }, () => buildArrow(.075)), pull = [buildArrow(.10), buildArrow(.10)]; g.add(...arr.map((a) => a.mesh), ...pull.map((a) => a.mesh)); const air = buildAir(130, { pts: 14, w: .017 }), haze = buildAir(26, { pts: 16, w: .17 }), feed = buildAir(50, { pts: 10, w: .017 }); g.add(air.mesh, feed.mesh, haze.mesh);
+  return { group: g, M, set(t, e, a, yc) { const len = 7.4 * (1 - e), y0 = yc + len / 2; M.cut(0, 1.02, .10, .90, .10); M.set({ len, from: [0, y0, 0], press: cl(e / .15) }); seat(top, M.ends[0]); seat(bot, M.ends[1]); pipe.position.set(0, y0 + .5, 0); nut.position.set(0, y0, 0); const S = M.S, M1 = 127;
+    const rad = (u) => { const s = u * M1, i = Math.min(M1 - 1, Math.floor(s)), f = s - i; return [mix(M.rs[i], M.rs[i + 1], f), mix(M.zs[i], M.zs[i + 1], f)]; }; void S;
+    const way = (i, u, o) => { const w = 1 - (1 - u) ** 1.35, [r, z] = rad(mix(.02, .55 + .43 * hsh(i, 3), w)), q = mix(.16, .80 * Math.sqrt(hsh(i, 4)) + .10, sm(w, .02, .40)), th = hsh(i, 5) * 6.283 + w * (2.2 + 1.5 * hsh(i, 6)), R = Math.max(.02, r - .12) * q; o[0] = Math.cos(th) * R; o[1] = y0 - z; o[2] = Math.sin(th) * R; }; air.set(t, way, { rate: .58, tail: .085, a: .62 * a }); haze.set(t, way, { rate: .40, tail: .30, a: .17 * a }); feed.set(t, (i, u, o) => { const th = hsh(i, 5) * 6.283 + u * 2, R = .17 * Math.sqrt(hsh(i, 4)); o[0] = Math.cos(th) * R; o[1] = mix(y0 + 6, y0 + .1, u); o[2] = Math.sin(th) * R; }, { rate: .9, tail: .18, a });
+    for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, [r, z] = rad(.28 + .22 * Math.floor(i / 2)), k = .06 * Math.sin(t * 7 + i), o = a * sm(e, .07, .13); arr[i].set([s * (r - .58 - k), y0 - z, .30], [s * (r - .02 - k * .4), y0 - z, .30], o); } return [y0, y0 - len]; } };
+}
+
+// ================================================================== it pulls two blocks together, but it can't push them apart
+export function buildPush({ G, m }) {
+  const g = new THREE.Group(), L0 = 7, M = buildMuscle(G, { L0, r0: .36, N: 26, per: 4, cs: 10 }), E = [buildEnd(m, .36, { kind: 'eye' }), buildEnd(m, .36, { kind: 'eye' })]; g.add(M.group, ...E, buildBench(m, { w: 60, d: 20 })); const Y = 1.95;
+  g.add(mesh(merge([box(17, .30, 1.1, 0, .15, 0, .04), box(17, .26, .5, 0, .42, 0, .03)]), m.turnedFlat)); const mk = () => { const q = new THREE.Group(); q.add(mesh(merge([box(1.9, 1.5, 1.9, 0, 1.35, 0, .12), box(.5, 1.2, .34, 0, 2.2, .46, .06), box(.5, 1.2, .34, 0, 2.2, -.46, .06)]), m.aluDark), mesh(merge([cyl(.15, 1.5, 0, Y + .25, 0, 'z', 24), ...[[-.65, 1.0], [.65, 1.0], [-.65, 1.75], [.65, 1.75]].map(([x, y]) => screwGeo(.10).translate(x, y, .95))]), m.screw)); g.add(q); return q; }, B = [mk(), mk()], A = [buildArrow(.16), buildArrow(.16)]; g.add(...A.map((a) => a.mesh)); const ey = E[0].userData.eye;
+  return { group: g, M, B, A, Y, /** L: how far the two ends of the muscle are apart; e: 0 limp, or how hard it is filled; x: where its middle is */ set(L, x, press, sag = 1) { const a = Math.sqrt(Math.max(0, (L0 - L) * 4 * L / (Math.PI ** 2))), x0 = x - L / 2; if (press > .02 || L > L0 - .002) M.set({ len: Math.min(L, L0), from: [x0, Y + .25, 0], dir: [1, 0, 0], up: [0, 1, 0], press }); else { /* limp: a bow that takes up the length that is left over */ const N = 160, pts = [], k = a; let len = 0; for (let i = 0; i <= N; i++) { const u = i / N; pts.push([x0 + L * u, Y + .25 + k * .46 * Math.sin(Math.PI * u) ** 2 * sag, k * .92 * Math.sin(Math.PI * u) ** 2]); } const S = [0]; for (let i = 1; i <= N; i++) { len += Math.sqrt((pts[i][0] - pts[i - 1][0]) ** 2 + (pts[i][1] - pts[i - 1][1]) ** 2 + (pts[i][2] - pts[i - 1][2]) ** 2); S.push(len); } M.set({ e: 0, press: 0, slim: .03, dir: [1, 0, 0], up: [0, 1, 0], curve: (z, T) => { const s = z / T * len; let i = 0; while (i < N - 1 && S[i + 1] < s) i++; const f = (s - S[i]) / (S[i + 1] - S[i]), p = pts[i], q = pts[i + 1]; return { p: p.map((v, c) => mix(v, q[c], f)), t: q.map((v, c) => v - p[c]) }; } }); }
+    seat(E[0], M.ends[0]); seat(E[1], M.ends[1]); B[0].position.x = x0 - ey; B[1].position.x = x0 + L + ey; } };
+}
