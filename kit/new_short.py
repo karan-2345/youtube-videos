@@ -56,7 +56,7 @@ LOOK = REPO / "kit" / "look"
 INK = "inksticker_short"
 BEST = {"tools/assemble.py": "muscle_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "trompe_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": "trompe_short", "tools/tts.py": "spiralpump_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
-        "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "soundbeam_short", "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "scenes/3d/lib/geo.js": "magnetgear_short", "assets/fonts": "magnetgear_short"}
+        "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "ionwind_short", "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "scenes/3d/lib/geo.js": "magnetgear_short", "assets/fonts": "magnetgear_short"}
 
 NARRATION = '''"""
 config/narration.py -- the script, one entry per beat (a paragraph). Captions show this text verbatim.

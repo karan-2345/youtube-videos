@@ -1,0 +1,16 @@
+/* On-screen type (kit/look): Gelasio Bold, white, centred, held off the picture by a near-black edge like the captions'. Nothing has a box, plate or card
+   behind it. The captions themselves are burnt in by tools/captions.py. Colours: style.css. */
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+#gl { position: absolute; inset: 0; }
+#overlay { position: absolute; inset: 0; pointer-events: none; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#leaders { position: absolute; inset: 0; overflow: visible; }
+.t { white-space: nowrap; text-align: center; font-family: 'Gelasio'; font-weight: 700; font-feature-settings: 'lnum' 1; letter-spacing: -.005em; will-change: transform, opacity;
+     -webkit-text-stroke: 13px var(--bg); paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 4px 12px rgba(6, 8, 10, .45); }
+.ttl  { font-size: 98px; line-height: 1.06; }                                    /* a title: capitals, one or two lines */
+.long { font-size: 82px; }
+.tag  { font-size: 46px; line-height: 1.1; letter-spacing: .06em; -webkit-text-stroke-width: 9px; }      /* PROBLEM 1, SLOW MOTION, DRAWN BIGGER */
+.lab  { font-size: 50px; line-height: 1.1; letter-spacing: 0; -webkit-text-stroke-width: 9px; }          /* the name of a part */
+.cnt  { font-size: 58px; line-height: 1; letter-spacing: .02em; -webkit-text-stroke-width: 10px; }       /* a counter: its name, and a big figure under it */
+.cnt b { display: block; margin-top: 6px; font-size: 230px; line-height: .92; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke-width: 14px; }
+.x { position: relative; display: inline-block; }
+.x i { position: absolute; left: -3%; right: -3%; top: 55%; height: 13px; border-radius: 7px; background: var(--spoken); box-shadow: 0 0 0 4px var(--bg); transform-origin: 0 50%; transform: scaleX(0); }   /* a word that is struck out */
