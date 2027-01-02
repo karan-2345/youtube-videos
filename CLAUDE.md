@@ -51,6 +51,7 @@ skill (`.claude/skills/new-short/SKILL.md`). Ideas not yet made are in `IDEAS.md
 - **Topic and hook:** if the user gives a hook, use it word for word. Topics come from the user (sometimes as a
   screenshot of an idea card), from `IDEAS.md`, or from ideas you offer when asked. When a trend runs (`ram_short` reached 5.4 M views in the ram pump
   week of December 2026), the hook may play on it in our own words (`spiralpump_short`), never in another channel's.
+  A format to come back to: the real-world limits of machines that seem impossible, answering a film's own comments (`vortexac_short`).
 - **Caption line:** "Follow Visual Curve for bite-sized science!" in the Reels caption.
 - **Delivery:** send the captioned `.mp4`, `cover.png` and `upload.md` (titles, description with sources, Reels
   caption, pinned comment) with SendUserFile, then commit, push and open a pull request into `main` (see "Git").
@@ -162,7 +163,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A texture painted by numpy on (u, v) = (column, row) needs `flipY = false`, or the mesh reads the unpainted filler: streaks and seams.
 - A fragment patch that reads `vNormal` fails under `flatShading: true`: use `normal`.
 - A black dot in a bloom halo, or a coloured dot on a tiny highlight, is a NaN/Inf pixel: copy forward `gecko_short`'s `patch()` and the
-  clamp in `opaque_fragment` (`damascus_short/scenes/3d/Damascus.js`, before any material compiles).
+  clamp in `opaque_fragment` (`damascus_short/scenes/3d/Damascus.js`, before any material compiles). A ray-marched box gives one where the view ray is square to a face (0 / 0): nudge
+  the direction by 1e-5 (`vortexac_short/scenes/3d/lib/rooms.js`); `ok()` in its `runtime.js` stops the lens blur from spreading what is left.
 - Grazing-angle specular (F90 = 1) turns land and dark liquids into a mirror of the sky: lower `specularF90` and tint
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - See-through streaks and ribbons: clamp their coverage to 1 (more subtracts what lies behind: white patches with black edges), and give each a twin that
@@ -227,6 +229,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   about one channel width (a hard end draws a straight line across the water), sample dye a little inside the walls, and measure the change per frame of every recording: a stopped clock left the whole shaker scene standing still, and stills didn't show it.
 - Dye in a fluid that turns many times (`vortex_short`): paint it once and trace every pixel back (flow map), never smear it on a grid. In a cross-section carry the
   **edges** of the dyed water forwards instead and fill the outline exactly (`tools/dyelines.py`): a spiral stays clean to its centre. In 3D read the dye grid anew only once per turn.
+- Air blowing into a room: streaks with a hard front end read as bristles, and few paths as strings. Fade both ends, use 250 paths and lay a few wide, faint bands behind (`soften()`, `breeze()` in
+  `vortexac_short/scenes/3d/lib/home.js`).
 - Air in a glass tube reads as a whirl with a few hundred streaks and about six whole streamlines with running pulses; thousands of streaks merge into fog. Let its colour
   mean one thing only (heat, `vortextube_short`).
 - A spectral or grid flow solver that is fine for the calm part blows up when the flow breaks up: halve the step, drain the smallest eddies, and watch the peak vorticity.
@@ -251,6 +255,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A big floor made of two triangles can flip for one frame, a pale mirror flash, when a corner crosses the camera's plane: cut it into tiles (`buildCounter`, `inksticker_short`).
 - A tiny bright glint or a swarm of small balls far out of focus turns into clusters of dots, like little flowers (one per blur tap): cap its brightness (`fish.js`, `props.js`) or
   keep the blur small (`electrons` in `inksticker_short`).
+- Never put a `//` comment in the middle of one of our long lines: it silently swallows the rest (a meter lost its disc, and no check complained). Use `/* */`.
 - Generated geometry that looks thin or washed out may be inside out, so only its edges are drawn (`trace()`, `inksticker_short`). Metal also needs something dark under
   it and its own dark environment with a few warm strips (`metal` in `inksticker_short/scenes/3d/lib/studio.js`), or copper turns pale pink.
 - A fast dive into a black-and-white pattern fails the flash check (47 % of the picture): aim it at a calm area and lower the contrast on the way in (`uSoft`, `inksticker_short`), and test it at ss 0.4 first.
@@ -266,6 +271,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - A jet of water drawn as a chain of rings: each ring must be one bit of water that falls with the clock (born on a fixed grid of moments), with finer ones where the water starts, stops and lands. Rings at
   fixed ages make every tail flicker or fall in steps (`streams.js`: take it from `spiralpump_short`, `ram_short` has the old one).
 - Something that spins fast outside the picture still throws its shadow into it, and that flickers: turn the unseen part slowly (`wring` in `spiralpump_short`).
+- Something the eye must follow (a ball of heat through a wall) needs an even speed (`steady()` in `vortexac_short/scenes/3d/VortexAC.js`), 1.5 s or more and 5 blur samples: cubic easing along a long pipe
+  did it in six frames of ghost dots, which stills hid. Look at 8 frames in a row of every shot with a fast part.
 - Something that drops into a shot exists only from the top of its fall: the same parabola run further back throws it up out of nowhere (the bead in `rattleback_short`; only frame-by-frame strips of the finished shot showed it).
 - When the voice names one of two mixed things, let the other fade into the background for those words (`uFoc` in `inksticker_short/scenes/3d/lib/micro.js`).
 
@@ -347,7 +354,7 @@ work. Say so in `facts.py` when a source was read only through search.
 
 | Short | Folder | Length | Status |
 |---|---|---|---|
-| What if I told you that falling water can compress air without a motor or a single moving part? (the trompe, four problems: squeezing, floating, stuck in the water, no way out) | `trompe_short/` | 66.6 s | delivered 2027-01-01 |
+| If this tiny tube can produce freezing air without a single moving part, why aren't we using it instead of air conditioners? (vortex tube against air conditioner, three problems: the hidden compressor, cold isn't cooling, the bill; answers the vortex tube film's comments) | `vortexac_short/` | 66.8 s | delivered 2027-01-01 |
 | If you've seen a hundred ram pump videos, this one is for you (the Wirtz spiral pump, four problems: height, one loop, shrinking air, twisting pipe) | `spiralpump_short/` | 68.8 s | delivered 2026-12-31 |
 | How can the same air produce both heat and cold? (the Hilsch vortex tube, three clues: spin, pressure, friction) | `vortextube_short/` | 71.4 s | delivered 2026-12-28; remade in the calm house look 2026-12-29 |
 | This stone refuses to spin clockwise, so it stops, shakes and turns itself around (the rattleback, built in three tries: flat, round, twisted) | `rattleback_short/` | 64.9 s | delivered 2026-12-28 (new script and cut; the first, 40 s, was 2026-12-27) |
