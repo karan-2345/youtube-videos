@@ -137,6 +137,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - x264 starves the last frames of a film, so the picture softens and snaps sharp at every loop although the render is seamless: give the end more bits (`zones` in
   `vortextube_short/tools/assemble.py`). A camera that arrives and then drifts back before the cut reads as a bounce: let it settle one way.
 - A promo Short for a long video: "FULL STORY ON THE CHANNEL →" on screen in the last 2 s, link in the description.
+- A pan from one thing to the next: blend two cameras that each hold their own thing (`cam` in `soundbeam_short/scenes/3d/sets/museum.js`); a spline through both swings past the second and comes back.
 - A label that states a number appears only once the counter on screen has passed it, and never covers that counter. What the words promise
   ("catches hold again", "5½ to 1") finishes on screen before the cut and stays up about half a second. Lettering on a prop must lie
   inside the sharp range of the depth of field.
@@ -155,7 +156,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
 - Reserved words in GLSL ES: `half`, `flat`; three.js defines `PI`, `PI2`, `EPSILON`... itself, so don't name a constant that. Text put in before an `#include` needs its own line break. `pow` of a negative is NaN: write `x * x`, `pow(max(1. - ndv, 0.), k)`.
 - Never hash an interpolated varying (it speckles): round it first. Noise whose direction turns with position draws
   contour lines like wood grain: blend a few fixed directions instead (wool, foam, fibres).
-- A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers.
+- A depth pre-pass for a glass or see-through body must run the very same vertex shader, or the surface flickers. The same goes for shadows: a part bent in its vertex shader needs a `customDepthMaterial` with the same bend, or it sinks into the
+  shadow of its own unbent copy and flashes grey (`bendDepth`, `soundbeam_short/scenes/3d/sets/engine.js`). A thing hidden once it is out of the picture may still throw a shadow into it: slide it away first.
 - A front that changes a colour (blue water turning red) reads its time from `frameT`, not from each blur sample's `t`, sits at the same place in
   every mesh that shows it, and fades as a moving edge: anything else mixes the two into a third colour, purple (`ram_short`); where red has to pass over blue, let the blue go grey first (`hand()` in `vortextube_short/scenes/3d/lib/air.js`).
 - `patch()` in `lib/common.js` injects `NOISE` into the fragment shader only: a vertex patch that needs it adds it to `vHead`. A patch by plain

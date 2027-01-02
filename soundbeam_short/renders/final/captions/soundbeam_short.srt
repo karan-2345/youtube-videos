@@ -1,0 +1,104 @@
+1
+00:00:00,170 --> 00:00:03,761
+At this party, only one person can clearly
+hear the music,
+
+2
+00:00:03,991 --> 00:00:06,500
+even though everyone is standing in the
+same room.
+
+3
+00:00:07,180 --> 00:00:11,148
+And if she takes one step to the side, it
+almost disappears.
+
+4
+00:00:11,828 --> 00:00:13,793
+An ordinary speaker can't do that,
+
+5
+00:00:13,903 --> 00:00:17,083
+because most of its waves are longer than
+the speaker is wide,
+
+6
+00:00:17,193 --> 00:00:18,984
+so they spread out and fill the room.
+
+7
+00:00:19,160 --> 00:00:21,016
+But smaller waves spread less,
+
+8
+00:00:21,126 --> 00:00:25,852
+so this panel is packed with tiny discs
+that shake 40,000 times a second,
+
+9
+00:00:25,962 --> 00:00:28,270
+and each wave is smaller than a
+fingernail.
+
+10
+00:00:28,448 --> 00:00:30,034
+And because they all push together,
+
+11
+00:00:30,144 --> 00:00:33,409
+the waves add up straight ahead and cancel
+out at the sides,
+
+12
+00:00:33,519 --> 00:00:35,421
+like a flashlight made of sound.
+
+13
+00:00:35,605 --> 00:00:39,267
+But it's far too high for human ears, so
+nobody hears a thing.
+
+14
+00:00:39,929 --> 00:00:44,702
+So a circuit turns this ultrasound up and
+down in the exact shape of the song,
+
+15
+00:00:44,812 --> 00:00:46,862
+and the music hides inside it.
+
+16
+00:00:47,064 --> 00:00:50,657
+Then the air does something strange,
+because in a wave this strong,
+
+17
+00:00:50,767 --> 00:00:55,021
+the peaks move slightly faster than the
+dips, so the wave bends out of shape,
+
+18
+00:00:55,181 --> 00:00:56,795
+and the music comes back out.
+
+19
+00:00:57,664 --> 00:01:00,935
+So it isn't the panel that makes the
+music, it's the air itself,
+
+20
+00:01:01,045 --> 00:01:02,474
+all the way along the beam.
+
+21
+00:01:02,684 --> 00:01:04,434
+Museums already use it,
+
+22
+00:01:04,509 --> 00:01:08,048
+so one exhibit can talk to you while the
+next one stays quiet.
+
+23
+00:01:08,325 --> 00:01:10,350
+So why doesn't every home have one?
