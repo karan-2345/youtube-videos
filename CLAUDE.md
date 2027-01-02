@@ -225,7 +225,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   as lines (`tools/magnet.py`, `field.js`, `magnetgear_short`). Planes stacked in depth turn a gap to milk: one sharp plane in close-ups.
   **Any fine repeating pattern that moves about half its spacing a frame strobes**, and stills never show it: measure it before the full render (`tools/strobe.py`),
   then slow the shot, space the lines wider or drop two in three as it speeds up (`lodOf` in `field.js`).
-- "Everything now moves one way" doesn't show in a crowd of balls that merely drift: run them fast, let them shrink, and bring in the next shot's streaks among them before the cut (`flow`, `ionwind_short`).
+- "Everything now moves one way" doesn't show in a crowd of balls that merely drift: run them fast, let them shrink, and bring in the next shot's streaks among them before the cut (`flow`, `ionwind_short`). One ball that must be followed through a crowd needs everything between it and the eye to shrink away (`run()` in its `gas.js`). Air paths made of few points bend in corners: 120 points and a small blur (`ease()` in its `rig.js`).
 - Chains (tentacles, ropes) solved node after node buzz at the tips unless each node's correction is taken off the velocity of the node before it
   (`ftl` in `jellyfish_short/scenes/3d/lib/medusa.js`). Stills hide it, so measure the motion per frame (`tools/tips.sh`).
 - Water in a channel: simulate it and play the recording back (`tools/lbm.py`, `tools/flow.py`, `valve_short`). Keep the fastest cell under ~0.2 a step (`hold`,
