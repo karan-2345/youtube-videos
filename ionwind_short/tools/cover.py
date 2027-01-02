@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from config import style  # noqa: E402
 
-T_FRAME = 1.00                       # TODO: the frame of the hook that says it best
-LINES = ["TWO WORDS", "OR THREE"]    # TODO
+T_FRAME = 0.05                       # frame 0 of the hook: the whole aeroplane, wing tip to wing tip
+LINES = ["NO PROPELLER,", "NO JET ENGINE"]
 PX, TOP = 128, 300                   # size, and the top of the first line
 
 

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { V3, cl, mix, sm, lin, hsh, mesh } from './common.js';
 import { metal } from './materials.js';
 import { buildBalls } from './balls.js';
+import { buildStream } from './air.js';
 
 export const GREY = [.235, .250, .268], RED = [.30, .013, .026], EL = [.14, .235, .42], R0 = .52;
 const TAU = Math.PI * 2, S2 = (i, k) => hsh(i, k) * 2 - 1;
@@ -28,8 +29,10 @@ export async function buildGas({ G }) {
   const fetchF = (i, f, o) => { const q = (f * N + i) * 3; for (let k = 0; k < 3; k++) o[k] = (B[q + k] - 200) / 65000 * sz[k] + lo[k]; }, a0 = [0, 0, 0], a1 = [0, 0, 0];
   const sim = (i, f) => { const k = Math.min(NF - 2, Math.max(0, Math.floor(f))), u = cl(f - k); fetchF(i, k, a0); fetchF(i, k + 1, a1); return [mix(a0[0], a1[0], u), mix(a0[1], a1[1], u), mix(a0[2], a1[2], u)]; };
   const glowOf = (t, L) => { let s = 0; for (const h of L) if (t >= h[0]) s = Math.max(s, Math.exp(-(t - h[0]) * 7) * Math.min(1, h[1] / 9)); return s; };
+  /* the wind: when the whole crowd runs one way, it is seen as streaks, the same ones that leave the electrodes in the next shot */
+  const WP = Array.from({ length: 260 }, (_, i) => { const y = S2(i, 71) * 50, z = -50 + 62 * hsh(i, 72), a = .5 + 1.1 * hsh(i, 73), f = .05 + .04 * hsh(i, 74), q = 6.3 * hsh(i, 75); return Array.from({ length: 24 }, (_, k) => { const x = -48 + 96 * k / 23; return [x, y + a * Math.sin(x * f + q), z, 26]; }); }), wind = buildStream(WP, { count: 620, seg: 16, cut: .10 }); wind.S.uTail.value = .62; wind.S.uW.value = .13; wind.mesh.visible = false; g.add(wind.mesh);
   let tm = null; const elAt = (t) => { if (!tm) return null; const T1 = tm[0], u = (t - T1 + .95) / .95, h = hits[0]; if (u < .02 || u > 1) return null; const e = u * u * (1.6 - .6 * u), b = -.9 * Math.sin(Math.PI * u); return [mix(h.from[0], h.p[0], e), mix(h.from[1], h.p[1], e) + b * .5, mix(h.from[2], h.p[2], e)]; };
-  return { elAt, group: g, balls, J, hits, sim, wall, ionAt: (T) => sim(0, T * J.fps), plus,
+  return { wind: (t, camera, a) => { wind.mesh.visible = a > .004; wind.S.uA.value = .62 * a; if (a > .004) wind.set(t, camera); }, elAt, group: g, balls, J, hits, sim, wall, ionAt: (T) => sim(0, T * J.fps), plus,
     still(t, k = 1) { wall.visible = false; plus.length = 0; balls.U.uFr.value.set(14, 46); balls.begin(); still.forEach((p, i) => { const w = wan(i, t, .8); mol(p[0] + w[0], p[1] + w[1], p[2] + w[2], axis(i, t), GREY, 0, R0 * k); }); balls.end(); },
     /** times: [t1, t2, t3, t4] when each generation is hit; the last electrons run on into the wire */
     avalanche(t, TM, { drift = .8, more = 0 } = {}) { tm = TM; wall.visible = true; wall.position.set(-52.0, 0, 0); plus.length = 0; balls.U.uFr.value.set(26, 74); balls.begin(); av.forEach((p, i) => { const w = wan(i + 900, t, .28); mol(p[0] + w[0], p[1] + w[1], p[2] + w[2], axis(i + 900, t, .4), GREY); });
