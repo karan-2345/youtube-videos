@@ -76,5 +76,5 @@ if __name__ == "__main__":
             if best is None or score > best[0]: best = (score, seed, o, H, I)
     _, seed, o, H, I = best; q = np.round((o - BOX[:, 0]) / (BOX[:, 1] - BOX[:, 0]) * 65000 + 200).clip(0, 65535).astype(np.uint16); (OUT / "gas.bin").write_bytes(q.tobytes())
     drift = (o[-1, 1:, 0] - o[-30, 1:, 0]).mean() / (29 / FPS)
-    (OUT / "gas.json").write_text(json.dumps({"n": N, "nf": nf, "fps": FPS, "box": BOX.tolist(), "seed": seed, "r": R, "ion": [[round(float(a[0] / FPS), 4), round(float(a[3]), 2), round(float(a[4]), 2), round(float(a[5]), 2)] for a in I], "other": [[round(float(a[0] / FPS), 4), round(float(a[3]), 2)] for a in H[H[:, 1] > 0]]}))
+    (OUT / "gas.json").write_text(json.dumps({"n": N, "nf": nf, "fps": FPS, "box": BOX.tolist(), "seed": seed, "r": R, "ion": [[round(float(a[0] / FPS), 4), round(float(a[3]), 2), round(float(a[4]), 2), round(float(a[5]), 2)] for a in I], "other": [[round(float(a[0] / FPS), 4), round(float(a[3]), 2)] for a in H[H[:, 1] > 0]], "hit": [[round(float(a[0] / FPS), 3), int(a[1]), int(a[2]), round(float(a[3]), 1)] for a in H]}))
     print("seed", seed, "ion hits", len(I), "other hits", len(H) - len(I), "mean drift of the neutrals at the end", round(float(drift), 3), (OUT / "gas.bin").stat().st_size // 1024, "KB")

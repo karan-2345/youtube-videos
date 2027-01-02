@@ -12,3 +12,5 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 .lab  { font-size: 50px; line-height: 1.1; letter-spacing: 0; -webkit-text-stroke-width: 9px; }          /* the name of a part */
 .cnt  { font-size: 58px; line-height: 1; letter-spacing: .02em; -webkit-text-stroke-width: 10px; }       /* a counter: its name, and a big figure under it */
 .cnt b { display: block; margin-top: 6px; font-size: 230px; line-height: .92; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke-width: 14px; }
+.x { position: relative; display: inline-block; }
+.x i { position: absolute; left: -3%; right: -3%; top: 55%; height: 13px; border-radius: 7px; background: var(--spoken); box-shadow: 0 0 0 4px var(--bg); transform-origin: 0 50%; transform: scaleX(0); }   /* a word that is struck out */

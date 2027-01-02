@@ -34,7 +34,7 @@ export function grainTex(seed = 4, n = 256, oct = [6, 14, 40, 96]) {
 }
 
 
-const BACK = `uniform float uDim; vec3 back(vec3 d){ float h = d.y; vec3 c = mix(vec3(.0200, .0232, .0268), vec3(.0068, .0082, .0100), smoothstep(-.04, .70, h)); float az = atan(d.x, -d.z);
+export const BACK = `uniform float uDim; vec3 back(vec3 d){ float h = d.y; vec3 c = mix(vec3(.0200, .0232, .0268), vec3(.0068, .0082, .0100), smoothstep(-.04, .70, h)); float az = atan(d.x, -d.z);
     c += vec3(.047, .055, .064) * exp(-pow(abs(az + .06) / .80, 2.) - pow(abs(h - .06) / .40, 2.));                      // the pool of light behind the machine
     for (int i = 0; i < 6; i++) { float a = -1.62 + .68 * float(i) + .12 * sin(float(i) * 2.4), w = .055 + .02 * sin(float(i) * 1.7), q = smoothstep(w + .06, w - .03, abs(az - a)) * smoothstep(-.06, .10, h) * smoothstep(.74, .50, h); c += vec3(.030, .035, .041) * q * (.55 + .45 * sin(float(i) * 3.1 + 1.)); }
     return c * uDim; }`;
