@@ -54,7 +54,7 @@ LOOK = REPO / "kit" / "look"
 #                                   and anchors in every shot), mixcheck.py (levels in every shot), faces.sh (close-ups of the face), flash.py (flash safety)
 # When a new Short improves a shared file, point its entry here at that Short.
 INK = "inksticker_short"
-BEST = {"tools/assemble.py": "vortextube_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "trompe_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": "trompe_short", "tools/tts.py": "spiralpump_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
+BEST = {"tools/assemble.py": "muscle_short", "tools/glint.py": "vortextube_short", "tools/patch_frames.py": "trompe_short", "scenes/web/runtime.js": INK, "scenes/3d/lib/common.js": INK, "tools/typelayer.py": INK, "tools/refs.py": INK, "tools/export.py": INK, "tools/verify.py": INK, "tools/render.sh": "taj_short", "tools/render_shots.py": "trompe_short", "tools/tts.py": "spiralpump_short", "tools/director.py": "valve_short", "tools/shots.sh": "valve_short", "tools/errs.sh": "valve_short",
         "tools/mixcheck.py": "valve_short", "tools/flash.py": INK, "tools/scan.py": "seedvault_short", "tools/pops.py": "quiet_short",
         "tools/capture.js": INK, "tools/quickview.py": "inksticker_short", "tools/framesheet.py": "ram_short", "tools/look.sh": "ionwind_short", "tools/look.py": "jellyfish_short", "tools/mids.py": "magnetgear_short", "scenes/3d/lib/geo.js": "magnetgear_short", "assets/fonts": "magnetgear_short"}
 
@@ -181,6 +181,7 @@ def main():
     sub("tools/assemble.py", r", version 2: ", ": ")
     sub("tools/assemble.py", r" \(the first version, [^\n]*", "")
     sub("tools/assemble.py", r"stems_v2", "stems")
+    sub("tools/assemble.py", r"lv - 6\.5 - ls\) / 20\)[^\n]*", "lv - 8.0 - ls) / 20)              # SFX 8 LU under the voice (6.5 where water, air or machines are the star)")
     sub("tools/verify.py", r' \+ "_v2"', ""); sub("tools/verify.py", r"_v2\b", "")
     sub("tools/verify.py", r"    v1 = run\(.*?\n    say\(not v1[^\n]*\n", "")
     # assemble.py: the titles are a layer, the captions are burnt in by tools/captions.py

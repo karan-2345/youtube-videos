@@ -1,0 +1,13 @@
+// scenes/3d/lib/marks.js -- white arrows and lines with a dark edge (the captions' own look) that lie in the scene and always face the camera.
+import * as THREE from 'three';
+const VERT = `uniform vec3 uA, uB; uniform float uW; varying vec2 vP; varying float vL;
+  void main(){ vec3 a = (modelViewMatrix * vec4(uA, 1.)).xyz, b = (modelViewMatrix * vec4(uB, 1.)).xyz; vec3 d = b - a; float L = length(d); d /= max(L, 1e-5); vec3 s = normalize(cross(d, normalize(a + b))); float e = uW * 1.9; vec3 p = a + d * mix(-e, L + e, position.x) + s * position.y * e; vP = vec2(mix(-e, L + e, position.x), position.y * e) / uW; vL = L / uW; gl_Position = projectionMatrix * vec4(p, 1.); }`;
+const FRAG = `varying vec2 vP; varying float vL; uniform float uO, uHead, uTail, uPass; float seg(vec2 p, float a, float b, float h){ vec2 q = vec2(max(max(a - p.x, p.x - b), 0.), abs(p.y)); return length(vec2(q.x, max(q.y - h, 0.))) + min(max(max(a - p.x, p.x - b), q.y - h), 0.); }
+  float tri(vec2 p, float x1, float l, float w){ p.x = x1 - p.x; p.y = abs(p.y); vec2 n = normalize(vec2(-w, l)); return max(dot(p, n), p.x - l); }
+  void main(){ float hl = min(1.7, vL * .62); float d = seg(vP, uTail > .5 ? hl * .8 : 0., uHead > .5 ? vL - hl * .8 : vL, .30); if (uHead > .5) d = min(d, tri(vP, vL, hl, hl * .62)); if (uTail > .5) d = min(d, tri(vec2(vL - vP.x, vP.y), vL, hl, hl * .62)); float fw = fwidth(vP.y) * 1.2; float w = smoothstep(fw, -fw, d), k = smoothstep(fw, -fw, d - .26); float al = (uPass > .5 ? w : k) * uO; if (al < .02) discard; gl_FragColor = vec4(uPass > .5 ? vec3(.98, .97, .94) : vec3(.010, .012, .014), al); }`;
+/** set(a, b, opacity, { w, head, tail }): an arrow from a to b (head), at both ends (tail), or a plain line (head = 0) */
+export function buildArrow(w = .1, { over = true } = {}) {
+  const U = { uA: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3() }, uW: { value: w }, uO: { value: 0 }, uHead: { value: 1 }, uTail: { value: 0 } };
+  const geo = new THREE.PlaneGeometry(1, 2).translate(.5, 0, 0), one = (pass) => { const q = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { ...U, uPass: { value: pass } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: true, depthFunc: over ? THREE.AlwaysDepth : THREE.LessEqualDepth, depthWrite: true, side: THREE.DoubleSide })); q.frustumCulled = false; q.renderOrder = 20 + pass; return q; }, m = one(0); m.add(one(1)); m.visible = false;
+  return { mesh: m, set(a, b, o = 1, { w: nw, head = 1, tail = 0 } = {}) { m.visible = o > .004; if (!m.visible) return; U.uA.value.set(a.x ?? a[0], a.y ?? a[1], a.z ?? a[2]); U.uB.value.set(b.x ?? b[0], b.y ?? b[1], b.z ?? b[2]); U.uO.value = o; if (nw) U.uW.value = nw; U.uHead.value = head; U.uTail.value = tail; } };
+}

@@ -1,0 +1,47 @@
+// scenes/3d/lib/braider.js -- a maypole braider that weaves the sleeve round the rubber: 20 bobbins run one way and 20 the other on two snaking tracks that cross, so
+// every thread goes over and under the others, and a ring gathers the threads on the rubber, which is pulled up through the middle.
+//
+// It is the same weave as in braid.js, run backwards: the thread that lies at angle  phi + dir k s  on the sleeve has to come from a bobbin that stands a little further on
+// in the same direction, so bobbins, ring and sleeve all follow from one number, how much thread has been laid (s). A carrier of family A runs on  R + a cos(N phi),
+// one of family B on  R - a cos(N phi): wherever two of them meet, N phi is a multiple of pi, and they pass each other 2a apart, once outside, once inside.
+import * as THREE from 'three';
+import { box, cyl, merge, mesh, turned, lathe, plate, buildHose, V3, sm, cl, mix } from './parts.js';
+import { screwGeo } from './geo.js';
+import { buildMuscle, buildEnd, seat, A0 } from './braid.js';
+
+export const BY = 7.4, RC = 4.1, AMP = .36, N = 20, RINGY = BY + 5.0, FELL = RINGY + .74, EYE = BY + 2.02;
+const TAU = Math.PI * 2, RING = .46;
+export function inst(geo, mat, n, cast = true) { const q = new THREE.InstancedMesh(geo, mat, n); q.castShadow = cast; q.receiveShadow = true; q.frustumCulled = false; return q; }
+
+export function buildBraider({ G, m }) {
+  const g = new THREE.Group(), r0 = .34, M = buildMuscle(G, { L0: 16, r0, N, w: .070, th: .024, per: 6, cs: 12 }), top = buildEnd(m, r0, { kind: 'eye' }); g.add(M.group, top);
+  M.outer.material.userData.U.uSeen = M.U.uSeen;
+  const core = mesh(cyl(r0 - .026, 1, 0, .5, 0, 'y', 48), m.rubberRed); g.add(core);
+  // ------------------------------------------------ the machine: a round table with two snaking slots, a rim, a case with legs
+  const deckM = new THREE.MeshStandardMaterial({ color: '#8d9194', metalness: .9, roughness: .46, envMapIntensity: .9 }); deckM.onBeforeCompile = (sh) => { sh.uniforms.tG = { value: G }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ; uniform sampler2D tG;
+      float slot(float r, float a, float s){ float c = ${RC.toFixed(3)} + s * ${AMP.toFixed(3)} * cos(${N}. * a), q = ${AMP.toFixed(3)} * ${N}. * sin(${N}. * a) / max(r, .1); return abs(r - c) / sqrt(1. + q * q); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n float r = length(vQ.xz), an = atan(-vQ.x, vQ.z), d = min(slot(r, an, 1.), slot(r, an, -1.)), fw = fwidth(r) * 1.2; float gr = smoothstep(.085 + fw, .085 - fw, d), ed = smoothstep(.05, .0, abs(d - .115)); { float n = texture2D(tG, vec2(r * 2.2, an * .4)).r - .5; diffuseColor.rgb *= 1. + .16 * n; } diffuseColor.rgb = mix(diffuseColor.rgb * (1. + .18 * ed), vec3(.020, .021, .022), gr);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .9, gr);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor *= 1. - gr;'); };
+  const ringFlat = (a, b) => new THREE.RingGeometry(a, b, 160, 6).rotateX(-Math.PI / 2); g.add(mesh(ringFlat(.9, 5.0).translate(0, BY, 0), deckM));
+  g.add(mesh(merge([turned([[4.98, BY - .5], [5.30, BY - .5], [5.30, BY + .10], [4.98, BY + .10], [4.98, BY]], .04, 120), turned([[.92, BY], [.92, BY + .30], [.70, BY + .30], [.56, BY + .12], [.56, BY - .6]], .03, 72)]), m.ferrule), mesh(merge([turned([[4.4, BY - 2.1], [5.05, BY - 1.9], [5.05, BY - .5], [4.9, BY - .5]], .06, 120), cyl(5.02, .1, 0, BY - .55, 0, 'y', 96)]), m.coverGrey));
+  const sc = []; for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * TAU; sc.push(screwGeo(.085).rotateX(-Math.PI / 2).translate(Math.cos(a) * 5.14, BY + .10, Math.sin(a) * 5.14)); if (i % 2) sc.push(screwGeo(.11).rotateY(Math.PI / 2 - a).translate(Math.cos(a) * 5.06, BY - 1.2, Math.sin(a) * 5.06)); } g.add(mesh(merge(sc), m.screw));
+  const leg = []; for (const [x, z] of [[-3.1, -3.1], [3.1, -3.1], [-3.1, 3.1], [3.1, 3.1]]) leg.push(box(.7, BY - 2, .7, x, (BY - 2) / 2, z, .05), box(1.3, .25, 1.3, x, .12, z, .04)); leg.push(box(6.2, .4, .4, 0, 1.6, 3.1), box(6.2, .4, .4, 0, 1.6, -3.1), box(.4, .4, 6.2, 3.1, 1.6, 0), box(.4, .4, 6.2, -3.1, 1.6, 0));
+  // the portal that holds the gathering ring, and the wheel over which the finished sleeve is hauled up
+  for (const x of [-5.75, 5.75]) leg.push(box(.5, 29, .9, x, 14.5, -.3, .05), box(1.2, .3, 1.8, x, .15, -.3, .04)); leg.push(box(12.0, .7, .9, 0, 29, -.3, .05)); g.add(mesh(merge(leg), m.frame));
+  const bar = [box(4.9, .22, .34, -3.05, RINGY + .16, -.0, .04), box(4.9, .22, .34, 3.05, RINGY + .16, -.0, .04), new THREE.TorusGeometry(RING + .17, .15, 24, 72).rotateX(Math.PI / 2).translate(0, RINGY + .16, 0)]; for (const s of [-1, 1]) bar.push(box(.5, .7, .9, s * 5.45, RINGY + .16, -.15, .05)); g.add(mesh(merge(bar), m.ferrule), mesh(new THREE.TorusGeometry(RING + .05, .07, 20, 72).rotateX(Math.PI / 2).translate(0, RINGY + .02, 0), m.shaft));
+  const wheel = mesh(merge([turned([[.3, -.28], [1.4, -.28], [1.4, -.16], [1.2, -.06], [1.2, .06], [1.4, .16], [1.4, .28], [.3, .28]], .03).rotateX(Math.PI / 2).translate(0, 0, 0)]), m.turned); wheel.position.set(1.2, 28, 0); g.add(wheel); const rope = mesh(cyl(.07, 1, 0, .5, 0, 'y', 12), m.screw); g.add(rope);
+  // ------------------------------------------------ the bobbins
+  const steel = merge([cyl(.17, .10, 0, .06, 0, 'y', 28), cyl(.055, 2.0, 0, 1.0, 0, 'y', 16), box(.07, 1.55, .09, 0, 1.22, -.33, .02), box(.09, .07, .40, 0, 1.97, -.17, .02), box(.09, .09, .38, 0, .46, -.17, .02), new THREE.TorusGeometry(.055, .020, 12, 24).rotateX(Math.PI / 2).translate(0, 2.02, .0)]), disc = merge([turned([[0, .50], [.29, .50], [.29, .56], [0, .56]], .012, 36), turned([[0, 1.62], [.29, 1.62], [.29, 1.68], [0, 1.68]], .012, 36)]);
+  const prof = []; for (let i = 0; i <= 22; i++) prof.push([.225 + .012 * (i % 2), .56 + 1.06 * i / 22]); const wound = merge([lathe(prof, 32)]), yarnM = (c, k) => { const q = new THREE.MeshStandardMaterial({ color: c, roughness: .68 }); q.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ = vec3(atan(position.x, position.z), position.y, 1.);\n#ifdef USE_INSTANCING\n vQ.y *= length(instanceMatrix[1].xyz);\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <color_fragment>', `#include <color_fragment>\n { float q = ${k ? 'vQ.y * 62. + vQ.x * .5' : 'vQ.x * 2. + vQ.y * 24.'}, f = fwidth(q); diffuseColor.rgb *= mix(1., mix(.62, 1.08, .5 + .5 * cos(q * 6.28318 * ${k ? '.5' : '.35'})), smoothstep(1.2, .2, f)); }`); }; q.customProgramCacheKey = () => 'brY' + k; return q; };
+  const IV = '#d9cfba', BL = '#1a4a96', n2 = 2 * N, C = [inst(steel, m.ferrule, n2), inst(disc, m.aluDark, n2)], woundI = inst(wound, yarnM(IV, 1), n2), woundB = inst(wound, yarnM(BL, 1), 2), thG = new THREE.CylinderGeometry(.025, .025, 1, 10, 1).translate(0, .5, 0), thI = inst(thG, yarnM(IV, 0), n2 * 2), thB = inst(thG, yarnM(BL, 0), 4); g.add(...C, woundI, woundB, thI, thB);
+  const P = (r, a, y, o) => o.set(-Math.sin(a) * r, y, Math.cos(a) * r), a0 = V3(), a1 = V3(), a2 = V3(), d = V3(), q = new THREE.Quaternion(), UP = V3(0, 1, 0), Mx = new THREE.Matrix4(), s1 = V3(1, 1, 1), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), BLUE = { 1: 4, '-1': 13 };
+  const rod = (o, i, p, e, w = 1) => { d.subVectors(e, p); const L = d.length(); q.setFromUnitVectors(UP, d.normalize()); o.setMatrixAt(i, Mx.compose(p, q, s1.set(w, L, w))); };
+  const lag = Math.acos((r0) / RING), ds = Math.sqrt(RING * RING - r0 * r0) / Math.tan(A0);
+  return { group: g, M, lag, ds, /** s: how much thread has been laid, blue: show the two threads we follow (0 or 1) */ set(s, blue = 1) {
+    const z = s * Math.cos(A0), yt = FELL + z; M.set({ e: 0, press: 0, from: [0, yt, 0], dir: [0, -1, 0], up: [0, 0, 1] }); M.U.uSeen.value.set(-1, s); M.hi([[BLUE[1] + 1], [-(BLUE[-1] + 1)]], blue); seat(top, M.ends[0]); rope.position.set(0, yt + top.userData.eye, 0); rope.scale.y = Math.max(.1, 28 - yt - top.userData.eye); wheel.rotation.z = -z / 1.2; core.position.y = BY - 5; core.scale.y = FELL - BY + 5;
+    let ib = 0; for (const dir of [1, -1]) for (let i = 0; i < N; i++) { const j = (dir > 0 ? 0 : N) + i, th = i / N * TAU + dir * M.k * s, ar = th + dir * lag, ac = ar + dir * (TAU / N * 1.5 - 0), r = RC + dir * AMP * Math.cos(N * ac), isB = blue && BLUE[dir] === i;
+      P(r0 + .006 + dir * .020, th, FELL, a0); P(RING + dir * .020, ar, RINGY, a1); P(r, ac, EYE, a2); rod(thI, j * 2, a1, a0, 1.2); rod(thI, j * 2 + 1, a2, a1); if (isB) { rod(thB, ib * 2, a1, a0, 1.2); rod(thB, ib * 2 + 1, a2, a1); thI.setMatrixAt(j * 2, ZERO); thI.setMatrixAt(j * 2 + 1, ZERO); }
+      q.setFromAxisAngle(UP, -ac); Mx.compose(P(r, ac, BY, a2), q, s1.set(1, 1, 1)); C[0].setMatrixAt(j, Mx); C[1].setMatrixAt(j, Mx); woundI.setMatrixAt(j, isB ? ZERO : Mx); if (isB) woundB.setMatrixAt(ib++, Mx); }
+    for (const o of [...C, woundI, woundB, thI, thB]) o.instanceMatrix.needsUpdate = true; return { yt }; } };
+}
