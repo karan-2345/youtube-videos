@@ -171,6 +171,8 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   `specularColorBlended` (r186 reads the blended one), as in `MATTE` (`tunguska_short/scenes/3d/lib/world.js`).
 - See-through streaks and ribbons: clamp their coverage to 1 (more subtracts what lies behind: white patches with black edges), and give each a twin that
   writes only depth, drawn last, or the lens blur smears everything inside a glass (`depthTwin`, `vortextube_short/scenes/3d/lib/air.js`) and a jet of sprites turns into a white blob (`jetCone`, `trompe_short/scenes/3d/Trompe.js`); the glass itself too, a hair **wider** than it is, or its edge gets a ghost. A clear hose just writes its own depth (`clearMat`, `muscle_short`).
+- Specks round metal edges and holes are mirror flashes scattered by the lens blur: cap every surface softly just above white (`opaque_fragment` in `muscle_short/scenes/3d/Muscle.js`); it also takes the glare off steel.
+- A surface that swells towards the camera looks bigger, which can hide the very change a shot is about (a mesh that got 24 % shorter grew on screen): back the camera off with the surface, draw the old shape faintly behind the new one, and measure both in pixels (`swell`, `muscle_short`).
 - Additive blending: a point shader writes `vec4(rgb, a)` (three.js multiplies by alpha again). Clamp `gl_PointSize`
   (0 when `mv.z > -0.3`, and a maximum) or sprites near the camera fill the screen.
 - Fade every noise octave (and any weave) by its wavelength against the pixel's footprint (`fw = length(dFdx(vP))`), or it shimmers.
@@ -202,7 +204,7 @@ Q="ss=1.25" node tools/capture.js cost          # seconds a frame in every shot,
   sharp notch, so fill its hollow first (`relax` in `nostril_short/scenes/3d/lib/nose.js`).
 - A machine to cut open: write each casting as one signed-distance function, and take the mesh, the hatched cut face and the water's flow map
   from it (`tools/castings.py`, `ram_short`), so they always fit. Draw the cut face as soon as the cut starts to open. Look at joints at 1:1
-  from outside too and count each mesh's separate pieces: a valve body floated 4 cm above its foot, in the hook.
+  from outside too and count each mesh's separate pieces: a valve body floated 4 cm above its foot, in the hook. Crop every place where something hangs, screws in or is tied on: a crane hook hung loose below its shank and tendons ended beside the bone (`muscle_short`).
 - A tube cut off by `discard` in the shader still has long triangles that run up past the camera: seen edge-on, one flashes as a pale line for a single frame. Clamp the
   vertices to the cut as well (`glassMat` in `vortextube_short/scenes/3d/lib/rig.js`).
 - Cutting a building open: back faces give a wrong section. Count faces in the stencil buffer and draw one cap plane

@@ -8,7 +8,7 @@ import { buildGauge, buildValve } from './gauge.js';
 import { clearMat } from './mats.js';
 import { hsh } from './common.js';
 
-export const TOP = 19, LEN = 8, HOOK = 1.25, VX = 2.15, VY = 20.05, VZ = 1.15;
+export const TOP = 19, LEN = 8, HOOK = 1.25, VX = 2.15, VY = 20.05, VZ = 1.78;
 /** a forged crane hook: one bar that grows out of the shank, thickest in the bowl, with a rounded tip that leans out, and a safety latch across its mouth */
 function forged() {
   const P = [[0, -.40], [.02, -.54], [.17, -.64], [.325, -.80], [.315, -1.00], [.17, -1.145], [-.02, -1.185], [-.20, -1.125], [-.325, -.98], [-.37, -.82], [-.43, -.69]], R = [.10, .105, .118, .128, .132, .130, .122, .108, .092, .076, .058], c = new THREE.CatmullRomCurve3(P.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
@@ -33,7 +33,7 @@ export function buildRig({ G, m }) {
   for (const x of [-2.5, 2.5]) for (const z of [-1.2, 1.2]) stand.add(mesh(cyl(.38, .30, x, .38, z, 'x', 32), m.black));
   // the air: main, valve, gauge, clear hose into the muscle's head
   const V = buildValve(m, .92), ga = buildGauge(m, .62); V.group.position.set(VX, VY, VZ); ga.group.position.set(VX + 1.9, VY + 1.05, VZ); g.add(V.group, ga.group); g.add(mesh(merge([cyl(.15, 9, VX + 5.1, VY, VZ, 'x', 24), cyl(.25, .5, VX + 1.9, VY, VZ, 'x', 6), box(.5, .9, .25, VX + 3.4, VY + .25, VZ - .1, .05), box(.5, .25, 1.2, VX + 3.4, VY + .75, VZ - .6, .05)]), m.ferrule));
-  const port = V3(.47, TOP - .02 + .20, 0), hose = buildHose(.125, clearMat({ edge: .8, a: .16 })), HP = [[VX - .55, VY, VZ], [VX - 1.0, VY - .02, VZ - .02], [1.02, VY - .45, VZ * .55], [.98, TOP + .30, .12], [port.x + .05, port.y, 0], [port.x - .12, port.y, 0]]; hose.set(HP); hose.mesh.castShadow = false; hose.mesh.renderOrder = 7; g.add(hose.mesh, mesh(merge([cyl(.15, .34, .52, TOP + .18, 0, 'x', 24), cyl(.2, .16, .42, TOP + .18, 0, 'x', 6)]), m.brass)); const hc = new THREE.CatmullRomCurve3(HP.map((p) => V3(...p))), air = buildAir(46, { pts: 10, w: .016 }), q = V3(); g.add(air.mesh);
+  const port = V3(.47, TOP - .02 + .20, 0), hose = buildHose(.125, clearMat({ edge: .8, a: .16 })), HP = [[VX - .55, VY, VZ], [VX - .92, VY - .04, VZ], [1.12, VY - .44, VZ - .14], [1.16, TOP + .24, .84], [.94, port.y, .14], [port.x + .05, port.y, 0], [port.x - .12, port.y, 0]] /* in front of the beam's flange and past its clamp */; hose.set(HP); hose.mesh.castShadow = false; hose.mesh.renderOrder = 7; g.add(hose.mesh, mesh(merge([cyl(.15, .54, .42, TOP + .18, 0, 'x', 24), cyl(.2, .16, .42, TOP + .18, 0, 'x', 6)]), m.brass)); const hc = new THREE.CatmullRomCurve3(HP.map((p) => V3(...p))), air = buildAir(46, { pts: 10, w: .016 }), q = V3(); g.add(air.mesh);
   const st = { lift: 0 };
   return { group: g, M, top, bot, eng, V, ga, st,
     /** u: seconds after the first frame of the film (the last shot runs into it with u < 0) */

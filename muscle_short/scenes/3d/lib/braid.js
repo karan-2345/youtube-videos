@@ -105,7 +105,7 @@ export function buildEnd(m, r0, { ferr = .42, kind = 'eye', scale = 1 } = {}) {
   const prof = []; for (let i = 0; i + 1 < rows.length; i++) { const [a, ra] = rows[i], [b, rb] = rows[i + 1]; prof.push([ra, -H + H * 1.16 * a], [rb, -H + H * 1.16 * b]); } const P = [], I = []; prof.forEach(([r, y], i) => { for (let j = 0; j <= n; j++) { const a = j / n * Math.PI * 2, q = r < R * .95 && i > 4 && i < prof.length - 4 ? 1 - .012 * Math.abs(Math.cos(a * 4)) ** 3 : 1; P.push(Math.cos(a) * r * q, y, Math.sin(a) * r * q); } if (i % 2) for (let j = 0; j < n; j++) { const a = (i - 1) * (n + 1) + j, b = a + n + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } });
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); fg.setIndex(I); fg.computeVertexNormals(); const y0 = H * .16; g.add(mesh(fg, m.ferrule));
   g.add(mesh(lathe([[R * .84, y0], [0, y0]], 48), m.ferrule), mesh(cyl(r0 * .74, r0 * .55, 0, y0 + r0 * .27, 0, 'y', 6), m.nut)); let y = y0 + r0 * .55;
-  if (kind === 'eye' || kind === 'rod') { g.add(mesh(cyl(r0 * .30, r0 * 1.0, 0, y + r0 * .45, 0), m.shaft)); if (kind === 'eye') { const e = merge([new THREE.TorusGeometry(r0 * .48, r0 * .17, 20, 48).translate(0, y + r0 * 1.35, 0)]); g.add(mesh(e, m.shaft)); g.userData.eye = y + r0 * 1.35; } else g.userData.eye = y + r0 * .95; }
+  if (kind === 'eye' || kind === 'rod') { g.add(mesh(cyl(r0 * .30, r0 * 1.0, 0, y + r0 * .45, 0), m.ferrule)); if (kind === 'eye') { const e = merge([new THREE.TorusGeometry(r0 * .48, r0 * .17, 20, 48).translate(0, y + r0 * 1.35, 0)]); g.add(mesh(e, m.ferrule)); g.userData.eye = y + r0 * 1.35; } else g.userData.eye = y + r0 * .95; }
   g.userData.top = y; return g;
 }
 const Y = V3(0, 1, 0);
