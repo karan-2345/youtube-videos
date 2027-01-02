@@ -130,7 +130,7 @@ export async function setup({ renderer, data, overlay: ov }) {
   function look(t) { const s = cur, d = curD, q0 = DOF[s], q = typeof q0 === 'function' ? q0(t, d) : q0; return { dof: !q || q[1] < .05 || Q.get('dof') === '0' ? undefined : { focus: q[2] ?? d, range: q[0], max: q[1] * SS }, bloom: .05, bloomThreshold: 1.05, vignette: .24, exposure: SETOF[s] === 'hall' ? 1.15 : 1.3 }; }
   const pxMove = (t) => { const s = shotAt(t), h = 1 / 240, a = eye(cam(s, Math.max(st(s), t - h))), b = eye(cam(s, Math.min(en(s) - 1e-3, t + h))); const k = 1920 / (2 * Math.tan(a.f * PI / 360) * (a.d + b.d) / 2), dir = (E) => V3(E.p[0] - E.e[0], E.p[1] - E.e[1], E.p[2] - E.e[2]).normalize(); return dir(a).angleTo(dir(b)) * 1920 / (a.f * PI / 180) * .6 + Math.sqrt((a.e[0] - b.e[0]) ** 2 + (a.e[1] - b.e[1]) ** 2 + (a.e[2] - b.e[2]) ** 2) * k * .5; };
   /* what moves by itself, whatever the camera does */ const LEAST = { jet: 4, cart: 3, still: 3, prop: 3, slam: 3, ions: 3, across: 3, bump: 4, flow: 5, cart2: 3, launch: 4, level: 3, fly2: 3 };
-  const blurSamples = (t) => (Q.get('samples') ? +Q.get('samples') : Math.min(7, Math.max(LEAST[shotAt(t)] || 2, Math.ceil(pxMove(t) / 3.2))));
+  const blurSamples = (t) => (Q.get('samples') ? +Q.get('samples') : Math.min(8, Math.max(shotAt(t) === 'still' && t < st('still') + 2 ? 8 : LEAST[shotAt(t)] || 2, Math.ceil(pxMove(t) / 3.2))));
   window.dbg = { P, made, LIT, key, rim, fill, scene, camera, room, cam, eye, pxMove, blurSamples, scr };
   return { scene, camera, update, look, blurSamples, post: { ss: SS, msaa: 0, grain: .018, vignette: .24, bloom: .05, tone: 'neutral', samples: +(Q.get('samples') || 2), jitter: true, shadowOnce: true, dofTaps: 40, bg: 0x0c0e10, exposure: 1.3 } };
 }
